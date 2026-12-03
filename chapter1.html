@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 1 · Comparisons and operator&lt;=&gt; — C++20: The Complete Guide (summary)</title>
-<meta name="description" content="A self-contained summary of Chapter 1, “Comparisons and Operator &lt;=&gt;”, of Nicolai M. Josuttis’s C++20: The Complete Guide — with the chapter’s code listings and Table 1.1 embedded, runnable demos, an interactive three-way comparison explorer, and a quiz.">
+<title>Chapters 1–2 · Comparisons and operator&lt;=&gt; · Placeholder Types for Function Parameters — C++20: The Complete Guide (summary)</title>
+<meta name="description" content="A self-contained summary of Chapters 1 and 2 of Nicolai M. Josuttis’s C++20: The Complete Guide — “Comparisons and Operator &lt;=&gt;” and “Placeholder Types for Function Parameters” — with the chapters’ code listings and Table 1.1 embedded, runnable demos, an interactive three-way comparison explorer, and quizzes.">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var t=localStorage.getItem('ch1-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <style>
@@ -100,6 +100,7 @@ p code, li code, td code, th code, figcaption code, .callout code, .card code, .
   color: rgba(255, 255, 255, .07); pointer-events: none; user-select: none;
 }
 .hero-inner { max-width: 1240px; margin: 0 auto; position: relative; z-index: 1; }
+.hero::before { content: "auto"; position: absolute; left: -28px; bottom: -76px; font: 700 230px/1 var(--mono); color: rgba(255, 255, 255, .06); pointer-events: none; user-select: none; }
 .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 12.5px; font-weight: 700; opacity: .85; }
 .hero h1 { margin: 10px 0 14px; font-size: clamp(30px, 4.6vw, 50px); line-height: 1.12; letter-spacing: -.02em; }
 .hero h1 .ch { display: block; font-size: .42em; font-weight: 600; opacity: .9; letter-spacing: 0; margin-bottom: 6px; }
@@ -138,8 +139,13 @@ main { min-width: 0; max-width: 880px; }
 .toc li code { font-size: .95em; background: none; border: 0; padding: 0; color: inherit; white-space: normal; }
 @media (min-width: 1001px) { .toc-details > summary { cursor: default; } .toc-details > summary::after { display: none; } }
 .toc ul { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--border); }
-.toc li a { display: block; padding: 5px 10px 5px 12px; color: var(--muted); text-decoration: none; border-left: 2px solid transparent; margin-left: -2px; line-height: 1.4; }
-.toc li.lvl1 a { padding-left: 26px; font-size: 12.8px; }
+.toc li a { display: block; padding: 4px 10px 4px 12px; color: var(--muted); text-decoration: none; border-left: 2px solid transparent; margin-left: -2px; line-height: 1.4; }
+.toc li.lvl1 a { padding: 3px 10px 3px 26px; font-size: 12.8px; }
+.toc li.lvlgroup { font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--text); padding: 12px 10px 4px 12px; break-after: avoid; }
+.toc li.lvlgroup:first-child { padding-top: 2px; }
+.toc li.lvlgroup a { display: block; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+.toc li.lvlgroup a:hover { color: var(--accent); }
+.toc li.lvlgroup a.active { color: var(--accent); background: none; border: 0; font-weight: 700; }
 .toc li a:hover { color: var(--text); }
 .toc li a.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; border-radius: 0 8px 8px 0; }
 .toc-foot { margin-top: 14px; font-size: 12.5px; }
@@ -153,9 +159,33 @@ main { min-width: 0; max-width: 880px; }
   .toc ul { columns: 2; column-gap: 24px; border-left: 0; }
   .toc li a { border-left: 0; margin-left: 0; padding-left: 4px; }
   .toc li.lvl1 a { padding-left: 14px; }
+  .toc li.lvlgroup { padding-left: 4px; }
   .toc li a.active { background: none; }
 }
 @media (max-width: 560px) { .toc ul { columns: 1; } }
+@media (max-width: 560px) { p code, li code, .card code, .callout code, .listing-note code, .ba-note code, .run-hint code { white-space: normal; } }
+
+
+/* chapter divider */
+.chapter { margin: 20px 0 36px; padding: 26px 28px; border-radius: 18px; color: #fff; background: linear-gradient(135deg, #172554 0%, #1d4ed8 48%, #6d28d9 100%); box-shadow: var(--shadow); }
+.chapter-kicker { text-transform: uppercase; letter-spacing: .14em; font-size: 12.5px; font-weight: 700; opacity: .85; }
+.chapter h2 { display: block; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.15; margin: 8px 0 10px; letter-spacing: -.01em; }
+.chapter-meta { margin: 0; font-size: 13.5px; opacity: .9; }
+.ba-vs { align-self: center; justify-self: center; font: 700 12.5px/1 var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 7px 10px; background: var(--surface); }
+.card p code { white-space: normal; }
+
+/* template parameter slots */
+.slots-title { font: 600 12.6px/1.5 var(--mono); background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; overflow-x: auto; white-space: nowrap; }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.slot { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 12px; text-align: center; }
+.slot .slot-idx { display: block; font: 700 10.5px/1 var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 7px; }
+.slot code { display: block; font-size: 15px; font-weight: 600; background: none; border: 0; padding: 0; white-space: normal; }
+.slot .slot-src { display: block; font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+.slot.declared { border-color: var(--accent); background: var(--accent-soft); }
+.slot.given { border-color: var(--warn); background: var(--warn-soft); }
+.slots-call { text-align: center; margin: 4px 0; }
+.slots-call code { font-size: 14.5px; font-weight: 600; }
+@media (max-width: 560px) { .slots { grid-template-columns: 1fr; } .chapter { padding: 22px 20px; } .slots-title { white-space: normal; } }
 
 /* typography */
 section { scroll-margin-top: 20px; margin-bottom: 46px; }
@@ -367,7 +397,8 @@ footer.site p { margin: 0 0 8px; }
   .toc, .hero-bar, #to-top, .run-output, .btn, .std-select { display: none !important; }
   .layout { display: block; }
   .hero { background: none; color: #000; padding: 0 0 12px; }
-  .hero::after { display: none; }
+  .hero::after, .hero::before { display: none; }
+  .chapter { background: none; color: #000; border: 1px solid #999; box-shadow: none; }
 }
 </style>
 </head>
@@ -378,18 +409,16 @@ footer.site p { margin: 0 0 8px; }
     <div class="hero-bar">
       <div>
         <div class="eyebrow">C++20 · The Complete Guide · Nicolai M. Josuttis</div>
-        <h1><span class="ch">Chapter 1 · Summary</span>Comparisons and operator <code>&lt;=&gt;</code></h1>
+        <h1><span class="ch">Chapters 1 &amp; 2 · Summary</span>Comparisons and <code>&lt;=&gt;</code> · Placeholder Types for Parameters</h1>
       </div>
       <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle color theme"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.6 5.6 0 1 0 7.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Dark</span></button>
     </div>
-    <p class="lede">How C++20 replaces six hand-written comparison operators with one three-way comparison — the
-    “spaceship operator” — and how the compiler rewrites <code>a != b</code> and <code>x &lt;= y</code> so that
-    <code>==</code> and <code>&lt;=&gt;</code> are enough.</p>
+    <p class="lede">Chapter 1 shows how C++20 replaces six hand-written comparison operators with the three-way comparison <code>&lt;=&gt;</code> — the “spaceship operator”. Chapter 2 shows how <code>auto</code> can now declare the parameters of ordinary functions: a shortcut for function templates, with type checks deferred to the call and a few traps when template and <code>auto</code> parameters are mixed.</p>
     <div class="chips">
-      <span class="chip static">7 sections</span>
-      <span class="chip static">7 book listings + Table 1.1 embedded</span>
-      <span class="chip static">9 runnable demos</span>
-      <span class="chip static">~20 min read</span>
+      <span class="chip static">2 chapters · 11 sections</span>
+      <span class="chip static">8 book listings + Table 1.1 embedded</span>
+      <span class="chip static">22 runnable demos</span>
+      <span class="chip static">~35 min read</span>
       <span id="runner-status" class="chip static runner-status"><span class="dot"></span>Checking live compiler…</span>
     </div>
   </div>
@@ -398,7 +427,7 @@ footer.site p { margin: 0 0 8px; }
 <aside class="toc" aria-label="Table of contents">
   <details class="toc-details" open>
     <summary class="toc-head">On this page</summary>
-    <nav><ul><li class="lvl0"><a href="#overview">Overview</a></li><li class="lvl0"><a href="#s1-1">1.1 Motivation for <code>&lt;=&gt;</code></a></li><li class="lvl1"><a href="#s1-1-1">1.1.1 Before C++20: six operators</a></li><li class="lvl1"><a href="#s1-1-2">1.1.2 Since C++20</a></li><li class="lvl0"><a href="#s1-2">1.2 Defining and using comparisons</a></li><li class="lvl1"><a href="#s1-2-1">1.2.1 Using <code>&lt;=&gt;</code></a></li><li class="lvl1"><a href="#s1-2-2">1.2.2 Comparison categories</a></li><li class="lvl1"><a href="#s1-2-3">1.2.3 Categories with <code>&lt;=&gt;</code></a></li><li class="lvl1"><a href="#s1-2-4">1.2.4 Calling <code>&lt;=&gt;</code> directly</a></li><li class="lvl1"><a href="#s1-2-5">1.2.5 Multiple ordering criteria</a></li><li class="lvl0"><a href="#s1-3">1.3 Defining <code>&lt;=&gt;</code> and <code>==</code></a></li><li class="lvl1"><a href="#s1-3-1">1.3.1 Defaulted operators</a></li><li class="lvl1"><a href="#s1-3-2">1.3.2 Defaulted <code>&lt;=&gt;</code> implies <code>==</code></a></li><li class="lvl1"><a href="#s1-3-3">1.3.3 How the default works</a></li><li class="lvl0"><a href="#s1-4">1.4 Rewritten expressions</a></li><li class="lvl0"><a href="#s1-5">1.5 Generic code</a></li><li class="lvl1"><a href="#s1-5-1">1.5.1 <code>compare_three_way</code></a></li><li class="lvl1"><a href="#s1-5-2">1.5.2 <code>lexicographical_compare_three_way</code></a></li><li class="lvl0"><a href="#s1-6">1.6 Compatibility issues</a></li><li class="lvl1"><a href="#s1-6-1">1.6.1 Delegating operators</a></li><li class="lvl1"><a href="#s1-6-2">1.6.2 Protected base members</a></li><li class="lvl0"><a href="#s1-7">1.7 Afternotes</a></li><li class="lvl0"><a href="#quiz">Self-check quiz</a></li></ul></nav>
+    <nav><ul><li class="lvlgroup">Chapter 1 · Comparisons</li><li class="lvl0"><a href="#overview">Overview</a></li><li class="lvl0"><a href="#s1-1">1.1 Motivation for <code>&lt;=&gt;</code></a></li><li class="lvl1"><a href="#s1-1-1">1.1.1 Before C++20: six operators</a></li><li class="lvl1"><a href="#s1-1-2">1.1.2 Since C++20</a></li><li class="lvl0"><a href="#s1-2">1.2 Defining and using comparisons</a></li><li class="lvl1"><a href="#s1-2-1">1.2.1 Using <code>&lt;=&gt;</code></a></li><li class="lvl1"><a href="#s1-2-2">1.2.2 Comparison categories</a></li><li class="lvl1"><a href="#s1-2-3">1.2.3 Categories with <code>&lt;=&gt;</code></a></li><li class="lvl1"><a href="#s1-2-4">1.2.4 Calling <code>&lt;=&gt;</code> directly</a></li><li class="lvl1"><a href="#s1-2-5">1.2.5 Multiple ordering criteria</a></li><li class="lvl0"><a href="#s1-3">1.3 Defining <code>&lt;=&gt;</code> and <code>==</code></a></li><li class="lvl1"><a href="#s1-3-1">1.3.1 Defaulted operators</a></li><li class="lvl1"><a href="#s1-3-2">1.3.2 Defaulted <code>&lt;=&gt;</code> implies <code>==</code></a></li><li class="lvl1"><a href="#s1-3-3">1.3.3 How the default works</a></li><li class="lvl0"><a href="#s1-4">1.4 Rewritten expressions</a></li><li class="lvl0"><a href="#s1-5">1.5 Generic code</a></li><li class="lvl1"><a href="#s1-5-1">1.5.1 <code>compare_three_way</code></a></li><li class="lvl1"><a href="#s1-5-2">1.5.2 <code>lexicographical_compare_three_way</code></a></li><li class="lvl0"><a href="#s1-6">1.6 Compatibility issues</a></li><li class="lvl1"><a href="#s1-6-1">1.6.1 Delegating operators</a></li><li class="lvl1"><a href="#s1-6-2">1.6.2 Protected base members</a></li><li class="lvl0"><a href="#s1-7">1.7 Afternotes</a></li><li class="lvl0"><a href="#quiz">Quiz · Chapter 1</a></li><li class="lvlgroup"><a href="#ch2">Chapter 2 · Placeholder types</a></li><li class="lvl0"><a href="#overview2">Overview</a></li><li class="lvl0"><a href="#s2-1">2.1 <code>auto</code> for ordinary functions</a></li><li class="lvl1"><a href="#s2-1-1">2.1.1 <code>auto</code> for member functions</a></li><li class="lvl0"><a href="#s2-2">2.2 Using <code>auto</code> in practice</a></li><li class="lvl1"><a href="#s2-2-1">2.2.1 Deferred type checks</a></li><li class="lvl1"><a href="#s2-2-2">2.2.2 Functions versus lambdas</a></li><li class="lvl0"><a href="#s2-3">2.3 <code>auto</code> parameters in detail</a></li><li class="lvl1"><a href="#s2-3-1">2.3.1 Basic constraints</a></li><li class="lvl1"><a href="#s2-3-2">2.3.2 Template and <code>auto</code> parameters</a></li><li class="lvl0"><a href="#s2-4">2.4 Afternotes</a></li><li class="lvl0"><a href="#quiz2">Quiz · Chapter 2</a></li></ul></nav>
     <div class="toc-foot"><a href="#top"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10l4.5-4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back to top</span></a></div>
   </details>
 </aside>
@@ -1440,21 +1469,888 @@ Otherwise you have two options:</p>
   <a href="http://wg21.link/p1630r1" rel="noopener">P1630R1</a>.</p>
 </section>
 <section id="quiz">
-  <h2><span class="num">?</span>Quick self-check</h2>
-  <p>Six questions to check whether the key rules of the chapter stuck. Pick an answer to see the explanation.</p>
+  <h2><span class="num">?</span>Quick self-check · Chapter 1</h2>
+  <p>Six questions to check whether the key rules of Chapter 1 stuck. Pick an answer to see the explanation.</p>
   <div id="quiz-root" class="quiz"></div>
+  <noscript><p class="dim">The quiz needs JavaScript.</p></noscript>
+</section>
+<div class="chapter" id="ch2">
+  <div class="chapter-kicker">Chapter 2</div>
+  <h2>Placeholder Types for Function Parameters</h2>
+  <p class="chapter-meta">Book pp. 25–32 · 4 sections · 1 book listing · 13 runnable demos · 6 quiz questions</p>
+</div>
+<section id="overview2">
+  <h2><span class="num">TL;DR</span>Overview · Chapter 2</h2>
+  <p class="lead">Generic programming is a key paradigm of C++, so C++20 adds several features for it. The one
+  you will need more or less throughout the book is small but fundamental: you can now use <code>auto</code> and other
+  placeholder types to declare the parameters of ordinary functions, member functions, and operators. Such a
+  function is a function template in disguise — the <em>abbreviated function template syntax</em> — and every rule
+  of function templates applies to it.</p>
+  <div class="takeaways">
+    <article class="card"><h3>A shortcut for a template</h3>
+      <p><code>void printColl(const auto&amp; coll)</code> is the same as
+      <code>template&lt;typename T&gt; void printColl(const T&amp; coll)</code>. The only difference: with <code>auto</code> you have
+      no name for <code>T</code>.</p></article>
+    <article class="card"><h3>Templates live in headers</h3>
+      <p>The whole implementation belongs in a header file (otherwise you need an explicit instantiation in one
+      translation unit). <code>inline</code> is not needed. Explicit template arguments work: <code>print&lt;char&gt;(64)</code>.</p></article>
+    <article class="card"><h3>Checks happen at the call</h3>
+      <p>Because the body is checked when the function is called, <code>void foo(const auto&amp; c2) const</code> can call
+      <code>c2.print()</code> on a forward-declared <code>C2</code>. Constrain it with <code>const std::same_as&lt;C2&gt; auto&amp;</code>.</p></article>
+    <article class="card"><h3>Not the same as a lambda</h3>
+      <p>A function with <code>auto</code> parameters is not an object: pass it as
+      <code>lessByNameFunc&lt;Customer, Customer&gt;</code>. A generic lambda is passed as it is. Explicit types:
+      <code>printFunc&lt;std::string&gt;(...)</code> versus <code>printFunc.operator()&lt;std::string&gt;(...)</code>.</p></article>
+    <article class="card"><h3>Mind the parameter order</h3>
+      <p>Each <code>auto</code> adds an implicit template parameter, in the order of the call parameters and after the
+      declared ones. Mixing template and <code>auto</code> parameters can silently change which type goes where — and
+      make overloads ambiguous.</p></article>
+  </div>
+  <figure class="fig ba" id="fig-abbrev">
+  <div class="ba-grid">
+    <div class="ba-panel">
+      <div class="ba-title">Abbreviated function template</div>
+      <div class="ba-code">void printColl(const auto&amp; coll)</div>
+      <div class="ba-note">The type is deduced from the argument at the call. Works for ordinary functions,
+      member functions, and operators since C++20.</div>
+    </div>
+    <div class="ba-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="ba-panel">
+      <div class="ba-title">Equivalent function template</div>
+      <div class="ba-code">template&lt;typename T&gt;<br>void printColl(const T&amp; coll)</div>
+      <div class="ba-note">The only difference: with <code>auto</code> you have no name for
+      <code>T</code>.</div>
+    </div>
+  </div>
+  <figcaption><b>Figure 4.</b> The abbreviated function template syntax and the template it stands for
+  (original diagram for this page).</figcaption>
+</figure>
+</section>
+<section id="s2-1">
+  <h2><span class="num">2.1</span>auto for Parameters of Ordinary Functions</h2>
+  <p>Since C++14, lambdas can use placeholders such as <code>auto</code> to declare and define their parameters. Such a
+  <em>generic lambda</em> accepts arguments of any type, provided the operations inside the lambda are
+  supported:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">auto</span><span class="w"> </span><span class="n">printColl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">coll</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">     </span><span class="c1">// generic lambda</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">elem</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">coll</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">elem</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></figure>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="w"> </span><span class="n">coll</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">};</span>
+<span class="p">...</span>
+<span class="n">printColl</span><span class="p">(</span><span class="n">coll</span><span class="p">);</span><span class="w">                         </span><span class="c1">// compiles the lambda for vector&lt;int&gt;</span>
+<span class="n">printColl</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">{</span><span class="s">"hello"</span><span class="p">});</span><span class="w">         </span><span class="c1">// compiles the lambda for std::string</span>
+</code></pre></figure>
+  <p>Since C++20, you can use placeholders such as <code>auto</code> for <strong>all functions</strong> — including
+  member functions and operators:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="kt">void</span><span class="w"> </span><span class="nf">printColl</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">coll</span><span class="p">)</span><span class="w">         </span><span class="c1">// generic function</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">elem</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">coll</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">elem</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></figure>
+  <p>Such a declaration is just a shortcut for declaring a template such as the following:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">printColl</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">T</span><span class="o">&amp;</span><span class="w"> </span><span class="n">coll</span><span class="p">)</span><span class="w">            </span><span class="c1">// equivalent generic function</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">elem</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">coll</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">elem</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></figure>
+  <aside class="callout rule"><div class="callout-title">Abbreviated function template syntax</div><div class="callout-body"><p>The only difference is that by using <code>auto</code>, you no longer have a name for the template
+parameter <code>T</code>. For this reason, this feature is also called the <em>abbreviated function template
+syntax</em>.</p></div></aside>
+  <p>Because functions with <code>auto</code> are function templates, all rules of using function templates apply.
+  This means especially that you cannot implement a function with <code>auto</code> parameters in one translation unit
+  (CPP file) while calling it in a different translation unit. For functions with <code>auto</code> parameters, the
+  whole implementation belongs in a header file so that they can be used in multiple CPP files (otherwise, you
+  have to explicitly instantiate the function in one translation unit). On the other hand, they do not need to be
+  declared as <code>inline</code> (the book: “function templates are always inline”).</p>
+  <p>In addition, you can specify the template parameters explicitly:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="kt">void</span><span class="w"> </span><span class="nf">print</span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">val</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">val</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">print</span><span class="p">(</span><span class="mi">64</span><span class="p">);</span><span class="w">          </span><span class="c1">// val has type int</span>
+<span class="n">print</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">64</span><span class="p">);</span><span class="w">    </span><span class="c1">// val has type char</span>
+</code></pre></figure>
+  <figure class="listing runnable" data-files='{"printcoll.cpp": "code-printcoll"}' data-main="printcoll.cpp" data-std="c++20">
+  <figcaption><span class="fname">printcoll.cpp</span><span class="badge added" title="Written for this page">added demo</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-printcoll" class="language-cpp"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+
+<span class="c1">// Since C++14: generic lambda</span>
+<span class="k">auto</span><span class="w"> </span><span class="n">printCollLambda</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">coll</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">elem</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">coll</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">elem</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+
+<span class="c1">// Since C++20: abbreviated function template</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">printColl</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">coll</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">elem</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">coll</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">elem</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">print</span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">val</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">val</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="w"> </span><span class="n">coll</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">};</span>
+
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"-- printColl(vector&lt;int&gt;):</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="w">  </span><span class="n">printColl</span><span class="p">(</span><span class="n">coll</span><span class="p">);</span><span class="w">                        </span><span class="c1">// compiles the function for vector&lt;int&gt;</span>
+
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"-- printCollLambda(std::string):</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="w">  </span><span class="n">printCollLambda</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">{</span><span class="s">"hello"</span><span class="p">});</span><span class="w">  </span><span class="c1">// compiles the lambda for std::string</span>
+
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"-- print(64) / print&lt;char&gt;(64):</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="w">  </span><span class="n">print</span><span class="p">(</span><span class="mi">64</span><span class="p">);</span><span class="w">          </span><span class="c1">// val has type int</span>
+<span class="w">  </span><span class="n">print</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">64</span><span class="p">);</span><span class="w">    </span><span class="c1">// val has type char</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for printcoll.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">All three forms from §2.1 in one program. The lambda is printed in the book without its trailing semicolon; the demo adds it. <code>print&lt;char&gt;(64)</code> prints <code>@</code> (the character with code 64), which shows that <code>val</code> really has the type <code>char</code>. With the selector set to <b>C++17</b>, g++ still compiles the program as an extension and warns that <code>auto</code> in parameter declarations is only available with <code>-std=c++20</code>.</div>
+</figure>
+  <div class="output"><div class="output-label">Output</div><pre>-- printColl(vector&lt;int&gt;):
+1
+2
+4
+5
+-- printCollLambda(std::string):
+h
+e
+l
+l
+o
+-- print(64) / print&lt;char&gt;(64):
+64
+@</pre></div>
+  <aside class="callout tip"><div class="callout-title">More generic extensions ahead</div><div class="callout-body"><p>Later chapters will introduce more generic extensions:</p>
+<ul><li>Extensions for non-type template parameters</li><li>Lambda templates</li></ul></div></aside>
+
+  <h3 id="s2-1-1">2.1.1 auto for Parameters of Member Functions</h3>
+  <p>You can also use this feature to define member functions:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">class</span><span class="w"> </span><span class="nc">MyType</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">...</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">assign</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">newVal</span><span class="p">);</span>
+<span class="p">};</span>
+</code></pre></figure>
+  <p>That declaration is equivalent to the following (with the difference that there is no type <code>T</code> defined):</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">class</span><span class="w"> </span><span class="nc">MyType</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">...</span>
+<span class="w">  </span><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">assign</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">T</span><span class="o">&amp;</span><span class="w"> </span><span class="n">newVal</span><span class="p">);</span>
+<span class="p">};</span>
+</code></pre></figure>
+  <p>Note that templates may not be declared inside functions. With member functions using <code>auto</code>
+  parameters, you can no longer define the class or data structure locally inside a function:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="kt">void</span><span class="w"> </span><span class="nf">foo</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">Data</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">mem</span><span class="p">(</span><span class="k">auto</span><span class="p">);</span><span class="w">   </span><span class="c1">// ERROR can't declare templates inside functions</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span>
+</code></pre></figure>
+  <p>The book points to <code>sentinel1.cpp</code> for an example of a member <code>operator==</code> with <code>auto</code>. The
+  demo below shows both a member function and a member operator with a placeholder type:</p>
+  <figure class="listing runnable" data-files='{"memberauto.cpp": "code-memberauto"}' data-main="memberauto.cpp" data-std="c++20">
+  <figcaption><span class="fname">memberauto.cpp</span><span class="badge added" title="Written for this page">added demo</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-memberauto" class="language-cpp"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MyType</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="c1">// A member function with a placeholder type for the parameter:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">assign</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">newVal</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"assign() called with: "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">newVal</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Sentinel</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">Sentinel</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">pos</span><span class="p">{</span><span class="n">p</span><span class="p">}</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">  </span><span class="c1">// A member operator== with a placeholder type (the book points to sentinel1.cpp):</span>
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="k">operator</span><span class="o">==</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">pos</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="n">pos</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w"> </span><span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">pos</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="c1">// MyType cannot be declared locally here: templates may not be declared inside functions.</span>
+
+<span class="w">  </span><span class="n">MyType</span><span class="w"> </span><span class="n">t</span><span class="p">;</span>
+<span class="w">  </span><span class="n">t</span><span class="p">.</span><span class="n">assign</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span><span class="w">                     </span><span class="c1">// compiles assign() for int</span>
+<span class="w">  </span><span class="n">t</span><span class="p">.</span><span class="n">assign</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">{</span><span class="s">"hello"</span><span class="p">});</span><span class="w">   </span><span class="c1">// compiles assign() for std::string</span>
+<span class="w">  </span><span class="n">t</span><span class="p">.</span><span class="n">assign</span><span class="p">(</span><span class="sc">'?'</span><span class="p">);</span><span class="w">                    </span><span class="c1">// compiles assign() for char</span>
+
+<span class="w">  </span><span class="n">Sentinel</span><span class="w"> </span><span class="n">s1</span><span class="p">{</span><span class="mi">3</span><span class="p">},</span><span class="w"> </span><span class="n">s2</span><span class="p">{</span><span class="mi">3</span><span class="p">},</span><span class="w"> </span><span class="n">s3</span><span class="p">{</span><span class="mi">4</span><span class="p">};</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">boolalpha</span>
+<span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"s1 == s2: "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span><span class="n">s1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">s2</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span>
+<span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"s1 == s3: "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span><span class="n">s1</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">s3</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for memberauto.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">Each call of <code>assign()</code> compiles the member function template for another type. Note that <code>MyType</code> has to be declared outside <code>main()</code>: a class with an <code>auto</code> member function cannot be a local class.</div>
+</figure>
+  <div class="output"><div class="output-label">Output</div><pre>assign() called with: 42
+assign() called with: hello
+assign() called with: ?
+s1 == s2: true
+s1 == s3: false</pre></div>
+  <figure class="listing runnable" data-files='{"localclass-error.cpp": "code-localclass-error"}' data-main="localclass-error.cpp" data-std="c++20">
+  <figcaption><span class="fname">localclass-error.cpp</span><span class="badge added" title="Written for this page">added demo</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-localclass-error" class="language-cpp"><span class="kt">void</span><span class="w"> </span><span class="nf">foo</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">Data</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">mem</span><span class="p">(</span><span class="k">auto</span><span class="p">);</span><span class="w">   </span><span class="c1">// ERROR: can't declare templates inside functions</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">foo</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for localclass-error.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">Run it: the compiler rejects the program with <code>error: &#39;auto&#39; parameter not permitted in this context</code>. A member function with an <code>auto</code> parameter is a template, and templates may not be declared inside functions.</div>
+</figure>
+</section>
+<section id="s2-2">
+  <h2><span class="num">2.2</span>Using auto for Parameters in Practice</h2>
+  <p>Using <code>auto</code> for parameters has some benefits and consequences.</p>
+
+  <h3 id="s2-2-1">2.2.1 Deferred Type Checks with auto</h3>
+  <p>With <code>auto</code> parameters, it is significantly easier to implement code with circular dependencies.
+  Consider, for example, two classes that use objects of the other class. To use objects of another class, you need
+  the definition of their type; a forward declaration is not enough (except when only declaring a reference or
+  pointer):</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">class</span><span class="w"> </span><span class="nc">C2</span><span class="p">;</span><span class="w">   </span><span class="c1">// forward declaration</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C1</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">C2</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w">     </span><span class="c1">// OK</span>
+<span class="w">    </span><span class="n">c2</span><span class="p">.</span><span class="n">print</span><span class="p">();</span><span class="w">                      </span><span class="c1">// ERROR: C2 is incomplete type</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">print</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C2</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">C1</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c1</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">c1</span><span class="p">.</span><span class="n">print</span><span class="p">();</span><span class="w">                      </span><span class="c1">// OK</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">print</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></figure>
+  <p>While you can implement <code>C2::foo()</code> inside the class definition, you cannot implement <code>C1::foo()</code>
+  because to check whether the call of <code>c2.print()</code> is valid, the compiler needs the definition of class
+  <code>C2</code>.</p>
+  <p>As a consequence, you have to implement <code>C1::foo()</code> after the definitions of both classes are known:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">class</span><span class="w"> </span><span class="nc">C2</span><span class="p">;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C1</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">C2</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="p">;</span><span class="w">      </span><span class="c1">// forward declaration</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">print</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C2</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">C1</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c1</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">c1</span><span class="p">.</span><span class="n">print</span><span class="p">();</span><span class="w">                      </span><span class="c1">// OK</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">print</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="kr">inline</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">C1::foo</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">C2</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// implementation (inline if in header)</span>
+<span class="w">  </span><span class="n">c2</span><span class="p">.</span><span class="n">print</span><span class="p">();</span><span class="w">                              </span><span class="c1">// OK</span>
+<span class="p">}</span>
+</code></pre></figure>
+  <p>Because generic functions check members of generic parameters when the call happens, by using <code>auto</code>,
+  you can just implement the following:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">class</span><span class="w"> </span><span class="nc">C1</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">c2</span><span class="p">.</span><span class="n">print</span><span class="p">();</span><span class="w">                      </span><span class="c1">// OK</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">print</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C2</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c1</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">c1</span><span class="p">.</span><span class="n">print</span><span class="p">();</span><span class="w">                      </span><span class="c1">// OK</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">print</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></figure>
+  <p>This is nothing new. You would have the same effect when declaring <code>C1::foo()</code> as a member function
+  template. However, using <code>auto</code> makes it easier to do so.</p>
+  <p>Note that <code>auto</code> allows the caller to pass parameters of any type as long as the type provides a member
+  function <code>print()</code>. If you do not want that, you can use the standard concept <code>std::same_as</code> to
+  constrain the use of this member function for parameters of type <code>C2</code> only:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;concepts&gt;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C2</span><span class="p">;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C1</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">same_as</span><span class="o">&lt;</span><span class="n">C2</span><span class="o">&gt;</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">c2</span><span class="p">.</span><span class="n">print</span><span class="p">();</span><span class="w">                      </span><span class="c1">// OK</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">print</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="p">...</span>
+</code></pre></figure>
+  <p>For the concept, an incomplete type works fine.</p>
+  <figure class="listing runnable" data-files='{"deferred.cpp": "code-deferred"}' data-main="deferred.cpp" data-std="c++20">
+  <figcaption><span class="fname">deferred.cpp</span><span class="badge added" title="Written for this page">added demo</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-deferred" class="language-cpp"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;concepts&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C2</span><span class="p">;</span><span class="w">   </span><span class="c1">// forward declaration</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C1</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="c1">// The body is checked when foo() is called, so an incomplete type C2 is fine:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">c2</span><span class="p">.</span><span class="n">print</span><span class="p">();</span><span class="w">          </span><span class="c1">// OK</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// The same, restricted to C2 (an incomplete type works for the concept):</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">fooOnlyC2</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">same_as</span><span class="o">&lt;</span><span class="n">C2</span><span class="o">&gt;</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">c2</span><span class="p">.</span><span class="n">print</span><span class="p">();</span><span class="w">          </span><span class="c1">// OK</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">print</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C2</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c1</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">c1</span><span class="p">.</span><span class="n">print</span><span class="p">();</span><span class="w">          </span><span class="c1">// OK</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">print</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">C1::print</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"C1::print()</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">C2::print</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"C2::print()</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">C1</span><span class="w"> </span><span class="n">c1</span><span class="p">;</span>
+<span class="w">  </span><span class="n">C2</span><span class="w"> </span><span class="n">c2</span><span class="p">;</span>
+<span class="w">  </span><span class="n">c1</span><span class="p">.</span><span class="n">foo</span><span class="p">(</span><span class="n">c2</span><span class="p">);</span><span class="w">        </span><span class="c1">// OK</span>
+<span class="w">  </span><span class="n">c2</span><span class="p">.</span><span class="n">foo</span><span class="p">(</span><span class="n">c1</span><span class="p">);</span><span class="w">        </span><span class="c1">// OK</span>
+<span class="w">  </span><span class="n">c1</span><span class="p">.</span><span class="n">fooOnlyC2</span><span class="p">(</span><span class="n">c2</span><span class="p">);</span><span class="w">  </span><span class="c1">// OK</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for deferred.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">The two classes from §2.2.1 with <code>auto</code> parameters: <code>C1</code> only sees a forward declaration of <code>C2</code>, yet <code>c2.print()</code> is fine, because the body is checked at the call. <code>fooOnlyC2()</code> shows the constrained version.</div>
+</figure>
+  <div class="output"><div class="output-label">Output</div><pre>C2::print()
+C1::print()
+C2::print()</pre></div>
+  <figure class="listing runnable" data-files='{"deferred-error.cpp": "code-deferred-error"}' data-main="deferred-error.cpp" data-std="c++20">
+  <figcaption><span class="fname">deferred-error.cpp</span><span class="badge added" title="Written for this page">added demo</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-deferred-error" class="language-cpp"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;concepts&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C2</span><span class="p">;</span><span class="w">   </span><span class="c1">// forward declaration</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C1</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">fooOnlyC2</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">same_as</span><span class="o">&lt;</span><span class="n">C2</span><span class="o">&gt;</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">c2</span><span class="p">.</span><span class="n">print</span><span class="p">();</span><span class="w">          </span><span class="c1">// OK</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">C2</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="n">print</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"C2::print()</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">};</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">C1</span><span class="w"> </span><span class="n">c1</span><span class="p">;</span>
+<span class="w">  </span><span class="n">C2</span><span class="w"> </span><span class="n">c2</span><span class="p">;</span>
+<span class="w">  </span><span class="n">c1</span><span class="p">.</span><span class="n">fooOnlyC2</span><span class="p">(</span><span class="n">c2</span><span class="p">);</span><span class="w">   </span><span class="c1">// OK</span>
+<span class="w">  </span><span class="n">c1</span><span class="p">.</span><span class="n">fooOnlyC2</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span><span class="w">   </span><span class="c1">// ERROR: the argument type does not satisfy std::same_as&lt;C2&gt;</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for deferred-error.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">Run it: the first call is fine, the second fails with <code>constraints not satisfied</code> — <code>42</code> does not satisfy <code>std::same_as&lt;C2&gt;</code>. Without the constraint, <code>auto</code> would accept any type that has a member function <code>print()</code>.</div>
+</figure>
+
+  <h3 id="s2-2-2">2.2.2 auto Functions versus Lambdas</h3>
+  <p>A function with <code>auto</code> parameters is different from a lambda. For example, you still cannot pass a
+  function with <code>auto</code> as a parameter without specifying the generic parameter:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="kt">bool</span><span class="w"> </span><span class="nf">lessByNameFunc</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c1</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// sorting criterion</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">c1</span><span class="p">.</span><span class="n">getName</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">c2</span><span class="p">.</span><span class="n">getName</span><span class="p">();</span><span class="w">                   </span><span class="c1">// - compare by name</span>
+<span class="p">}</span>
+
+<span class="p">...</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">persons</span><span class="p">.</span><span class="n">begin</span><span class="p">(),</span><span class="w"> </span><span class="n">persons</span><span class="p">.</span><span class="n">end</span><span class="p">(),</span>
+<span class="w">          </span><span class="n">lessByNameFunc</span><span class="p">);</span><span class="w">   </span><span class="c1">// ERROR: can't deduce type of parameters in sorting criterion</span>
+</code></pre></figure>
+  <p>Remember that the declaration of <code>lessByNameFunc()</code> is equivalent to:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T1</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">T2</span><span class="o">&gt;</span>
+<span class="kt">bool</span><span class="w"> </span><span class="n">lessByNameFunc</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">T1</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c1</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">T2</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// sorting criterion</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">c1</span><span class="p">.</span><span class="n">getName</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">c2</span><span class="p">.</span><span class="n">getName</span><span class="p">();</span><span class="w">               </span><span class="c1">// - compare by name</span>
+<span class="p">}</span>
+</code></pre></figure>
+  <p>Because the function template is not called directly, the compiler cannot deduce the template parameters to
+  compile the call. Therefore, you have to specify the template parameters explicitly when passing a function
+  template as a parameter (the book writes the function name as <code>lessByName</code> here):</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="n">std</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">persons</span><span class="p">.</span><span class="n">begin</span><span class="p">(),</span><span class="w"> </span><span class="n">persons</span><span class="p">.</span><span class="n">end</span><span class="p">(),</span>
+<span class="w">          </span><span class="n">lessByName</span><span class="o">&lt;</span><span class="n">Customer</span><span class="p">,</span><span class="w"> </span><span class="n">Customer</span><span class="o">&gt;</span><span class="p">);</span><span class="w">   </span><span class="c1">// OK</span>
+</code></pre></figure>
+  <p>By using a lambda, you can just pass the lambda as it is:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">auto</span><span class="w"> </span><span class="n">lessByNameLambda</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c1</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">c1</span><span class="p">.</span><span class="n">getName</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">c2</span><span class="p">.</span><span class="n">getName</span><span class="p">();</span><span class="w">   </span><span class="c1">// compare by name</span>
+<span class="p">};</span>
+
+<span class="p">...</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">persons</span><span class="p">.</span><span class="n">begin</span><span class="p">(),</span><span class="w"> </span><span class="n">persons</span><span class="p">.</span><span class="n">end</span><span class="p">(),</span>
+<span class="w">          </span><span class="n">lessByNameLambda</span><span class="p">);</span><span class="w">   </span><span class="c1">// OK</span>
+</code></pre></figure>
+  <p>The reason is that the lambda is an object that does not have a generic type. Only the use of the object as a
+  function is generic.</p>
+  <figure class="fig ba" id="fig-func-vs-lambda">
+  <div class="ba-grid">
+    <div class="ba-panel">
+      <div class="ba-title">Function with auto parameters</div>
+      <div class="ba-code">bool lessByNameFunc(const auto&amp; c1, const auto&amp; c2)</div>
+      <div class="ba-note">A <b>function template</b>: it has no type of its own, so passing it requires explicit
+      template arguments: <code>lessByNameFunc&lt;Customer, Customer&gt;</code>.</div>
+    </div>
+    <div class="ba-vs" aria-hidden="true">vs</div>
+    <div class="ba-panel">
+      <div class="ba-title">Generic lambda</div>
+      <div class="ba-code">auto lessByNameLambda = [] (const auto&amp; c1, const auto&amp; c2) { ... };</div>
+      <div class="ba-note">An <b>object</b> that does not have a generic type; only its call operator is generic.
+      Pass it as it is; specify a type with <code>lessByNameLambda.operator()&lt;Customer&gt;(...)</code>.</div>
+    </div>
+  </div>
+  <figcaption><b>Figure 5.</b> A function with placeholder parameters is a function template; a generic lambda is an
+  object (original diagram for this page).</figcaption>
+</figure>
+  <p>On the other hand, the explicit specification of an (abbreviated) function template parameter is easier. For
+  a function, just pass the specified type after the function name:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="kt">void</span><span class="w"> </span><span class="nf">printFunc</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">arg</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">...</span>
+<span class="p">}</span>
+
+<span class="n">printFunc</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span><span class="w">   </span><span class="c1">// call function template compiled for std::string</span>
+</code></pre></figure>
+  <p>For a generic lambda, the function call operator <code>operator()</code> is generic. Therefore, you have to pass the
+  requested type as an argument to <code>operator()</code> to specify the template parameter explicitly:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">auto</span><span class="w"> </span><span class="n">printFunc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">arg</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="p">...</span>
+<span class="p">};</span>
+
+<span class="n">printFunc</span><span class="p">.</span><span class="k">operator</span><span class="p">()</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span><span class="w">   </span><span class="c1">// call lambda compiled for std::string</span>
+</code></pre></figure>
+  <figure class="listing runnable" data-files='{"sortfunc.cpp": "code-sortfunc"}' data-main="sortfunc.cpp" data-std="c++20">
+  <figcaption><span class="fname">sortfunc.cpp</span><span class="badge added" title="Written for this page">added demo</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-sortfunc" class="language-cpp"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;algorithm&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Customer</span><span class="w"> </span><span class="p">{</span>
+<span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<span class="w">  </span><span class="n">Customer</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">name</span><span class="p">{</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">n</span><span class="p">)}</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">getName</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w"> </span><span class="k">private</span><span class="o">:</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="kt">bool</span><span class="w"> </span><span class="nf">lessByNameFunc</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c1</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">c1</span><span class="p">.</span><span class="n">getName</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">c2</span><span class="p">.</span><span class="n">getName</span><span class="p">();</span><span class="w">       </span><span class="c1">// compare by name</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Customer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">customers</span><span class="p">{</span><span class="w"> </span><span class="n">Customer</span><span class="p">{</span><span class="s">"Josuttis"</span><span class="p">},</span><span class="w"> </span><span class="n">Customer</span><span class="p">{</span><span class="s">"Stroustrup"</span><span class="p">},</span>
+<span class="w">                                   </span><span class="n">Customer</span><span class="p">{</span><span class="s">"Sutter"</span><span class="p">},</span><span class="w"> </span><span class="n">Customer</span><span class="p">{</span><span class="s">"Meyers"</span><span class="p">}</span><span class="w"> </span><span class="p">};</span>
+
+<span class="w">  </span><span class="c1">// std::sort(customers.begin(), customers.end(),</span>
+<span class="w">  </span><span class="c1">//           lessByNameFunc);                        // ERROR: can't deduce type of parameters</span>
+
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">customers</span><span class="p">.</span><span class="n">begin</span><span class="p">(),</span><span class="w"> </span><span class="n">customers</span><span class="p">.</span><span class="n">end</span><span class="p">(),</span>
+<span class="w">            </span><span class="n">lessByNameFunc</span><span class="o">&lt;</span><span class="n">Customer</span><span class="p">,</span><span class="w"> </span><span class="n">Customer</span><span class="o">&gt;</span><span class="p">);</span><span class="w">      </span><span class="c1">// OK</span>
+
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">lessByNameLambda</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c1</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">c1</span><span class="p">.</span><span class="n">getName</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">c2</span><span class="p">.</span><span class="n">getName</span><span class="p">();</span><span class="w">               </span><span class="c1">// compare by name</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">sort</span><span class="p">(</span><span class="n">customers</span><span class="p">.</span><span class="n">begin</span><span class="p">(),</span><span class="w"> </span><span class="n">customers</span><span class="p">.</span><span class="n">end</span><span class="p">(),</span>
+<span class="w">            </span><span class="n">lessByNameLambda</span><span class="p">);</span><span class="w">                        </span><span class="c1">// OK</span>
+
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">customers</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">getName</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for sortfunc.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">The commented-out call is the error from the book: <code>lessByNameFunc</code> cannot be passed without template arguments. With <code>lessByNameFunc&lt;Customer, Customer&gt;</code> and with the generic lambda the same program sorts the customers by name.</div>
+</figure>
+  <div class="output"><div class="output-label">Output</div><pre>Josuttis
+Meyers
+Stroustrup
+Sutter</pre></div>
+  <figure class="listing runnable" data-files='{"explicitargs.cpp": "code-explicitargs"}' data-main="explicitargs.cpp" data-std="c++20">
+  <figcaption><span class="fname">explicitargs.cpp</span><span class="badge added" title="Written for this page">added demo</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-explicitargs" class="language-cpp"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;type_traits&gt;</span>
+
+<span class="c1">// A function with a placeholder type:</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">printFunc</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">arg</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"printFunc: "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">arg</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" (arg is a const std::string&amp;: "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">boolalpha</span>
+<span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">is_same_v</span><span class="o">&lt;</span><span class="k">decltype</span><span class="p">(</span><span class="n">arg</span><span class="p">),</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;&gt;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">")</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">printFunc</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span><span class="w">   </span><span class="c1">// call function template compiled for std::string</span>
+
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">printLambda</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">arg</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"printLambda: "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">arg</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" (arg is a const std::string&amp;: "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">boolalpha</span>
+<span class="w">              </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">is_same_v</span><span class="o">&lt;</span><span class="k">decltype</span><span class="p">(</span><span class="n">arg</span><span class="p">),</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;&gt;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">")</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="w">  </span><span class="p">};</span>
+<span class="w">  </span><span class="n">printLambda</span><span class="p">.</span><span class="k">operator</span><span class="p">()</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span><span class="w">   </span><span class="c1">// call lambda compiled for std::string</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for explicitargs.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">Both calls compile the code for <code>std::string</code>: the function takes the type after its name, the lambda takes it as a template argument of <code>operator()</code>.</div>
+</figure>
+  <div class="output"><div class="output-label">Output</div><pre>printFunc: hello (arg is a const std::string&amp;: true)
+printLambda: hello (arg is a const std::string&amp;: true)</pre></div>
+</section>
+<section id="s2-3">
+  <h2><span class="num">2.3</span>auto for Parameters in Detail</h2>
+  <p>Let us look at some aspects of abbreviated function templates in detail.</p>
+
+  <h3 id="s2-3-1">2.3.1 Basic Constraints for auto Parameters</h3>
+  <p>Using <code>auto</code> to declare a function parameter follows the same rules as using it to declare a parameter of
+  a lambda:</p>
+  <ul>
+    <li>For each parameter declared with <code>auto</code>, the function has an implicit template parameter.</li>
+    <li>The parameters can be a parameter pack:</li>
+    <li>Using <code>decltype(auto)</code> is not allowed.</li>
+  </ul>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="kt">void</span><span class="w"> </span><span class="nf">foo</span><span class="p">(</span><span class="k">auto</span><span class="p">...</span><span class="w"> </span><span class="n">args</span><span class="p">);</span>
+</code></pre></figure>
+  <p>This is equivalent to the following (without introducing <code>Types</code>):</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="p">...</span><span class="w"> </span><span class="n">Types</span><span class="o">&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="n">Types</span><span class="p">...</span><span class="w"> </span><span class="n">args</span><span class="p">);</span>
+</code></pre></figure>
+  <p>Abbreviated function templates can still be called with (partially) explicitly specified template parameters.
+  The template parameters have the order of the call parameters. For example:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="kt">void</span><span class="w"> </span><span class="nf">foo</span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">y</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="p">...</span>
+<span class="p">}</span>
+
+<span class="n">foo</span><span class="p">(</span><span class="s">"hello"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span><span class="w">                     </span><span class="c1">// x has type const char*, y has type int</span>
+<span class="n">foo</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"hello"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span><span class="w">        </span><span class="c1">// x has type std::string, y has type int</span>
+<span class="n">foo</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span><span class="w"> </span><span class="kt">long</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"hello"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span><span class="w">  </span><span class="c1">// x has type std::string, y has type long</span>
+</code></pre></figure>
+  <figure class="listing runnable" data-files='{"paramorder.cpp": "code-paramorder"}' data-main="paramorder.cpp" data-std="c++20">
+  <figcaption><span class="fname">paramorder.cpp</span><span class="badge added" title="Written for this page">added demo</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-paramorder" class="language-cpp"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;type_traits&gt;</span>
+
+<span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">typeName</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_same_v</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"int"</span><span class="p">;</span>
+<span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_same_v</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="kt">long</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"long"</span><span class="p">;</span>
+<span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_same_v</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"char"</span><span class="p">;</span>
+<span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_same_v</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*&gt;</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"const char*"</span><span class="p">;</span>
+<span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_same_v</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"std::string"</span><span class="p">;</span>
+<span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"?"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// The template parameters have the order of the call parameters:</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">y</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"foo: x is "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">typeName</span><span class="o">&lt;</span><span class="k">decltype</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" ("</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">")"</span>
+<span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">", y is "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">typeName</span><span class="o">&lt;</span><span class="k">decltype</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" ("</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">")</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// The generated template parameters are added after the specified ones:</span>
+<span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">bar</span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">z</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"bar: x is "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">typeName</span><span class="o">&lt;</span><span class="k">decltype</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" ("</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">")"</span>
+<span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">", T and y are "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">typeName</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" ("</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">")"</span>
+<span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">", z is "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">typeName</span><span class="o">&lt;</span><span class="k">decltype</span><span class="p">(</span><span class="n">z</span><span class="p">)</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" ("</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">z</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">")</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">foo</span><span class="p">(</span><span class="s">"hello"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span><span class="w">                      </span><span class="c1">// x has type const char*, y has type int</span>
+<span class="w">  </span><span class="n">foo</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"hello"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span><span class="w">         </span><span class="c1">// x has type std::string, y has type int</span>
+<span class="w">  </span><span class="n">foo</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span><span class="w"> </span><span class="kt">long</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"hello"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span><span class="w">   </span><span class="c1">// x has type std::string, y has type long</span>
+
+<span class="w">  </span><span class="n">bar</span><span class="p">(</span><span class="s">"hello"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="sc">'?'</span><span class="p">);</span><span class="w">        </span><span class="c1">// x has type const char*, T and y are int, z is char</span>
+<span class="w">  </span><span class="n">bar</span><span class="o">&lt;</span><span class="kt">long</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"hello"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="sc">'?'</span><span class="p">);</span><span class="w">   </span><span class="c1">// x has type const char*, T and y are long, z is char</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for paramorder.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">The book’s <code>foo()</code> and a second function <code>bar()</code> with one declared template parameter; the <code>typeName()</code> helper and the printed values were added for this page.</div>
+</figure>
+  <div class="output"><div class="output-label">Output</div><pre>foo: x is const char* (hello), y is int (42)
+foo: x is std::string (hello), y is int (42)
+foo: x is std::string (hello), y is long (42)
+bar: x is const char* (hello), T and y are int (42), z is char (?)
+bar: x is const char* (hello), T and y are long (42), z is char (?)</pre></div>
+  <figure class="listing runnable" data-files='{"pack.cpp": "code-pack"}' data-main="pack.cpp" data-std="c++20">
+  <figcaption><span class="fname">pack.cpp</span><span class="badge added" title="Written for this page">added demo</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-pack" class="language-cpp"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string&gt;</span>
+
+<span class="c1">// Each auto is an implicit template parameter; auto... is a parameter pack:</span>
+<span class="c1">// equivalent to  template&lt;typename... Types&gt; void foo(Types... args);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">foo</span><span class="p">(</span><span class="k">auto</span><span class="p">...</span><span class="w"> </span><span class="n">args</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"foo() called with "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="k">sizeof</span><span class="p">...(</span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" argument(s): "</span><span class="p">;</span>
+<span class="w">  </span><span class="p">((</span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">args</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">' '</span><span class="p">),</span><span class="w"> </span><span class="p">...);</span><span class="w">     </span><span class="c1">// fold expression over the pack</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">foo</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="w">  </span><span class="n">foo</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="s">"three"</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">{</span><span class="s">"four"</span><span class="p">});</span>
+<span class="w">  </span><span class="n">foo</span><span class="p">();</span><span class="w">                                 </span><span class="c1">// OK: an empty pack</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for pack.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">A parameter pack declared with <code>auto...</code>; the fold expression that prints the arguments was added for this page.</div>
+</figure>
+  <div class="output"><div class="output-label">Output</div><pre>foo() called with 1 argument(s): 1
+foo() called with 4 argument(s): 1 2.5 three four
+foo() called with 0 argument(s):</pre></div>
+  <figure class="listing runnable" data-files='{"decltypeauto-error.cpp": "code-decltypeauto-error"}' data-main="decltypeauto-error.cpp" data-std="c++20">
+  <figcaption><span class="fname">decltypeauto-error.cpp</span><span class="badge added" title="Written for this page">added demo</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-decltypeauto-error" class="language-cpp"><span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">decltype</span><span class="p">(</span><span class="k">auto</span><span class="p">)</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w">   </span><span class="c1">// ERROR: decltype(auto) is not allowed for parameters</span>
+<span class="p">{</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">foo</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for decltypeauto-error.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">Run it: the compiler rejects the declaration with <code>error: cannot declare a parameter with &#39;decltype(auto)&#39;</code>.</div>
+</figure>
+
+  <h3 id="s2-3-2">2.3.2 Combining Template and auto Parameters</h3>
+  <p>Abbreviated function templates can still have explicitly specified template parameters. The generated template
+  parameters for the placeholder types are added after the specified parameters:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">z</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="p">...</span>
+<span class="p">}</span>
+
+<span class="n">foo</span><span class="p">(</span><span class="s">"hello"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="sc">'?'</span><span class="p">);</span><span class="w">        </span><span class="c1">// x has type const char*, T and y are int, z is char</span>
+<span class="n">foo</span><span class="o">&lt;</span><span class="kt">long</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"hello"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="sc">'?'</span><span class="p">);</span><span class="w">   </span><span class="c1">// x has type const char*, T and y are long, z is char</span>
+</code></pre></figure>
+  <p>Therefore, the following declarations are equivalent (except that you have no name for the types where
+  <code>auto</code> is used):</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">z</span><span class="p">);</span>
+
+<span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">T2</span><span class="p">,</span><span class="w"> </span><span class="k">typename</span><span class="w"> </span><span class="nc">T3</span><span class="o">&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="n">T2</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">T3</span><span class="w"> </span><span class="n">z</span><span class="p">);</span>
+</code></pre></figure>
+  <p>As we introduce later, by using concepts as type constraints, you can constrain placeholder parameters as well
+  as template parameters. Template parameters may then be used for such a qualification. For example, the following
+  declaration ensures that the second parameter <code>y</code> has an integral type and that the third parameter
+  <code>z</code> has a type that can be converted to the type of <code>y</code>:</p>
+  <figure class="listing snippet"><pre class="code-view"><code class="language-cpp"><span class="k">template</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">integral</span><span class="w"> </span><span class="n">T</span><span class="o">&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">convertible_to</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">z</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="p">...</span>
+<span class="p">}</span>
+
+<span class="n">foo</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">65</span><span class="p">,</span><span class="w"> </span><span class="sc">'c'</span><span class="p">);</span><span class="w">           </span><span class="c1">// OK, x is int, T and y are int, z is char</span>
+<span class="n">foo</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">65</span><span class="p">,</span><span class="w"> </span><span class="s">"c"</span><span class="p">);</span><span class="w">           </span><span class="c1">// ERROR: "c" cannot be converted to type int (type of 65)</span>
+<span class="n">foo</span><span class="o">&lt;</span><span class="kt">long</span><span class="p">,</span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">65</span><span class="p">,</span><span class="w"> </span><span class="sc">'c'</span><span class="p">);</span><span class="w">   </span><span class="c1">// NOTE: x is char, T and y are long, z is char</span>
+</code></pre></figure>
+  <p>Note that the last statement specifies the type of the parameters in the wrong order.</p>
+  <figure class="fig" id="fig-slots">
+  <div class="slots-title">template&lt;std::integral T&gt; void foo(auto x, T y, std::convertible_to&lt;T&gt; auto z)</div>
+  <div class="slots" aria-label="order of the template parameters">
+    <div class="slot declared"><span class="slot-idx">1st template parameter</span><code>T</code><span class="slot-src">declared (the type of y)</span></div>
+    <div class="slot"><span class="slot-idx">2nd template parameter</span><code>auto</code><span class="slot-src">generated for x</span></div>
+    <div class="slot"><span class="slot-idx">3rd template parameter</span><code>auto</code><span class="slot-src">generated for z</span></div>
+  </div>
+  <div class="slots-call"><code>foo&lt;long, char&gt;(64, 65, 'c')</code></div>
+  <div class="slots" aria-label="resulting parameter types">
+    <div class="slot given"><span class="slot-idx">long</span><code>T is long</code><span class="slot-src">y is long</span></div>
+    <div class="slot given"><span class="slot-idx">char</span><code>x is char</code><span class="slot-src">64 becomes char</span></div>
+    <div class="slot"><span class="slot-idx">deduced</span><code>z is char</code><span class="slot-src">from 'c'</span></div>
+  </div>
+  <figcaption><b>Figure 6.</b> The generated template parameters for the placeholder types are added after the
+  specified ones, in the order of the call parameters — so explicit template arguments can end up in the wrong
+  order (original diagram for this page).</figcaption>
+</figure>
+  <figure class="listing runnable" data-files='{"conceptparam.cpp": "code-conceptparam"}' data-main="conceptparam.cpp" data-std="c++20">
+  <figcaption><span class="fname">conceptparam.cpp</span><span class="badge added" title="Written for this page">added demo</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-conceptparam" class="language-cpp"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;concepts&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;type_traits&gt;</span>
+
+<span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">T</span><span class="o">&gt;</span>
+<span class="k">constexpr</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">typeName</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_same_v</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"int"</span><span class="p">;</span>
+<span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_same_v</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="kt">long</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"long"</span><span class="p">;</span>
+<span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">is_same_v</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"char"</span><span class="p">;</span>
+<span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"?"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// y has an integral type, z has a type that can be converted to the type of y:</span>
+<span class="k">template</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">integral</span><span class="w"> </span><span class="n">T</span><span class="o">&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">convertible_to</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">z</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"x is "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">typeName</span><span class="o">&lt;</span><span class="k">decltype</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" ("</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="o">+</span><span class="n">x</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"), "</span>
+<span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"T and y are "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">typeName</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" ("</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"), "</span>
+<span class="w">            </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"z is "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">typeName</span><span class="o">&lt;</span><span class="k">decltype</span><span class="p">(</span><span class="n">z</span><span class="p">)</span><span class="o">&gt;</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" ("</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="o">+</span><span class="n">z</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">")</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">foo</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">65</span><span class="p">,</span><span class="w"> </span><span class="sc">'c'</span><span class="p">);</span><span class="w">              </span><span class="c1">// OK, x is int, T and y are int, z is char</span>
+<span class="w">  </span><span class="n">foo</span><span class="o">&lt;</span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">65</span><span class="p">,</span><span class="w"> </span><span class="sc">'c'</span><span class="p">);</span><span class="w">  </span><span class="c1">// NOTE: x is char, T and y are long, z is char</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for conceptparam.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">The two valid calls of the constrained function; the second one shows the surprising effect of <code>foo&lt;long, char&gt;</code>: <code>x</code> becomes <code>char</code>.</div>
+</figure>
+  <div class="output"><div class="output-label">Output</div><pre>x is int (64), T and y are int (65), z is char (99)
+x is char (64), T and y are long (65), z is char (99)</pre></div>
+  <figure class="listing runnable" data-files='{"concept-error.cpp": "code-concept-error"}' data-main="concept-error.cpp" data-std="c++20">
+  <figcaption><span class="fname">concept-error.cpp</span><span class="badge added" title="Written for this page">added demo</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-concept-error" class="language-cpp"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;concepts&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+
+<span class="c1">// y has an integral type, z has a type that can be converted to the type of y:</span>
+<span class="k">template</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">integral</span><span class="w"> </span><span class="n">T</span><span class="o">&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">foo</span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">convertible_to</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">z</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"foo() called with y = "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">foo</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">65</span><span class="p">,</span><span class="w"> </span><span class="sc">'c'</span><span class="p">);</span><span class="w">    </span><span class="c1">// OK, x is int, T and y are int, z is char</span>
+<span class="w">  </span><span class="n">foo</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="mi">65</span><span class="p">,</span><span class="w"> </span><span class="s">"c"</span><span class="p">);</span><span class="w">    </span><span class="c1">// ERROR: "c" cannot be converted to type int (type of 65)</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for concept-error.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">Run it: <code>foo(64, 65, "c")</code> is rejected because <code>"c"</code> cannot be converted to <code>int</code>, the type of <code>y</code>.</div>
+</figure>
+  <p>The fact that the order of template parameters is not as expected might lead to subtle bugs. Consider the
+  following example:</p>
+  <figure class="listing runnable" data-files='{"tmplauto.cpp": "code-tmplauto"}' data-main="tmplauto.cpp" data-std="c++20">
+  <figcaption><span class="fname">lang/tmplauto.cpp</span><span class="badge book" title="Reproduced from the book">book listing</span><span class="spacer"></span><select class="std-select" aria-label="C++ standard"><option value="c++17">C++17</option><option value="c++20" selected>C++20</option><option value="c++23">C++23</option></select><button type="button" class="btn primary run"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 2.7v10.6L13 8z" fill="currentColor"/></svg><span>Run</span></button><button type="button" class="btn ghost edit"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.6 2.1l2.3 2.3-8.3 8.3-3.1.8.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Edit</span></button><button type="button" class="btn ghost reset" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 8a4.6 4.6 0 1 0 1.5-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.4 2.6v3.3h3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button><button type="button" class="btn ghost copy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.6" y="5.6" width="7.8" height="7.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 3.4H4.2A1.4 1.4 0 0 0 2.8 4.8v6.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Copy</span></button></figcaption>
+  <pre class="code-view"><code id="code-tmplauto" class="language-cpp"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;vector&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;ranges&gt;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">addValInto</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">val</span><span class="p">,</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">coll</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">coll</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="n">val</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">template</span><span class="o">&lt;</span><span class="k">typename</span><span class="w"> </span><span class="nc">Coll</span><span class="o">&gt;</span>
+<span class="c1">// Note: different order of template parameters</span>
+<span class="k">requires</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">ranges</span><span class="o">::</span><span class="n">random_access_range</span><span class="o">&lt;</span><span class="n">Coll</span><span class="o">&gt;</span>
+<span class="kt">void</span><span class="w"> </span><span class="n">addValInto</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="o">&amp;</span><span class="w"> </span><span class="n">val</span><span class="p">,</span><span class="w"> </span><span class="n">Coll</span><span class="o">&amp;</span><span class="w"> </span><span class="n">coll</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">coll</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">val</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">coll</span><span class="p">;</span>
+<span class="w">  </span><span class="n">addValInto</span><span class="p">(</span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="n">coll</span><span class="p">);</span><span class="w">   </span><span class="c1">// ERROR: ambiguous</span>
+<span class="p">}</span>
+</code></pre>
+  <textarea class="code-edit" spellcheck="false" aria-label="Editable source for lang/tmplauto.cpp" hidden></textarea>
+  <div class="run-output" hidden></div>
+  <div class="listing-note">Run it: the call is ambiguous. Both declarations are viable for <code>std::vector&lt;int&gt;</code>, and overload resolution does not prefer the second one.</div>
+</figure>
+  <p>Due to using <code>auto</code> only for the first parameter in the second declaration of <code>addValInto()</code>, the
+  order of the template parameters differs. Due to <a href="http://wg21.link/p2113r0" rel="noopener">P2113R0</a>,
+  which was accepted for C++20, this means that overload resolution does not prefer the second declaration over the
+  first one and we get an ambiguity error.<sup>1</sup></p>
+  <p class="footnote"><sup>1</sup> Not all compilers handle this correctly, yet.</p>
+  <aside class="callout gotcha"><div class="callout-title">Careful when mixing template and auto parameters</div><div class="callout-body"><p>Be careful when mixing template and <code>auto</code> parameters. Ideally, make the declarations
+consistent: if one overload uses <code>auto</code> for a parameter, the other should use <code>auto</code> for the
+same parameter, so that the order of the template parameters stays the same.</p></div></aside>
+</section>
+<section id="s2-4">
+  <h2><span class="num">2.4</span>Afternotes</h2>
+  <p><code>auto</code> for parameters of ordinary functions was first proposed together with the option to use type
+  constraints for them by Ville Voutilainen, Thomas Köppe, Andrew Sutton, Herb Sutter, Gabriel Dos Reis, Bjarne
+  Stroustrup, Jason Merrill, Hubert Tong, Eric Niebler, Casey Carter, Tom Honermann, and Erich Keane in
+  <a href="http://wg21.link/p1141r0" rel="noopener">P1141R0</a>. The finally accepted wording was formulated by
+  Ville Voutilainen, Thomas Köppe, Andrew Sutton, Herb Sutter, Gabriel Dos Reis, Bjarne Stroustrup, Jason Merrill,
+  Hubert Tong, Eric Niebler, Casey Carter, Tom Honermann, Erich Keane, Walter E. Brown, Michael Spertus, and
+  Richard Smith in <a href="http://wg21.link/p1141r2" rel="noopener">P1141R2</a>.</p>
+</section>
+<section id="quiz2">
+  <h2><span class="num">?</span>Quick self-check · Chapter 2</h2>
+  <p>Six questions to check whether the key rules of Chapter 2 stuck. Pick an answer to see the explanation.</p>
+  <div id="quiz2-root" class="quiz"></div>
   <noscript><p class="dim">The quiz needs JavaScript.</p></noscript>
 </section>
 </main>
 </div>
 <footer class="site">
   <div class="inner">
-    <p><b>Source:</b> Nicolai M. Josuttis, <i>C++20 – The Complete Guide</i>, First Edition, Lean Publishing,
-    version of 2022-10-30 — Chapter 1, “Comparisons and Operator &lt;=&gt;” (pp. 1–23).</p>
+    <p><b>Source:</b> Nicolai M. Josuttis, <i>C++20 – The Complete Guide</i>, First Edition, Lean Publishing, version of 2022-10-30 — Chapter 1, “Comparisons and Operator &lt;=&gt;” (pp. 1–23), and Chapter 2, “Placeholder Types for Function Parameters” (pp. 25–32).</p>
     <p>This page is an unofficial study summary. The listings marked <span class="badge book">book listing</span>
     and Table 1.1 are reproduced from the book (© 2022 Nicolai Josuttis, all rights reserved); the summary text,
-    the three diagrams, the demos marked <span class="badge added">added demo</span>, the interactive explorer,
-    and the quiz were written for this page. Keep it for personal use.</p>
+    the six diagrams, the demos marked <span class="badge added">added demo</span>, the interactive explorer,
+    and the quizzes were written for this page. Keep it for personal use.</p>
     <p>Live compilation of the demos is provided by <code>demo-server.py</code> (g++ with <code>-std=c++20</code>);
     without it the page still works, but the Run buttons are unavailable.</p>
   </div>
@@ -1494,10 +2390,17 @@ Otherwise you have two options:</p>
   var tocLinks = $$('.toc a[href^="#"]');
   var linkById = {};
   tocLinks.forEach(function (a) { linkById[a.getAttribute('href').slice(1)] = a; });
-  var targets = $$('main section[id], main h3[id]').filter(function (el) { return linkById[el.id]; });
+  var targets = $$('main section[id], main h3[id], main div.chapter[id]').filter(function (el) { return linkById[el.id]; });
+  var tocBox = $('.toc');
+  function revealInToc(a) {
+    if (!tocBox || tocBox.scrollHeight <= tocBox.clientHeight + 2) return;
+    var box = tocBox.getBoundingClientRect(), r = a.getBoundingClientRect();
+    if (r.top < box.top + 8) tocBox.scrollTop -= (box.top + 8 - r.top);
+    else if (r.bottom > box.bottom - 8) tocBox.scrollTop += (r.bottom - box.bottom + 8);
+  }
   function setActive(id) {
     tocLinks.forEach(function (a) { a.classList.remove('active'); });
-    if (linkById[id]) linkById[id].classList.add('active');
+    if (linkById[id]) { linkById[id].classList.add('active'); revealInToc(linkById[id]); }
   }
   function updateActive() {
     ticking = false;
@@ -1800,7 +2703,7 @@ Otherwise you have two options:</p>
   }
 
   /* ---------- quiz ---------- */
-  var QUIZ = [
+  var QUIZ1 = [
     {
       q: 'What is the minimum you have to declare so that all six comparison operators work for a type?',
       options: [
@@ -1868,51 +2771,121 @@ Otherwise you have two options:</p>
       why: 'With only <code>==</code> and <code>&lt;</code> in the base, the compiler cannot decide which ordering category the base has, so <code>auto</code> does not work. Equality checks still compile, because they only use <code>==</code>.'
     }
   ];
-  var quizRoot = $('#quiz-root');
-  if (quizRoot) {
-    var answered = 0, correct = 0;
-    var score = document.createElement('div');
-    score.className = 'quiz-score';
-    score.setAttribute('aria-live', 'polite');
-    score.textContent = 'Answered 0 of ' + QUIZ.length;
-    QUIZ.forEach(function (item, idx) {
-      var q = document.createElement('article');
-      q.className = 'q';
-      var h = document.createElement('h3');
-      h.innerHTML = (idx + 1) + '. ' + item.q;
-      q.appendChild(h);
-      var opts = document.createElement('div');
-      opts.className = 'opts';
-      item.options.forEach(function (text, oi) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'opt';
-        b.innerHTML = text;
-        b.addEventListener('click', function () {
-          if (q.getAttribute('data-done')) return;
-          q.setAttribute('data-done', '1');
-          answered++;
-          var ok = oi === item.answer;
-          if (ok) correct++;
-          $$('button.opt', q).forEach(function (other, i) {
-            other.disabled = true;
-            if (i === item.answer) other.classList.add('correct');
-            else if (i === oi) other.classList.add('wrong');
-          });
-          var why = document.createElement('div');
-          why.className = 'why';
-          why.innerHTML = '<b class="' + (ok ? 'ok' : 'no') + '">' + (ok ? 'Correct. ' : 'Not quite. ') + '</b>' + item.why;
-          q.appendChild(why);
-          score.textContent = answered === QUIZ.length
-            ? 'You got ' + correct + ' of ' + QUIZ.length + ' right.'
-            : 'Answered ' + answered + ' of ' + QUIZ.length + ' · ' + correct + ' correct';
+  var QUIZ2 = [
+    {
+      q: 'What does <code>void printColl(const auto&amp; coll)</code> declare?',
+      options: [
+        'An ordinary function whose parameter type is deduced at the call, like <code>auto</code> for variables',
+        'A function template equivalent to <code>template&lt;typename T&gt; void printColl(const T&amp; coll)</code>',
+        'A function template equivalent to <code>template&lt;auto T&gt; void printColl(const T&amp; coll)</code>',
+        'A generic lambda without a closure object'
+      ],
+      answer: 1,
+      why: 'This is the <em>abbreviated function template syntax</em>. The only difference from the template is that with <code>auto</code> you have no name for the template parameter <code>T</code>.'
+    },
+    {
+      q: 'Where does the implementation of a function with <code>auto</code> parameters belong, and does it need <code>inline</code>?',
+      options: [
+        'In one <code>.cpp</code> file, declared <code>inline</code>',
+        'In exactly one translation unit, like an ordinary non-template function',
+        'In a header file (or in one translation unit with an explicit instantiation); <code>inline</code> is not needed',
+        'Anywhere: <code>auto</code> parameters make the function a macro-like entity'
+      ],
+      answer: 2,
+      why: 'Functions with <code>auto</code> parameters are function templates, so you cannot implement them in one translation unit and call them in another: the whole implementation belongs in a header file (otherwise you have to instantiate the function explicitly in one translation unit). They do not need to be declared <code>inline</code>.'
+    },
+    {
+      q: 'In <code>C1</code>, <code>void foo(const auto&amp; c2) const { c2.print(); }</code> compiles although <code>C2</code> is only forward-declared. Why?',
+      options: [
+        'Because <code>auto</code> parameters are never type-checked',
+        'Because the body is checked when the function is called, and by then <code>C2</code> is complete',
+        'Because member function bodies are always compiled after all classes are defined',
+        'It does not compile: <code>c2.print()</code> needs the definition of <code>C2</code>'
+      ],
+      answer: 1,
+      why: 'Generic functions check the members of generic parameters when the call happens. Declaring <code>C1::foo()</code> as a member function template has the same effect; <code>auto</code> just makes it easier to write.'
+    },
+    {
+      q: 'How do you keep the deferred check but restrict <code>foo()</code> to arguments of type <code>C2</code>?',
+      options: [
+        '<code>void foo(const auto&amp; c2) const</code>',
+        '<code>void foo(const std::same_as&lt;C2&gt;&amp; c2) const</code>',
+        '<code>void foo(const std::same_as&lt;C2&gt; auto&amp; c2) const</code>',
+        '<code>void foo(const decltype(C2)&amp; c2) const</code>'
+      ],
+      answer: 2,
+      why: 'The concept <code>std::same_as&lt;C2&gt;</code> constrains the placeholder type, and an incomplete type works fine for the concept. Without it, <code>auto</code> accepts any type that provides a member function <code>print()</code>.'
+    },
+    {
+      q: 'You want to pass <code>bool lessByNameFunc(const auto&amp; c1, const auto&amp; c2)</code> as the sorting criterion to <code>std::sort</code>. What works?',
+      options: [
+        'Pass <code>lessByNameFunc</code> as it is',
+        'Pass <code>lessByNameFunc&lt;Customer, Customer&gt;</code>: the template parameters must be specified explicitly',
+        'Pass <code>&amp;lessByNameFunc</code>',
+        'Pass <code>lessByNameFunc&lt;auto&gt;</code>'
+      ],
+      answer: 1,
+      why: 'A function with <code>auto</code> parameters is a function template, not an object. Because it is not called directly, the compiler cannot deduce the template parameters, so you have to specify them. A generic lambda is an object, so it can be passed as it is.'
+    },
+    {
+      q: 'For <code>template&lt;std::integral T&gt; void foo(auto x, T y, std::convertible_to&lt;T&gt; auto z)</code>, what does <code>foo&lt;long, char&gt;(64, 65, \'c\')</code> do?',
+      options: [
+        'It fails, because <code>char</code> is not an integral type',
+        '<code>x</code> is <code>long</code>, <code>T</code> and <code>y</code> are <code>char</code>, <code>z</code> is deduced',
+        'It compiles, but <code>x</code> is <code>char</code>, <code>T</code> and <code>y</code> are <code>long</code>, and <code>z</code> is <code>char</code>: the types were specified in the wrong order',
+        'It is ambiguous with the call <code>foo(64, 65, \'c\')</code>'
+      ],
+      answer: 2,
+      why: 'The generated template parameters for the placeholder types are added after the specified parameters, in the order of the call parameters. So <code>long</code> is <code>T</code> (the type of <code>y</code>) and <code>char</code> is the type of <code>x</code>. This is why mixing template and <code>auto</code> parameters can lead to subtle bugs.'
+    }
+  ];
+  function renderQuiz(root, items) {
+    if (!root) return;
+  var answered = 0, correct = 0;
+  var score = document.createElement('div');
+  score.className = 'quiz-score';
+  score.setAttribute('aria-live', 'polite');
+  score.textContent = 'Answered 0 of ' + items.length;
+  items.forEach(function (item, idx) {
+    var q = document.createElement('article');
+    q.className = 'q';
+    var h = document.createElement('h3');
+    h.innerHTML = (idx + 1) + '. ' + item.q;
+    q.appendChild(h);
+    var opts = document.createElement('div');
+    opts.className = 'opts';
+    item.options.forEach(function (text, oi) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'opt';
+      b.innerHTML = text;
+      b.addEventListener('click', function () {
+        if (q.getAttribute('data-done')) return;
+        q.setAttribute('data-done', '1');
+        answered++;
+        var ok = oi === item.answer;
+        if (ok) correct++;
+        $$('button.opt', q).forEach(function (other, i) {
+          other.disabled = true;
+          if (i === item.answer) other.classList.add('correct');
+          else if (i === oi) other.classList.add('wrong');
         });
-        opts.appendChild(b);
+        var why = document.createElement('div');
+        why.className = 'why';
+        why.innerHTML = '<b class="' + (ok ? 'ok' : 'no') + '">' + (ok ? 'Correct. ' : 'Not quite. ') + '</b>' + item.why;
+        q.appendChild(why);
+        score.textContent = answered === items.length
+          ? 'You got ' + correct + ' of ' + items.length + ' right.'
+          : 'Answered ' + answered + ' of ' + items.length + ' · ' + correct + ' correct';
       });
-      q.appendChild(opts);
-      quizRoot.appendChild(q);
+      opts.appendChild(b);
     });
-    quizRoot.appendChild(score);
+    q.appendChild(opts);
+    root.appendChild(q);
+  });
+  root.appendChild(score);
   }
+  renderQuiz($('#quiz-root'), QUIZ1);
+  renderQuiz($('#quiz2-root'), QUIZ2);
 })();
 </script>
 </body>
