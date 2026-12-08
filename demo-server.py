@@ -6,6 +6,12 @@ that the page's "Run" buttons can execute the C++ examples with g++.
 
     python3 demo-server.py [port]          # default port: 8000
 
+C++20's <format> header (Chapter 10) is missing from libstdc++ before GCC 13.
+Everything else is compiled with g++, but sources that include <format> are
+compiled with the first candidate that can compile a small <format> program
+(g++-14, g++-13, clang++, or zig's bundled clang with libc++). Set DEMO_CXX to
+override that search.
+
 Only chapter1.html and the two API endpoints are exposed; nothing else in the
 repository (in particular not the PDFs) is served.
 
@@ -15,6 +21,7 @@ for the local live demo of this page only — do not expose it on a shared host.
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import subprocess
@@ -27,7 +34,6 @@ from urllib.parse import urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE = os.path.join(HERE, 'chapter1.html')
-CXX = shutil.which('g++') or 'g++'
 STANDARDS = ('c++17', 'c++20', 'c++23')
 JSON_CT = 'application/json; charset=utf-8'
 
@@ -36,6 +42,8 @@ MAX_FILES = 8
 MAX_FILE_BYTES = 64 * 1024
 MAX_OUTPUT = 64 * 1024
 COMPILE_TIMEOUT = 25.0
+# A fallback compiler can be slow on its first build (zig c++ fills its cache).
+SLOW_COMPILE_TIMEOUT = 120.0
 RUN_TIMEOUT = 5.0
 MAX_JOBS = 3
 
@@ -45,19 +53,79 @@ SOURCE_EXT = ('.cpp', '.cc', '.cxx', '.c++')
 # elisions in the book's listings; they are removed before compiling.
 ELISION_RE = re.compile(r'^\s*\.\.\.\s*(//.*)?$')
 
+FORMAT_PROBE = ('#include <format>\n#include <string>\n'
+                'int main() { std::string s = std::format("{}", 42); return int(s.size()) - 2; }\n')
+# Sources that include <format> are compiled with the <format>-capable compiler.
+FORMAT_INCLUDE_RE = re.compile(r'^\s*#\s*include\s*<format\s*>', re.MULTILINE)
+
 jobs = threading.Semaphore(MAX_JOBS)
 
 
-def compiler_version():
+def _candidate_compilers():
+    cands = []
+    env = os.environ.get('DEMO_CXX', '').strip()
+    if env:
+        cands.append(shlex.split(env))
+    for name in ('g++-14', 'g++-13', 'clang++'):
+        path = shutil.which(name)
+        if path:
+            cands.append([path])
+    # zig's bundled clang (libc++) has <format> on any machine:
+    for python in ('/tmp/venv/bin/python', shutil.which('python3') or ''):
+        if python and os.path.exists(python):
+            cands.append([python, '-m', 'ziglang', 'c++'])
+    return cands
+
+
+def _has_format(cmd):
+    workdir = tempfile.mkdtemp(prefix='ch1probe-')
     try:
-        out = subprocess.run([CXX, '--version'], capture_output=True, text=True,
-                             timeout=10).stdout
-        return out.splitlines()[0].strip() if out else 'g++'
+        src = os.path.join(workdir, 'probe.cpp')
+        with open(src, 'w', encoding='utf-8') as f:
+            f.write(FORMAT_PROBE)
+        cp = subprocess.run(cmd + ['-std=c++20', '-o', os.path.join(workdir, 'probe'), src],
+                            cwd=workdir, capture_output=True, text=True, errors='replace',
+                            timeout=SLOW_COMPILE_TIMEOUT)
+        return cp.returncode == 0
     except Exception:
-        return 'g++'
+        return False
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
 
 
-COMPILER = compiler_version()
+def pick_format_compiler(default):
+    """The compiler for sources that use <format>: default if it can, else a fallback."""
+    if _has_format(default):
+        return default
+    for cmd in _candidate_compilers():
+        if _has_format(cmd):
+            return cmd
+    return None
+
+
+def compiler_version(cmd):
+    try:
+        out = subprocess.run(cmd + ['--version'], capture_output=True, text=True,
+                             timeout=30).stdout
+        line = out.splitlines()[0].strip() if out else 'g++'
+    except Exception:
+        line = 'g++'
+    if 'ziglang' in cmd:
+        line += ' via zig c++'
+    return line
+
+
+def compiler_name(cmd):
+    """Short name for the status line of a run (e.g. "g++" or "clang via zig c++")."""
+    if 'ziglang' in cmd:
+        return 'clang via zig c++'
+    return os.path.basename(cmd[0])
+
+
+CXX = [shutil.which('g++') or 'g++']
+COMPILER = compiler_version(CXX)
+FORMAT_CXX = pick_format_compiler(CXX)
+FORMAT_COMPILER = compiler_version(FORMAT_CXX) if FORMAT_CXX else None
 
 
 def clip(text):
@@ -86,16 +154,21 @@ def run_job(std, files, main):
                 f.write(content)
 
         binary = os.path.join(workdir, 'a.out')
-        cmd = [CXX, '-std=' + std, '-O0', '-Wall', '-Wextra', '-pthread',
-               '-o', binary, main]
+        # Sources that use <format> need a newer library than g++ 12 provides.
+        use_format_cxx = (FORMAT_CXX is not None and FORMAT_CXX != CXX and
+                          any(FORMAT_INCLUDE_RE.search(text) for text in files.values()))
+        cxx = FORMAT_CXX if use_format_cxx else CXX
+        limit = SLOW_COMPILE_TIMEOUT if use_format_cxx else COMPILE_TIMEOUT
+        cmd = cxx + ['-std=' + std, '-O0', '-Wall', '-Wextra', '-pthread',
+                     '-o', binary, main]
         t0 = time.monotonic()
         try:
             cp = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True,
-                                errors='replace', timeout=COMPILE_TIMEOUT)
+                                errors='replace', timeout=limit)
             compile_out = (cp.stdout or '') + (cp.stderr or '')
             compile_ok = cp.returncode == 0
         except subprocess.TimeoutExpired:
-            compile_out = 'The compiler timed out after %d seconds.\n' % COMPILE_TIMEOUT
+            compile_out = 'The compiler timed out after %d seconds.\n' % limit
             compile_ok = False
         except OSError as exc:
             compile_out = 'Could not start the compiler: %s\n' % exc
@@ -105,6 +178,7 @@ def run_job(std, files, main):
         result = {
             'ok': False,
             'std': std,
+            'compiler': compiler_name(FORMAT_CXX if use_format_cxx else CXX),
             'compile': {'ok': compile_ok, 'output': clip(compile_out),
                         'time_ms': compile_ms},
         }
@@ -196,6 +270,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, data, 'text/html; charset=utf-8')
         if path == '/api/health':
             return self._json(200, {'ok': True, 'compiler': COMPILER,
+                                    'format_compiler': FORMAT_COMPILER,
                                     'standards': list(STANDARDS)})
         if path == '/favicon.ico':
             try:
