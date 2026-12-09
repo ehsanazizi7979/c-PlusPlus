@@ -12,6 +12,10 @@ libstdc++ before GCC 13. Everything else is compiled with g++, but sources
 that include <format> or <chrono> are compiled with the first candidate that
 can compile a small <format> program (g++-14, g++-13, clang++, or zig's
 bundled clang with libc++). Set DEMO_CXX to override that search.
+A source that includes <chrono> without <format> and without the timezone
+database is first tried with g++ (it is faster and has the complete library,
+which the threading demos of Chapter 12 use); only if that fails, the
+fallback compiler is used.
 
 Sources that use the chrono timezone database (current_zone(), locate_zone(),
 zoned_time, utc_clock, ...) are compiled as C++23 with zig's libc++, with
@@ -280,21 +284,38 @@ def run_job(std, files, main):
                     'compile': {'ok': False, 'time_ms': 0, 'output': clip(objs)},
                 }
             extra = ['-D_LIBCPP_ENABLE_EXPERIMENTAL'] + objs
-        cmd = cxx + ['-std=' + used_std, '-O0', '-Wall', '-Wextra', '-pthread'] + extra + \
-              ['-o', binary, main]
-        t0 = time.monotonic()
-        try:
-            cp = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True,
-                                errors='replace', timeout=limit)
-            compile_out = (cp.stdout or '') + (cp.stderr or '')
-            compile_ok = cp.returncode == 0
-        except subprocess.TimeoutExpired:
-            compile_out = 'The compiler timed out after %d seconds.\n' % limit
-            compile_ok = False
-        except OSError as exc:
-            compile_out = 'Could not start the compiler: %s\n' % exc
-            compile_ok = False
-        compile_ms = int((time.monotonic() - t0) * 1000)
+
+        def compile_with(cxx_cmd, extra_args, time_limit):
+            cmd = cxx_cmd + ['-std=' + used_std, '-O0', '-Wall', '-Wextra', '-pthread'] + \
+                  extra_args + ['-o', binary, main]
+            started = time.monotonic()
+            try:
+                cp = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True,
+                                    errors='replace', timeout=time_limit)
+                output = (cp.stdout or '') + (cp.stderr or '')
+                ok = cp.returncode == 0
+            except subprocess.TimeoutExpired:
+                output = 'The compiler timed out after %d seconds.\n' % time_limit
+                ok = False
+            except OSError as exc:
+                output = 'Could not start the compiler: %s\n' % exc
+                ok = False
+            return ok, output, int((time.monotonic() - started) * 1000)
+
+        if use_chrono_cxx and not use_format_cxx and not use_tzdb:
+            # A source that only includes <chrono> for durations (e.g. the
+            # threading demos of Chapter 12) does not need the fallback
+            # compiler: the default compiler is faster and has the complete
+            # library. Only if it fails, the fallback compiler is used (it has
+            # the C++20 calendar output operators).
+            compile_ok, compile_out, compile_ms = compile_with(CXX, [], COMPILE_TIMEOUT)
+            label = compiler_name(CXX)
+            if not compile_ok:
+                compile_ok, compile_out, fallback_ms = compile_with(FORMAT_CXX, [], limit)
+                compile_ms += fallback_ms
+                label = compiler_name(FORMAT_CXX)
+        else:
+            compile_ok, compile_out, compile_ms = compile_with(cxx, extra, limit)
 
         result = {
             'ok': False,
