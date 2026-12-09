@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Effective Modern C++ · Chapter 1 Summary: Deducing Types</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6478; --line:#dfe3ec; --bg:#f7f8fb; --card:#ffffff;
+          --accent:#2b59c3; --accent2:#0f8b6f; --warn:#b4530b; --code:#0f1420; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; font: 16px/1.6 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header.hero { background: linear-gradient(135deg,#1c2e5a,#2b59c3 60%,#0f8b6f); color:#fff; padding:48px 24px 40px; }
+  .hero-inner, main, nav.toc { max-width: 1040px; margin: 0 auto; }
+  .eyebrow { text-transform: uppercase; letter-spacing:.12em; font-size:12px; opacity:.85; }
+  h1 { font-size: 34px; line-height:1.2; margin:8px 0 10px; }
+  .hero p { margin:6px 0; max-width: 760px; opacity:.95; }
+  .badges { margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; }
+  .badge { background: rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); padding:4px 10px; border-radius:999px; font-size:13px; }
+  nav.toc { padding: 14px 24px 0; }
+  nav.toc ul { list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px; }
+  nav.toc a { display:inline-block; padding:6px 12px; background:var(--card); border:1px solid var(--line); border-radius:8px; color:var(--accent); text-decoration:none; font-size:14px; }
+  nav.toc a:hover { border-color: var(--accent); }
+  main { padding: 8px 24px 64px; }
+  section { background: var(--card); border:1px solid var(--line); border-radius:14px; padding: 24px 28px; margin: 22px 0; box-shadow: 0 1px 2px rgba(20,30,60,.04); }
+  section h2 { margin:0 0 6px; font-size: 24px; }
+  section h3 { margin: 24px 0 8px; font-size: 18px; color: var(--accent); }
+  .item-tag { display:inline-block; font-size:12px; font-weight:600; color:#fff; background:var(--accent); border-radius:6px; padding:2px 8px; margin-right:8px; vertical-align:middle; }
+  .lede { color:var(--muted); margin-top:0; }
+  table { border-collapse: collapse; width:100%; margin: 12px 0; font-size: 15px; }
+  th, td { text-align:left; padding: 8px 10px; border-bottom:1px solid var(--line); vertical-align: top; }
+  th { background:#f1f4fa; font-weight:600; }
+  td code, li code, p code { background:#eef2fa; padding:1px 5px; border-radius:4px; font-size: 14px; }
+  pre { background: var(--code); color:#e6edf7; padding:14px 16px; border-radius:10px; overflow:auto; font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre .com { color:#7f8ea8; }
+  .callout { border-left: 4px solid var(--accent2); background:#eefaf6; padding:12px 16px; border-radius:8px; margin:14px 0; }
+  .warn { border-left: 4px solid var(--warn); background:#fff6ec; padding:12px 16px; border-radius:8px; margin:14px 0; }
+  .figure { margin: 16px 0; border:1px solid var(--line); border-radius:12px; background:#fbfcff; padding: 12px; }
+  .figure figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; text-align:center; }
+  .figure svg { width:100%; height:auto; display:block; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } h1 { font-size: 28px; } }
+  .remember { background:#f5f7ff; border:1px solid #d6dffb; border-radius:10px; padding: 14px 18px; }
+  .remember li { margin: 6px 0; }
+  /* playground */
+  .pg { border:1px solid var(--line); border-radius:12px; padding:16px; background:#fbfcff; }
+  .pg-controls { display:grid; grid-template-columns: 1.3fr 1fr 1fr; gap:12px; }
+  .pg label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted); font-weight:600; }
+  .pg select { font: 15px system-ui, sans-serif; padding:8px 10px; border-radius:8px; border:1px solid #c9d1e3; background:#fff; color:var(--ink); }
+  .pg-code { margin: 14px 0 10px; }
+  .pg-row { display:flex; gap:12px; align-items:baseline; padding:6px 0; border-bottom:1px dashed var(--line); }
+  .pg-row span { width: 120px; color: var(--muted); font-size: 14px; }
+  .pg-row code { font-size: 16px; background:#eaf9f3; padding:3px 8px; border-radius:6px; }
+  .pg-steps { margin: 12px 0 0; padding-left: 20px; color: #2b3345; }
+  .pg-steps li { margin: 4px 0; }
+  .pg-err { background:#fff1f1; border:1px solid #f3c4c4; color:#7a1d1d; padding:10px 14px; border-radius:8px; }
+  .ok-tag { color: var(--accent2); font-weight:700; }
+  footer { max-width:1040px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 760px) { .pg-controls { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapter 1</div>
+    <h1>Deducing Types</h1>
+    <p>A summary of Items 1–4, with companion C++ code that is checked at compile time, and a live playground where you can test the deduction rules yourself.</p>
+    <div class="badges">
+      <span class="badge">Items 1–4</span>
+      <span class="badge">C++11 / C++14</span>
+      <span class="badge">Companion code: deduction_examples.cpp</span>
+      <span class="badge">Live demo</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#item1">Item 1 · Template deduction</a></li>
+    <li><a href="#item2">Item 2 · auto</a></li>
+    <li><a href="#item3">Item 3 · decltype</a></li>
+    <li><a href="#item4">Item 4 · Viewing types</a></li>
+    <li><a href="#remember">Key takeaways</a></li>
+    <li><a href="#code">Companion code</a></li>
+    <li><a href="#demo">Live demo</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p class="lede">What this chapter is about and why it matters.</p>
+  <p>C++98 had one set of type deduction rules, the ones for function templates. C++11 added rules for <code>auto</code> and <code>decltype</code>, and C++14 widened the places where both can be used, including <code>decltype(auto)</code>.</p>
+  <p>Type deduction removes a lot of repetitive type spelling, and changing a type in one place flows through to the others. The cost is that the types can be harder to see when you read code. You need to know the rules to reason about what the compiler chose.</p>
+  <p>The chapter covers four topics: how template argument deduction works (Item 1), how <code>auto</code> builds on it (Item 2), how <code>decltype</code> behaves differently (Item 3), and how to see the types a compiler deduced (Item 4).</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 900 200" role="img" aria-label="Flow: a call f(expr) deduces T and ParamType, which give the parameter's type">
+      <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b59c3"/></marker></defs>
+      <rect x="20" y="70" width="170" height="60" rx="10" fill="#fff" stroke="#2b59c3" stroke-width="2"/>
+      <text x="105" y="95" text-anchor="middle" font-family="monospace" font-size="16" fill="#1d2433">f(expr)</text>
+      <text x="105" y="115" text-anchor="middle" font-size="12" fill="#5b6478">the call</text>
+      <line x1="190" y1="100" x2="250" y2="100" stroke="#2b59c3" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="255" y="70" width="210" height="60" rx="10" fill="#eef3ff" stroke="#2b59c3" stroke-width="2"/>
+      <text x="360" y="96" text-anchor="middle" font-size="15" fill="#1d2433">compiler deduces</text>
+      <text x="360" y="116" text-anchor="middle" font-family="monospace" font-size="15" fill="#2b59c3">T  and  ParamType</text>
+      <line x1="470" y1="100" x2="530" y2="100" stroke="#2b59c3" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="535" y="70" width="170" height="60" rx="10" fill="#eafaf4" stroke="#0f8b6f" stroke-width="2"/>
+      <text x="620" y="95" text-anchor="middle" font-family="monospace" font-size="15" fill="#1d2433">ParamType param</text>
+      <text x="620" y="115" text-anchor="middle" font-size="12" fill="#5b6478">the parameter</text>
+      <text x="450" y="32" text-anchor="middle" font-size="13" fill="#5b6478">ParamType is the parameter's declared shape, e.g. const T&amp;. T is what the placeholder stands for.</text>
+    </svg>
+    <figcaption>Original diagram: how a call to a function template fixes T and ParamType.</figcaption>
+  </figure>
+</section>
+
+<section id="item1">
+  <h2><span class="item-tag">Item 1</span>Understand template type deduction</h2>
+  <p class="lede">Why T and the argument's type are often different.</p>
+
+  <p>Think of a template as <code>template&lt;typename T&gt; void f(ParamType param);</code>. When you call <code>f(expr)</code>, the compiler looks at <code>expr</code> and fixes two things: <code>T</code> and <code>ParamType</code>. The two are usually different, because <code>ParamType</code> can add decorations such as <code>const</code>, <code>&amp;</code>, or <code>*</code>. Those decorations are the reason <code>T</code> doesn't simply equal the argument's type.</p>
+
+  <p>There are three cases, depending on what <code>ParamType</code> looks like:</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 900 260" role="img" aria-label="Decision tree for ParamType: reference or pointer (Case 1), universal reference (Case 2), by value (Case 3)">
+      <rect x="330" y="14" width="240" height="50" rx="10" fill="#fff" stroke="#2b59c3" stroke-width="2"/>
+      <text x="450" y="45" text-anchor="middle" font-size="15" fill="#1d2433">What shape is ParamType?</text>
+      <line x1="400" y1="64" x2="150" y2="110" stroke="#5b6478" stroke-width="1.6"/>
+      <line x1="450" y1="64" x2="450" y2="110" stroke="#5b6478" stroke-width="1.6"/>
+      <line x1="500" y1="64" x2="750" y2="110" stroke="#5b6478" stroke-width="1.6"/>
+      <rect x="20" y="110" width="260" height="130" rx="10" fill="#eef3ff" stroke="#2b59c3" stroke-width="2"/>
+      <text x="150" y="136" text-anchor="middle" font-weight="700" font-size="14" fill="#2b59c3">Case 1</text>
+      <text x="150" y="158" text-anchor="middle" font-family="monospace" font-size="14" fill="#1d2433">T&amp;  ·  const T&amp;  ·  T*</text>
+      <text x="150" y="182" text-anchor="middle" font-size="12.5" fill="#5b6478">a reference or pointer,</text>
+      <text x="150" y="200" text-anchor="middle" font-size="12.5" fill="#5b6478">but not a universal one</text>
+      <text x="150" y="224" text-anchor="middle" font-size="12.5" fill="#1d2433">strip the reference, then pattern-match</text>
+      <rect x="320" y="110" width="260" height="130" rx="10" fill="#fff5e8" stroke="#b4530b" stroke-width="2"/>
+      <text x="450" y="136" text-anchor="middle" font-weight="700" font-size="14" fill="#b4530b">Case 2</text>
+      <text x="450" y="158" text-anchor="middle" font-family="monospace" font-size="14" fill="#1d2433">T&amp;&amp;  (universal)</text>
+      <text x="450" y="182" text-anchor="middle" font-size="12.5" fill="#5b6478">lvalue argument: T is an</text>
+      <text x="450" y="200" text-anchor="middle" font-size="12.5" fill="#5b6478">lvalue reference</text>
+      <text x="450" y="224" text-anchor="middle" font-size="12.5" fill="#1d2433">rvalue argument: Case 1 rules</text>
+      <rect x="620" y="110" width="260" height="130" rx="10" fill="#eafaf4" stroke="#0f8b6f" stroke-width="2"/>
+      <text x="750" y="136" text-anchor="middle" font-weight="700" font-size="14" fill="#0f8b6f">Case 3</text>
+      <text x="750" y="158" text-anchor="middle" font-family="monospace" font-size="14" fill="#1d2433">T  (by value)</text>
+      <text x="750" y="182" text-anchor="middle" font-size="12.5" fill="#5b6478">a fresh copy is made</text>
+      <text x="750" y="200" text-anchor="middle" font-size="12.5" fill="#5b6478">so references and top-level</text>
+      <text x="750" y="218" text-anchor="middle" font-size="12.5" fill="#5b6478">const/volatile are dropped</text>
+    </svg>
+    <figcaption>Original diagram: the three deduction cases from Item 1.</figcaption>
+  </figure>
+
+  <h3>Case 1: ParamType is a reference or pointer (not universal)</h3>
+  <ul>
+    <li>If the argument's type is a reference, ignore the reference part first.</li>
+    <li>Then pattern-match the remaining type against <code>ParamType</code> to get <code>T</code>.</li>
+    <li>With <code>T&amp;</code>, a <code>const</code> on the argument stays part of <code>T</code>. That matches what the caller expects: a const object passed to a non-const reference parameter must stay const.</li>
+    <li>With <code>const T&amp;</code>, the <code>const</code> is already in <code>ParamType</code>, so <code>T</code> comes out without it.</li>
+  </ul>
+
+  <h3>Case 2: ParamType is a universal reference (<code>T&amp;&amp;</code>)</h3>
+  <ul>
+    <li>This is the one case where <code>T</code> can be deduced as a reference. An lvalue argument makes <code>T</code> an lvalue reference (for example <code>int&amp;</code>), and the parameter's type collapses to that same type.</li>
+    <li>An rvalue argument follows the Case 1 rules, so <code>f(27)</code> gives <code>T = int</code> and a parameter of type <code>int&amp;&amp;</code>.</li>
+    <li>Item 24 of the book covers universal references in depth. For now, know that they exist and that they differ from lvalue and rvalue references.</li>
+  </ul>
+
+  <h3>Case 3: ParamType is by value</h3>
+  <ul>
+    <li>The parameter is a copy, so the compiler drops the argument's reference, <code>const</code>, and <code>volatile</code> when it deduces <code>T</code>.</li>
+    <li>Only top-level qualifiers are dropped. For a <code>const char* const</code> argument, the pointer's own <code>const</code> goes away, and the <code>const</code> on the characters stays.</li>
+  </ul>
+
+  <h3>Arrays and functions decay, unless a reference is involved</h3>
+  <p>Arrays and functions turn into pointers in most contexts. For a by-value parameter, that means <code>f(name)</code> deduces <code>T</code> as a pointer. A reference parameter avoids the decay and keeps the full array type, including its length. That is how a helper can compute an array's size as a constant. The companion code includes one.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 900 180" role="img" aria-label="const char[13] array: by value decays to const char*, by reference keeps const char (&)[13]">
+      <defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b59c3"/></marker></defs>
+      <rect x="20" y="62" width="200" height="56" rx="10" fill="#fff" stroke="#5b6478" stroke-width="2"/>
+      <text x="120" y="88" text-anchor="middle" font-family="monospace" font-size="14" fill="#1d2433">name</text>
+      <text x="120" y="106" text-anchor="middle" font-family="monospace" font-size="12" fill="#5b6478">const char[13]</text>
+      <line x1="220" y1="78" x2="330" y2="40" stroke="#2b59c3" stroke-width="2" marker-end="url(#ar2)"/>
+      <line x1="220" y1="100" x2="330" y2="140" stroke="#2b59c3" stroke-width="2" marker-end="url(#ar2)"/>
+      <rect x="335" y="14" width="300" height="52" rx="10" fill="#eef3ff" stroke="#2b59c3" stroke-width="2"/>
+      <text x="485" y="36" text-anchor="middle" font-size="13" fill="#5b6478">template&lt;typename T&gt; f(T param)</text>
+      <text x="485" y="56" text-anchor="middle" font-family="monospace" font-size="14" fill="#2b59c3">T = const char*  (decayed)</text>
+      <rect x="335" y="114" width="300" height="52" rx="10" fill="#eafaf4" stroke="#0f8b6f" stroke-width="2"/>
+      <text x="485" y="136" text-anchor="middle" font-size="13" fill="#5b6478">template&lt;typename T&gt; f(T&amp; param)</text>
+      <text x="485" y="156" text-anchor="middle" font-family="monospace" font-size="14" fill="#0f8b6f">T = const char[13]  (size kept)</text>
+    </svg>
+    <figcaption>Original diagram: the same array argument under two parameter forms.</figcaption>
+  </figure>
+
+  <h3>Summary table (examples written for this summary)</h3>
+  <p>Assume <code>int x = 27; const int cx = x; const int&amp; rx = x; const char name[] = "J. P. Briggs";</code></p>
+  <table>
+    <thead><tr><th>Call</th><th>ParamType</th><th>T</th><th>Parameter's type</th></tr></thead>
+    <tbody>
+      <tr><td><code>f(x)</code></td><td><code>T&amp;</code></td><td><code>int</code></td><td><code>int&amp;</code></td></tr>
+      <tr><td><code>f(cx)</code></td><td><code>T&amp;</code></td><td><code>const int</code></td><td><code>const int&amp;</code></td></tr>
+      <tr><td><code>f(rx)</code></td><td><code>T&amp;</code></td><td><code>const int</code></td><td><code>const int&amp;</code></td></tr>
+      <tr><td><code>f(cx)</code></td><td><code>const T&amp;</code></td><td><code>int</code></td><td><code>const int&amp;</code></td></tr>
+      <tr><td><code>f(x)</code></td><td><code>T&amp;&amp;</code></td><td><code>int&amp;</code></td><td><code>int&amp;</code></td></tr>
+      <tr><td><code>f(27)</code></td><td><code>T&amp;&amp;</code></td><td><code>int</code></td><td><code>int&amp;&amp;</code></td></tr>
+      <tr><td><code>f(cx)</code></td><td><code>T</code></td><td><code>int</code></td><td><code>int</code></td></tr>
+      <tr><td><code>f(name)</code></td><td><code>T</code></td><td><code>const char*</code></td><td><code>const char*</code></td></tr>
+      <tr><td><code>f(name)</code></td><td><code>T&amp;</code></td><td><code>const char[13]</code></td><td><code>const char (&amp;)[13]</code></td></tr>
+    </tbody>
+  </table>
+  <p class="callout">Every row above is checked by a <code>static_assert</code> in the companion file, so a compile error means a rule was misread.</p>
+</section>
+
+<section id="item2">
+  <h2><span class="item-tag">Item 2</span>Understand <code>auto</code> type deduction</h2>
+  <p class="lede">With one exception, <code>auto</code> is template deduction in disguise.</p>
+  <p>The mapping is direct. In <code>auto x = expr;</code>, the word <code>auto</code> plays the role of <code>T</code>, and any decoration around it (<code>const</code>, <code>&amp;</code>, <code>&amp;&amp;</code>, <code>*</code>) plays the role of <code>ParamType</code>. So <code>const auto&amp; rx = x;</code> follows exactly the Case 1 rules for <code>const T&amp;</code>.</p>
+  <p>The one difference is the braced initializer. A <code>{...}</code> initializer makes <code>auto</code> deduce <code>std::initializer_list&lt;T&gt;</code>, while template deduction does not accept braces at all.</p>
+
+  <table>
+    <thead><tr><th>Declaration</th><th>Deduced type</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td><code>auto v1 = 27;</code></td><td><code>int</code></td><td>Plain <code>T</code> rule</td></tr>
+      <tr><td><code>auto v2(27);</code></td><td><code>int</code></td><td>Same, with parentheses</td></tr>
+      <tr><td><code>auto v3 = {27};</code></td><td><code>std::initializer_list&lt;int&gt;</code></td><td>Braces are special for <code>auto</code></td></tr>
+      <tr><td><code>auto v4 = {1, 2, 3};</code></td><td><code>std::initializer_list&lt;int&gt;</code></td><td>Elements must share one type</td></tr>
+      <tr><td><code>auto v5 = {1, 2, 3.0};</code></td><td>error</td><td>No single <code>T</code> for the elements</td></tr>
+      <tr><td><code>const auto&amp; ref = x;</code></td><td><code>const int&amp;</code></td><td>Case 1 with <code>const T&amp;</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn"><strong>Where <code>auto</code> does not get the special brace rule.</strong> In C++14, <code>auto</code> as a function's return type or as a lambda parameter uses template deduction. So a function returning <code>{1, 2, 3}</code> with <code>auto</code> as its return type does not compile.</div>
+  <p>The book also notes that a later proposal (N3922) changed the rule for direct-list-initialization such as <code>auto x{27};</code>, and that compilers differ on it. If you care about that case, check your compiler's output with the Item 4 techniques.</p>
+</section>
+
+<section id="item3">
+  <h2><span class="item-tag">Item 3</span>Understand <code>decltype</code></h2>
+  <p class="lede">Usually it reports exactly the declared type. Sometimes it doesn't.</p>
+  <p>Unlike template and <code>auto</code> deduction, <code>decltype</code> keeps references and <code>const</code> intact. Given a name or an expression, it tells you what that name or expression is declared to be. For example, <code>decltype(x)</code> for <code>const int x</code> is <code>const int</code>.</p>
+  <p>Its main job in C++11 is writing function templates whose return type depends on the parameters. A trailing return type (<code>auto f(...) -&gt; decltype(...)</code>) lets you refer to the parameters, which a leading return type cannot do.</p>
+
+  <div class="callout"><strong>The parentheses trap.</strong> <code>decltype(x)</code> gives the declared type of the name <code>x</code>, which is <code>int</code>. But <code>decltype((x))</code> wraps the name in parentheses, making it an lvalue expression, so the result is <code>int&amp;</code>. The compile-time check <code>static_assert(std::is_same&lt;decltype((ci)), const int&amp;&gt;::value)</code> in the companion file demonstrates this.</div>
+
+  <h3><code>decltype(auto)</code> (C++14)</h3>
+  <p><code>auto</code> means "deduce this". <code>decltype(auto)</code> means "deduce this, but using the <code>decltype</code> rules". That is useful for functions that should return exactly what an operation returns, such as a reference to a container element. The companion file has an <code>authAndAccess</code> function that does this, and it uses a forwarding (universal) reference so it accepts both lvalue and rvalue containers.</p>
+  <ul>
+    <li>With plain <code>auto</code> as the return type, <code>d[5]</code> (an <code>int&amp;</code>) would come back as an <code>int</code>, so the caller could not assign to it.</li>
+    <li>With <code>decltype(auto)</code> and <code>return std::forward&lt;Container&gt;(c)[i];</code>, the result is whatever <code>c[i]</code> produces, and <code>authAndAccess(d, 5) = 10;</code> works.</li>
+    <li>C++11 has no <code>decltype(auto)</code>, so you spell the return type out with a trailing <code>-&gt; decltype(...)</code>.</li>
+  </ul>
+
+  <div class="warn"><strong>Pitfall.</strong> With <code>decltype(auto)</code>, <code>return x;</code> returns <code>int</code>, but <code>return (x);</code> returns <code>int&amp;</code>. If <code>x</code> is a local variable, that reference dangles. A small change in punctuation can produce undefined behavior, so check what <code>decltype(auto)</code> is deducing.</div>
+
+  <p>For most code, <code>decltype</code> gives the type you expect, and it is especially predictable when applied to names.</p>
+</section>
+
+<section id="item4">
+  <h2><span class="item-tag">Item 4</span>Know how to view deduced types</h2>
+  <p class="lede">Three ways to see what the compiler decided, with different trade-offs.</p>
+  <ul>
+    <li><strong>IDE hover.</strong> Quick and convenient. For simple types it is reliable. For complicated template types it can produce something hard to read, or wrong.</li>
+    <li><strong>Compiler diagnostics.</strong> Declare a class template <code>TD</code> without defining it, then try to instantiate it with the type you want to see. The compiler's error message then prints that type. This works across major compilers.</li>
+    <li><strong>Runtime output.</strong> <code>typeid(x).name()</code> returns an implementation-defined string. GCC and Clang print mangled names such as <code>i</code> or <code>PKi</code>, and by specification the name is computed as though the value were passed by value, so references and top-level <code>const</code> disappear. Boost.TypeIndex's <code>type_id_with_cvr</code> keeps them.</li>
+  </ul>
+
+  <h3>The compiler-diagnostic trick, captured from a real build</h3>
+  <p>The companion file wraps this in <code>#ifdef SHOW_TYPES</code>. Compiling with <code>-DSHOW_TYPES</code> makes it fail on purpose, and the errors show the deduced types. Output below is from g++ 12.2 with <code>-std=c++14</code>:</p>
+  <pre>deduction_examples.cpp:98:21: error: aggregate &#x27;TD&lt;int&gt; xType&#x27; has incomplete type and cannot be defined
+deduction_examples.cpp:99:21: error: aggregate &#x27;TD&lt;const int*&gt; yType&#x27; has incomplete type and cannot be defined</pre>
+
+  <div class="callout">Tools are helpful, but the tools can be wrong or unhelpful, so knowing the deduction rules remains the most reliable way to predict types.</div>
+</section>
+
+<section id="remember">
+  <h2>Key takeaways</h2>
+  <p class="lede">Short statements of the main points, one group per item.</p>
+  <div class="remember">
+    <ul>
+      <li><strong>Item 1:</strong> references in the argument are ignored during template deduction. Universal references treat lvalues specially. By-value parameters drop <code>const</code> and <code>volatile</code>. Arrays and functions decay to pointers unless the parameter is a reference.</li>
+      <li><strong>Item 2:</strong> <code>auto</code> deduction is template deduction, except that a braced initializer becomes <code>std::initializer_list</code>. <code>auto</code> as a return type or lambda parameter uses template rules, so braces fail there.</li>
+      <li><strong>Item 3:</strong> <code>decltype</code> usually reports the declared type exactly. A non-name lvalue expression gives <code>T&amp;</code>, so <code>decltype((x))</code> differs from <code>decltype(x)</code>. <code>decltype(auto)</code> is useful for forwarding return types, but watch for references to locals.</li>
+      <li><strong>Item 4:</strong> use IDE hovers for quick checks, compiler errors from a deliberately undefined template for exact types, and Boost.TypeIndex for runtime output. Do not rely on <code>typeid</code> for references or <code>const</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="code">
+  <h2>Companion code</h2>
+  <p class="lede">A single C++ file, with every expected deduction checked at compile time.</p>
+  <p>The file is <code>chapter1/deduction_examples.cpp</code>. It is written for this summary and is not copied from the book. It is built with <code>-std=c++14 -Wall -Wextra -pedantic</code>, and it compiles with no warnings using g++ 12.2.</p>
+
+  <pre><span class="com"># build and run</span>
+g++ -std=c++14 -Wall -Wextra -o deduction_examples deduction_examples.cpp
+./deduction_examples
+
+<span class="com"># show deduced types as compiler errors (expected to fail)</span>
+g++ -std=c++14 -DSHOW_TYPES -c deduction_examples.cpp</pre>
+
+  <h3>Output from a real run</h3>
+  <pre>Item 1: template type deduction
+  case 1 (T&amp;):        ok
+  case 1 (const T&amp;):  ok
+  pointer (T*):       ok
+  case 2 (T&amp;&amp;):       ok
+  case 3 (T):         ok
+
+Item 2: auto type deduction
+  auto variables:     ok
+
+Item 3: decltype
+  authAndAccess(d, 5) = 10 -&gt; d[5] == 10
+  authAndAccess(temp, 1) -&gt; &quot;beta&quot;
+
+All Chapter 1 checks passed.</pre>
+
+  <h3>Source</h3>
+  <pre>// Companion code for the Chapter 1 summary (&quot;Deducing Types&quot;, Items 1-4).
+//
+// These are original, short examples written to illustrate the rules in
+// Chapter 1. Every expected deduction is checked at COMPILE time with
+// static_assert, so if this file builds, the deductions match the rules.
+//
+// Build and run:
+//   g++ -std=c++14 -Wall -Wextra -o deduction_examples deduction_examples.cpp
+//   ./deduction_examples
+//
+// Show the deduced types as compiler errors (Item 4):
+//   g++ -std=c++14 -DSHOW_TYPES -c deduction_examples.cpp   (expected to fail)
+
+#include &lt;cstddef&gt;
+#include &lt;deque&gt;
+#include &lt;initializer_list&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+// A tiny &quot;probe&quot;: calling a function that returns Probe&lt;T&gt; reveals the
+// deduced T via decltype(call)::type, which we can check with static_assert.
+template &lt;typename T&gt;
+struct Probe { using type = T; };
+
+// ---------------------------------------------------------------------------
+// Item 1: template type deduction
+// ---------------------------------------------------------------------------
+
+// Case 1: ParamType is a reference (not a universal reference).
+template &lt;typename T&gt; Probe&lt;T&gt; caseLvalueRef(T&amp;) { return {}; }
+template &lt;typename T&gt; Probe&lt;T&gt; caseRefToConst(const T&amp;) { return {}; }
+
+// Case 1 (pointer): ParamType is a pointer.
+template &lt;typename T&gt; Probe&lt;T&gt; casePointer(T*) { return {}; }
+
+// Case 2: universal reference, T&amp;&amp;.
+template &lt;typename T&gt; Probe&lt;T&gt; caseUniversal(T&amp;&amp;) { return {}; }
+
+// Case 3: by value. Top-level const/volatile and references are dropped.
+template &lt;typename T&gt; Probe&lt;T&gt; caseByValue(T) { return {}; }
+
+// Array argument passed to a by-value parameter decays to a pointer.
+// Array argument passed to a reference parameter keeps its full type,
+// so the element count N can be deduced. Usable in constant expressions.
+template &lt;typename T, std::size_t N&gt;
+constexpr std::size_t countOf(const T (&amp;)[N]) noexcept { return N; }
+
+void someFunc(int, double) {}
+
+// ---------------------------------------------------------------------------
+// Item 2: auto type deduction (same rules as template deduction)
+// ---------------------------------------------------------------------------
+
+// Item 2 also covers the braced-initializer special case. A braced
+// initializer makes auto deduce std::initializer_list&lt;T&gt;.
+template &lt;typename T&gt; Probe&lt;T&gt; probeInitList(std::initializer_list&lt;T&gt;) { return {}; }
+
+// ---------------------------------------------------------------------------
+// Item 3: decltype
+// ---------------------------------------------------------------------------
+
+struct Widget {};
+bool f(const Widget&amp;) { return true; }
+
+// decltype reports the declared type of a name...
+const int ci = 0;
+static_assert(std::is_same&lt;decltype(ci), const int&gt;::value,
+              &quot;decltype(name) is the declared type&quot;);
+
+// ...but parentheses turn the name into an lvalue expression.
+// For lvalue expressions other than names, decltype reports T&amp;.
+static_assert(std::is_same&lt;decltype((ci)), const int&amp;&gt;::value,
+              &quot;decltype((name)) is an lvalue reference&quot;);
+
+// C++14: decltype(auto) return type. Forwarding keeps references intact.
+// (Item 3 explains why the return type must come from decltype, not auto.)
+template &lt;typename Container, typename Index&gt;
+decltype(auto) authAndAccess(Container&amp;&amp; c, Index i) {
+    // authenticateUser();   // omitted in this demo
+    return std::forward&lt;Container&gt;(c)[i];
+}
+
+// ---------------------------------------------------------------------------
+// Item 4: how to see deduced types (compile-time technique)
+// ---------------------------------------------------------------------------
+
+template &lt;typename T&gt;
+class TD;   // declared, never defined: instantiating it produces an error
+
+#ifdef SHOW_TYPES
+void showTypes() {
+    const int theAnswer = 42;
+    auto x = theAnswer;
+    auto y = &amp;theAnswer;
+    TD&lt;decltype(x)&gt; xType;   // error message reveals: TD&lt;int&gt;
+    TD&lt;decltype(y)&gt; yType;   // error message reveals: TD&lt;const int*&gt;
+}
+#endif
+
+// ---------------------------------------------------------------------------
+// main: every check below is also a compile-time check.
+// ---------------------------------------------------------------------------
+int main() {
+    std::cout &lt;&lt; &quot;Item 1: template type deduction\n&quot;;
+
+    int x = 27;
+    const int cx = x;
+    const int&amp; rx = x;
+    const int* px = &amp;x;
+    const char name[] = &quot;J. P. Briggs&quot;;          // type: const char[13]
+    const char* const cptr = &quot;Fun with pointers&quot;;
+
+    // Case 1: T&amp;
+    static_assert(std::is_same&lt;decltype(caseLvalueRef(x))::type, int&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(caseLvalueRef(cx))::type, const int&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(caseLvalueRef(rx))::type, const int&gt;::value, &quot;&quot;);
+    // Arrays keep their full type when the parameter is a reference.
+    static_assert(std::is_same&lt;decltype(caseLvalueRef(name))::type, const char[13]&gt;::value, &quot;&quot;);
+    std::cout &lt;&lt; &quot;  case 1 (T&amp;):        ok\n&quot;;
+
+    // Case 1: const T&amp;
+    static_assert(std::is_same&lt;decltype(caseRefToConst(x))::type, int&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(caseRefToConst(rx))::type, int&gt;::value, &quot;&quot;);
+    std::cout &lt;&lt; &quot;  case 1 (const T&amp;):  ok\n&quot;;
+
+    // Pointer parameter
+    static_assert(std::is_same&lt;decltype(casePointer(&amp;x))::type, int&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(casePointer(px))::type, const int&gt;::value, &quot;&quot;);
+    std::cout &lt;&lt; &quot;  pointer (T*):       ok\n&quot;;
+
+    // Case 2: universal reference, T&amp;&amp;
+    static_assert(std::is_same&lt;decltype(caseUniversal(x))::type, int&amp;&gt;::value, &quot;&quot;);   // lvalue -&gt; T = int&amp;
+    static_assert(std::is_same&lt;decltype(caseUniversal(cx))::type, const int&amp;&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(caseUniversal(27))::type, int&gt;::value, &quot;&quot;);   // rvalue -&gt; T = int
+    std::cout &lt;&lt; &quot;  case 2 (T&amp;&amp;):       ok\n&quot;;
+
+    // Case 3: by value
+    static_assert(std::is_same&lt;decltype(caseByValue(x))::type, int&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(caseByValue(cx))::type, int&gt;::value, &quot;&quot;);     // const dropped
+    static_assert(std::is_same&lt;decltype(caseByValue(rx))::type, int&gt;::value, &quot;&quot;);     // reference dropped
+    static_assert(std::is_same&lt;decltype(caseByValue(cptr))::type, const char*&gt;::value, &quot;&quot;);
+    // Array decays to pointer when passed by value.
+    static_assert(std::is_same&lt;decltype(caseByValue(name))::type, const char*&gt;::value, &quot;&quot;);
+    static_assert(countOf(name) == 13, &quot;array size deduced through a reference&quot;);
+    int buckets[countOf(name) - 10];          // compile-time size: 3 elements
+    static_assert(sizeof(buckets) / sizeof(int) == 3, &quot;&quot;);
+    // Function decays to function pointer.
+    static_assert(std::is_same&lt;decltype(caseByValue(someFunc))::type, void (*)(int, double)&gt;::value, &quot;&quot;);
+    // ...but by reference, a function keeps its function type.
+    static_assert(std::is_same&lt;decltype(caseLvalueRef(someFunc))::type, void(int, double)&gt;::value, &quot;&quot;);
+    std::cout &lt;&lt; &quot;  case 3 (T):         ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;\nItem 2: auto type deduction\n&quot;;
+    auto a1 = 27;              // int
+    auto a2(27);               // int
+    auto a3 = {27};            // std::initializer_list&lt;int&gt;
+    auto a4 = {1, 2, 3};       // std::initializer_list&lt;int&gt;
+    static_assert(std::is_same&lt;decltype(a1), int&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(a2), int&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(a3), std::initializer_list&lt;int&gt;&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(a4), std::initializer_list&lt;int&gt;&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(probeInitList({1, 2, 3}))::type, int&gt;::value, &quot;&quot;);
+    // auto is a template deduction: these match the rules above.
+    const auto&amp; arr2 = name;   // const char (&amp;)[13]
+    static_assert(std::is_same&lt;decltype(arr2), const char (&amp;)[13]&gt;::value, &quot;&quot;);
+    auto arr1 = name;          // const char*
+    static_assert(std::is_same&lt;decltype(arr1), const char*&gt;::value, &quot;&quot;);
+    auto&amp;&amp; uref1 = x;          // int&amp;
+    auto&amp;&amp; uref3 = 27;         // int&amp;&amp;
+    static_assert(std::is_same&lt;decltype(uref1), int&amp;&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(uref3), int&amp;&amp;&gt;::value, &quot;&quot;);
+    std::cout &lt;&lt; &quot;  auto variables:     ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;\nItem 3: decltype\n&quot;;
+    std::deque&lt;int&gt; d(10, 0);
+    authAndAccess(d, 5) = 10;                     // works: returns int&amp;
+    std::cout &lt;&lt; &quot;  authAndAccess(d, 5) = 10 -&gt; d[5] == &quot; &lt;&lt; d[5] &lt;&lt; &quot;\n&quot;;
+
+    auto s = authAndAccess(std::deque&lt;std::string&gt;{&quot;alpha&quot;, &quot;beta&quot;}, 1); // copy of rvalue element
+    std::cout &lt;&lt; &quot;  authAndAccess(temp, 1) -&gt; \&quot;&quot; &lt;&lt; s &lt;&lt; &quot;\&quot;\n&quot;;
+
+    static_assert(std::is_same&lt;decltype(authAndAccess(d, 0)), int&amp;&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(f(Widget{})), bool&gt;::value, &quot;&quot;);
+
+    std::cout &lt;&lt; &quot;\nAll Chapter 1 checks passed.\n&quot;;
+    return 0;
+}
+</pre>
+</section>
+
+<section id="demo">
+  <h2>Live demo: type-deduction playground</h2>
+  <p class="lede">Pick a declaration form and an argument. The playground applies the Item 1 and Item 2 rules step by step.</p>
+  <p>The playground implements the rules in JavaScript and was tested against the same expected types as the <code>static_assert</code> checks in the C++ file. It is a teaching tool, not a compiler, so it covers the cases in this chapter and not the full language.</p>
+
+  <div class="pg">
+    <div class="pg-controls">
+      <label>Syntax
+        <select id="pg-mode">
+          <option value="template">Function template: f(ParamType param)</option>
+          <option value="auto">Variable: auto v = expr;</option>
+        </select>
+      </label>
+      <label>Form
+        <select id="pg-form"></select>
+      </label>
+      <label>Argument (expr)
+        <select id="pg-expr"></select>
+      </label>
+    </div>
+    <pre class="pg-code" id="pg-code"></pre>
+    <div id="pg-out"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Summary and companion code are original work, written in the author's own words. The book's text, figures, and examples remain the property of Scott Meyers and O'Reilly Media (<em>Effective Modern C++</em>, 2014). The original PDF in this repository is <a href="../EFFECT~1.PDF">EFFECT~1.PDF</a>, and this page does not reproduce its pages or cover art.</p>
+</footer>
+
+<script>
+// ---- Type-deduction playground (implements the rules of Items 1 and 2) ----
+var EXPRS = [
+  { id: 'x',     label: 'x',          type: 'int',               cat: 'lvalue', note: 'int x = 27;' },
+  { id: 'cx',    label: 'cx',         type: 'const int',         cat: 'lvalue', note: 'const int cx = x;' },
+  { id: 'rx',    label: 'rx',         type: 'const int&',        cat: 'lvalue', note: 'const int& rx = x;' },
+  { id: 'px',    label: 'px',         type: 'const int*',        cat: 'lvalue', note: 'const int* px = &x;' },
+  { id: 'cptr',  label: 'cptr',       type: 'const char* const', cat: 'lvalue', note: 'const char* const cptr = "...";' },
+  { id: 'name',  label: 'name',       type: 'const char[13]',    cat: 'lvalue', note: 'const char name[] = "J. P. Briggs";' },
+  { id: 'fn',    label: 'someFunc',   type: 'void(int, double)', cat: 'lvalue', note: 'void someFunc(int, double);' },
+  { id: 'lit',   label: '27',         type: 'int',               cat: 'rvalue', note: 'a literal: an rvalue' },
+  { id: 'brace', label: '{ 27 }',     type: 'int',               cat: 'rvalue', braced: true, note: 'a braced initializer (no type of its own)' }
+];
+
+var TEMPLATE_FORMS = [
+  { id: 'T&',       label: 'T&',       kind: 'ref' },
+  { id: 'const T&', label: 'const T&', kind: 'constref' },
+  { id: 'T&&',      label: 'T&&  (universal reference)', kind: 'univ' },
+  { id: 'T*',       label: 'T*',       kind: 'ptr' },
+  { id: 'T',        label: 'T  (by value)', kind: 'value' }
+];
+
+var AUTO_FORMS = [
+  { id: 'auto',        label: 'auto',        kind: 'value' },
+  { id: 'const auto',  label: 'const auto',  kind: 'value', konst: true },
+  { id: 'auto&',       label: 'auto&',       kind: 'ref' },
+  { id: 'const auto&', label: 'const auto&', kind: 'constref' },
+  { id: 'auto&&',      label: 'auto&&',      kind: 'univ' },
+  { id: 'auto*',       label: 'auto*',       kind: 'ptr' }
+];
+
+function isArray(t)  { return /\[\d+\]$/.test(t); }
+function isFunc(t)   { return /\)$/.test(t) && t.indexOf('(') > 0; }
+function arrParts(t) { var m = t.match(/^(.*?)\[(\d+)\]$/); return { elem: m[1].trim(), n: m[2] }; }
+function funcParts(t){ var i = t.indexOf('('); return { ret: t.slice(0, i).trim(), args: t.slice(i) }; }
+
+// Type "t" as a reference of kind r ('&' or '&&'), keeping array/function syntax right.
+function refTo(t, r) {
+  if (isArray(t)) { var a = arrParts(t); return a.elem + ' (' + r + ')[' + a.n + ']'; }
+  if (isFunc(t))  { var f = funcParts(t); return f.ret + ' (' + r + ')' + f.args; }
+  return t + r;
+}
+// Pointer that an array or function decays to.
+function ptrTo(t) {
+  if (isArray(t)) return arrParts(t).elem + '*';
+  if (isFunc(t))  { var f = funcParts(t); return f.ret + ' (*)' + f.args; }
+  return t + '*';
+}
+// Remove the top-level const (the const that applies to the object itself).
+function stripTopConst(t) {
+  if (/\*\s*const$/.test(t)) return t.replace(/\s*const$/, '');   // const char* const -> const char*
+  if (/^const /.test(t) && t.indexOf('*') < 0) return t.slice(6); // const int -> int
+  return t;
+}
+// Spelling of "const T&" once T is known.
+function constRefName(T) {
+  if (isFunc(T)) return refTo(T, '&');
+  if (/\*$/.test(T)) return T + ' const&';                       // const int* -> const int* const&
+  return refTo('const ' + T, '&');                                // int -> const int&
+}
+
+// Core deduction. mode: 'template' | 'auto'. Returns {ok, T, P, varType, steps}.
+function deduce(expr, formId, mode) {
+  var steps = [];
+  var forms = mode === 'auto' ? AUTO_FORMS : TEMPLATE_FORMS;
+  var form = null;
+  for (var i = 0; i < forms.length; i++) if (forms[i].id === formId) form = forms[i];
+  var fail = function (msg) { return { ok: false, steps: steps, error: msg }; };
+
+  if (expr.braced) {
+    if (mode === 'template')
+      return fail("A braced initializer has no type, so T can't be deduced from { 27 } for f(" + form.id + " param). Template deduction fails here.");
+    if (form.id !== 'auto' && form.id !== 'const auto')
+      return fail('This demo covers braced initializers only with auto and const auto. Other forms are not shown.');
+    var elem = 'int';
+    steps.push('auto deduces std::initializer_list<T> from the braces, then T is deduced from the elements by template rules: T = ' + elem + '.');
+    var lt = 'std::initializer_list<' + elem + '>';
+    return { ok: true, T: elem, P: form.konst ? 'const ' + lt : lt, varType: form.konst ? 'const ' + lt : lt, steps: steps, braced: true };
+  }
+
+  var A = expr.type;
+  // Step 1: a reference in the expression's type is ignored.
+  if (/[^&]&$/.test(A)) {
+    A = A.slice(0, -1).trim();
+    steps.push("Step 1: the expression's type is a reference, so its reference part is ignored: " + A + '.');
+  } else {
+    steps.push('Step 1: no reference to ignore. Expression type is ' + A + '.');
+  }
+  var lv = expr.cat === 'lvalue';
+  var T, P;
+  switch (form.kind) {
+    case 'ref':
+      T = A; P = refTo(A, '&');
+      steps.push('Case 1 (T&): match ' + form.id + ' against ' + A + ', so T = ' + T + '.');
+      break;
+    case 'constref':
+      T = stripTopConst(A); P = constRefName(T);
+      steps.push('Case 1 (const T&): match const T against ' + A + (T !== A ? ', removing the top-level const, so T = ' + T : ', so T = ' + T) + '.');
+      break;
+    case 'univ':
+      if (lv) {
+        T = refTo(A, '&'); P = T;
+        steps.push('Universal reference with an lvalue: both T and the parameter become lvalue references, T = ' + T + '.');
+      } else {
+        T = A; P = refTo(A, '&&');
+        steps.push('Universal reference with an rvalue: normal Case 1 rules apply, so T = ' + T + ' and the parameter is ' + P + '.');
+      }
+      break;
+    case 'ptr':
+      var base = stripTopConst(A);
+      if (isArray(base)) { T = arrParts(base).elem; P = T + '*'; steps.push('The array decays to a pointer, so T = ' + T + '.'); }
+      else if (isFunc(base)) { T = base; P = ptrTo(base); steps.push('The function decays to a function pointer, so T = ' + T + '.'); }
+      else if (/\*$/.test(base)) { T = base.slice(0, -1).trim(); P = T + '*'; steps.push('Match T* against ' + base + ', so T = ' + T + '.'); }
+      else return fail(form.id + ' needs a pointer (or an array or function that decays to one), but the expression has type ' + A + '.');
+      break;
+    case 'value':
+      if (isArray(A) || isFunc(A)) {
+        T = ptrTo(A);
+        steps.push('By-value parameters never take an array or function type. ' + A + ' decays to ' + T + ', so T = ' + T + '.');
+      } else {
+        T = stripTopConst(A);
+        steps.push('By-value rule: drop the reference and top-level const/volatile of ' + A + ', so T = ' + T + '.');
+      }
+      P = T;
+      break;
+  }
+  var varType = P;
+  if (mode === 'auto') {
+    if (form.konst) {
+      varType = 'const ' + P;
+      steps.push('The leading const in "const auto" is part of the declaration, so the variable has type const ' + P + '.');
+    } else {
+      steps.push('auto plays the role of T, so the variable has type ' + P + '.');
+    }
+  }
+  return { ok: true, T: T, P: P, varType: varType, steps: steps };
+}
+
+// ---- UI wiring ----
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var modeSel = $('pg-mode'), formSel = $('pg-form'), exprSel = $('pg-expr');
+  if (!modeSel) return;
+
+  EXPRS.forEach(function (e) {
+    var o = document.createElement('option');
+    o.value = e.id; o.textContent = e.label; exprSel.appendChild(o);
+  });
+
+  function fillForms() {
+    var forms = modeSel.value === 'auto' ? AUTO_FORMS : TEMPLATE_FORMS;
+    var prev = formSel.value;
+    formSel.innerHTML = '';
+    forms.forEach(function (f) {
+      var o = document.createElement('option');
+      o.value = f.id; o.textContent = f.label; formSel.appendChild(o);
+    });
+    if (prev) { for (var i = 0; i < formSel.options.length; i++) if (formSel.options[i].value === prev) formSel.value = prev; }
+    if (!formSel.value) formSel.value = forms[0].id;
+  }
+
+  function render() {
+    var mode = modeSel.value;
+    var expr = null;
+    EXPRS.forEach(function (e) { if (e.id === exprSel.value) expr = e; });
+    var r = deduce(expr, formSel.value, mode);
+    var code = $('pg-code'), out = $('pg-out');
+
+    var head = mode === 'auto'
+      ? (formSel.value + ' v = ' + expr.label + ';')
+      : ('template<typename T>\nvoid f(' + formSel.value + ' param);\n\nf(' + expr.label + ');');
+    code.textContent = (expr.note ? '// ' + expr.note + '\n' : '') + head;
+
+    if (!r.ok) {
+      out.innerHTML = '<div class="pg-err"><strong>Deduction fails.</strong><br>' + escapeHtml(r.error) + '</div>';
+      return;
+    }
+    var rows = mode === 'auto'
+      ? '<div class="pg-row"><span>T</span><code>' + escapeHtml(r.T) + '</code></div>' +
+        '<div class="pg-row"><span>variable type</span><code>' + escapeHtml(r.varType) + '</code></div>'
+      : '<div class="pg-row"><span>T</span><code>' + escapeHtml(r.T) + '</code></div>' +
+        '<div class="pg-row"><span>param type</span><code>' + escapeHtml(r.P) + '</code></div>';
+    out.innerHTML = rows + '<ol class="pg-steps">' + r.steps.map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('') + '</ol>';
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  modeSel.addEventListener('change', function () { fillForms(); render(); });
+  formSel.addEventListener('change', render);
+  exprSel.addEventListener('change', render);
+  fillForms();
+  exprSel.value = 'x';
+  render();
+})();
+
+</script>
+</body>
+</html>
