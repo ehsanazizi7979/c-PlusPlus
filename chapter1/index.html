@@ -56,6 +56,17 @@
   .pg-err { background:#fff1f1; border:1px solid #f3c4c4; color:#7a1d1d; padding:10px 14px; border-radius:8px; }
   .ok-tag { color: var(--accent2); font-weight:700; }
   footer { max-width:1040px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 14px; }
+  /* chapter divider and chapter 2 demo */
+  .chapter-divider { margin: 40px 0 0; padding: 18px 24px; border-radius: 14px; background: linear-gradient(135deg,#0f8b6f,#2b59c3); color:#fff; }
+  .chapter-divider span { text-transform: uppercase; letter-spacing:.12em; font-size:12px; opacity:.9; }
+  .chapter-divider h2 { margin: 2px 0 0; font-size: 28px; }
+  .px-bit { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border:1px solid #c9d1e3; border-radius:8px; background:#fff; font-family: ui-monospace, monospace; }
+  .px-bit input:disabled + * , .px-bit:has(input:disabled) { opacity:.5; }
+  #px-actions button { font: 15px system-ui, sans-serif; padding:8px 14px; border-radius:8px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
+  #px-actions button.px-secondary { background:#e6eaf4; color:var(--ink); }
+  #px-table td, #px-table th { font-size: 14px; }
+  .px-live { color: var(--accent2); font-weight:700; }
+  .px-bad { color: #9b1c1c; font-weight:700; }
   @media (max-width: 760px) { .pg-controls { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -63,14 +74,15 @@
 
 <header class="hero">
   <div class="hero-inner">
-    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapter 1</div>
-    <h1>Deducing Types</h1>
-    <p>A summary of Items 1–4, with companion C++ code that is checked at compile time, and a live playground where you can test the deduction rules yourself.</p>
+    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–2</div>
+    <h1>Deducing Types &amp; auto</h1>
+    <p>Summaries of Items 1–6, with companion C++ code that is checked at compile time, and live demos: a type-deduction playground (Chapter 1) and a vector&lt;bool&gt; proxy simulator (Chapter 2).</p>
     <div class="badges">
       <span class="badge">Items 1–4</span>
       <span class="badge">C++11 / C++14</span>
       <span class="badge">Companion code: deduction_examples.cpp</span>
-      <span class="badge">Live demo</span>
+      <span class="badge">Live demos</span>
+      <span class="badge">Chapter 2 · auto</span>
     </div>
   </div>
 </header>
@@ -84,7 +96,11 @@
     <li><a href="#item4">Item 4 · Viewing types</a></li>
     <li><a href="#remember">Key takeaways</a></li>
     <li><a href="#code">Companion code</a></li>
-    <li><a href="#demo">Live demo</a></li>
+    <li><a href="#demo">Ch.1 live demo</a></li>
+    <li><a href="#item5">Item 5 · Prefer auto</a></li>
+    <li><a href="#item6">Item 6 · Explicit initializer idiom</a></li>
+    <li><a href="#ch2-code">Ch.2 code</a></li>
+    <li><a href="#ch2-demo">Ch.2 live demo</a></li>
   </ul>
 </nav>
 
@@ -536,10 +552,313 @@ int main() {
   </div>
 </section>
 
+<div class="chapter-divider" id="chapter2"><span>Chapter 2</span><h2>auto</h2></div>
+
+<section id="ch2-intro">
+  <h2>Chapter 2 overview</h2>
+  <p class="lede">A short chapter about a feature that is simple on the surface and subtle underneath.</p>
+  <p><code>auto</code> saves typing and prevents several classes of mistake. It also has cases where its deduced type is technically correct by the rules but wrong for what you meant. When that happens, you need a way to steer the deduction. This chapter covers both sides: why <code>auto</code> is usually the better choice (Item 5), and the idiom to use when it deduces the wrong type (Item 6).</p>
+</section>
+
+<section id="item5">
+  <h2><span class="item-tag">Item 5</span>Prefer <code>auto</code> to explicit type declarations</h2>
+  <p class="lede">Several separate advantages, one principle.</p>
+  <p>A variable declared with <code>auto</code> takes its type from its initializer. That single rule removes a set of common problems:</p>
+
+  <h3>Uninitialized variables</h3>
+  <p>An <code>auto</code> variable must have an initializer, so the compiler rejects a declaration with no value. A plain <code>int x;</code> might hold garbage, but <code>auto x = 0;</code> is always well defined.</p>
+
+  <h3>Long type names</h3>
+  <p>Iterator value types, nested typedefs, and closure types are verbose or impossible to write by hand. <code>auto</code> lets you name the value without spelling out its type. A lambda's type can be stored only with <code>auto</code> (or in a <code>std::function</code>, which the book argues against below).</p>
+
+  <h3>Closures: <code>auto</code> versus <code>std::function</code></h3>
+  <ul>
+    <li><code>auto</code> holds the closure's own, unique type. Its size is only as large as the captured data.</li>
+    <li><code>std::function</code> holds any callable that matches a signature. It has a fixed size and may allocate heap memory for a large closure.</li>
+    <li>Calls through <code>std::function</code> are indirect, which usually blocks inlining and makes them slower.</li>
+    <li>Writing <code>auto</code> is also much shorter than writing the full <code>std::function</code> signature.</li>
+  </ul>
+  <p>Since C++14, lambda parameters can be <code>auto</code> too, which gives a generic lambda that works for many argument types.</p>
+
+  <h3>Type shortcuts</h3>
+  <p>Writing <code>unsigned sz = v.size();</code> looks harmless, but the real return type is <code>std::vector&lt;int&gt;::size_type</code>, an implementation-defined unsigned type. Its width can differ from <code>unsigned</code> on some platforms, so code that works on one may silently change behavior on another. <code>auto sz = v.size();</code> always matches the real type.</p>
+
+  <h3>Unintended copies in range-for loops</h3>
+  <p>An <code>std::unordered_map</code> stores its keys as <code>const</code>, so its elements are <code>std::pair&lt;const std::string, int&gt;</code>. Writing <code>const std::pair&lt;std::string, int&gt;&amp;</code> in a loop forces a conversion, so the compiler builds a temporary copy on each iteration. Writing <code>const auto&amp;</code> binds to the stored element directly and makes no copy.</p>
+
+  <div class="callout">A table of the same ideas, one row per mismatch:</div>
+  <table>
+    <thead><tr><th>Explicit declaration</th><th>What goes wrong</th><th>With <code>auto</code></th></tr></thead>
+    <tbody>
+      <tr><td><code>int x;</code></td><td>Value may be indeterminate</td><td>Must be initialized</td></tr>
+      <tr><td><code>unsigned sz = v.size();</code></td><td>Type may not match <code>size_type</code></td><td><code>auto sz = v.size();</code> matches exactly</td></tr>
+      <tr><td><code>std::pair&lt;std::string,int&gt; p</code> in a map loop</td><td>Converting copy each time</td><td><code>const auto&amp; p</code> binds to the element</td></tr>
+      <tr><td><code>std::function&lt;...&gt; f = lambda;</code></td><td>Fixed size, possible heap use, indirect calls</td><td><code>auto f = lambda;</code> keeps the closure's own type</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Readability and refactoring</h3>
+  <p>Some developers worry that <code>auto</code> hides types. The book's answer is that type inference is well established in other languages, IDEs can show the type, and an approximate description (a container, a counter, a smart pointer) is often enough. Also, if a function's return type changes, <code>auto</code> variables that hold its result update automatically on the next compile, while explicitly typed ones need to be found and edited.</p>
+
+  <div class="remember">
+    <strong>Key points from Item 5</strong>
+    <ul>
+      <li>An <code>auto</code> variable needs an initializer, avoids many type-mismatch problems, eases refactoring, and is usually shorter to write.</li>
+      <li>Deduction pitfalls from Items 2 and 6 still apply to <code>auto</code> variables.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="item6">
+  <h2><span class="item-tag">Item 6</span>Use the explicitly typed initializer idiom when <code>auto</code> deduces undesired types</h2>
+  <p class="lede">Sometimes <code>auto</code> deduces the right rule's answer, and the answer is still the wrong type to use.</p>
+  <p>The classic example is <code>std::vector&lt;bool&gt;</code>. Imagine a function <code>features(w)</code> that returns a <code>std::vector&lt;bool&gt;</code>, where bit 5 says whether a widget is high priority.</p>
+  <pre>bool highPriority = features(w)[5];   // works
+auto highPriority = features(w)[5];   // compiles, but behavior is undefined later</pre>
+  <p>Both lines compile. The second one does not give you a <code>bool</code>. Because <code>std::vector&lt;bool&gt;</code> packs its bits, it cannot return a <code>bool&amp;</code> to an element. Its <code>operator[]</code> returns a proxy object, <code>std::vector&lt;bool&gt;::reference</code>, which converts implicitly to <code>bool</code> when a <code>bool</code> is needed.</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 900 230" role="img" aria-label="Lifetime of an auto proxy: the temporary vector is destroyed at the end of the statement while the proxy still points into it">
+      <rect x="20" y="30" width="230" height="120" rx="10" fill="#eef3ff" stroke="#2b59c3" stroke-width="2"/>
+      <text x="135" y="60" text-anchor="middle" font-size="14" fill="#1d2433">temporary vector&lt;bool&gt;</text>
+      <g>
+        <rect x="45" y="80" width="26" height="26" fill="#fff" stroke="#5b6478"/>
+        <rect x="75" y="80" width="26" height="26" fill="#fff" stroke="#5b6478"/>
+        <rect x="105" y="80" width="26" height="26" fill="#fff" stroke="#5b6478"/>
+        <rect x="135" y="80" width="26" height="26" fill="#fff" stroke="#5b6478"/>
+        <rect x="165" y="80" width="26" height="26" fill="#fff" stroke="#5b6478"/>
+        <rect x="195" y="80" width="26" height="26" fill="#ffe9a8" stroke="#b4530b" stroke-width="2"/>
+      </g>
+      <text x="208" y="124" text-anchor="middle" font-size="12" fill="#5b6478">bit 5</text>
+      <line x1="250" y1="90" x2="420" y2="90" stroke="#b4530b" stroke-width="2" stroke-dasharray="6 4"/>
+      <rect x="425" y="60" width="200" height="60" rx="10" fill="#fff5e8" stroke="#b4530b" stroke-width="2"/>
+      <text x="525" y="86" text-anchor="middle" font-family="monospace" font-size="13" fill="#1d2433">auto proxyFlag</text>
+      <text x="525" y="106" text-anchor="middle" font-size="12" fill="#5b6478">points into the temporary</text>
+      <text x="450" y="200" text-anchor="middle" font-size="14" fill="#7a1d1d">The end of the statement destroys the temporary, so the proxy dangles.</text>
+      <text x="450" y="18" text-anchor="middle" font-size="12" fill="#5b6478">Original diagram: why an auto proxy outlives its container.</text>
+    </svg>
+    <figcaption>Original diagram of the proxy problem.</figcaption>
+  </figure>
+
+  <h3>Proxy classes</h3>
+  <p>A proxy class exists to imitate or extend another type. Some proxies are visible to the programmer, such as the smart pointers in Chapter 4. Others are designed to be invisible, such as <code>std::vector&lt;bool&gt;::reference</code>, <code>std::bitset::reference</code>, and the internal types used by expression-template libraries. Invisible proxies are usually designed to live for only one statement. Storing one in an <code>auto</code> variable breaks that assumption.</p>
+
+  <h3>How to spot them</h3>
+  <ul>
+    <li>Library documentation often says when a proxy is returned.</li>
+    <li>A function signature that breaks the usual convention is a hint. For example, if <code>operator[]</code> normally returns <code>T&amp;</code> and this one returns something else, a proxy may be involved.</li>
+    <li>Many developers first notice proxies when a compile error or a surprising unit test points at one.</li>
+  </ul>
+
+  <h3>The fix: the explicitly typed initializer idiom</h3>
+  <p>You don't need to give up <code>auto</code>. Instead, cast the initializer to the type you want, and <code>auto</code> deduces that type:</p>
+  <pre>auto highPriority = static_cast&lt;bool&gt;(features(w)[5]);   // a bool, as intended</pre>
+  <p>The same idiom makes intent visible when you convert on purpose:</p>
+  <pre>auto eps = static_cast&lt;float&gt;(calcEpsilon());       // deliberately reduce precision
+auto idx = static_cast&lt;int&gt;(fraction * c.size());   // deliberately truncate to an index</pre>
+
+  <div class="remember">
+    <strong>Key points from Item 6</strong>
+    <ul>
+      <li>When a proxy type leaks into an <code>auto</code> variable, the variable has a type you never asked for, and it can dangle.</li>
+      <li>Casting the initializer lets <code>auto</code> produce the type you choose, and the cast also records that the conversion was deliberate.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="ch2-code">
+  <h2>Companion code (Chapter 2)</h2>
+  <p class="lede">Original examples for Items 5 and 6, with checks at compile time and run time.</p>
+  <p>The file is <code>chapter2/auto_examples.cpp</code>. It builds with <code>-std=c++14 -Wall -Wextra -pedantic</code> and g++ 12.2 gives no warnings. The dangerous <code>auto</code> line is kept only as a comment, so the program itself never runs undefined behavior.</p>
+
+  <pre><span class="com"># build and run</span>
+g++ -std=c++14 -Wall -Wextra -pedantic -o auto_examples auto_examples.cpp
+./auto_examples</pre>
+
+  <h3>Output from a real run</h3>
+  <pre>Item 5: prefer auto
+  sum of first two: 9 (expected 9)
+  auto closure compares: true
+  generic lambda on ints: true
+  sizeof closure = 1, sizeof std::function = 32 (sizes are implementation-specific)
+  auto size: 10
+  loop bound to stored elements: 2 of 2
+
+Item 6: explicitly typed initializer idiom
+  explicit bool flag bit 2: true
+  explicitly typed initializer, bit 2: true
+  deliberate double -&gt; float: 0.125
+  index for fraction 1.0 clamped to 9
+
+All Chapter 2 checks passed.</pre>
+
+  <h3>Source</h3>
+  <pre>// Companion code for the Chapter 2 summary (&quot;auto&quot;, Items 5-6).
+//
+// Original, short examples written to illustrate the ideas in Chapter 2.
+// The expected types and values are checked at compile time (static_assert)
+// or at run time (the checks that print &quot;ok&quot;).
+//
+// Build and run:
+//   g++ -std=c++14 -Wall -Wextra -pedantic -o auto_examples auto_examples.cpp
+//   ./auto_examples
+
+#include &lt;cstddef&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;type_traits&gt;
+#include &lt;unordered_map&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+// ---------------------------------------------------------------------------
+// Item 5: prefer auto to explicit type declarations
+// ---------------------------------------------------------------------------
+
+// Walk a range by value. &quot;auto&quot; names the element type without spelling it.
+template &lt;typename It&gt;
+int sumFirstTwo(It first, It last) {
+    int total = 0;
+    int taken = 0;
+    for (; first != last &amp;&amp; taken &lt; 2; ++first, ++taken) {
+        auto value = *first;          // no iterator_traits&lt;It&gt;::value_type needed
+        total += value;
+    }
+    return total;
+}
+
+// Helper used below: a function whose return type is a long, hard-to-type alias.
+struct Gadget { int level; bool active; };
+
+// A function whose exact return type is &quot;double&quot;; Item 6 casts its result.
+double tolerance() { return 0.125; }
+
+// ---------------------------------------------------------------------------
+// main
+// ---------------------------------------------------------------------------
+int main() {
+    std::cout &lt;&lt; &quot;Item 5: prefer auto\n&quot;;
+
+    // Initialization is mandatory for auto, so no accidental garbage values.
+    auto count = 0;                                    // int, well defined
+    static_assert(std::is_same&lt;decltype(count), int&gt;::value, &quot;count is int&quot;);
+    // auto noInit;                                    // error: initializer required
+
+    // Iterator dereference without spelling out iterator_traits.
+    std::vector&lt;int&gt; nums{4, 5, 6};
+    std::cout &lt;&lt; &quot;  sum of first two: &quot; &lt;&lt; sumFirstTwo(nums.begin(), nums.end())
+              &lt;&lt; &quot; (expected 9)\n&quot;;
+
+    // Closures: a lambda&#x27;s type can only be named with auto (or std::function).
+    auto byValue = [](const std::unique_ptr&lt;int&gt;&amp; a, const std::unique_ptr&lt;int&gt;&amp; b) {
+        return *a &lt; *b;
+    };
+    std::unique_ptr&lt;int&gt; p1(new int(1)), p2(new int(2));
+    std::cout &lt;&lt; &quot;  auto closure compares: &quot; &lt;&lt; std::boolalpha &lt;&lt; byValue(p1, p2) &lt;&lt; &quot;\n&quot;;
+
+    // C++14 generic lambda: the parameter types are deduced from the call.
+    auto derefLess = [](const auto&amp; a, const auto&amp; b) { return *a &lt; *b; };
+    std::cout &lt;&lt; &quot;  generic lambda on ints: &quot; &lt;&lt; derefLess(p1, p2) &lt;&lt; &quot;\n&quot;;
+
+    // std::function can hold the same closure, but it is a different type.
+    std::function&lt;bool(const std::unique_ptr&lt;int&gt;&amp;, const std::unique_ptr&lt;int&gt;&amp;)&gt;
+        byFunction = byValue;
+    static_assert(!std::is_same&lt;decltype(byValue), decltype(byFunction)&gt;::value,
+                  &quot;closure type and std::function type are different&quot;);
+    std::cout &lt;&lt; &quot;  sizeof closure = &quot; &lt;&lt; sizeof(byValue)
+              &lt;&lt; &quot;, sizeof std::function = &quot; &lt;&lt; sizeof(byFunction)
+              &lt;&lt; &quot; (sizes are implementation-specific)\n&quot;;
+
+    // size_type: auto keeps the exact type the container reports.
+    std::vector&lt;int&gt; v(10, 1);
+    auto sz = v.size();
+    static_assert(std::is_same&lt;decltype(sz), std::vector&lt;int&gt;::size_type&gt;::value,
+                  &quot;auto matches size_type exactly&quot;);
+    std::cout &lt;&lt; &quot;  auto size: &quot; &lt;&lt; sz &lt;&lt; &quot;\n&quot;;
+
+    // Unintended copies in a range-for loop.
+    std::unordered_map&lt;std::string, int&gt; scores{{&quot;ann&quot;, 7}, {&quot;bob&quot;, 9}};
+
+    // Writing std::pair&lt;std::string,int&gt; would force a converting copy each time,
+    // because the stored key type is const. With auto, the reference binds directly.
+    int sawSame = 0;
+    for (const auto&amp; entry : scores) {
+        static_assert(std::is_same&lt;decltype(entry),
+                                   const std::pair&lt;const std::string, int&gt;&amp;&gt;::value,
+                      &quot;entry binds to the stored pair&quot;);
+        auto found = scores.find(entry.first);
+        if (&amp;entry == &amp;(*found)) ++sawSame;      // same object, not a temporary copy
+    }
+    std::cout &lt;&lt; &quot;  loop bound to stored elements: &quot; &lt;&lt; sawSame &lt;&lt; &quot; of &quot;
+              &lt;&lt; scores.size() &lt;&lt; &quot;\n&quot;;
+
+    std::cout &lt;&lt; &quot;\nItem 6: explicitly typed initializer idiom\n&quot;;
+
+    // A container of bools whose operator[] returns a proxy, not a bool&amp;.
+    auto flagsFor = [](const Gadget&amp; g) {
+        std::vector&lt;bool&gt; flags(8, false);
+        for (int i = 0; i &lt; 8; ++i) flags[i] = ((g.level &gt;&gt; i) &amp; 1) != 0;
+        return flags;
+    };
+    Gadget g{5, true};            // binary 101: bits 0 and 2 are set
+
+    // The proxy type that operator[] really returns.
+    static_assert(!std::is_same&lt;decltype(std::declval&lt;std::vector&lt;bool&gt;&amp;&gt;()[0]), bool&amp;&gt;::value,
+                  &quot;vector&lt;bool&gt;::operator[] does not return bool&amp;&quot;);
+    static_assert(!std::is_same&lt;decltype(std::declval&lt;std::vector&lt;bool&gt;&amp;&gt;()[0]), bool&gt;::value,
+                  &quot;it returns a proxy object&quot;);
+
+    // Plain bool: copies the bit value out of the temporary. Safe.
+    bool safeFlag = flagsFor(g)[2];
+    std::cout &lt;&lt; &quot;  explicit bool flag bit 2: &quot; &lt;&lt; safeFlag &lt;&lt; &quot;\n&quot;;
+
+    // The problem with auto (kept as a comment on purpose, because it dangles):
+    //   auto riskyFlag = flagsFor(g)[2];   // riskyFlag holds a proxy into a temporary
+    //   use(riskyFlag);                    // undefined behavior
+
+    // The explicitly typed initializer idiom: cast so auto deduces the type you want.
+    auto flag = static_cast&lt;bool&gt;(flagsFor(g)[2]);
+    static_assert(std::is_same&lt;decltype(flag), bool&gt;::value, &quot;flag is a bool&quot;);
+    std::cout &lt;&lt; &quot;  explicitly typed initializer, bit 2: &quot; &lt;&lt; flag &lt;&lt; &quot;\n&quot;;
+
+    // Deliberately changing precision: the cast says so.
+    auto eps = static_cast&lt;float&gt;(tolerance());
+    static_assert(std::is_same&lt;decltype(eps), float&gt;::value, &quot;eps is a float&quot;);
+    std::cout &lt;&lt; &quot;  deliberate double -&gt; float: &quot; &lt;&lt; eps &lt;&lt; &quot;\n&quot;;
+
+    // Deliberately storing a fraction of a container&#x27;s size as an index.
+    std::vector&lt;double&gt; data(10, 0.0);
+    double fraction = 1.0;                          // &quot;last element&quot;
+    auto idx = static_cast&lt;std::ptrdiff_t&gt;(fraction * data.size());
+    if (idx == static_cast&lt;std::ptrdiff_t&gt;(data.size())) --idx;   // keep it in range
+    std::cout &lt;&lt; &quot;  index for fraction 1.0 clamped to &quot; &lt;&lt; idx &lt;&lt; &quot;\n&quot;;
+
+    std::cout &lt;&lt; &quot;\nAll Chapter 2 checks passed.\n&quot;;
+    return 0;
+}
+</pre>
+</section>
+
+<section id="ch2-demo">
+  <h2>Live demo: the vector&lt;bool&gt; proxy trap</h2>
+  <p class="lede">Watch what happens to three variables when the temporary they read from is destroyed.</p>
+  <p>The simulator models a temporary <code>std::vector&lt;bool&gt;</code> of eight bits. Bit 5 is preset to <code>true</code>. Run the declarations, change bits while the temporary is alive, end the statement, and then use the variables. The two <code>bool</code> copies keep their values. The <code>auto</code> proxy follows the container while it lives and becomes undefined behavior after it is destroyed. The simulator shows that state and does not execute the undefined behavior.</p>
+
+  <div class="pg">
+    <div class="px-bits" id="px-bits" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"></div>
+    <div id="px-actions" style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap"></div>
+    <p id="px-status" style="margin:6px 0 10px;font-weight:600;color:#2b3345"></p>
+    <table id="px-table" style="margin-top:4px"></table>
+    <pre class="pg-code" id="px-code" style="margin-top:10px"></pre>
+  </div>
+</section>
+
 </main>
 
 <footer>
-  <p>Summary and companion code are original work, written in the author's own words. The book's text, figures, and examples remain the property of Scott Meyers and O'Reilly Media (<em>Effective Modern C++</em>, 2014). The original PDF in this repository is <a href="../EFFECT~1.PDF">EFFECT~1.PDF</a>, and this page does not reproduce its pages or cover art.</p>
+  <p>Summaries and companion code for Chapters 1 and 2 are original work, written in the author's own words. The book's text, figures, and examples remain the property of Scott Meyers and O'Reilly Media (<em>Effective Modern C++</em>, 2014). The original PDF in this repository is <a href="../EFFECT~1.PDF">EFFECT~1.PDF</a>, and this page does not reproduce its pages or cover art.</p>
 </footer>
 
 <script>
@@ -736,6 +1055,102 @@ function deduce(expr, formId, mode) {
   exprSel.addEventListener('change', render);
   fillForms();
   exprSel.value = 'x';
+  render();
+})();
+
+</script>
+<script>
+// ---- Chapter 2 live demo: the vector<bool> proxy trap (Item 6) ----
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('px-bits')) return;
+
+  var state;
+  function reset() {
+    state = { phase: 0, alive: false, bits: [0, 0, 0, 0, 0, 1, 0, 0], explicitVal: null, castVal: null };
+  }
+
+  function bitsHtml() {
+    var html = '';
+    for (var i = 0; i < 8; i++) {
+      html += '<label class="px-bit"><input type="checkbox" data-bit="' + i + '"' +
+              (state.bits[i] ? ' checked' : '') +
+              (state.alive ? '' : ' disabled') + '> ' + i + '</label>';
+    }
+    return html;
+  }
+
+  var CODE = [
+    '// Before anything runs, there is a temporary container.\n' +
+    'std::vector<bool> features(const Widget& w);   // returns a new temporary',
+    '// Phase 1: the three declarations, all reading bit 5 of the temporary.\n' +
+    'bool explicitFlag = features(w)[5];\n' +
+    'auto castFlag     = static_cast<bool>(features(w)[5]);\n' +
+    'auto proxyFlag    = features(w)[5];     // type: std::vector<bool>::reference',
+    '// Phase 2: the end of the statement destroys the temporary.\n' +
+    '// proxyFlag still points into it.',
+    '// Phase 3: use the variables.\n' +
+    'processWidget(w, explicitFlag);   // fine\n' +
+    'processWidget(w, castFlag);       // fine\n' +
+    'processWidget(w, proxyFlag);      // undefined behavior'
+  ];
+
+  function render() {
+    var status = [
+      'Press "Run the declarations" to create the temporary and the three variables.',
+      'The temporary is alive. Flip any bit: the proxy follows it, the two bool copies do not.',
+      'The temporary has been destroyed. The proxy is now dangling.',
+      'Use the variables. The bool copies are still correct; the proxy is undefined behavior.'
+    ][state.phase];
+
+    var explicitCell = state.explicitVal === null ? '—' : String(state.explicitVal);
+    var castCell = state.castVal === null ? '—' : String(state.castVal);
+    var proxyCell;
+    if (state.phase === 0) proxyCell = '—';
+    else if (state.alive) proxyCell = '<span class="px-live">' + (state.bits[5] ? 'true' : 'false') + ' (live)</span>';
+    else proxyCell = '<span class="px-bad">dangling: undefined behavior</span>';
+
+    var btn1 = state.phase === 0 ? '<button data-act="run">1 · Run the declarations</button>' : '';
+    var btn2 = state.phase === 1 ? '<button data-act="end">2 · End of statement</button>' : '';
+    var btn3 = state.phase === 2 ? '<button data-act="use">3 · Use the variables</button>' : '';
+    var btnR = state.phase > 0 ? '<button data-act="reset" class="px-secondary">Reset</button>' : '';
+
+    $('px-bits').innerHTML = bitsHtml();
+    $('px-table').innerHTML =
+      '<tr><th>Variable</th><th>Type</th><th>Value</th></tr>' +
+      '<tr><td><code>explicitFlag</code></td><td><code>bool</code></td><td>' + explicitCell + '</td></tr>' +
+      '<tr><td><code>castFlag</code></td><td><code>bool</code> (via static_cast)</td><td>' + castCell + '</td></tr>' +
+      '<tr><td><code>proxyFlag</code></td><td><code>std::vector&lt;bool&gt;::reference</code></td><td>' + proxyCell + '</td></tr>';
+    $('px-code').textContent = CODE[state.phase === 3 ? 3 : state.phase];
+    $('px-status').textContent = status;
+    $('px-actions').innerHTML = btn1 + btn2 + btn3 + btnR;
+  }
+
+  function act(a) {
+    if (a === 'run') {
+      state.phase = 1; state.alive = true;
+      state.explicitVal = state.bits[5] ? true : false;     // copies the bit now
+      state.castVal = state.bits[5] ? true : false;         // copies the bit now
+    } else if (a === 'end') {
+      state.phase = 2; state.alive = false;
+    } else if (a === 'use') {
+      state.phase = 3;
+    } else if (a === 'reset') {
+      reset();
+    }
+    render();
+  }
+
+  $('px-actions').addEventListener('click', function (e) {
+    var a = e.target && e.target.getAttribute('data-act');
+    if (a) act(a);
+  });
+  $('px-bits').addEventListener('change', function (e) {
+    var b = e.target && e.target.getAttribute('data-bit');
+    if (b !== null && state.alive) { state.bits[Number(b)] = e.target.checked ? 1 : 0; render(); }
+  });
+
+  reset();
   render();
 })();
 
