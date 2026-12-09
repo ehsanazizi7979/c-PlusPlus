@@ -74,15 +74,16 @@
 
 <header class="hero">
   <div class="hero-inner">
-    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–2</div>
-    <h1>Deducing Types &amp; auto</h1>
-    <p>Summaries of Items 1–6, with companion C++ code that is checked at compile time, and live demos: a type-deduction playground (Chapter 1) and a vector&lt;bool&gt; proxy simulator (Chapter 2).</p>
+    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–3</div>
+    <h1>Deducing Types, auto &amp; Modern C++</h1>
+    <p>Summaries of Items 1–17, with companion C++ code that is checked at compile time, and live demos: a type-deduction playground (Chapter 1) and a vector&lt;bool&gt; proxy simulator (Chapter 2).</p>
     <div class="badges">
       <span class="badge">Items 1–4</span>
       <span class="badge">C++11 / C++14</span>
       <span class="badge">Companion code: deduction_examples.cpp</span>
       <span class="badge">Live demos</span>
       <span class="badge">Chapter 2 · auto</span>
+      <span class="badge">Chapter 3 · Items 7–17</span>
     </div>
   </div>
 </header>
@@ -101,6 +102,9 @@
     <li><a href="#item6">Item 6 · Explicit initializer idiom</a></li>
     <li><a href="#ch2-code">Ch.2 code</a></li>
     <li><a href="#ch2-demo">Ch.2 live demo</a></li>
+    <li><a href="#chapter3">Ch.3 · Items 7–17</a></li>
+    <li><a href="#ch3-code">Ch.3 code</a></li>
+    <li><a href="#ch3-demo">Ch.3 live demo</a></li>
   </ul>
 </nav>
 
@@ -855,6 +859,606 @@ int main() {
   </div>
 </section>
 
+<div class="chapter-divider" id="chapter3"><span>Chapter 3</span><h2>Moving to Modern C++ (Items 7–17)</h2></div>
+
+<section id="ch3-intro">
+  <h2>Chapter 3 overview</h2>
+  <p class="lede">Eleven smaller steps from C++98 habits to modern practice.</p>
+  <p>The big features of C++11 and C++14 (move semantics, lambdas, smart pointers, concurrency) each get their own chapter. This chapter covers the everyday changes that make code clearer and safer: how to initialize objects, how to name types and enumerators, how to express that a function is deleted, overridden, non-throwing, or compile-time, and what the compiler generates for you.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Topic</th><th>Core idea</th></tr></thead>
+    <tbody>
+      <tr><td>7</td><td>Braces versus parentheses</td><td>Braces are the most general initialization syntax, but they prefer <code>initializer_list</code> constructors</td></tr>
+      <tr><td>8</td><td><code>nullptr</code></td><td>Use <code>nullptr</code> for null pointers, never <code>0</code> or <code>NULL</code></td></tr>
+      <tr><td>9</td><td>Alias declarations</td><td><code>using</code> is clearer than <code>typedef</code> and works with templates</td></tr>
+      <tr><td>10</td><td>Scoped enums</td><td><code>enum class</code> keeps names contained and avoids implicit conversions</td></tr>
+      <tr><td>11</td><td>Deleted functions</td><td><code>= delete</code> gives a clear compile-time error instead of a private, undefined function</td></tr>
+      <tr><td>12</td><td><code>override</code></td><td>Mark overrides explicitly so the compiler catches signature mismatches</td></tr>
+      <tr><td>13</td><td><code>const_iterator</code></td><td>Use const iterators when you don't need to modify, and use non-member <code>begin</code>/<code>end</code> in generic code</td></tr>
+      <tr><td>14</td><td><code>noexcept</code></td><td>Declare functions that never throw, especially moves, swap, and destructors</td></tr>
+      <tr><td>15</td><td><code>constexpr</code></td><td>Use it for values and functions that can be evaluated at compile time</td></tr>
+      <tr><td>16</td><td>Thread-safe <code>const</code> members</td><td>A <code>const</code> function that caches results needs synchronization</td></tr>
+      <tr><td>17</td><td>Special member functions</td><td>Know which functions the compiler generates, and when</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="item7">
+  <h2><span class="item-tag">Item 7</span>Distinguish between () and {} when creating objects</h2>
+  <p class="lede">Braces are the most widely usable initialization syntax, with a few surprises.</p>
+  <ul>
+    <li>C++11 offers several initialization forms: parentheses, <code>=</code>, and braces. Braces work almost everywhere, which is why they are often called uniform initialization.</li>
+    <li>Braces refuse <strong>narrowing conversions</strong>, such as a <code>double</code> stored into an <code>int</code>, and report them as errors.</li>
+    <li>Braces avoid the <strong>most vexing parse</strong>. <code>std::vector&lt;int&gt; v();</code> declares a function, not a vector, while <code>v{}</code> creates an object.</li>
+    <li>When a class has a constructor taking <code>std::initializer_list</code>, braces prefer it whenever it can match, even if another constructor looks like a better fit. Parentheses avoid that preference.</li>
+    <li>The difference is visible with containers: <code>std::vector&lt;int&gt;(10, 20)</code> creates ten elements, while <code>{10, 20}</code> creates two.</li>
+    <li>Inside templates, the choice can be hard to get right, because you may not know whether a type has an <code>initializer_list</code> constructor.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Braces are the most widely usable syntax, prevent narrowing, and avoid the most vexing parse.</li>
+    <li>Braced initializers prefer <code>initializer_list</code> constructors when viable.</li>
+  </ul></div>
+</section>
+
+<section id="item8">
+  <h2><span class="item-tag">Item 8</span>Prefer <code>nullptr</code> to 0 and <code>NULL</code></h2>
+  <p class="lede">A null pointer needs a type of its own.</p>
+  <ul>
+    <li>The literal <code>0</code> is an <code>int</code>. C++ treats it as a null pointer only as a fallback. <code>NULL</code> is an integer constant too, and its exact type is implementation-defined.</li>
+    <li><code>nullptr</code> has type <code>std::nullptr_t</code>. It converts to any pointer type, but not to an integer type.</li>
+    <li>Overloading on integer and pointer types causes surprises: <code>reportKind(0)</code> picks the <code>int</code> overload, not the pointer overload.</li>
+    <li>In templates, <code>nullptr</code> keeps its own type, while <code>0</code> and <code>NULL</code> deduce as integers. That difference breaks code that forwards a null pointer through a template.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Prefer <code>nullptr</code> to <code>0</code> and <code>NULL</code>.</li>
+    <li>Avoid overloading on integral and pointer types.</li>
+  </ul></div>
+</section>
+
+<section id="item9">
+  <h2><span class="item-tag">Item 9</span>Prefer alias declarations to typedefs</h2>
+  <p class="lede">The same meaning, a clearer form, and support for templates.</p>
+  <ul>
+    <li><code>using Name = Type;</code> does the same job as <code>typedef Type Name;</code>, and it reads left to right.</li>
+    <li>Only alias declarations can be <strong>templates</strong>. An alias template such as <code>template&lt;typename T&gt; using Registry = std::map&lt;std::string, T&gt;;</code> works directly.</li>
+    <li>With a typedef, a template-dependent name needs <code>typename</code> and <code>::type</code>. Alias templates avoid both.</li>
+    <li>C++14 added <code>_t</code> aliases for the type traits, such as <code>std::remove_reference_t</code>, which also avoid <code>::type</code>.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Alias declarations work with templates, and avoid the <code>::type</code> and <code>typename</code> noise that typedefs need.</li>
+    <li>C++14 provides alias templates for the C++11 type traits.</li>
+  </ul></div>
+</section>
+
+<section id="item10">
+  <h2><span class="item-tag">Item 10</span>Prefer scoped enums to unscoped enums</h2>
+  <p class="lede">Names stay where they belong, and conversions have to be explicit.</p>
+  <ul>
+    <li>Enumerators of an unscoped (C++98-style) enum leak into the surrounding scope. A variable named <code>white</code> can clash with an enumerator named <code>white</code>.</li>
+    <li>Scoped enums (<code>enum class</code>) keep their enumerators inside the enum's scope. They do not convert implicitly to integers, so you need an explicit cast.</li>
+    <li>Both kinds can specify an underlying type. Scoped enums default to <code>int</code>. Unscoped enums have no default underlying type.</li>
+    <li>Scoped enums can be forward-declared. An unscoped enum can be forward-declared only if its declaration gives an underlying type.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Scoped enumerators are visible only inside the enum, and convert to other types only with a cast.</li>
+    <li>Use <code>std::underlying_type</code> to find the type, and specify it when the size matters.</li>
+  </ul></div>
+</section>
+
+<section id="item11">
+  <h2><span class="item-tag">Item 11</span>Prefer deleted functions to private undefined ones</h2>
+  <p class="lede">A deleted function turns a confusing link error into a clear compile error.</p>
+  <ul>
+    <li>The C++98 way to block copying was to declare the copy operations <code>private</code> and never define them. Errors appeared late, and sometimes only as link errors.</li>
+    <li><code>= delete</code> marks a function as deleted. Any use is a compile-time error with a clear message.</li>
+    <li>You can delete any function, including non-member functions and specific template instantiations. Deleting an overload is a way to reject a particular argument type, such as <code>double</code> or <code>bool</code>.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Prefer deleted functions to private undefined ones.</li>
+    <li>Any function may be deleted, including non-member functions and template instantiations.</li>
+  </ul></div>
+</section>
+
+<section id="item12">
+  <h2><span class="item-tag">Item 12</span>Declare overriding functions <code>override</code></h2>
+  <p class="lede">Overriding goes wrong easily, and the compiler can check it for you.</p>
+  <ul>
+    <li>A derived-class function overrides a base virtual function only if the signature matches exactly, including <code>const</code> and reference qualifiers. A small mismatch silently creates a new, unrelated function.</li>
+    <li>The <code>override</code> keyword asks the compiler to verify that the function really overrides a base function. A mismatch becomes a compile error.</li>
+    <li><code>final</code> stops further overriding of a function, or further derivation from a class.</li>
+    <li>Reference qualifiers (<code>&amp;</code> and <code>&amp;&amp;</code>) on member functions let you choose different behavior for lvalue and rvalue objects, which the companion code shows with a builder.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Declare overriding functions <code>override</code>.</li>
+    <li>Reference qualifiers let member functions treat lvalue and rvalue objects differently.</li>
+  </ul></div>
+</section>
+
+<section id="item13">
+  <h2><span class="item-tag">Item 13</span>Prefer <code>const_iterator</code>s to <code>iterator</code>s</h2>
+  <p class="lede">Const iterators are the iterator equivalent of pointers to const.</p>
+  <ul>
+    <li>Use a <code>const_iterator</code> whenever you don't need to change the element it points to. That is the same habit as using <code>const</code> elsewhere.</li>
+    <li>C++98 made const iterators hard to get and hard to use. C++11 adds <code>cbegin</code> and <code>cend</code>, and lets <code>insert</code> and <code>erase</code> accept const iterators.</li>
+    <li>In generic code, the non-member <code>begin</code> and <code>end</code> (and their <code>c</code> versions) work on arrays and on containers that have no member functions of that name.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Prefer <code>const_iterator</code>s to <code>iterator</code>s.</li>
+    <li>In maximally generic code, prefer the non-member <code>begin</code>, <code>end</code>, and related functions.</li>
+  </ul></div>
+</section>
+
+<section id="item14">
+  <h2><span class="item-tag">Item 14</span>Declare functions <code>noexcept</code> if they won't emit exceptions</h2>
+  <p class="lede">Whether a function can throw is part of its interface.</p>
+  <ul>
+    <li>C++98 exception specifications listed the exception types a function might throw. They were hard to keep consistent and rarely used. C++11 keeps only the useful bit: whether the function can throw at all.</li>
+    <li><code>noexcept</code> is part of the function's interface, so callers may rely on it. Changing it can break client code.</li>
+    <li>The compiler can optimize <code>noexcept</code> functions more aggressively. Moves, swap, deallocation, and destructors are the most valuable to mark.</li>
+    <li>Most functions are exception-neutral: they pass along whatever exceptions their callees throw. They are not <code>noexcept</code>.</li>
+    <li>If a <code>noexcept</code> function does throw, the program calls <code>std::terminate</code>.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li><code>noexcept</code> is part of the interface and enables optimizations.</li>
+    <li>It is especially valuable for move operations, swap, memory deallocation, and destructors.</li>
+  </ul></div>
+</section>
+
+<section id="item15">
+  <h2><span class="item-tag">Item 15</span>Use <code>constexpr</code> whenever possible</h2>
+  <p class="lede">Values and functions that the compiler can evaluate, when they can be.</p>
+  <ul>
+    <li>A <code>constexpr</code> object is <code>const</code>, and its value is known during compilation.</li>
+    <li>A <code>constexpr</code> function can produce a compile-time result when its arguments are known at compile time. Called with run-time values, the same function runs at run time.</li>
+    <li>Compile-time values can be used where only constants are allowed, such as array sizes and template arguments.</li>
+    <li>C++11 constexpr functions had to be a single return statement. C++14 allows loops and local variables, so these functions read naturally.</li>
+    <li>Being <code>constexpr</code> is part of an object's or function's interface, so changing it can affect callers.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li><code>constexpr</code> objects are <code>const</code> and have compile-time values.</li>
+    <li><code>constexpr</code> functions can run at compile time, and at run time for other arguments.</li>
+  </ul></div>
+</section>
+
+<section id="item16">
+  <h2><span class="item-tag">Item 16</span>Make <code>const</code> member functions thread safe</h2>
+  <p class="lede">Const means "no visible change", not "no change at all".</p>
+  <ul>
+    <li>Callers assume that a <code>const</code> member function can be called from several threads at once without a data race.</li>
+    <li>A function that computes something expensive may cache the result in a <code>mutable</code> member. Two threads that fill the cache together can race, so the cache needs protection.</li>
+    <li>A mutex is the general answer. <code>std::atomic</code> can be enough when you update only one variable or memory location, and it is often faster.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Make <code>const</code> member functions thread safe unless they will never be used concurrently.</li>
+    <li><code>std::atomic</code> can be faster than a mutex, but it works for a single variable.</li>
+  </ul></div>
+</section>
+
+<section id="item17">
+  <h2><span class="item-tag">Item 17</span>Understand special member function generation</h2>
+  <p class="lede">The compiler writes some member functions for you. Knowing when is essential.</p>
+  <p>The special member functions are the ones the compiler may generate: the default constructor, the destructor, the copy constructor, the copy assignment operator, the move constructor, and the move assignment operator. The rules below apply to classes whose members are copyable and movable.</p>
+  <ul>
+    <li><strong>Default constructor</strong> is generated only if the class declares no constructors at all. A copy or move constructor counts as a constructor here.</li>
+    <li><strong>Move operations</strong> are generated only if the class declares no copy operations, no move operations, and no destructor. Otherwise moves fall back to copies.</li>
+    <li><strong>Copy operations</strong> are generated by default. A declared move operation makes the implicit copy operations deleted. An explicitly defaulted copy operation is still available.</li>
+    <li>Generating copy operations for a class that declares its own copy operation or destructor is deprecated, but the compiler still does it.</li>
+    <li>A member function template never suppresses the generated special member functions. Be careful with templated constructors that accept any argument.</li>
+  </ul>
+  <div class="callout">The demo below applies these rules to any combination of the six declarations. The same rules were checked against g++ 12.2 for all 64 combinations, so the demo's answers match a real compiler.</div>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Move operations are generated only when no copy operation, move operation, or destructor is declared.</li>
+    <li>The copy constructor is deleted if a move operation is declared. The copy assignment operator is deleted under the same condition, unless you declare it yourself.</li>
+    <li>Member function templates never suppress generation of special member functions.</li>
+  </ul></div>
+</section>
+
+<section id="ch3-code">
+  <h2>Companion code (Chapter 3)</h2>
+  <p class="lede">Original examples for Items 7 through 17, with compile-time and run-time checks.</p>
+  <p>The file is <code>chapter3/moderncpp_examples.cpp</code>. It builds with <code>-std=c++14 -Wall -Wextra -pedantic -pthread</code>, and g++ 12.2 gives no warnings. The example for Item 16 runs four threads against a <code>const</code> member function, and the check confirms the expensive computation runs only once.</p>
+
+  <pre><span class="com"># build and run</span>
+g++ -std=c++14 -Wall -Wextra -pedantic -pthread -o moderncpp_examples moderncpp_examples.cpp
+./moderncpp_examples</pre>
+
+  <h3>Output from a real run</h3>
+  <pre>Item 7: () versus {}
+  parentheses and braces pick different constructors: ok
+Item 8: nullptr
+  nullptr selects the pointer overload: ok
+Item 9: alias declarations
+  aliases and alias templates agree: ok
+Item 10: scoped enums
+  scoped enums need an explicit cast: ok
+Item 11: deleted functions
+  deleted copy operations and overloads: ok
+Item 12: override and reference qualifiers
+  override dispatch and ref-qualified overloads: ok
+Item 13: const_iterator
+  insert at const_iterator; non-member begin/end: ok
+Item 14: noexcept
+  noexcept move operations and swap: ok
+Item 15: constexpr
+  compile-time and run-time use of constexpr: ok
+Item 16: thread-safe const member functions
+  4 threads x 1000 calls: computed 1 time(s), hits 4000
+Item 17: special member functions
+  generated, suppressed, and deleted special members: ok
+
+All Chapter 3 checks passed.</pre>
+
+  <h3>Source</h3>
+  <pre>// Companion code for the Chapter 3 summary (&quot;Moving to Modern C++&quot;, Items 7-17).
+//
+// Original, short examples that illustrate the ideas of each item. Expected
+// behavior is checked with static_assert (compile time) and with runtime
+// checks (run time). If the program prints &quot;All Chapter 3 checks passed.&quot;,
+// every check held.
+//
+// Build and run:
+//   g++ -std=c++14 -Wall -Wextra -pedantic -pthread -o moderncpp_examples moderncpp_examples.cpp
+//   ./moderncpp_examples
+
+#include &lt;algorithm&gt;
+#include &lt;atomic&gt;
+#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;initializer_list&gt;
+#include &lt;iterator&gt;
+#include &lt;map&gt;
+#include &lt;mutex&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+#define CHECK(cond)                                                     \
+    do {                                                                \
+        if (!(cond)) {                                                  \
+            std::cerr &lt;&lt; &quot;check failed: &quot; #cond &quot; (line &quot; &lt;&lt; __LINE__ &lt;&lt; &quot;)\n&quot;; \
+            return 1;                                                   \
+        }                                                               \
+    } while (0)
+
+// ---------------------------------------------------------------------------
+// Item 7: distinguish () and {} when creating objects
+// ---------------------------------------------------------------------------
+class Bag {
+public:
+    Bag() : kind_(0) {}
+    Bag(int count, int value) : kind_(1), count_(count), value_(value) {}
+    explicit Bag(std::initializer_list&lt;int&gt; items) : kind_(2), count_(static_cast&lt;int&gt;(items.size())) {}
+    int kind() const { return kind_; }
+private:
+    int kind_;
+    int count_ = 0;
+    int value_ = 0;
+};
+
+// ---------------------------------------------------------------------------
+// Item 8: prefer nullptr to 0 and NULL
+// ---------------------------------------------------------------------------
+const char* reportKind(int)   { return &quot;int&quot;; }
+const char* reportKind(void*) { return &quot;pointer&quot;; }
+
+// ---------------------------------------------------------------------------
+// Item 9: prefer alias declarations to typedefs
+// ---------------------------------------------------------------------------
+typedef std::map&lt;std::string, int&gt; OldScores;          // C++98 style
+using NewScores = std::map&lt;std::string, int&gt;;          // C++11 style alias
+
+template &lt;typename T&gt;
+using Registry = std::map&lt;std::string, T&gt;;             // alias template
+
+template &lt;typename T&gt;
+struct OldRegistry { typedef std::map&lt;std::string, T&gt; type; };  // typedef needs ::type
+
+template &lt;typename T&gt;
+void addEntry(Registry&lt;T&gt;&amp; r, const std::string&amp; key, T value) {
+    r[key] = value;                                    // no ::type or typename needed
+}
+
+// ---------------------------------------------------------------------------
+// Item 10: prefer scoped enums to unscoped enums
+// ---------------------------------------------------------------------------
+enum class Status : std::uint8_t { ok, retry, failed };   // scoped, 1-byte type
+enum Color { red, green, blue };                          // unscoped: leaks names
+
+enum class Level;                                          // forward declaration OK
+int levelCode(Level level);
+enum class Level { low, high };                            // default underlying type: int
+int levelCode(Level level) { return level == Level::low ? 10 : 20; }
+
+// ---------------------------------------------------------------------------
+// Item 11: prefer deleted functions to private undefined ones
+// ---------------------------------------------------------------------------
+class Handle {
+public:
+    Handle() = default;
+    Handle(const Handle&amp;) = delete;               // clients get a clear error
+    Handle&amp; operator=(const Handle&amp;) = delete;
+};
+
+bool isLuckyNumber(int n) { return n == 7; }
+bool isLuckyNumber(double) = delete;              // reject doubles at compile time
+bool isLuckyNumber(bool) = delete;                // reject bools at compile time
+
+// ---------------------------------------------------------------------------
+// Item 12: declare overriding functions override
+// ---------------------------------------------------------------------------
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const { return 0.0; }
+};
+
+class Square final : public Shape {
+public:
+    explicit Square(double side) : side_(side) {}
+    double area() const override { return side_ * side_; }   // checked against base
+private:
+    double side_;
+};
+
+// Reference qualifiers: different behavior for lvalue and rvalue objects.
+class Builder {
+public:
+    Builder&amp; add(int v) &amp; {                 // lvalue: modify in place
+        parts_.push_back(v);
+        return *this;
+    }
+    Builder&amp;&amp; add(int v) &amp;&amp; {               // rvalue: steal the object and continue
+        parts_.push_back(v);
+        return std::move(*this);
+    }
+    std::size_t count() const { return parts_.size(); }
+private:
+    std::vector&lt;int&gt; parts_;
+};
+
+// ---------------------------------------------------------------------------
+// Item 13: prefer const_iterators to iterators
+// ---------------------------------------------------------------------------
+template &lt;typename C&gt;
+std::size_t countEvens(const C&amp; c) {         // non-member begin/end work for arrays too
+    std::size_t n = 0;
+    for (auto it = std::begin(c); it != std::end(c); ++it)
+        if (*it % 2 == 0) ++n;
+    return n;
+}
+
+// ---------------------------------------------------------------------------
+// Item 14: declare functions noexcept if they won&#x27;t emit exceptions
+// ---------------------------------------------------------------------------
+class Vec2 {
+public:
+    Vec2(double x, double y) : x_(x), y_(y) {}
+    Vec2(Vec2&amp;&amp; other) noexcept : x_(other.x_), y_(other.y_) {}   // move never throws
+    Vec2&amp; operator=(Vec2&amp;&amp; other) noexcept { x_ = other.x_; y_ = other.y_; return *this; }
+    double x() const { return x_; }
+private:
+    double x_, y_;
+};
+
+void swapInts(int&amp; a, int&amp; b) noexcept { int t = a; a = b; b = t; }
+
+// ---------------------------------------------------------------------------
+// Item 15: use constexpr whenever possible
+// ---------------------------------------------------------------------------
+constexpr int square(int x) { return x * x; }
+constexpr int factorial(int n) { return n &lt;= 1 ? 1 : n * factorial(n - 1); }
+constexpr int sumTo(int n) {                     // C++14 relaxed constexpr: loops allowed
+    int s = 0;
+    for (int i = 1; i &lt;= n; ++i) s += i;
+    return s;
+}
+
+class Point {
+public:
+    constexpr Point(int x, int y) : x_(x), y_(y) {}
+    constexpr int x() const { return x_; }
+    constexpr int y() const { return y_; }
+private:
+    int x_, y_;
+};
+constexpr Point kOrigin(0, 0);                   // known at compile time
+
+// ---------------------------------------------------------------------------
+// Item 16: make const member functions thread safe
+// ---------------------------------------------------------------------------
+class Polynomial {
+public:
+    using Roots = std::vector&lt;double&gt;;
+
+    // Expensive, but const: the cache is mutable and guarded by a mutex.
+    Roots roots() const {
+        std::lock_guard&lt;std::mutex&gt; lock(m_);
+        if (!cached_) {
+            ++computations_;                     // guarded by m_
+            cache_ = compute();
+            cached_ = true;
+        }
+        return cache_;
+    }
+    int computations() const { return computations_.load(); }
+
+private:
+    Roots compute() const { return Roots{1.0, 2.0}; }   // pretend this is expensive
+
+    mutable std::mutex m_;
+    mutable bool cached_ = false;
+    mutable Roots cache_;
+    mutable std::atomic&lt;int&gt; computations_{0};
+};
+
+// A single variable can often use std::atomic instead of a mutex.
+class HitCounter {
+public:
+    void hit() const { hits_.fetch_add(1); }
+    int hits() const { return hits_.load(); }
+private:
+    mutable std::atomic&lt;int&gt; hits_{0};
+};
+
+// ---------------------------------------------------------------------------
+// Item 17: understand special member function generation
+// ---------------------------------------------------------------------------
+struct Plain {};                                  // compiler generates everything
+struct OwnsResource { ~OwnsResource() {} };       // user dtor: copies remain, moves are not generated
+struct MoveOnlyTag {                              // declared move, so copies are deleted
+    MoveOnlyTag() = default;
+    MoveOnlyTag(MoveOnlyTag&amp;&amp;) = default;
+    MoveOnlyTag&amp; operator=(MoveOnlyTag&amp;&amp;) = default;
+};
+
+// ---------------------------------------------------------------------------
+// main: run the checks
+// ---------------------------------------------------------------------------
+int main() {
+    std::cout &lt;&lt; &quot;Item 7: () versus {}\n&quot;;
+    Bag a(1, 2);                                  // parentheses: picks Bag(int, int)
+    Bag b{1, 2};                                  // braces: prefers the initializer_list ctor
+    CHECK(a.kind() == 1);
+    CHECK(b.kind() == 2);
+    std::vector&lt;int&gt; ten(10, 20);                 // ten elements, each 20
+    std::vector&lt;int&gt; two{10, 20};                 // two elements: 10 and 20
+    CHECK(ten.size() == 10 &amp;&amp; ten[0] == 20);
+    CHECK(two.size() == 2 &amp;&amp; two[0] == 10);
+    // int n = 5; int bad{ 3.5 };                 // error: narrowing conversion
+    // std::vector&lt;int&gt; v();                      // a function declaration, not an object
+    std::cout &lt;&lt; &quot;  parentheses and braces pick different constructors: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 8: nullptr\n&quot;;
+    CHECK(std::string(reportKind(nullptr)) == &quot;pointer&quot;);
+    CHECK(std::string(reportKind(0)) == &quot;int&quot;);
+    static_assert(std::is_same&lt;decltype(nullptr), std::nullptr_t&gt;::value, &quot;nullptr has its own type&quot;);
+    std::cout &lt;&lt; &quot;  nullptr selects the pointer overload: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 9: alias declarations\n&quot;;
+    static_assert(std::is_same&lt;OldScores, NewScores&gt;::value, &quot;typedef and alias name the same type&quot;);
+    static_assert(std::is_same&lt;OldRegistry&lt;int&gt;::type, Registry&lt;int&gt;&gt;::value, &quot;&quot;);
+    Registry&lt;double&gt; prices;
+    addEntry(prices, &quot;tea&quot;, 2.5);
+    CHECK(prices.count(&quot;tea&quot;) == 1);
+    using Handler = void (*)(int);                // alias for a function pointer type
+    static_assert(std::is_same&lt;Handler, void (*)(int)&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;std::remove_reference_t&lt;int&amp;&gt;, int&gt;::value,
+                  &quot;C++14 alias templates for type traits&quot;);
+    std::cout &lt;&lt; &quot;  aliases and alias templates agree: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 10: scoped enums\n&quot;;
+    Status s = Status::ok;
+    static_assert(std::is_same&lt;std::underlying_type_t&lt;Status&gt;, std::uint8_t&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;std::underlying_type_t&lt;Level&gt;, int&gt;::value, &quot;default is int&quot;);
+    CHECK(static_cast&lt;int&gt;(s) == 0);              // explicit cast required
+    int color = blue;                             // unscoped enum converts implicitly
+    CHECK(color == 2);
+    CHECK(levelCode(Level::high) == 20);
+    std::cout &lt;&lt; &quot;  scoped enums need an explicit cast: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 11: deleted functions\n&quot;;
+    static_assert(!std::is_copy_constructible&lt;Handle&gt;::value, &quot;copy is deleted&quot;);
+    static_assert(!std::is_copy_assignable&lt;Handle&gt;::value, &quot;copy assign is deleted&quot;);
+    CHECK(isLuckyNumber(7));
+    std::cout &lt;&lt; &quot;  deleted copy operations and overloads: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 12: override and reference qualifiers\n&quot;;
+    Square sq(3.0);
+    Shape&amp; asShape = sq;
+    CHECK(asShape.area() == 9.0);                 // dispatches to Square::area
+    Builder built;
+    built.add(1).add(2);                          // lvalue overload, chain via &amp;
+    CHECK(built.count() == 2);
+    CHECK(Builder().add(3).add(4).count() == 2);  // rvalue overload, chain via &amp;&amp;
+    std::cout &lt;&lt; &quot;  override dispatch and ref-qualified overloads: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 13: const_iterator\n&quot;;
+    std::vector&lt;int&gt; nums{1, 2, 1983, 3};
+    auto found = std::find(nums.cbegin(), nums.cend(), 1983);
+    static_assert(std::is_same&lt;decltype(nums.cbegin()), std::vector&lt;int&gt;::const_iterator&gt;::value, &quot;&quot;);
+    nums.insert(found, 1998);                     // C++11 allows const_iterator here
+    CHECK(nums.size() == 5 &amp;&amp; nums[2] == 1998 &amp;&amp; nums[3] == 1983);
+    int arr[4] = {2, 4, 5, 6};
+    CHECK(countEvens(nums) == 2 &amp;&amp; countEvens(arr) == 3);   // nums = 1,2,1998,1983,3
+    std::cout &lt;&lt; &quot;  insert at const_iterator; non-member begin/end: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 14: noexcept\n&quot;;
+    static_assert(std::is_nothrow_move_constructible&lt;Vec2&gt;::value, &quot;move ctor is noexcept&quot;);
+    static_assert(std::is_nothrow_destructible&lt;Vec2&gt;::value, &quot;destructors are noexcept&quot;);
+    int p = 1, q = 2;
+    static_assert(noexcept(swapInts(p, q)), &quot;swapInts is noexcept&quot;);
+    swapInts(p, q);
+    CHECK(p == 2 &amp;&amp; q == 1);
+    std::cout &lt;&lt; &quot;  noexcept move operations and swap: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 15: constexpr\n&quot;;
+    static_assert(square(3) == 9, &quot;computed at compile time&quot;);
+    static_assert(factorial(5) == 120, &quot;&quot;);
+    static_assert(sumTo(10) == 55, &quot;C++14 loops in constexpr functions&quot;);
+    int table[square(3)];                         // array size from a constexpr call
+    static_assert(sizeof(table) / sizeof(int) == 9, &quot;&quot;);
+    static_assert(kOrigin.x() == 0 &amp;&amp; kOrigin.y() == 0, &quot;constexpr object&quot;);
+    int runtimeValue = 4;
+    CHECK(square(runtimeValue) == 16);            // same function, run-time call
+    std::cout &lt;&lt; &quot;  compile-time and run-time use of constexpr: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 16: thread-safe const member functions\n&quot;;
+    Polynomial poly;
+    std::vector&lt;std::thread&gt; threads;
+    std::vector&lt;std::size_t&gt; sizes(4, 0);
+    HitCounter counter;
+    for (int t = 0; t &lt; 4; ++t) {
+        threads.emplace_back([&amp;poly, &amp;sizes, &amp;counter, t] {
+            for (int i = 0; i &lt; 1000; ++i) {
+                sizes[t] = poly.roots().size();   // concurrent calls on a const method
+                counter.hit();
+            }
+        });
+    }
+    for (auto&amp; th : threads) th.join();
+    CHECK(poly.computations() == 1);              // computed exactly once
+    for (auto n : sizes) CHECK(n == 2);
+    CHECK(counter.hits() == 4000);
+    std::cout &lt;&lt; &quot;  4 threads x 1000 calls: computed &quot; &lt;&lt; poly.computations()
+              &lt;&lt; &quot; time(s), hits &quot; &lt;&lt; counter.hits() &lt;&lt; &quot;\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 17: special member functions\n&quot;;
+    static_assert(std::is_copy_constructible&lt;Plain&gt;::value, &quot;compiler generates copy&quot;);
+    static_assert(std::is_move_constructible&lt;Plain&gt;::value, &quot;compiler generates move&quot;);
+    // OwnsResource: a user destructor suppresses generated moves, so moves
+    // fall back to copies. We can show the copy still exists:
+    static_assert(std::is_copy_constructible&lt;OwnsResource&gt;::value, &quot;copy still generated&quot;);
+    // MoveOnlyTag: a declared move operation deletes the generated copy.
+    static_assert(!std::is_copy_constructible&lt;MoveOnlyTag&gt;::value, &quot;copy is deleted&quot;);
+    static_assert(std::is_move_constructible&lt;MoveOnlyTag&gt;::value, &quot;move is available&quot;);
+    Plain p1;
+    Plain p2(std::move(p1));
+    (void)p2;
+    std::cout &lt;&lt; &quot;  generated, suppressed, and deleted special members: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;\nAll Chapter 3 checks passed.\n&quot;;
+    return 0;
+}
+</pre>
+</section>
+
+<section id="ch3-demo">
+  <h2>Live demo: which special members does your class get?</h2>
+  <p class="lede">Declare some of the six special members and see what the compiler does with the rest (Item 17).</p>
+  <p>Toggle the declarations below. The table shows whether each special member function is generated by the compiler, declared by you, deleted, or not generated. The last row says what happens when the class is moved.</p>
+
+  <div class="pg">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px" id="sm-presets"></div>
+    <div id="sm-flags" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-bottom:12px"></div>
+    <pre class="pg-code" id="sm-code"></pre>
+    <table id="sm-table" style="margin-top:6px"></table>
+    <p id="sm-move" style="margin:10px 0 0;font-weight:600;color:#2b3345"></p>
+  </div>
+</section>
+
 </main>
 
 <footer>
@@ -1151,6 +1755,114 @@ function deduce(expr, formId, mode) {
   });
 
   reset();
+  render();
+})();
+
+</script>
+<script>
+// ---- Chapter 3 live demo: which special member functions does a class get? (Item 17) ----
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('sm-flags')) return;
+
+  // Rules verified against g++ 12.2 for all 64 combinations (see the Chapter 3 notes).
+  function specialMembers(f) {
+    var s = {};
+    s.defctor = (f.ctor || f.cc || f.mc) ? 'not generated' : 'generated';
+    s.dtor = f.dtor ? 'user' : 'generated';
+    var anyMove = f.mc || f.ma;
+    s.copyctor = f.cc ? 'user' : (anyMove ? 'deleted' : 'generated');
+    s.copyassign = f.ca ? 'user' : (anyMove ? 'deleted' : 'generated');
+    s.movector = f.mc ? 'user' : ((f.cc || f.ca || f.ma || f.dtor) ? 'not generated' : 'generated');
+    s.moveassign = f.ma ? 'user' : ((f.cc || f.ca || f.mc || f.dtor) ? 'not generated' : 'generated');
+    return s;
+  }
+  function available(status) { return status === 'generated' || status === 'user'; }
+
+  var FLAGS = [
+    { id: 'ctor', label: 'Declares a constructor (e.g. explicit Widget(int))', code: 'explicit Widget(int);' },
+    { id: 'dtor', label: 'Declares a destructor', code: '~Widget() = default;' },
+    { id: 'cc',   label: 'Declares a copy constructor', code: 'Widget(const Widget&) = default;' },
+    { id: 'ca',   label: 'Declares a copy assignment operator', code: 'Widget& operator=(const Widget&) = default;' },
+    { id: 'mc',   label: 'Declares a move constructor', code: 'Widget(Widget&&) = default;' },
+    { id: 'ma',   label: 'Declares a move assignment operator', code: 'Widget& operator=(Widget&&) = default;' }
+  ];
+  var PRESETS = [
+    { label: 'Plain class', set: [] },
+    { label: 'Manages a resource (own destructor)', set: ['dtor'] },
+    { label: 'Custom constructor only', set: ['ctor'] },
+    { label: 'Declares move operations only', set: ['mc', 'ma'] },
+    { label: 'Declares a copy constructor', set: ['cc'] }
+  ];
+  var MEMBERS = [
+    { key: 'defctor',    label: 'Default constructor' },
+    { key: 'copyctor',   label: 'Copy constructor' },
+    { key: 'copyassign', label: 'Copy assignment' },
+    { key: 'movector',   label: 'Move constructor' },
+    { key: 'moveassign', label: 'Move assignment' },
+    { key: 'dtor',       label: 'Destructor' }
+  ];
+  var LABEL = {
+    generated: 'generated by the compiler',
+    user: 'you declared it',
+    deleted: 'deleted (implicitly)',
+    'not generated': 'not generated'
+  };
+  var COLOR = { generated: '#0f8b6f', user: '#2b59c3', deleted: '#9b1c1c', 'not generated': '#5b6478' };
+
+  var state = {};
+  FLAGS.forEach(function (f) { state[f.id] = false; });
+
+  function render() {
+    var s = specialMembers(state);
+
+    // Flags
+    $('sm-flags').innerHTML = FLAGS.map(function (f) {
+      return '<label class="px-bit" style="white-space:normal;font-family:system-ui,sans-serif;font-size:14px">' +
+        '<input type="checkbox" data-flag="' + f.id + '"' + (state[f.id] ? ' checked' : '') + '> ' + f.label + '</label>';
+    }).join('');
+
+    // Presets
+    $('sm-presets').innerHTML = PRESETS.map(function (p, i) {
+      return '<button type="button" data-preset="' + i + '" style="font:15px system-ui,sans-serif;padding:8px 14px;border-radius:8px;border:0;background:#e6eaf4;color:#1d2433;cursor:pointer">' + p.label + '</button>';
+    }).join('');
+
+    // Code skeleton
+    var lines = ['class Widget {', 'public:'];
+    FLAGS.forEach(function (f) { if (state[f.id]) lines.push('  ' + f.code); });
+    if (lines.length === 2) lines.push('  // (nothing declared: the compiler decides everything)');
+    lines.push('  // ...members...', '};');
+    $('sm-code').textContent = lines.join('\n');
+
+    // Table
+    $('sm-table').innerHTML = '<tr><th>Special member function</th><th>Status</th><th>Usable?</th></tr>' +
+      MEMBERS.map(function (m) {
+        var st = s[m.key];
+        var use = m.key === 'dtor' ? 'yes' : (available(st) ? 'yes' : 'no');
+        return '<tr><td>' + m.label + '</td><td style="color:' + COLOR[st] + ';font-weight:600">' + LABEL[st] +
+          '</td><td>' + use + '</td></tr>';
+      }).join('');
+
+    // What happens on move
+    var moveText;
+    if (available(s.movector)) moveText = 'Moving a Widget uses the move constructor.';
+    else if (available(s.copyctor)) moveText = 'Moving a Widget falls back to the copy constructor, because no move constructor is available.';
+    else moveText = 'Moving a Widget is not possible: there is neither a move constructor nor a usable copy constructor.';
+    $('sm-move').textContent = moveText;
+  }
+
+  $('sm-flags').addEventListener('change', function (e) {
+    var id = e.target && e.target.getAttribute('data-flag');
+    if (id) { state[id] = e.target.checked; render(); }
+  });
+  $('sm-presets').addEventListener('click', function (e) {
+    var i = e.target && e.target.getAttribute('data-preset');
+    if (i === null || i === undefined) return;
+    FLAGS.forEach(function (f) { state[f.id] = false; });
+    PRESETS[Number(i)].set.forEach(function (id) { state[id] = true; });
+    render();
+  });
+
   render();
 })();
 
