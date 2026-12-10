@@ -84,6 +84,12 @@ TZDB_RE = re.compile(r'\b(current_zone|locate_zone|get_tzdb|get_tzdb_list|reload
 TZDB_SOURCES = ('tzdb.cpp', 'time_zone.cpp', 'tzdb_list.cpp', 'chrono_exception.cpp')
 # They use std::expected, so the timezone demos are compiled as C++23.
 TZ_STD = 'c++23'
+# Module demos name their module units in the request ("modules", in build order).
+# g++ builds them with -fmodules-ts and looks the precompiled module files up by
+# module name in the gcm.cache directory of the working directory.
+MODULE_FLAGS = ('-fmodules-ts',)
+MODULE_PROBE_IFACE = 'export module Probe;\nexport int probe(int i) { return i; }\n'
+MODULE_PROBE_MAIN = 'import Probe;\nint main() { return probe(0); }\n'
 
 jobs = threading.Semaphore(MAX_JOBS)
 tzdb_lock = threading.Lock()
@@ -159,6 +165,44 @@ def pick_tzdb_compiler():
     return None, None
 
 
+def _has_modules(cmd):
+    workdir = tempfile.mkdtemp(prefix='ch1probe-mod-')
+    try:
+        iface = os.path.join(workdir, 'probe.cppm')
+        main = os.path.join(workdir, 'main.cpp')
+        with open(iface, 'w', encoding='utf-8') as f:
+            f.write(MODULE_PROBE_IFACE)
+        with open(main, 'w', encoding='utf-8') as f:
+            f.write(MODULE_PROBE_MAIN)
+        obj = os.path.join(workdir, 'probe.o')
+        cp = subprocess.run(cmd + ['-std=c++20'] + list(MODULE_FLAGS) +
+                            ['-c', '-x', 'c++', iface, '-o', obj],
+                            cwd=workdir, capture_output=True, text=True, errors='replace',
+                            timeout=SLOW_COMPILE_TIMEOUT)
+        if cp.returncode != 0:
+            return False
+        cp = subprocess.run(cmd + ['-std=c++20'] + list(MODULE_FLAGS) +
+                            ['-o', os.path.join(workdir, 'probe'), main, obj],
+                            cwd=workdir, capture_output=True, text=True, errors='replace',
+                            timeout=SLOW_COMPILE_TIMEOUT)
+        return cp.returncode == 0
+    except Exception:
+        return False
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
+def pick_modules_compiler(default):
+    """The compiler for module demos: a g++ that builds module units with -fmodules-ts."""
+    if _has_modules(default):
+        return default
+    for name in ('g++-14', 'g++-13', 'g++-12'):
+        path = shutil.which(name)
+        if path and _has_modules([path]):
+            return [path]
+    return None
+
+
 def tzdb_objects(cmd, srcdir):
     """Compile libc++'s tzdb sources once; return the object files or an error text."""
     stamp = []
@@ -223,6 +267,8 @@ FORMAT_CXX = pick_format_compiler(CXX)
 FORMAT_COMPILER = compiler_version(FORMAT_CXX) if FORMAT_CXX else None
 TZDB_CXX, TZDB_DIR = pick_tzdb_compiler()
 TZDB_COMPILER = compiler_version(TZDB_CXX) if TZDB_CXX else None
+MODULES_CXX = pick_modules_compiler(CXX)
+MODULES_COMPILER = compiler_version(MODULES_CXX) if MODULES_CXX else None
 
 
 def clip(text):
@@ -243,7 +289,97 @@ def signal_name(number):
         return 'signal %d' % number
 
 
-def run_job(std, files, main):
+def _compile(cmd, cwd, time_limit):
+    started = time.monotonic()
+    try:
+        cp = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
+                            errors='replace', timeout=time_limit)
+        output = (cp.stdout or '') + (cp.stderr or '')
+        ok = cp.returncode == 0
+    except subprocess.TimeoutExpired:
+        output = 'The compiler timed out after %d seconds.\n' % time_limit
+        ok = False
+    except OSError as exc:
+        output = 'Could not start the compiler: %s\n' % exc
+        ok = False
+    return ok, output, int((time.monotonic() - started) * 1000)
+
+
+def build_modules(std, files, main, modules, workdir, binary):
+    """Compile the module units in the given order, then main with their object files.
+
+    Returns (ok, output, milliseconds, compiler label)."""
+    label = compiler_name(MODULES_CXX) + ' ' + ' '.join(MODULE_FLAGS)
+    if MODULES_CXX is None:
+        return False, ('This program uses C++20 modules, but the compiler of this server cannot '
+                       'build module units (no g++ with -fmodules-ts was found).\n'), 0, label
+    base = ['-std=' + std, '-O0', '-Wall', '-Wextra', '-pthread'] + list(MODULE_FLAGS)
+    out = []
+    total = 0
+    objs = []
+    for i, name in enumerate(list(modules) + [None]):
+        if name is None:
+            cmd = MODULES_CXX + base + ['-o', os.path.basename(binary), main] + objs
+        else:
+            obj = 'm%02d.o' % i
+            cmd = MODULES_CXX + base + ['-c', '-x', 'c++', name, '-o', obj]
+        ok, text, ms = _compile(cmd, workdir, COMPILE_TIMEOUT)
+        total += ms
+        if not ok:
+            out.append('$ ' + ' '.join(shlex.quote(arg) for arg in cmd) + '\n' + text)
+            return False, ''.join(out), total, label
+        if text.strip():
+            out.append(text)
+        if name is not None:
+            objs.append(obj)
+    return True, ''.join(out), total, label
+
+
+def run_binary(workdir, binary):
+    """Run the compiled program with resource limits; return its run result."""
+    out_path = os.path.join(workdir, 'output.txt')
+    t1 = time.monotonic()
+    timed_out = False
+    with open(out_path, 'wb') as outf:
+        # Limits: no core files, 5 s CPU, 1 GB address space, 2 MB files,
+        # 8 MB stack (so endless recursion fails fast). One option per
+        # ulimit call, as POSIX requires.
+        proc = subprocess.Popen(
+            ['/bin/sh', '-c',
+             'ulimit -c 0; ulimit -t 5; ulimit -v 1048576; '
+             'ulimit -f 4096; ulimit -s 8192; exec ./a.out'],
+            cwd=workdir, stdin=subprocess.DEVNULL, stdout=outf,
+            stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            rc = proc.wait(timeout=RUN_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            rc = proc.wait()
+    run_ms = int((time.monotonic() - t1) * 1000)
+
+    sig = signal_name(-rc) if rc < 0 else None
+    with open(out_path, 'rb') as f:
+        data = f.read(MAX_OUTPUT + 1)
+    output = data[:MAX_OUTPUT].decode('utf-8', 'replace')
+    if len(data) > MAX_OUTPUT:
+        output += '\n... output truncated ...\n'
+
+    run_ok = (not timed_out) and sig is None and rc == 0
+    return {
+        'ok': run_ok,
+        'output': output,
+        'exit_code': rc if rc >= 0 else None,
+        'signal': sig,
+        'timed_out': timed_out,
+        'time_ms': run_ms,
+    }
+
+
+def run_job(std, files, main, modules=None):
     workdir = tempfile.mkdtemp(prefix='ch1demo-')
     try:
         for name, content in files.items():
@@ -251,6 +387,22 @@ def run_job(std, files, main):
                 f.write(content)
 
         binary = os.path.join(workdir, 'a.out')
+        if modules:
+            compile_ok, compile_out, compile_ms, label = build_modules(
+                std, files, main, modules, workdir, binary)
+            result = {
+                'ok': False,
+                'std': std,
+                'compiler': label,
+                'compile': {'ok': compile_ok, 'output': clip(compile_out),
+                            'time_ms': compile_ms},
+            }
+            if not compile_ok:
+                return result
+            result['run'] = run_binary(workdir, binary)
+            result['ok'] = result['run']['ok']
+            return result
+
         texts = list(files.values())
         # Sources that use <format> or <chrono> need a newer library than g++ 12 provides.
         use_format_cxx = (FORMAT_CXX is not None and FORMAT_CXX != CXX and
@@ -288,19 +440,7 @@ def run_job(std, files, main):
         def compile_with(cxx_cmd, extra_args, time_limit):
             cmd = cxx_cmd + ['-std=' + used_std, '-O0', '-Wall', '-Wextra', '-pthread'] + \
                   extra_args + ['-o', binary, main]
-            started = time.monotonic()
-            try:
-                cp = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True,
-                                    errors='replace', timeout=time_limit)
-                output = (cp.stdout or '') + (cp.stderr or '')
-                ok = cp.returncode == 0
-            except subprocess.TimeoutExpired:
-                output = 'The compiler timed out after %d seconds.\n' % time_limit
-                ok = False
-            except OSError as exc:
-                output = 'Could not start the compiler: %s\n' % exc
-                ok = False
-            return ok, output, int((time.monotonic() - started) * 1000)
+            return _compile(cmd, workdir, time_limit)
 
         if use_chrono_cxx and not use_format_cxx and not use_tzdb:
             # A source that only includes <chrono> for durations (e.g. the
@@ -327,47 +467,8 @@ def run_job(std, files, main):
         if not compile_ok:
             return result
 
-        out_path = os.path.join(workdir, 'output.txt')
-        t1 = time.monotonic()
-        timed_out = False
-        with open(out_path, 'wb') as outf:
-            # Limits: no core files, 5 s CPU, 1 GB address space, 2 MB files,
-            # 8 MB stack (so endless recursion fails fast). One option per
-            # ulimit call, as POSIX requires.
-            proc = subprocess.Popen(
-                ['/bin/sh', '-c',
-                 'ulimit -c 0; ulimit -t 5; ulimit -v 1048576; '
-                 'ulimit -f 4096; ulimit -s 8192; exec ./a.out'],
-                cwd=workdir, stdin=subprocess.DEVNULL, stdout=outf,
-                stderr=subprocess.STDOUT, start_new_session=True)
-            try:
-                rc = proc.wait(timeout=RUN_TIMEOUT)
-            except subprocess.TimeoutExpired:
-                timed_out = True
-                try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                rc = proc.wait()
-        run_ms = int((time.monotonic() - t1) * 1000)
-
-        sig = signal_name(-rc) if rc < 0 else None
-        with open(out_path, 'rb') as f:
-            data = f.read(MAX_OUTPUT + 1)
-        output = data[:MAX_OUTPUT].decode('utf-8', 'replace')
-        if len(data) > MAX_OUTPUT:
-            output += '\n... output truncated ...\n'
-
-        run_ok = (not timed_out) and sig is None and rc == 0
-        result['run'] = {
-            'ok': run_ok,
-            'output': output,
-            'exit_code': rc if rc >= 0 else None,
-            'signal': sig,
-            'timed_out': timed_out,
-            'time_ms': run_ms,
-        }
-        result['ok'] = run_ok
+        result['run'] = run_binary(workdir, binary)
+        result['ok'] = result['run']['ok']
         return result
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
@@ -414,6 +515,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {'ok': True, 'compiler': COMPILER,
                                     'format_compiler': FORMAT_COMPILER,
                                     'chrono_tzdb': TZDB_COMPILER,
+                                    'modules_compiler': MODULES_COMPILER,
                                     'standards': list(STANDARDS)})
         if path == '/favicon.ico':
             try:
@@ -476,10 +578,24 @@ class Handler(BaseHTTPRequestHandler):
         if not main.endswith(SOURCE_EXT):
             return self._json(400, {'error': 'main must be a C++ source file'})
 
+        # Optional: the module units of a module demo, in the order in which they
+        # have to be compiled (each one before the units that import it).
+        raw_modules = req.get('modules')
+        modules = None
+        if raw_modules is not None:
+            if (not isinstance(raw_modules, list) or not (1 <= len(raw_modules) <= MAX_FILES)
+                    or any(not isinstance(name, str) or name not in files for name in raw_modules)
+                    or len(set(raw_modules)) != len(raw_modules)):
+                return self._json(400, {'error': 'modules must be a list of distinct file names '
+                                                'of this request'})
+            if main in raw_modules:
+                return self._json(400, {'error': 'main must not be a module unit'})
+            modules = list(raw_modules)
+
         if not jobs.acquire(timeout=10):
             return self._json(503, {'error': 'The server is busy; try again in a moment'})
         try:
-            result = run_job(std, files, main)
+            result = run_job(std, files, main, modules)
         except Exception as exc:  # keep the demo server alive
             result = None
             status = 500
