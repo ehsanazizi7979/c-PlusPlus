@@ -72,6 +72,9 @@
   .sp-name { font-size:14px; color:var(--muted); }
   .sp-name code { font-size:15px; color:var(--ink); background:#eef2fa; padding:1px 6px; border-radius:4px; }
   .sp-state { margin-top:6px; font-weight:600; color:var(--accent2); }
+  /* chapter 5 demo */
+  #rf-matrix { border-collapse: collapse; width: 100%; font-size: 14px; }
+  #rf-matrix th, #rf-matrix td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
   @media (max-width: 760px) { .pg-controls { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -79,9 +82,9 @@
 
 <header class="hero">
   <div class="hero-inner">
-    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–4</div>
-    <h1>Deducing Types, auto, Modern C++ &amp; Smart Pointers</h1>
-    <p>Summaries of Items 1–22, with companion C++ code that is checked at compile time, and live demos: a type-deduction playground (Chapter 1) and a vector&lt;bool&gt; proxy simulator (Chapter 2).</p>
+    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–5</div>
+    <h1>Deducing Types, auto, Modern C++, Smart Pointers &amp; Move Semantics</h1>
+    <p>Summaries of Items 1–30, with companion C++ code that is checked at compile time, and live demos: a type-deduction playground (Chapter 1) and a vector&lt;bool&gt; proxy simulator (Chapter 2).</p>
     <div class="badges">
       <span class="badge">Items 1–4</span>
       <span class="badge">C++11 / C++14</span>
@@ -90,6 +93,7 @@
       <span class="badge">Chapter 2 · auto</span>
       <span class="badge">Chapter 3 · Items 7–17</span>
       <span class="badge">Chapter 4 · Smart pointers</span>
+      <span class="badge">Chapter 5 · Move &amp; forwarding</span>
     </div>
   </div>
 </header>
@@ -114,6 +118,9 @@
     <li><a href="#chapter4">Ch.4 · Items 18–22</a></li>
     <li><a href="#ch4-code">Ch.4 code</a></li>
     <li><a href="#ch4-demo">Ch.4 live demo</a></li>
+    <li><a href="#chapter5">Ch.5 · Items 23–30</a></li>
+    <li><a href="#ch5-code">Ch.5 code</a></li>
+    <li><a href="#ch5-demo">Ch.5 live demo</a></li>
   </ul>
 </nav>
 
@@ -1912,6 +1919,494 @@ int main() {
   </div>
 </section>
 
+<div class="chapter-divider" id="chapter5"><span>Chapter 5</span><h2>Rvalue References, Move Semantics, and Perfect Forwarding (Items 23–30)</h2></div>
+
+<section id="ch5-intro">
+  <h2>Chapter 5 overview</h2>
+  <p class="lede">The machinery behind moving objects instead of copying them, and passing arguments along unchanged.</p>
+  <p>This chapter is about value categories: whether an expression is an lvalue or an rvalue, and how that information survives a function call. It covers the two casts that move and forward values (<code>std::move</code> and <code>std::forward</code>), the subtle "universal reference" form that behaves differently from a plain rvalue reference, the reference-collapsing rules that make it work, and the cases where perfect forwarding fails.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Topic</th><th>Core idea</th></tr></thead>
+    <tbody>
+      <tr><td>23</td><td><code>std::move</code> and <code>std::forward</code></td><td>Both only cast. Neither moves or forwards anything at run time</td></tr>
+      <tr><td>24</td><td>Universal references</td><td><code>T&amp;&amp;</code> in a template or <code>auto&amp;&amp;</code> is not always an rvalue reference</td></tr>
+      <tr><td>25</td><td>Using <code>move</code> and <code>forward</code></td><td>Cast rvalue references with <code>std::move</code> and universal references with <code>std::forward</code>, once each</td></tr>
+      <tr><td>26</td><td>Overloading on universal references</td><td>Often calls the template more than you expect, including for copy constructors</td></tr>
+      <tr><td>27</td><td>Alternatives to that overloading</td><td>Distinct names, const lvalue references, pass by value, tag dispatch, or constraints</td></tr>
+      <tr><td>28</td><td>Reference collapsing</td><td>A reference to a reference becomes a single reference, lvalue wins over rvalue</td></tr>
+      <tr><td>29</td><td>Assume move operations are absent</td><td>Some types have no move, or moves are not cheap; do not count on them</td></tr>
+      <tr><td>30</td><td>Perfect-forwarding failures</td><td>Braced lists, <code>0</code>/<code>NULL</code>, overloaded names, static const members, and bit-fields</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="item23">
+  <h2><span class="item-tag">Item 23</span>Understand <code>std::move</code> and <code>std::forward</code></h2>
+  <p class="lede">Neither function moves or forwards anything. They are casts.</p>
+  <ul>
+    <li><code>std::move</code> unconditionally casts its argument to an rvalue. By itself it moves nothing.</li>
+    <li><code>std::forward</code> casts its argument to an rvalue only when the argument was bound to an rvalue. Otherwise it keeps the lvalue.</li>
+    <li>Both generate no code at run time. The move or copy happens in the constructor or assignment that receives the cast result.</li>
+    <li>A move request on a <code>const</code> object becomes a copy, because a <code>const</code> rvalue cannot bind to a move constructor's non-const rvalue reference.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li><code>std::move</code> performs an unconditional cast to an rvalue. <code>std::forward</code> casts to an rvalue only if its argument is bound to one.</li>
+    <li>Neither does anything at run time. A move request on a <code>const</code> object becomes a copy.</li>
+  </ul></div>
+</section>
+
+<section id="item24">
+  <h2><span class="item-tag">Item 24</span>Distinguish universal references from rvalue references</h2>
+  <p class="lede">The same spelling, <code>T&amp;&amp;</code>, can mean two different things.</p>
+  <ul>
+    <li>A <strong>universal reference</strong> appears in a function template as <code>T&amp;&amp;</code> with <code>T</code> deduced, or in a declaration <code>auto&amp;&amp;</code>. It binds to lvalues and rvalues alike.</li>
+    <li>An <strong>rvalue reference</strong> is written <code>T&amp;&amp;</code> with no type deduction. Examples include <code>Widget&amp;&amp;</code> and <code>std::vector&lt;T&gt;&amp;&amp;</code>. It binds only to rvalues.</li>
+    <li>A <code>const T&amp;&amp;</code> is an rvalue reference to a const type, not a universal reference.</li>
+    <li>Universal references deduce differently: an lvalue argument gives <code>T</code> an lvalue reference type. Rvalues follow the usual rules.</li>
+  </ul>
+  <div class="callout">The explorer below shows the four argument kinds against five parameter forms, and the result of every combination.</div>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>A universal reference is <code>T&amp;&amp;</code> with deduction, or <code>auto&amp;&amp;</code>. It becomes an lvalue or rvalue reference depending on what it binds to.</li>
+    <li>Every other <code>T&amp;&amp;</code> is an ordinary rvalue reference.</li>
+  </ul></div>
+</section>
+
+<section id="item25">
+  <h2><span class="item-tag">Item 25</span>Use <code>std::move</code> on rvalue references, <code>std::forward</code> on universal references</h2>
+  <p class="lede">Each reference is cast once, the last time it is used.</p>
+  <ul>
+    <li>An rvalue reference parameter refers to an object that may be moved from. Pass it on with <code>std::move</code>, so the next function can move it too.</li>
+    <li>A universal reference may hold an lvalue or an rvalue. Pass it on with <code>std::forward</code>, so an rvalue stays an rvalue and an lvalue stays an lvalue.</li>
+    <li>Apply the cast only the last time the reference is used. Earlier uses should read the object normally.</li>
+    <li>For a function that returns by value, a returned rvalue reference or universal reference is cast the same way. Never cast a local object that the return-value optimization could eliminate.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Apply <code>std::move</code> to rvalue references and <code>std::forward</code> to universal references, the last time each is used.</li>
+    <li>Never use <code>std::move</code> or <code>std::forward</code> on a local object that the return-value optimization would otherwise handle.</li>
+  </ul></div>
+</section>
+
+<section id="item26">
+  <h2><span class="item-tag">Item 26</span>Avoid overloading on universal references</h2>
+  <p class="lede">A universal reference overload is a better match than you expect.</p>
+  <ul>
+    <li>A universal reference parameter matches almost any argument type exactly. When it competes with an overload that takes <code>const T&amp;</code>, the template wins for non-const lvalues, even when the other overload was the one you meant.</li>
+    <li>A perfect-forwarding constructor is especially risky. For a non-const lvalue of the class type, it beats the copy constructor and can run in its place.</li>
+    <li>It can also hijack calls to a base class's copy or move constructor from a derived class.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Overloading on universal references usually calls the template more often than expected.</li>
+    <li>Perfect-forwarding constructors are often better matches than copy constructors for non-const lvalues.</li>
+  </ul></div>
+</section>
+
+<section id="item27">
+  <h2><span class="item-tag">Item 27</span>Familiarize yourself with alternatives to overloading on universal references</h2>
+  <p class="lede">Get the behavior you want without the surprise.</p>
+  <ul>
+    <li><strong>Distinct function names</strong>: give each overload its own name, so none competes with another.</li>
+    <li><strong>Pass by <code>const</code> lvalue reference</strong>: simple and predictable, at the cost of copying when a copy is needed.</li>
+    <li><strong>Pass by value</strong>: sometimes the cheapest and clearest choice, since a moved argument is cheap.</li>
+    <li><strong>Tag dispatch</strong>: the universal reference function forwards to an implementation chosen by a type tag, such as <code>std::is_integral</code>.</li>
+    <li><strong>Constrain the template</strong> with <code>std::enable_if</code>, so it matches only the types you intend. This keeps universal references and overloads together, with more template machinery.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Use distinct names, <code>const</code> lvalue references, by-value parameters, tag dispatch, or <code>enable_if</code> constraints.</li>
+    <li>Universal references are efficient, but they are often harder to use correctly.</li>
+  </ul></div>
+</section>
+
+<section id="item28">
+  <h2><span class="item-tag">Item 28</span>Understand reference collapsing</h2>
+  <p class="lede">A reference to a reference is never written, but it can be created.</p>
+  <ul>
+    <li>Reference collapsing happens in four places: template instantiation, <code>auto</code> type generation, <code>typedef</code> and alias declarations, and <code>decltype</code>.</li>
+    <li>If either reference is an lvalue reference, the result is an lvalue reference. Only <code>&amp;&amp; &amp;&amp;</code> gives an rvalue reference.</li>
+    <li>This rule is what makes universal references work: an lvalue argument deduces <code>T</code> as an lvalue reference, and the parameter <code>T&amp;&amp;</code> collapses to that lvalue reference.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Reference collapsing applies in four contexts. The result is an rvalue reference only when both references are rvalue references.</li>
+    <li>Universal references are rvalue references only where deduction distinguishes lvalues from rvalues and collapsing occurs.</li>
+  </ul></div>
+</section>
+
+<section id="item29">
+  <h2><span class="item-tag">Item 29</span>Assume that move operations are not present, not cheap, and not used</h2>
+  <p class="lede">Move semantics is powerful, but not every type has it, and it is not free.</p>
+  <ul>
+    <li>Some classes have no move operations, either because they were written before C++11 or because they declare a copy operation or destructor, which suppresses the implicit move.</li>
+    <li>Some types have a move that is no cheaper than a copy, such as an array-based type with a fixed size.</li>
+    <li>Some moves are not used even when they exist, because the code is generic and calls a copy, or because the operation is hidden behind a conversion.</li>
+    <li>In code with known types that you can check, you can rely on the moves you see. In generic code, assume none of them.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Assume that move operations are not present, not cheap, and not used, unless the types are known to support them.</li>
+  </ul></div>
+</section>
+
+<section id="item30">
+  <h2><span class="item-tag">Item 30</span>Familiarize yourself with perfect forwarding failure cases</h2>
+  <p class="lede">Perfect forwarding is almost perfect. These are the exceptions.</p>
+  <ul>
+    <li><strong>Braced initializers</strong>: <code>{1, 2, 3}</code> has no type, so template deduction fails. Declare a variable first, such as <code>auto list = {1, 2, 3};</code>, and forward that.</li>
+    <li><strong>Literal <code>0</code> and <code>NULL</code></strong>: they deduce as an integer, not as a null pointer. Pass <code>nullptr</code> instead.</li>
+    <li><strong>Overloaded or template function names</strong>: a name with several overloads has no single type to forward. Cast it to the function pointer type you want.</li>
+    <li><strong>Static const data members</strong> declared in a class without a definition: passing one by reference takes its address, which needs an out-of-class definition.</li>
+    <li><strong>Bit-fields</strong>: a reference cannot bind to a bit-field, so copy its value into a variable first.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Perfect forwarding fails for braced initializers, <code>0</code> and <code>NULL</code>, overloaded names, some static const members, and bit-fields.</li>
+  </ul></div>
+</section>
+
+<section id="ch5-demo">
+  <h2>Live demo: reference category explorer</h2>
+  <p class="lede">Choose a parameter form and an argument, and see what the template deduces.</p>
+  <p>Every cell of the table below was checked against g++: each result either compiles with the shown <code>T</code> and parameter type, or is rejected by the compiler. The check covered all 20 combinations of five parameter forms and four arguments.</p>
+
+  <div class="pg">
+    <div class="pg-controls" style="grid-template-columns:1fr 1fr">
+      <label>Parameter form
+        <select id="rf-form"></select>
+      </label>
+      <label>Argument
+        <select id="rf-arg"></select>
+      </label>
+    </div>
+    <pre class="pg-code" id="rf-code"></pre>
+    <div id="rf-out"></div>
+    <h3 style="margin-top:16px">All combinations</h3>
+    <div style="overflow:auto"><table id="rf-matrix"></table></div>
+  </div>
+</section>
+
+<section id="ch5-code">
+  <h2>Companion code (Chapter 5)</h2>
+  <p class="lede">Original examples for Items 23 through 30, with compile-time and run-time checks.</p>
+  <p>The file is <code>chapter5/move_forward_examples.cpp</code>. It builds with <code>-std=c++14 -Wall -Wextra -pedantic</code>, and g++ 12.2 gives no warnings. It counts copies and moves, so each check shows which operation ran.</p>
+
+  <pre><span class="com"># build and run</span>
+g++ -std=c++14 -Wall -Wextra -pedantic -o move_forward_examples move_forward_examples.cpp
+./move_forward_examples</pre>
+
+  <h3>Output from a real run</h3>
+  <pre>Item 23: std::move and std::forward only cast
+  move on a const object copies; move on a non-const object moves: ok
+Item 24: universal references
+  lvalue and rvalue deductions differ; some forms are not universal: ok
+Item 25: move rvalue references, forward universal references
+  rvalues stay rvalues through makeMessage: ok
+Item 26: overloading on universal references
+  non-const lvalues prefer the template; const lvalues do not: ok
+Item 27: alternatives
+  tag dispatch and distinct names: ok
+Item 28: reference collapsing
+  &amp; and &amp;&amp; combine as the rules say: ok
+Item 29: assume move operations are not present
+  a copy-only class is copied even when pushed as a temporary: ok
+Item 30: perfect forwarding failure cases
+  braced lists, 0, overloaded names, and bit-fields need a fix: ok
+
+All Chapter 5 checks passed.</pre>
+
+  <h3>Source</h3>
+  <pre>// Companion code for the Chapter 5 summary (Items 23-30).
+//
+// Original, short examples that illustrate move semantics, perfect forwarding,
+// and reference collapsing. Expected results are checked with static_assert
+// (compile time) and with run-time checks. If the program prints
+// &quot;All Chapter 5 checks passed.&quot;, every check held.
+//
+// Build and run:
+//   g++ -std=c++14 -Wall -Wextra -pedantic -o move_forward_examples move_forward_examples.cpp
+//   ./move_forward_examples
+
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;initializer_list&gt;
+#include &lt;map&gt;
+#include &lt;set&gt;
+#include &lt;string&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+#define CHECK(cond)                                                              \
+    do {                                                                         \
+        if (!(cond)) {                                                           \
+            std::cerr &lt;&lt; &quot;check failed: &quot; #cond &quot; (line &quot; &lt;&lt; __LINE__ &lt;&lt; &quot;)\n&quot;;  \
+            return 1;                                                            \
+        }                                                                        \
+    } while (0)
+
+// Probe: a function returning Probe&lt;T&gt; reveals the deduced T.
+template &lt;typename T&gt;
+struct Probe { using type = T; };
+
+// Counts copies and moves, so tests can tell which operation ran.
+struct Tracer {
+    static int copies;
+    static int moves;
+    int v;
+    explicit Tracer(int x) : v(x) {}
+    Tracer(const Tracer&amp; o) : v(o.v) { ++copies; }
+    Tracer(Tracer&amp;&amp; o) noexcept : v(o.v) { ++moves; o.v = -1; }
+    Tracer&amp; operator=(const Tracer&amp; o) { ++copies; v = o.v; return *this; }
+    Tracer&amp; operator=(Tracer&amp;&amp; o) noexcept { ++moves; v = o.v; o.v = -1; return *this; }
+};
+int Tracer::copies = 0;
+int Tracer::moves = 0;
+
+// ---------------------------------------------------------------------------
+// Item 23: std::move and std::forward only cast
+// ---------------------------------------------------------------------------
+template &lt;typename T&gt;
+constexpr std::remove_reference_t&lt;T&gt;&amp;&amp; myMove(T&amp;&amp; t) noexcept {
+    return static_cast&lt;std::remove_reference_t&lt;T&gt;&amp;&amp;&gt;(t);          // unconditional cast
+}
+
+template &lt;typename T&gt;
+constexpr T&amp;&amp; myForward(std::remove_reference_t&lt;T&gt;&amp; t) noexcept {   // lvalue argument
+    return static_cast&lt;T&amp;&amp;&gt;(t);
+}
+template &lt;typename T&gt;
+constexpr T&amp;&amp; myForward(std::remove_reference_t&lt;T&gt;&amp;&amp; t) noexcept {  // rvalue argument
+    static_assert(!std::is_lvalue_reference&lt;T&gt;::value, &quot;cannot forward an rvalue as an lvalue&quot;);
+    return static_cast&lt;T&amp;&amp;&gt;(t);
+}
+
+// ---------------------------------------------------------------------------
+// Item 24: universal references versus rvalue references
+// ---------------------------------------------------------------------------
+template &lt;typename T&gt; Probe&lt;T&gt; universal(T&amp;&amp; p) { (void)p; return {}; }   // universal reference
+template &lt;typename T&gt; Probe&lt;T&gt; lvalueOnly(T&amp; p) { (void)p; return {}; }   // lvalue reference
+template &lt;typename T&gt; Probe&lt;T&gt; rvalueOfVector(std::vector&lt;T&gt;&amp;&amp; v) { (void)v; return {}; }  // not universal
+template &lt;typename T&gt; Probe&lt;T&gt; constRvalue(const T&amp;&amp; v) { (void)v; return {}; }           // not universal
+
+// ---------------------------------------------------------------------------
+// Item 25: std::move on rvalue references, std::forward on universal references
+// ---------------------------------------------------------------------------
+class Message {
+public:
+    explicit Message(Tracer t) : payload_(std::move(t)) {}          // by value, then moved in
+    Message(Message&amp;&amp; other) noexcept : payload_(std::move(other.payload_)) {}  // rvalue ref
+    int value() const { return payload_.v; }
+private:
+    Tracer payload_;
+};
+
+// Universal reference: forward, so that an rvalue stays an rvalue.
+template &lt;typename T&gt;
+Message makeMessage(T&amp;&amp; arg) {
+    return Message(std::forward&lt;T&gt;(arg));
+}
+
+// ---------------------------------------------------------------------------
+// Item 26: overloading on universal references
+// ---------------------------------------------------------------------------
+std::multiset&lt;std::string&gt; loggedNames;
+int plainOverloadCalls = 0;
+int templateOverloadCalls = 0;
+
+void logAndAdd(const std::string&amp; name) {                 // overload 1
+    ++plainOverloadCalls;
+    loggedNames.emplace(name);
+}
+template &lt;typename T&gt;
+void logAndAdd(T&amp;&amp; name) {                                // overload 2: universal reference
+    ++templateOverloadCalls;
+    loggedNames.emplace(std::forward&lt;T&gt;(name));
+}
+
+// A constructor that takes any argument, to show it can &quot;hijack&quot; copying.
+class Tagged {
+public:
+    static int templateCtorCalls;
+    static int copyCtorCalls;
+    template &lt;typename T&gt;
+    explicit Tagged(T&amp;&amp;) { ++templateCtorCalls; }          // perfect-forwarding style
+    Tagged(const Tagged&amp;) { ++copyCtorCalls; }
+};
+int Tagged::templateCtorCalls = 0;
+int Tagged::copyCtorCalls = 0;
+
+// ---------------------------------------------------------------------------
+// Item 27: alternatives to overloading on universal references
+// ---------------------------------------------------------------------------
+std::multiset&lt;std::string&gt; namesByTag;
+void addNameImpl(const std::string&amp; n, std::false_type) { namesByTag.insert(n); }
+void addNameImpl(int index, std::true_type) { namesByTag.insert(&quot;item&quot; + std::to_string(index)); }
+template &lt;typename T&gt;
+void addName(T&amp;&amp; name) {                                   // tag dispatch on the argument type
+    addNameImpl(std::forward&lt;T&gt;(name),
+                std::is_integral&lt;std::remove_reference_t&lt;T&gt;&gt;());
+}
+
+// Distinct names: no overloading at all.
+void logName(const std::string&amp; n) { namesByTag.insert(n); }
+void logIndex(int i) { namesByTag.insert(&quot;index&quot; + std::to_string(i)); }
+
+// ---------------------------------------------------------------------------
+// Item 28: reference collapsing
+// ---------------------------------------------------------------------------
+using LRef = int&amp;;
+using RRef = int&amp;&amp;;
+static_assert(std::is_same&lt;LRef&amp;, int&amp;&gt;::value, &quot;&amp; &amp; collapses to &amp;&quot;);
+static_assert(std::is_same&lt;LRef&amp;&amp;, int&amp;&gt;::value, &quot;&amp; &amp;&amp; collapses to &amp;&quot;);
+static_assert(std::is_same&lt;RRef&amp;, int&amp;&gt;::value, &quot;&amp;&amp; &amp; collapses to &amp;&quot;);
+static_assert(std::is_same&lt;RRef&amp;&amp;, int&amp;&amp;&gt;::value, &quot;&amp;&amp; &amp;&amp; collapses to &amp;&amp;&quot;);
+
+// ---------------------------------------------------------------------------
+// Item 29: assume move operations are not present
+// ---------------------------------------------------------------------------
+struct CopyOnly {                 // declaring a copy constructor suppresses the move constructor
+    static int copies;
+    CopyOnly() {}
+    CopyOnly(const CopyOnly&amp;) { ++copies; }
+};
+int CopyOnly::copies = 0;
+
+// ---------------------------------------------------------------------------
+// Item 30: perfect forwarding failure cases, and the fixes
+// ---------------------------------------------------------------------------
+template &lt;typename T&gt;
+Probe&lt;T&gt; forwardIt(T&amp;&amp; p) { (void)p; return {}; }
+
+bool sawNull = false;
+void takesPtr(int* p) { sawNull = (p == nullptr); }
+template &lt;typename T&gt;
+void forwardToPtr(T&amp;&amp; p) { takesPtr(std::forward&lt;T&gt;(p)); }
+
+int process(int x) { return x * 2; }
+int process(int x, int y) { return x + y; }
+template &lt;typename F&gt;
+int callWith(F&amp;&amp; f, int x) { return f(x); }
+
+struct Limits {
+    static const int kMax = 100;
+};
+const int Limits::kMax;          // definition needed when the address is taken
+
+// ---------------------------------------------------------------------------
+// main: run the checks
+// ---------------------------------------------------------------------------
+int main() {
+    std::cout &lt;&lt; &quot;Item 23: std::move and std::forward only cast\n&quot;;
+    int x = 5;
+    static_assert(std::is_same&lt;decltype(myMove(x)), int&amp;&amp;&gt;::value, &quot;move yields an rvalue&quot;);
+    static_assert(std::is_same&lt;decltype(myForward&lt;int&amp;&gt;(x)), int&amp;&gt;::value, &quot;forward keeps an lvalue&quot;);
+    static_assert(std::is_same&lt;decltype(myForward&lt;int&gt;(5)), int&amp;&amp;&gt;::value, &quot;forward keeps an rvalue&quot;);
+    {
+        Tracer::copies = Tracer::moves = 0;
+        const Tracer ct(1);
+        Tracer fromConst(std::move(ct));           // const rvalue: the copy constructor runs
+        CHECK(Tracer::copies == 1 &amp;&amp; Tracer::moves == 0);
+        Tracer fromMove(myMove(fromConst));        // non-const rvalue: the move constructor runs
+        CHECK(Tracer::moves == 1);
+        CHECK(fromMove.v == 1);
+    }
+    std::cout &lt;&lt; &quot;  move on a const object copies; move on a non-const object moves: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 24: universal references\n&quot;;
+    static_assert(std::is_same&lt;decltype(universal(x))::type, int&amp;&gt;::value, &quot;lvalue: T is int&amp;&quot;);
+    static_assert(std::is_same&lt;decltype(universal(27))::type, int&gt;::value, &quot;rvalue: T is int&quot;);
+    auto&amp;&amp; r1 = x;                                  // universal reference in a variable
+    auto&amp;&amp; r2 = 27;
+    static_assert(std::is_same&lt;decltype(r1), int&amp;&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(r2), int&amp;&amp;&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(rvalueOfVector(std::vector&lt;int&gt;{})), Probe&lt;int&gt;&gt;::value, &quot;&quot;);
+    static_assert(std::is_same&lt;decltype(rvalueOfVector(std::vector&lt;int&gt;{}))::type, int&gt;::value, &quot;&quot;);
+    // rvalueOfVector(vec) with an lvalue vector does not compile: not universal.
+    const int cx = 3;
+    static_assert(std::is_same&lt;decltype(constRvalue(std::move(cx)))::type, int&gt;::value, &quot;&quot;);
+    std::cout &lt;&lt; &quot;  lvalue and rvalue deductions differ; some forms are not universal: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 25: move rvalue references, forward universal references\n&quot;;
+    {
+        Tracer::copies = Tracer::moves = 0;
+        Message fromRvalue = makeMessage(Tracer(7));   // forwarded rvalue: no copy
+        CHECK(Tracer::copies == 0);
+        CHECK(fromRvalue.value() == 7);
+        Tracer named(8);
+        Message fromLvalue = makeMessage(named);       // forwarded lvalue: one copy
+        CHECK(Tracer::copies == 1);
+        CHECK(fromLvalue.value() == 8);
+        Message moved(std::move(fromLvalue));          // rvalue reference constructor
+        CHECK(moved.value() == 8);
+    }
+    std::cout &lt;&lt; &quot;  rvalues stay rvalues through makeMessage: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 26: overloading on universal references\n&quot;;
+    {
+        std::string s = &quot;alpha&quot;;
+        const std::string cs = &quot;beta&quot;;
+        logAndAdd(s);                  // non-const lvalue: the template wins
+        logAndAdd(cs);                 // const lvalue: the plain overload
+        CHECK(templateOverloadCalls == 1 &amp;&amp; plainOverloadCalls == 1);
+        Tagged a(1);
+        Tagged b(a);                   // non-const lvalue: template ctor, not the copy ctor
+        CHECK(Tagged::templateCtorCalls == 2 &amp;&amp; Tagged::copyCtorCalls == 0);
+        const Tagged ca(2);
+        Tagged c(ca);                  // const lvalue: the copy constructor
+        CHECK(Tagged::copyCtorCalls == 1);
+    }
+    std::cout &lt;&lt; &quot;  non-const lvalues prefer the template; const lvalues do not: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 27: alternatives\n&quot;;
+    addName(std::string(&quot;gamma&quot;));     // tag dispatch: string overload
+    addName(3);                        // tag dispatch: integer overload
+    logName(&quot;delta&quot;);                  // distinct function names
+    logIndex(9);
+    CHECK(namesByTag.count(&quot;gamma&quot;) == 1 &amp;&amp; namesByTag.count(&quot;item3&quot;) == 1);
+    CHECK(namesByTag.count(&quot;delta&quot;) == 1 &amp;&amp; namesByTag.count(&quot;index9&quot;) == 1);
+    std::cout &lt;&lt; &quot;  tag dispatch and distinct names: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 28: reference collapsing\n&quot;;
+    {
+        int y = 1;
+        int&amp; r = y;
+        auto&amp;&amp; viaTemplate = r;        // T is int&amp; here, so the parameter collapses to int&amp;
+        static_assert(std::is_same&lt;decltype(viaTemplate), int&amp;&gt;::value, &quot;&quot;);
+        CHECK(viaTemplate == 1);
+    }
+    std::cout &lt;&lt; &quot;  &amp; and &amp;&amp; combine as the rules say: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 29: assume move operations are not present\n&quot;;
+    {
+        CopyOnly::copies = 0;
+        std::vector&lt;CopyOnly&gt; v;
+        v.push_back(CopyOnly());       // a temporary, but no move constructor: copies
+        CHECK(CopyOnly::copies == 1);
+    }
+    std::cout &lt;&lt; &quot;  a copy-only class is copied even when pushed as a temporary: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 30: perfect forwarding failure cases\n&quot;;
+    {
+        // forwardIt({1, 2, 3});          // fails: a braced list has no type to deduce
+        auto list = {1, 2, 3};            // the fix: give the list a type first
+        static_assert(std::is_same&lt;decltype(list), std::initializer_list&lt;int&gt;&gt;::value, &quot;&quot;);
+        forwardIt(list);                  // forwards an lvalue initializer_list
+        // forwardToPtr(0);               // fails: 0 deduces int, not a pointer
+        forwardToPtr(nullptr);            // the fix: nullptr deduces std::nullptr_t
+        CHECK(sawNull);
+        // callWith(process, 4);          // fails: an overloaded name has no single type
+        int (*fp)(int) = process;         // the fix: pick the overload
+        CHECK(callWith(fp, 4) == 8);
+        CHECK(callWith(static_cast&lt;int (*)(int)&gt;(process), 5) == 10);
+        CHECK(Limits::kMax == 100);       // static const member with a definition: forwards fine
+        // Bit-fields cannot bind to references: copy the value first.
+        struct Flags { unsigned mode : 3; } flags{5};
+        unsigned mode = flags.mode;
+        forwardIt(mode);
+    }
+    std::cout &lt;&lt; &quot;  braced lists, 0, overloaded names, and bit-fields need a fix: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;\nAll Chapter 5 checks passed.\n&quot;;
+    return 0;
+}
+</pre>
+</section>
+
 </main>
 
 <footer>
@@ -2518,6 +3013,112 @@ function stateLine(st, label) {
   fillSelects();
   $('sp-op').dispatchEvent(new Event('change'));
   render('', 'Everything is empty. Start with make u.');
+})();
+
+</script>
+<script>
+// Reference-category model (Items 23-28).
+// Forms: the parameter declaration of a function template (or a plain function).
+// Arguments: four expressions, described by their type and value category.
+var REF_FORMS = [
+  { id: 'univ',  label: 'T&&  (universal reference)', sig: 'template<typename T> void f(T&& p)' },
+  { id: 'cref',  label: 'const T&',                   sig: 'template<typename T> void f(const T& p)' },
+  { id: 'lref',  label: 'T&',                         sig: 'template<typename T> void f(T& p)' },
+  { id: 'val',   label: 'T  (by value)',              sig: 'template<typename T> void f(T p)' },
+  { id: 'rref',  label: 'int&&  (not a template)',    sig: 'void f(int&& p)' }
+];
+var REF_ARGS = [
+  { id: 'lv',  label: 'x  (int lvalue)',          expr: 'x',             base: 'int',       lvalue: true },
+  { id: 'clv', label: 'cx  (const int lvalue)',   expr: 'cx',            base: 'const int', lvalue: true },
+  { id: 'pr',  label: '27  (rvalue)',             expr: '27',            base: 'int',       lvalue: false },
+  { id: 'cxv', label: 'std::move(cx)  (const xvalue)', expr: 'std::move(cx)', base: 'const int', lvalue: false }
+];
+
+function refDeduce(formId, arg) {
+  var steps = [];
+  var base = arg.base, lv = arg.lvalue;
+  var stripConst = function (t) { return t.indexOf('const ') === 0 ? t.slice(6) : t; };
+  switch (formId) {
+    case 'univ':
+      if (lv) {
+        steps.push('Universal reference with an lvalue: T is deduced as an lvalue reference.');
+        return { ok: true, T: base + '&', P: base + '&', steps: steps };
+      }
+      steps.push('Universal reference with an rvalue: T is deduced as the plain type, and the parameter is an rvalue reference.');
+      return { ok: true, T: base, P: base + '&&', steps: steps };
+    case 'cref': {
+      var T = stripConst(base);
+      steps.push('const T& absorbs the const, so T drops it. const T& binds to every kind of argument.');
+      return { ok: true, T: T, P: 'const ' + T + '&', steps: steps };
+    }
+    case 'lref': {
+      if (!lv && base === 'int') {
+        steps.push('T& can bind only lvalues. T is deduced as int, and int& cannot bind to an rvalue.');
+        return { ok: false, error: 'Cannot bind an rvalue to int&.', steps: steps };
+      }
+      steps.push('T& keeps the constness of the argument. A const T& parameter can bind to a const rvalue.');
+      return { ok: true, T: base, P: base + '&', steps: steps };
+    }
+    case 'val': {
+      var V = stripConst(base);
+      steps.push('By-value parameters drop references and top-level const, so T = ' + V + '.');
+      return { ok: true, T: V, P: V, steps: steps };
+    }
+    case 'rref': {
+      if (lv) return { ok: false, error: 'An rvalue reference does not bind to an lvalue.', steps: ['int&& is not a template parameter, so there is no deduction.'] };
+      if (base === 'const int') return { ok: false, error: 'const int cannot bind to int&&: the const would be dropped.', steps: ['int&& is not a template parameter, so there is no deduction.'] };
+      steps.push('int&& is not a template parameter, so there is no deduction. It binds to rvalues only.');
+      return { ok: true, T: '(none)', P: 'int&&', steps: steps };
+    }
+  }
+  return { ok: false, error: 'unknown form', steps: [] };
+}
+
+// ---- UI ----
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('rf-form')) return;
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  REF_FORMS.forEach(function (f) { $('rf-form').insertAdjacentHTML('beforeend', '<option value="' + f.id + '">' + esc(f.label) + '</option>'); });
+  REF_ARGS.forEach(function (a) { $('rf-arg').insertAdjacentHTML('beforeend', '<option value="' + a.id + '">' + esc(a.label) + '</option>'); });
+
+  function matrix(selF, selA) {
+    var html = '<tr><th>Parameter \\ argument</th>' + REF_ARGS.map(function (a) {
+      return '<th>' + esc(a.expr) + '</th>'; }).join('') + '</tr>';
+    REF_FORMS.forEach(function (f) {
+      html += '<tr><td><code>' + esc(f.label) + '</code></td>';
+      REF_ARGS.forEach(function (a) {
+        var r = refDeduce(f.id, a);
+        var cell = r.ok
+          ? 'T = <code>' + esc(r.T) + '</code><br>param = <code>' + esc(r.P) + '</code>'
+          : '<span style="color:#9b1c1c;font-weight:600">does not compile</span>';
+        var on = (f.id === selF && a.id === selA);
+        html += '<td' + (on ? ' style="background:#eaf9f3"' : '') + '>' + cell + '</td>';
+      });
+      html += '</tr>';
+    });
+    $('rf-matrix').innerHTML = html;
+  }
+  function render() {
+    var f = find(REF_FORMS, $('rf-form').value), a = find(REF_ARGS, $('rf-arg').value);
+    var r = refDeduce(f.id, a);
+    $('rf-code').textContent = f.sig + ';\n\n// call:\nf(' + a.expr + ');';
+    var out = '';
+    if (r.ok) {
+      out += '<div class="pg-row"><span>T</span><code>' + esc(r.T) + '</code></div>';
+      out += '<div class="pg-row"><span>parameter type</span><code>' + esc(r.P) + '</code></div>';
+    } else {
+      out += '<div class="pg-err"><strong>The call does not compile.</strong><br>' + esc(r.error) + '</div>';
+    }
+    out += '<ol class="pg-steps">' + r.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
+    $('rf-out').innerHTML = out;
+    matrix(f.id, a.id);
+  }
+  $('rf-form').addEventListener('change', render);
+  $('rf-arg').addEventListener('change', render);
+  $('rf-form').value = 'univ'; $('rf-arg').value = 'lv';
+  render();
 })();
 
 </script>
