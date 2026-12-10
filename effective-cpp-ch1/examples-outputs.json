@@ -143,5 +143,35 @@
   "stdout": "custom swap   : 0 copies, 0 assigns\ndefault swap  : 2 copies, 4 assigns (3 full object copies!)\nin templates: 'using std::swap;' then call swap(a, b) unqualified;\nnever std::swap(a, b), and never add new things to namespace std.\n",
   "stderr": "",
   "rc": 0
+ },
+ "item26-postpone": {
+  "stdout": "exception path, definition too soon:\n    caught: Password is too short\n    paid 1 ctor + 1 dtor for an object never used\nexception path, definition postponed:\n    caught: Password is too short\n    paid 0 ctors + 0 dtors\nloops, n = 3 (A: define outside + assign, B: define inside):\n    A: 1 ctor + 1 dtor + 3 assigns\n    B: 3 ctors + 3 dtors + 0 assigns\ndefault to B unless assignment beats a ctor-dtor pair AND the\nloop is performance-sensitive; B also keeps scopes small.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item27-casts": {
+  "stdout": "a single object can have more than one address:\n    as Derived*: 0x7ffde85dbb64\n    as Base2*  : 0x7ffde85dbb68   <- offset applied at runtime\nthe classic bogus cast (base part 'resized' on a copy):\n    buggy : base resizeCount=0, specialCount=1  <- base untouched!\n    fixed : base resizeCount=1, specialCount=1\neven 'harmless' casts generate code: 3.5 (int->double conversion)\nprefer C++-style casts (visible, specific); hide necessary casts\ninside functions; design them away with virtuals/safe containers.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item28-handles": {
+  "stdout": "const Rectangle, yet a non-const handle lets clients write:\n    upper-left x is now 50  (const member function, mutable result)\ndangling handle from a temporary:\n    point still alive after the statement? false  <- the handle dangles\nhandles = references, pointers, iterators; returning them\ndefeats encapsulation, breaks constness, and dangles.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item29-exception-safety": {
+  "stdout": "unsafe version, exception mid-change:\n    [Image 1 created]\n    caught: new Image failed\n    imageChanges=1 (claims success) but hasImage? false  <- corrupted state\nstrong version, same exception:\n    [Image 1 created]\n    caught: new Image failed\n    state untouched: id 1 (was 1), changes 0 (was 0)\nguarantees: basic (valid), strong (unchanged), nothrow (never);\na system is only as safe as its weakest called function.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item30-inlining": {
+  "stdout": "the 'empty' Derived() constructor really does work:\n    base+member constructions inside: 5 (2 inherited + 3 own)\ninline Base::Base and S::S, and every call site of Derived's\n'trivial' ctor absorbs copies of all that code (x5 strings!).\nimplicit inline age()=30; explicit inline template myMax(3,5)=5\ninline is a REQUEST: virtual/recursive/big bodies are refused;\ndebuggers struggle; library inlines block binary upgrades;\nstart with no inlines, then optimize the measured 20%.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item31-pimpl": {
+  "stdout": "handle : Meyers b. 1995-01-01 | sizeof(Person)=16 (one pointer)\niface  : Meyers | sizeof(RealPerson)=40 (vptr + data)\ncost per access: one indirection (handle) or one virtual call\n(interface); benefit: impl changes never recompile clients.\n",
+  "stderr": "",
+  "rc": 0
  }
 }
