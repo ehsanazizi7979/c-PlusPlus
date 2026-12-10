@@ -78,5 +78,30 @@
   "stdout": "v1: virtual call inside the base ctor resolves to BASE:\n    [v1] Transaction::logTransaction  <- BASE version ran!\nv2: derived ctor passes log info up; correct entry made:\n    [v2] logged: Buy transaction\nonce fully constructed, virtual dispatch is normal again:\n        [v1] BuyTransaction::logTransaction\n",
   "stderr": "",
   "rc": 0
+ },
+ "item13-raii": {
+  "stdout": "manual delete, exception takes the early exit:\n    Investment created  (live=1)\n    caught: something failed mid-function\ninvestments leaked by this call: 1  <- the delete never ran\nsame function, resource inside a shared_ptr:\n    Investment created  (live=2)\n    Investment destroyed (live=1)\n    caught: something failed mid-function\ninvestments leaked by this call: 0  <- the dtor released it\ncopying semantics of the two classic RAII pointers:\n    Investment created  (live=2)\n    shared_ptr copies share: use_count=2\n    after s2 dies: use_count=1\n    Investment created  (live=3)\n    unique_ptr move: u1 now null, u2 owns\n    Investment destroyed (live=2)\n    Investment destroyed (live=1)\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item14-copy-behavior": {
+  "stdout": "policy 1 - copying prohibited:\n    [api] lock(mutex#1)\n    [api] unlock(mutex#1)\n    Lock copy-constructible? false\npolicy 2 - copies share the lock until the last one dies:\n    [api] lock(mutex#1)\n    refs=1\n    refs=2 (copy increments)\n    refs=1 (copy destroyed)\n    [api] unlock(mutex#1)\n    ...and unlock happened exactly once, via the deleter.\nother policies: deep-copy the resource, or transfer ownership\n(auto_ptr-style); the resource decides what 'copy' means.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item15-raw-access": {
+  "stdout": "explicit conversion via get():\n    [api] getFont -> handle 1\n    [api] changeFontSize(handle 1, 12)\n    [api] releaseFont(handle 1)\nimplicit conversion: natural, until it bites:\n    [api] getFont -> handle 2\n    [api] changeFontSize(handle 2, 14)\n    but this line copies a bare handle: 2\n    [api] releaseFont(handle 2)\n    [api] !! changeFontSize on RELEASED handle 2\nexplicit get() is usually the safer default (Item 18).\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item16-new-delete-forms": {
+  "stdout": "single object: new / delete\n    destructors run: 1\narray: new[] / delete[]\n    destructors run: 3\ntypedef'd array: 'new AddressLines' still needs delete[]\n    ok (and prefer vector<string>/string over array typedefs)\nmismatched forms = undefined behavior: wrong destructor count,\nwrong layout assumptions (arrays usually store n, singles don't).\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item17-standalone": {
+  "stdout": "one-line call, compiler interleaves priority() between new\nand the shared_ptr constructor:\n    Widget created   (live=1)\n    caught: priority() failed\nwidgets leaked by this call: 1  <- pointer lost before the smart pointer got it\nstandalone statement version, same exception:\n    Widget created   (live=2)\n    Widget destroyed (live=1)\n    caught: priority() failed\nwidgets leaked by this call: 0  <- pw's dtor cleaned up during unwinding\n",
+  "stderr": "",
+  "rc": 0
  }
 }
