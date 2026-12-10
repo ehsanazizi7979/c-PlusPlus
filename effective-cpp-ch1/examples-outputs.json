@@ -258,5 +258,25 @@
   "stdout": "vector<int>::iterator:\n    [random access] iter += d (O(1))\n    now at 6\nlist<int>::iterator:\n    [bidirectional] loop of ++/-- (O(n))\n    now at 3\nforward_list<int>::iterator (forward => input overload):\n    [input/forward] one-way loop (O(n))\n    now at 8\nconst char* (pointer => partial specialization):\n    [random access] iter += d (O(1))\n    now at 'a'\ntraits = template + specializations exposing type info\n(iterator_category); overload resolution = compile-time if/else.\n",
   "stderr": "",
   "rc": 0
+ },
+ "item49-new-handler": {
+  "stdout": "global handler runs until allocation succeeds:\n    [new-handler] releasing reserve; operator new may retry\n    handler calls: 1, got int 7\nclass-specific handler (mixin), global one restored after:\n    [Widget's new-handler] class-specific reaction\n    [Widget ctor]\nno handler installed => immediate bad_alloc:\n    caught bad_alloc\nnothrow new guarantees only that operator new won't throw:\n    nothrow result with failing alloc & no handler: nullptr\na good new-handler: frees memory, installs another, deinstalls,\nthrows bad_alloc, or never returns \u2014 otherwise the loop spins.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item50-replace": {
+  "stdout": "why replace new/delete? detection, statistics, speed, space,\nalignment, clustering, unconventional behavior.\n    [custom new] block 64 bytes, signatures planted\n    [Widget ctor]\n    [custom new] block 64 bytes, signatures planted\n    [Widget ctor]\n    (client scribbled past the end of the block)\n    [custom delete] signatures intact, block released\n    [custom delete] SIGNATURE BROKEN -> overrun/underrun detected for this pointer!\nstats: allocs=2 deallocs=2 leaked blocks=0\nhand-rolled managers are easy to get almost right: alignment,\nthread safety and zero-size rules separate almost from really.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item51-conventions": {
+  "stdout": "conformant operator new: loop + new-handler + zero-byte care;\nclass versions forward 'wrong' sizes:\n    [Base::new] served sizeof(Base) request\n    [Base::delete] block released\nderived object through inherited operator new:\n    [Base::delete] wrong size forwarded\nzero-byte request still yields a legitimate pointer:\n    p0 = valid\n    [Base::delete] wrong size forwarded\ndeleting null must always be safe:\n    [Base::delete] null: no-op\noperator delete: null-check first, forward wrong sizes;\nmissing virtual dtors can even make the size argument lie.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item52-placement": {
+  "stdout": "ctor throws after placement new:\n    [placement new] logging allocation\n    [placement delete] ctor threw: undoing the allocation\n    caught: ctor failed (runtime called the matching\n    placement delete; live blocks = 0)\nordinary lifetime uses the NORMAL delete, never placement:\n    [placement new] logging allocation\n    [Widget ctor ok]\n    [normal class delete]\nlive blocks at end: 0  (placement delete exists solely for ctor-throw rollback)\ndeclaring only placement new in a class hides the normal form;\ninherit StandardNewDeleteForms + using declarations to keep both.\n",
+  "stderr": "",
+  "rc": 0
  }
 }
