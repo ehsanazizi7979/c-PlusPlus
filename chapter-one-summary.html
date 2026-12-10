@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An original, interactive study guide to Chapter 1, Basics, of More Effective C++.">
+  <title>More Effective C++ · Chapters 1–6 + Supplementary Material</title>
+  <style>
+    :root{--ink:#162332;--muted:#5b6878;--paper:#f4f6f9;--card:#fff;--line:#dfe5ed;--blue:#275efe;--teal:#007d78;--gold:#a65c00;--shadow:0 16px 42px #15264012}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .hero{background:radial-gradient(ellipse at 85% 10%,#ffffff1e 0,transparent 35%),linear-gradient(125deg,#101f37,#1f3974 68%,#2856a3);color:#fff;padding:62px 24px 52px}
+    .wrap{max-width:1100px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;font-weight:800;color:#bad1ff}.hero h1{font-size:clamp(2.2rem,5vw,4.3rem);line-height:1.03;max-width:850px;margin:.55rem 0 1.1rem;letter-spacing:-.045em}.hero p{max-width:700px;color:#d9e5fa;font-size:1.1rem;margin:0}.byline{margin-top:22px!important;font-size:.9rem!important;color:#b8c9e2!important}
+    nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}nav a{color:white;text-decoration:none;border:1px solid #ffffff40;border-radius:999px;padding:7px 13px;font-size:.86rem}nav a:hover{background:#ffffff20}
+    main{max-width:1100px;margin:34px auto;padding:0 22px 64px}.intro{display:grid;grid-template-columns:1.4fr .8fr;gap:20px;margin-bottom:22px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow)}.card h2,.card h3{line-height:1.25;margin-top:0;letter-spacing:-.02em}.card h2{font-size:1.45rem}.card h3{font-size:1.12rem}.lead{font-size:1.08rem}.callout{background:#edf4ff;border-left:4px solid var(--blue);padding:14px 16px;border-radius:9px;color:#253752}.callout strong{color:#14294a}.principles{display:grid;gap:12px}.principle{display:flex;gap:12px;align-items:flex-start}.num{width:31px;height:31px;flex:0 0 31px;background:#eaf0ff;color:#254ed3;border-radius:10px;display:grid;place-items:center;font-weight:800}.principle p{margin:2px 0 0}.section{margin:24px 0;scroll-margin-top:18px}.section-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}.section-head .num{width:40px;height:40px;flex-basis:40px;font-size:1.05rem}.section-head h2{margin:0;font-size:1.65rem;letter-spacing:-.03em}.section-head p{margin:3px 0 0;color:var(--muted);font-size:.93rem}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.small{font-size:.91rem;color:var(--muted)}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}pre{margin:12px 0 0;background:#111c2c;color:#e1eaff;border-radius:12px;padding:16px;overflow:auto;font-size:.88rem;line-height:1.55}code.inline{background:#edf1f6;border-radius:5px;padding:2px 5px;color:#172c53}.tag{display:inline-block;background:#f0f3f8;color:#526176;border-radius:999px;padding:3px 9px;font-size:.75rem;font-weight:700;margin-bottom:9px}.demo{background:#f9fbff;border:1px solid #dce6fb;border-radius:14px;padding:17px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.btn{appearance:none;border:1px solid #cdd8e8;background:#fff;color:#1c2b42;border-radius:9px;padding:9px 13px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}.btn:hover{border-color:var(--blue);color:var(--blue)}.btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}.memory{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:15px 0}.object{border:2px solid #cad4e3;background:white;padding:15px;border-radius:12px;text-align:center;transition:.2s}.object.selected{border-color:var(--teal);box-shadow:0 0 0 4px #007d7818}.object b{display:block;font-size:.82rem;color:var(--muted)}.object strong{font-size:1.25rem}.arrow{font-size:1.2rem;color:var(--blue);font-weight:900;min-width:94px;text-align:center}.output{background:#eaf7f5;color:#075b56;padding:11px 13px;border-radius:9px;font-size:.91rem}.warning{background:#fff5e9;color:#744300;padding:12px 14px;border-radius:10px}.diagram{width:100%;height:auto;display:block;background:#f7f9fc;border:1px solid var(--line);border-radius:14px;margin:12px 0}.cast-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}.cast{padding:13px;border:1px solid var(--line);border-radius:12px}.cast code{color:#1746be;font-weight:800}.cast p{margin:5px 0 0;font-size:.88rem;color:var(--muted)}.footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.86rem;margin-top:30px}.footer strong{color:var(--ink)}
+    @media(max-width:760px){.intro,.cols{grid-template-columns:1fr}.hero{padding-top:42px}.memory{grid-template-columns:1fr}.arrow{transform:rotate(90deg);min-height:28px}.cast-grid{grid-template-columns:1fr}main{padding-left:14px;padding-right:14px}}
+  </style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">A compact, interactive study guide</div>
+    <h1>Chapters 1–6<br>Basics, Operators, Exceptions, Efficiency, Techniques &amp; Miscellany</h1>
+    <p>All six chapters and 35 items, plus a short guide to the book's supplementary reading list and historical auto_ptr appendix.</p>
+    <p class="byline">Based on the themes of <em>More Effective C++: 35 New Ways to Improve Your Programs</em> by Scott Meyers. This page is an original summary, with newly written examples and diagrams.</p>
+    <nav aria-label="Chapter sections"><a href="#overview">Overview</a><a href="#references">Pointers &amp; references</a><a href="#casts">C++ casts</a><a href="#arrays">Arrays &amp; polymorphism</a><a href="#constructors">Default constructors</a><a href="#takeaways">Chapter 1 takeaways</a><a href="#operators">Chapter 2: Operators</a><a href="#exceptions">Chapter 3: Exceptions</a><a href="#efficiency">Chapter 4: Efficiency</a><a href="#techniques">Chapter 5: Techniques</a><a href="#miscellany">Chapter 6: Miscellany</a><a href="#supplement">After Chapter 6</a></nav>
+  </div>
+</header>
+<main>
+  <section class="intro" id="overview">
+    <article class="card">
+      <h2>Chapter 1 in a nutshell</h2>
+      <p class="lead">Choose language features to express the guarantees your design actually makes. A reference communicates “there is an object here”; a pointer can represent absence or be redirected. Casts should name the intended conversion. Arrays rely on fixed-size pointer arithmetic, which conflicts with substituting derived objects through a base-array view. Constructors should establish valid state, not invent meaningless defaults just to make creation convenient.</p>
+      <div class="callout"><strong>Unifying idea:</strong> make assumptions explicit. The type system and object construction should communicate what is valid, and code should not quietly depend on a weaker guarantee than it appears to.</div>
+    </article>
+    <aside class="card">
+      <h2>Chapter 1: four topics</h2>
+      <div class="principles">
+        <div class="principle"><span class="num">1</span><p><b>Reference or pointer?</b><br><span class="small">Required object vs. optional / re-targetable object.</span></p></div>
+        <div class="principle"><span class="num">2</span><p><b>Which cast?</b><br><span class="small">Make the conversion's purpose visible.</span></p></div>
+        <div class="principle"><span class="num">3</span><p><b>Can a base pointer view a derived array?</b><br><span class="small">Not safely as an array.</span></p></div>
+        <div class="principle"><span class="num">4</span><p><b>Should default construction be allowed?</b><br><span class="small">Only if a meaningful default state exists.</span></p></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="section" id="references">
+    <div class="section-head"><span class="num">1</span><div><h2>Pointers and references</h2><p>Same indirection idea, different promises.</p></div></div>
+    <div class="cols">
+      <article class="card">
+        <span class="tag">Rule of thumb</span>
+        <p>Use a <b>reference</b> when the referred-to object must exist and the binding should stay fixed. It must be initialized, and assigning through a reference changes the object it denotes—it does not rebind the reference.</p>
+        <p>Use a <b>pointer</b> when “no object” is a valid state, or when the relationship must be redirected. Check nullable pointers before dereferencing. For APIs, a reference signals a required argument; a pointer often signals optionality.</p>
+        <pre><code>int first = 10, second = 20;
+int&amp; fixed = first;     // binding stays with first
+int* changeable = &amp;first;
+
+fixed = second;         // writes 20 into first
+changeable = &amp;second;   // now points to second</code></pre>
+        <p class="small">A common operator example: an indexing operation typically returns a reference so its result can be assigned to, e.g. <code class="inline">values[i] = 7;</code>.</p>
+      </article>
+      <article class="card">
+        <span class="tag">Try the model</span>
+        <div class="demo" aria-live="polite">
+          <b>Choose where the pointer points</b>
+          <div class="controls"><button class="btn active" data-target="one">Pointer → first</button><button class="btn" data-target="two">Pointer → second</button><button class="btn" id="writeThrough">Assign through reference</button><button class="btn" id="resetDemo">Reset</button></div>
+          <div class="memory">
+            <div id="objOne" class="object selected"><b>first</b><strong id="valueOne">10</strong></div>
+            <div class="arrow" id="arrow">pointer →</div>
+            <div id="objTwo" class="object"><b>second</b><strong id="valueTwo">20</strong></div>
+          </div>
+          <div class="output" id="pointerOutput">Reference remains bound to first. Pointer currently targets first.</div>
+        </div>
+        <p class="small">This is a visual model of the C++ semantics, not a C++ interpreter.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="casts">
+    <div class="section-head"><span class="num">2</span><div><h2>Prefer named C++ casts</h2><p>The cast's spelling should reveal what kind of change is intended.</p></div></div>
+    <article class="card">
+      <p>Compared with a C-style cast, named casts are easier for reviewers and search tools to spot, and each one restricts the operation to a defined purpose. Prefer the narrowest cast that accurately describes the conversion; casts are not a substitute for a sound type design.</p>
+      <div class="cast-grid">
+        <div class="cast"><code>static_cast&lt;T&gt;(x)</code><p>Ordinary, compile-time conversions—such as numeric conversions or a known related-type conversion. It does not remove constness.</p></div>
+        <div class="cast"><code>const_cast&lt;T&gt;(x)</code><p>Changes const/volatile qualification only. Modifying an object that was originally declared const is still invalid.</p></div>
+        <div class="cast"><code>dynamic_cast&lt;T&gt;(x)</code><p>Checked navigation in a polymorphic inheritance hierarchy. A failed pointer cast yields null; a failed reference cast throws.</p></div>
+        <div class="cast"><code>reinterpret_cast&lt;T&gt;(x)</code><p>Low-level reinterpretation of representation. Highly constrained and non-portable in many uses; reserve it for exceptional cases.</p></div>
+      </div>
+      <pre><code>double ratio = static_cast&lt;double&gt;(part) / total;
+
+if (auto* special = dynamic_cast&lt;Special*&gt;(base)) {
+    special-&gt;runSpecialAction();
+}</code></pre>
+      <p class="small">A cast can make code compile without making it correct. In particular, removing constness is only safe when the underlying object was not originally const and the operation is otherwise valid.</p>
+    </article>
+  </section>
+
+  <section class="section" id="arrays">
+    <div class="section-head"><span class="num">3</span><div><h2>Do not treat arrays polymorphically</h2><p>Element substitution works; array substitution does not.</p></div></div>
+    <div class="cols">
+      <article class="card">
+        <p>A derived object can be used through a base-class pointer or reference, but an array of derived objects is not a compatible base-class array. Array indexing advances by the size of the element type expected by the expression. If code views a derived array as a base array, it advances by the base size, which may land at the wrong locations. Array deletion through the mismatched base-array view has a related problem.</p>
+        <div class="warning"><b>Safer direction:</b> use a container of base pointers or references (typically smart pointers for ownership) when heterogeneous polymorphic objects are needed. Keep ownership and lifetime explicit.</div>
+        <pre><code>// Conceptual anti-pattern: do not pass Derived[]
+// where an API expects Base[] and indexes it.
+
+std::vector&lt;std::unique_ptr&lt;Base&gt;&gt; items;
+items.push_back(std::make_unique&lt;Derived&gt;());</code></pre>
+      </article>
+      <article class="card">
+        <h3>Why the stride matters</h3>
+        <p class="small">Illustration only: the boxes represent object sizes, not a specific ABI layout.</p>
+        <svg class="diagram" viewBox="0 0 640 265" role="img" aria-labelledby="diagramTitle diagramDesc">
+          <title id="diagramTitle">Different base and derived array strides</title><desc id="diagramDesc">A derived array has larger elements than the base type. Advancing by the base-size stride lands inside a derived element rather than on the next element.</desc>
+          <rect width="640" height="265" rx="14" fill="#f7f9fc"/>
+          <text x="24" y="38" font-family="system-ui" font-size="15" font-weight="700" fill="#26364b">Actual layout: two Derived objects</text>
+          <rect x="25" y="56" width="265" height="72" rx="9" fill="#e5edff" stroke="#7898ec" stroke-width="2"/><rect x="290" y="56" width="265" height="72" rx="9" fill="#e8f6f2" stroke="#67ac9d" stroke-width="2"/>
+          <text x="45" y="88" font-family="system-ui" font-size="14" font-weight="700" fill="#27489e">Derived[0]</text><text x="45" y="111" font-family="system-ui" font-size="12" fill="#526176">Base part + extra state</text>
+          <text x="310" y="88" font-family="system-ui" font-size="14" font-weight="700" fill="#086b61">Derived[1]</text><text x="310" y="111" font-family="system-ui" font-size="12" fill="#526176">Base part + extra state</text>
+          <text x="24" y="166" font-family="system-ui" font-size="15" font-weight="700" fill="#26364b">A Base[] view advances only by sizeof(Base)</text>
+          <path d="M55 198 H228" stroke="#d16a19" stroke-width="3" stroke-dasharray="7 5"/><path d="M228 198 l-10 -7 v14 z" fill="#d16a19"/>
+          <circle cx="228" cy="198" r="7" fill="#d16a19"/><text x="242" y="204" font-family="system-ui" font-size="12" fill="#8d4b13">next “element” may be inside Derived[0]</text>
+          <text x="25" y="242" font-family="system-ui" font-size="12" fill="#657386">The exact sizes vary; the mismatch in the assumed stride is the key issue.</text>
+        </svg>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="constructors">
+    <div class="section-head"><span class="num">4</span><div><h2>Avoid meaningless default constructors</h2><p>Convenience is not worth creating invalid or ambiguous objects.</p></div></div>
+    <div class="cols">
+      <article class="card">
+        <p>A no-argument constructor is useful when there is a natural, valid default state—an empty collection or a zero-valued quantity, for instance. But if a real object needs external information to be valid, requiring that information at construction time is a useful guarantee.</p>
+        <pre><code>class Device {
+public:
+    explicit Device(int assetId) : id_(assetId) {}
+    int id() const { return id_; }
+private:
+    int id_;
+};
+
+Device unit{4812};   // valid from creation
+// Device unknown;   // intentionally unavailable</code></pre>
+      </article>
+      <article class="card">
+        <h3>Trade-offs to keep in view</h3>
+        <ul>
+          <li><b>Validity:</b> callers cannot accidentally create an object with missing required data.</li>
+          <li><b>Container use:</b> some array and template patterns may demand default construction; choose containers and construction strategies that support the type's real invariants.</li>
+          <li><b>Don't fake it:</b> a magic “unspecified” value can push validity checks and failure handling into every later operation.</li>
+          <li><b>Keep initialization explicit:</b> if a meaningful default exists, document it; otherwise require constructor arguments.</li>
+        </ul>
+        <p class="small">Modern C++ containers offer many emplacement and element-construction patterns, so a type does not need an artificial default state merely to be useful in a container.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="takeaways">
+    <div class="section-head"><span class="num">✓</span><div><h2>Practical takeaways</h2><p>A quick checklist for applying the chapter's ideas.</p></div></div>
+    <article class="card"><ol>
+      <li>Choose references for required, stable relationships; pointers for optional or changeable relationships.</li>
+      <li>Use a named cast that states the conversion's purpose, and minimize casts overall.</li>
+      <li>Use polymorphism through individual objects/handles, not by pretending a derived array is a base array.</li>
+      <li>Let constructors establish valid objects; provide a no-argument constructor only when a sensible default state exists.</li>
+    </ol></article>
+  </section>
+
+  <section class="section" id="operators">
+    <div class="section-head"><span class="num">2</span><div><h2>Chapter 2: Operators</h2><p>Use operator syntax to clarify intent—not to hide conversions, costs, or surprising behavior.</p></div></div>
+    <article class="card" style="margin-bottom:16px">
+      <h3>Chapter at a glance</h3>
+      <p class="lead">Operator overloading can make user-defined types feel natural, but that familiar syntax can conceal important differences. This chapter warns about implicit conversion functions, explains the extra work behind postfix increment, advises against overloading operators whose built-in behavior is special, and separates the <code class="inline">new</code>/<code class="inline">delete</code> expressions from the allocation functions they call.</p>
+      <div class="callout"><strong>Design test:</strong> Will a reader infer the right meaning, evaluation behavior, and cost from the operator expression? If not, prefer an explicit function or a more transparent construction.</div>
+    </article>
+
+    <div class="cols">
+      <article class="card">
+        <span class="tag">Item 5 · Conversions</span>
+        <h3>Be cautious with user-defined implicit conversions</h3>
+        <p>Single-argument constructors and conversion operators can be invoked without an explicit call in the source. That convenience may let an unintended overload compile, or convert an object to a type that produces surprising behavior. Prefer named conversion functions when conversion should be a deliberate choice. Mark converting constructors <code class="inline">explicit</code> unless implicit conversion is clearly safe and useful.</p>
+        <pre><code>class Buffer {
+public:
+    explicit Buffer(std::size_t count); // no silent int → Buffer
+    std::size_t size() const;
+};
+
+Buffer work{12};       // intentional construction
+// use_buffer(12);     // won't silently create a Buffer</code></pre>
+        <p class="small">The broader lesson: let APIs distinguish construction from conversion, and avoid conversion chains that can make overload resolution surprising.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 6 · Increment / decrement</span>
+        <h3>Know what prefix and postfix promise</h3>
+        <p><b>Prefix</b> changes the object and yields the changed object; it can typically return a reference and avoid a snapshot. <b>Postfix</b> yields the old value, so its implementation generally saves a copy, updates the object, then returns that saved value. Use postfix when the old value is required; otherwise prefix makes the intent and typical cost clearer.</p>
+        <pre><code>Counter&amp; Counter::operator++() {  // prefix
+    ++value_;
+    return *this;
+}
+
+Counter Counter::operator++(int) { // postfix
+    Counter old = *this;
+    ++(*this);
+    return old;
+}</code></pre>
+        <p class="small">The unused <code class="inline">int</code> parameter is the language's marker distinguishing postfix overloads. The postfix result is a value because it represents the earlier state.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 7 · Built-in evaluation behavior</span>
+        <h3>Do not overload <code class="inline">&amp;&amp;</code>, <code class="inline">||</code>, or comma</h3>
+        <p>Built-in <code class="inline">&amp;&amp;</code> and <code class="inline">||</code> short-circuit: the right operand may not run. An overloaded operator is a function call, so its operands must be evaluated to pass the call; it cannot preserve that conditional evaluation. Comma also has familiar sequencing/result behavior that a user-defined overload can make less obvious. These operators are especially easy to misread when overloaded.</p>
+        <pre><code>if (is_valid(item) &amp;&amp; inspect(item)) {
+    process(item); // inspect runs only if valid
+}</code></pre>
+        <div class="demo" aria-live="polite">
+          <b>See the short-circuit difference</b>
+          <div class="controls"><button class="btn active" id="builtInAnd">Built-in &amp;&amp;</button><button class="btn" id="overloadedAnd">Overloaded model</button></div>
+          <div class="output" id="shortCircuitOutput">Starting with a false left operand: built-in &amp;&amp; skips the right side (0 calls).</div>
+        </div>
+        <p class="small">The second button is a conceptual model of overloaded-operator evaluation; JavaScript is simulating the call behavior, not compiling C++.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 8 · Allocation and lifetime</span>
+        <h3>Separate <code class="inline">new</code> from <code class="inline">operator new</code></h3>
+        <p>The <code class="inline">new</code> expression obtains storage and constructs an object. The allocation function <code class="inline">operator new</code> obtains raw storage; it does not run a constructor by itself. Similarly, a <code class="inline">delete</code> expression destroys an object and releases its storage, while <code class="inline">operator delete</code> is the deallocation function.</p>
+        <pre><code>Widget* one = new Widget{7}; // storage + construction
+delete one;                  // destruction + release
+
+Widget* many = new Widget[4];
+delete[] many;               // array form must match</code></pre>
+        <p>Placement new constructs an object in storage you already own. Its lifetime and storage are separate: explicitly destroy the object, then release the storage using the mechanism that originally provided it. Do not apply ordinary <code class="inline">delete</code> to an object in caller-owned storage.</p>
+      </article>
+    </div>
+
+    <article class="card" style="margin-top:16px">
+      <h3>Memory and object lifetime are related—but distinct</h3>
+      <p class="small">Original concept diagram: ordinary <code class="inline">new</code>/<code class="inline">delete</code> expressions coordinate both operations; placement construction uses existing storage.</p>
+      <svg class="diagram" viewBox="0 0 760 250" role="img" aria-labelledby="memoryTitle memoryDesc">
+        <title id="memoryTitle">C++ allocation and object lifetime</title>
+        <desc id="memoryDesc">Ordinary new obtains storage and constructs an object; delete destroys the object and releases the storage. Placement new constructs within previously obtained storage, which is released separately.</desc>
+        <rect width="760" height="250" rx="14" fill="#f7f9fc"/>
+        <text x="28" y="35" font-family="system-ui" font-size="15" font-weight="700" fill="#26364b">Ordinary dynamic object</text>
+        <rect x="28" y="54" width="310" height="64" rx="10" fill="#e5edff" stroke="#7898ec" stroke-width="2"/>
+        <text x="47" y="80" font-family="ui-monospace,monospace" font-size="14" font-weight="700" fill="#2349a1">new Widget{7}</text><text x="47" y="102" font-family="system-ui" font-size="12" fill="#526176">allocate storage + construct Widget</text>
+        <path d="M344 86 H400" stroke="#5174ca" stroke-width="3"/><path d="M400 86 l-10 -7 v14 z" fill="#5174ca"/>
+        <rect x="410" y="54" width="318" height="64" rx="10" fill="#e8f6f2" stroke="#67ac9d" stroke-width="2"/>
+        <text x="430" y="80" font-family="ui-monospace,monospace" font-size="14" font-weight="700" fill="#086b61">delete widget</text><text x="430" y="102" font-family="system-ui" font-size="12" fill="#526176">destroy Widget + release storage</text>
+        <line x1="28" y1="140" x2="730" y2="140" stroke="#dfe5ed"/>
+        <text x="28" y="169" font-family="system-ui" font-size="15" font-weight="700" fill="#26364b">Placement construction into existing storage</text>
+        <rect x="28" y="184" width="196" height="44" rx="9" fill="#fff2de" stroke="#e0b56c" stroke-width="2"/><text x="45" y="211" font-family="system-ui" font-size="12" font-weight="700" fill="#80520b">caller-provided storage</text>
+        <path d="M229 206 H292" stroke="#b07820" stroke-width="3"/><path d="M292 206 l-10 -7 v14 z" fill="#b07820"/>
+        <rect x="304" y="184" width="193" height="44" rx="9" fill="#e8f6f2" stroke="#67ac9d" stroke-width="2"/><text x="321" y="211" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#086b61">placement new</text>
+        <path d="M502 206 H557" stroke="#b07820" stroke-width="3"/><path d="M557 206 l-10 -7 v14 z" fill="#b07820"/>
+        <rect x="570" y="184" width="158" height="44" rx="9" fill="#f0f3f8" stroke="#bcc7d7" stroke-width="2"/><text x="585" y="211" font-family="system-ui" font-size="12" font-weight="700" fill="#526176">explicit cleanup</text>
+      </svg>
+    </article>
+
+    <article class="card" style="margin-top:16px">
+      <h3>Chapter 2 takeaways</h3>
+      <ol>
+        <li>Make conversions explicit unless implicit conversion has a strong, safe rationale.</li>
+        <li>Prefer prefix increment/decrement when the old value is not needed; postfix must preserve it.</li>
+        <li>Leave <code class="inline">&amp;&amp;</code>, <code class="inline">||</code>, and comma alone so their built-in behavior remains dependable.</li>
+        <li>Match scalar and array allocation/deallocation forms, and distinguish object lifetime from raw storage management.</li>
+      </ol>
+    </article>
+  </section>
+
+  <section class="section" id="exceptions">
+    <div class="section-head"><span class="num">3</span><div><h2>Chapter 3: Exceptions</h2><p>Make resource ownership, object construction, and failure paths work together.</p></div></div>
+    <article class="card" style="margin-bottom:16px">
+      <h3>Chapter at a glance</h3>
+      <p class="lead">Exceptions transfer control, so ordinary “cleanup after the operation” code can be skipped. The chapter's central answer is to put resource ownership in objects whose destructors run automatically, then design constructors, destructors, and handlers around the language's unwinding rules. It also explains exception-object copying and matching, cautions against the exception-specification mechanism of its era, and asks programmers to understand—not guess at—the costs.</p>
+      <div class="callout"><strong>Unifying idea:</strong> every acquired resource needs a clear owner and a reliable release path, including when construction or ordinary work fails.</div>
+    </article>
+
+    <div class="cols">
+      <article class="card">
+        <span class="tag">Item 9 · Resource ownership</span>
+        <h3>Use destructors to prevent resource leaks</h3>
+        <p>When a function exits through an exception, later cleanup statements are skipped. Wrap each acquired resource in an owning object whose destructor releases it. This is the foundation of <b>RAII</b> (resource acquisition is initialization): tie resource lifetime to object lifetime so normal scope exit and stack unwinding use the same cleanup mechanism.</p>
+        <pre><code>class FileOwner {
+public:
+    explicit FileOwner(FileHandle h) : handle_(h) {}
+    ~FileOwner() { close_file(handle_); }
+    FileOwner(const FileOwner&amp;) = delete;
+private:
+    FileHandle handle_;
+};
+
+void render() {
+    FileOwner file{open_file("data.bin")};
+    do_work(); // cleanup still happens if this throws
+}</code></pre>
+        <p class="small">In modern C++, prefer standard owners such as <code class="inline">std::unique_ptr</code>, containers, and purpose-built handle types over hand-written raw owning pointers.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 10 · Constructor safety</span>
+        <h3>Prevent leaks when construction fails</h3>
+        <p>If a constructor throws, the not-fully-constructed object's own destructor does not run. Already-constructed base and member subobjects are destroyed, but resources kept only in raw owning pointers are not automatically released. Make each resource an RAII member as soon as it is acquired; then normal unwinding cleans up earlier members if a later initialization fails.</p>
+        <pre><code>class Report {
+    std::unique_ptr&lt;Image&gt; image_;
+    std::unique_ptr&lt;Audio&gt; audio_;
+public:
+    Report(const Paths&amp; p)
+      : image_(p.image.empty() ? nullptr
+                               : std::make_unique&lt;Image&gt;(p.image)),
+        audio_(p.audio.empty() ? nullptr
+                               : std::make_unique&lt;Audio&gt;(p.audio)) {}
+};</code></pre>
+        <p class="small">Members initialize in declaration order. Prefer member initializers and RAII ownership; manual <code class="inline">try</code>/<code class="inline">catch</code> cleanup is usually a signal to encapsulate ownership better.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 11 · Destructors</span>
+        <h3>Do not let exceptions escape destructors</h3>
+        <p>A destructor can run while another exception is already unwinding. A second exception escaping then risks immediate termination; even without that, an interrupted destructor may leave cleanup incomplete. Destructors should therefore contain failures at their boundary and remain non-throwing. If a cleanup operation must report failure, expose an explicit operation such as <code class="inline">close()</code> or <code class="inline">commit()</code> that callers can invoke and handle before destruction.</p>
+        <pre><code>~Connection() noexcept {
+    try {
+        close_noexcept_path();
+    } catch (...) {
+        // record safely or suppress: never escape
+    }
+}
+
+connection.commit(); // explicit, reportable operation</code></pre>
+        <div class="warning">Modern C++ destructors are generally implicitly <code class="inline">noexcept</code>. A thrown exception escaping one will normally call <code class="inline">std::terminate</code>.</div>
+      </article>
+
+      <article class="card">
+        <span class="tag">Items 12–13 · Throwing and catching</span>
+        <h3>Throw by value; catch by reference</h3>
+        <p>A thrown exception has its own managed lifetime; it is not simply a function argument or a virtual call. Its type is determined by the thrown expression's static type, and handler matching does not perform ordinary numeric or user-defined conversions (though a base-class handler can match a derived exception). Catching a derived exception by base value can slice it. Catch polymorphic exceptions by <code class="inline">const</code> reference, and put derived handlers before base handlers.</p>
+        <pre><code>try {
+    throw NetworkError{"offline"};
+} catch (const NetworkError&amp; e) {
+    log(e.message());
+    throw; // rethrow current exception unchanged
+} catch (const std::exception&amp; e) {
+    log(e.what());
+}</code></pre>
+        <p class="small">Use <code class="inline">throw;</code> to rethrow the current exception. Writing <code class="inline">throw e;</code> creates a new exception from the catch variable and can lose derived-type information. Avoid catching pointers unless an unusual ownership protocol makes their lifetime unambiguous.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 14 · Exception contracts</span>
+        <h3>Treat exception specifications cautiously</h3>
+        <p>The book discusses pre-C++11 dynamic exception specifications such as <code class="inline">throw(SomeError)</code>. Its warning is that callers, templates, and dependencies can make such promises difficult to uphold; violation could trigger abrupt termination in that language model. Those dynamic specifications are now obsolete and were removed from the language in C++17.</p>
+        <div class="callout"><strong>Modern translation:</strong> do not copy the old <code class="inline">throw(T)</code> syntax. Use <code class="inline">noexcept</code> only when the function really must not let an exception escape, and account for the consequences if that guarantee is violated. For ordinary functions, document the error behavior and let the API's actual operations guide callers.</div>
+        <p class="small">The principle that survives the edition: exception contracts should be honest, maintainable, and compatible with the code a function calls.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 15 · Performance</span>
+        <h3>Understand exception-handling costs</h3>
+        <p>Throwing and handling exceptions can be expensive, and compiler strategies differ. But the original chapter's size and timing estimates reflect older toolchains and should not be treated as current universal benchmarks. The right response is not to guess: use exceptions for exceptional failures where they fit the API, avoid using them for routine control flow, and profile representative workloads before changing error handling for performance.</p>
+        <div class="warning"><b>Keep the trade-off balanced:</b> disabling exception support or replacing clear failure reporting with tangled status checks can have correctness and maintenance costs of its own. Measure on the compilers and platforms you ship.</div>
+        <pre><code>// Handle errors where the program can recover.
+try {
+    load_configuration(path);
+} catch (const ConfigError&amp; e) {
+    show_message(e.what());
+    use_safe_defaults();
+}</code></pre>
+      </article>
+    </div>
+
+    <div class="cols" style="margin-top:16px">
+      <article class="card">
+        <span class="tag">Interactive model</span>
+        <h3>Watch scope cleanup during failure</h3>
+        <p class="small">A simplified model of what happens when control leaves a scope by exception.</p>
+        <div class="demo" aria-live="polite">
+          <div class="controls"><button class="btn active" id="manualFailure">Raw resource</button><button class="btn" id="raiiFailure">RAII owner</button></div>
+          <div class="output" id="raiiOutput">Acquire resource → work throws → cleanup line is skipped. Resource leaked.</div>
+        </div>
+        <p class="small">This is an illustration, not a C++ runtime or compiler.</p>
+      </article>
+      <article class="card">
+        <h3>Exception-safe design checklist</h3>
+        <ol>
+          <li>Give each resource one clear owner.</li>
+          <li>Prefer RAII members so partially completed construction unwinds safely.</li>
+          <li>Keep destructors non-throwing; report recoverable cleanup failures explicitly.</li>
+          <li>Throw exception objects by value; catch polymorphic exceptions by const reference.</li>
+          <li>Rethrow with <code class="inline">throw;</code> and order derived handlers before base handlers.</li>
+          <li>Use modern exception contracts and measure performance instead of relying on historical estimates.</li>
+        </ol>
+      </article>
+    </div>
+
+    <article class="card" style="margin-top:16px">
+      <h3>Unwinding releases owned resources</h3>
+      <p class="small">Original illustration: destructors of fully constructed local objects run as the stack unwinds, including when work exits exceptionally.</p>
+      <svg class="diagram" viewBox="0 0 760 210" role="img" aria-labelledby="unwindTitle unwindDesc">
+        <title id="unwindTitle">RAII cleanup during exception unwinding</title>
+        <desc id="unwindDesc">An owner acquires a resource, work throws, and the owner's destructor releases the resource while the stack unwinds.</desc>
+        <rect width="760" height="210" rx="14" fill="#f7f9fc"/>
+        <rect x="25" y="55" width="160" height="82" rx="12" fill="#e5edff" stroke="#7898ec" stroke-width="2"/><text x="49" y="86" font-family="system-ui" font-size="14" font-weight="700" fill="#2349a1">1 · acquire</text><text x="49" y="111" font-family="system-ui" font-size="12" fill="#526176">owner enters scope</text>
+        <path d="M190 96 H260" stroke="#5174ca" stroke-width="3"/><path d="M260 96 l-10 -7 v14 z" fill="#5174ca"/>
+        <rect x="270" y="55" width="177" height="82" rx="12" fill="#fff2de" stroke="#e0b56c" stroke-width="2"/><text x="292" y="86" font-family="system-ui" font-size="14" font-weight="700" fill="#80520b">2 · work throws</text><text x="292" y="111" font-family="system-ui" font-size="12" fill="#526176">control leaves scope</text>
+        <path d="M452 96 H522" stroke="#b07820" stroke-width="3"/><path d="M522 96 l-10 -7 v14 z" fill="#b07820"/>
+        <rect x="532" y="55" width="203" height="82" rx="12" fill="#e8f6f2" stroke="#67ac9d" stroke-width="2"/><text x="553" y="86" font-family="system-ui" font-size="14" font-weight="700" fill="#086b61">3 · destructor runs</text><text x="553" y="111" font-family="system-ui" font-size="12" fill="#526176">owned resource released</text>
+        <text x="25" y="176" font-family="system-ui" font-size="12" fill="#657386">Manual cleanup after the throwing operation is skipped; scope-bound ownership handles both exit paths.</text>
+      </svg>
+    </article>
+  </section>
+
+  <section class="section" id="efficiency">
+    <div class="section-head"><span class="num">4</span><div><h2>Chapter 4: Efficiency</h2><p>Spend effort where measurement says it matters; avoid unnecessary work and objects.</p></div></div>
+    <article class="card" style="margin-bottom:16px">
+      <h3>Chapter at a glance</h3>
+      <p class="lead">This chapter combines broad performance discipline with C++-specific techniques. First locate the small part of a program that dominates its resource use. Then consider deferring work that may never be needed, reusing work that will be needed again, reducing avoidable temporary objects, and choosing operators, libraries, and language features with a clear view of their costs.</p>
+      <div class="callout"><strong>Unifying idea:</strong> don't optimize by instinct. Measure representative workloads, then trade time, memory, clarity, and flexibility deliberately.</div>
+    </article>
+
+    <div class="cols">
+      <article class="card">
+        <span class="tag">Item 16 · Find the hot spot</span>
+        <h3>Remember the 80–20 rule</h3>
+        <p>A relatively small portion of a program often accounts for a large share of its runtime or memory use. The exact percentages are not a promise; the practical lesson is that optimizing random code is unlikely to help much. Profile first, use representative inputs, focus on measured bottlenecks, and measure again after changes.</p>
+        <pre><code>// Performance workflow
+1. Pick representative workloads.
+2. Profile to find dominant costs.
+3. Change one likely bottleneck.
+4. Re-run correctness tests and benchmarks.</code></pre>
+        <p class="small">Profilers describe the workloads you give them. Include the common and important cases, not just an unusually convenient test.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 17 · Defer work</span>
+        <h3>Consider lazy evaluation</h3>
+        <p>Lazy evaluation postpones a computation until the result is actually needed. It can avoid needless copies, database reads, or parts of a numerical result; related techniques can defer loading individual fields. The trade-off is bookkeeping, more complex representations, and possibly extra memory or slower access when every result is eventually used. It pays only when some work can truly be skipped or delayed advantageously.</p>
+        <div class="demo" aria-live="polite">
+          <b>Illustrative work-count model</b>
+          <p class="small">Suppose preparing a dataset costs one unit per entry, but a caller asks for only part of it.</p>
+          <div class="controls"><button class="btn active" data-demand="100">Request 1%</button><button class="btn" data-demand="1000">Request 10%</button><button class="btn" data-demand="10000">Request all</button></div>
+          <div class="output" id="lazyOutput">Eager: 10,000 entries prepared. Lazy: 100 entries prepared (if only those are requested).</div>
+        </div>
+        <p class="small">Counts illustrate potential work avoided, not measured wall-clock performance; real lazy designs have their own overhead.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 18 · Reuse likely work</span>
+        <h3>Amortize expected computations</h3>
+        <p>If a computation is likely to be needed, it can be cheaper to maintain or prepare its result incrementally than to recompute it on every request. Examples include tracking a running average, caching repeated lookups, prefetching nearby data, or reserving capacity before a sequence of insertions. This trades storage and update work for faster later access; invalidate caches and update summaries correctly.</p>
+        <pre><code>// Reuse a lookup result rather than repeat I/O:
+if (auto it = cache.find(key); it != cache.end())
+    return it-&gt;second;
+
+Value result = fetch_from_service(key);
+cache.emplace(key, result);
+return result;</code></pre>
+        <p class="small">Cache only when reuse is plausible, and decide how stale entries are refreshed or discarded.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 19 · Object creation</span>
+        <h3>Understand where temporaries come from</h3>
+        <p>Temporary objects are often created invisibly: a conversion may materialize a temporary to satisfy a parameter, and a value-returning expression produces a result object. Such objects are sometimes essential and sometimes optimized away; sometimes they add construction, destruction, or allocation work. Inspect the API and profile before trying to eliminate them—clear value semantics can be worth more than a speculative micro-optimization.</p>
+        <pre><code>void inspect(const std::string&amp; text);
+
+inspect("ready"); // may create a temporary string
+
+std::string join(const std::string&amp; a,
+                 const std::string&amp; b) {
+    return a + b;   // value result; don't return
+}                   // a reference to a local</code></pre>
+        <p class="small">Modern compilers can elide or move many object transfers. Avoid needless conversions when practical, but don't replace safe value returns with dangling references.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 20 · Returning values</span>
+        <h3>Facilitate return-value optimization</h3>
+        <p>Functions that naturally produce objects should return them by value. Write straightforward value-returning code that gives compilers a chance to construct the result directly at its destination. Never return a pointer or reference to a local just to dodge a copy. In current C++, same-type prvalue returns benefit from guaranteed copy elision in many cases; named local return-value optimization remains a compiler optimization.</p>
+        <pre><code>Widget make_widget(int id) {
+    return Widget{id}; // clear value result
+}
+
+Widget make_named_widget(int id) {
+    Widget result{id};
+    return result;    // eligible for NRVO
+}</code></pre>
+        <p class="small">Don't add <code class="inline">std::move</code> to a simple local return without reason; it can inhibit NRVO. Prefer readable code and confirm behavior with the target compiler.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 21 · Mixed-type operators</span>
+        <h3>Overload to avoid unnecessary conversions</h3>
+        <p>If mixed-type operations are an intentional part of a type's API, provide the specific overloads needed rather than relying on implicit construction of temporary user-defined objects. That can make accepted combinations explicit and may avoid conversion work. Don't generate a combinatorial family of overloads by default; support combinations that users need and that profiling justifies.</p>
+        <pre><code>class Amount {
+public:
+    explicit Amount(int cents);
+};
+
+Amount operator+(const Amount&amp;, const Amount&amp;);
+Amount operator+(const Amount&amp;, int cents);
+Amount operator+(int cents, const Amount&amp;);</code></pre>
+        <p class="small">The explicit constructor prevents a silent conversion; the overload set states which mixed expressions the API supports.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 22 · Compound operations</span>
+        <h3>Consider <code class="inline">op=</code> instead of stand-alone <code class="inline">op</code></h3>
+        <p>For user-defined values, <code class="inline">+=</code> and <code class="inline">+</code> are unrelated until the class author defines them. An assignment-form operation can update its left operand directly, often avoiding an extra result object. A common design is to implement <code class="inline">+=</code> as the core operation and define <code class="inline">+</code> in terms of a copy plus <code class="inline">+=</code>, keeping their semantics consistent.</p>
+        <pre><code>Amount&amp; Amount::operator+=(const Amount&amp; rhs) {
+    cents_ += rhs.cents_;
+    return *this;
+}
+
+Amount operator+(Amount lhs, const Amount&amp; rhs) {
+    lhs += rhs;
+    return lhs;
+}</code></pre>
+        <p class="small">The by-value left operand gives a convenient way to reuse the operation. Modern move and elision rules can change exact costs; use the clearest correct implementation and benchmark if it matters.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 23 · Dependencies</span>
+        <h3>Consider alternative libraries</h3>
+        <p>Libraries make different trade-offs among speed, safety, portability, features, and extensibility. If profiling identifies a library-backed operation as a real bottleneck, compare appropriate alternatives on representative workloads and across the requirements that matter to the project. The book's particular I/O comparisons are tied to its time and implementations, not a timeless ranking of today's libraries.</p>
+        <div class="callout"><strong>Compare the whole cost:</strong> include integration effort, supported platforms, correctness, maintenance, and API behavior—not only one microbenchmark.</div>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 24 · Language features</span>
+        <h3>Understand the costs of virtuals, inheritance, and RTTI</h3>
+        <p>Virtual dispatch commonly involves an indirect call and may limit inlining, though modern compilers can sometimes devirtualize it. Polymorphic objects typically carry implementation metadata; multiple and virtual inheritance can add pointer adjustments or layout complexity; RTTI uses type information for runtime queries. These costs depend on compiler, ABI, hierarchy, and workload. Understand them, but don't avoid useful language features without evidence that they matter.</p>
+        <pre><code>Base* object = make_object();
+object-&gt;run(); // dynamic dispatch when needed
+
+if (auto* special = dynamic_cast&lt;Special*&gt;(object)) {
+    special-&gt;run_special();
+}</code></pre>
+        <p class="small">If runtime polymorphism is central to the design, manually recreating compiler machinery is rarely a free or obviously faster substitute.</p>
+      </article>
+    </div>
+
+    <article class="card" style="margin-top:16px">
+      <h3>Chapter 4 checklist</h3>
+      <ol>
+        <li>Profile representative workloads before optimizing.</li>
+        <li>Use laziness only when it can avoid or beneficially defer real work.</li>
+        <li>Cache, precompute, prefetch, or reserve when expected reuse justifies the space and maintenance costs.</li>
+        <li>Understand temporary creation, but preserve correct value and lifetime semantics.</li>
+        <li>Offer efficient compound operations and useful mixed-type overloads where they fit the API.</li>
+        <li>Evaluate libraries and language features using current toolchains and measured project needs.</li>
+      </ol>
+    </article>
+  </section>
+
+  <section class="section" id="techniques">
+    <div class="section-head"><span class="num">5</span><div><h2>Chapter 5: Techniques</h2><p>Reusable patterns for object creation, lifetime, indirection, and polymorphic behavior.</p></div></div>
+    <article class="card" style="margin-bottom:16px">
+      <h3>Chapter at a glance</h3>
+      <p class="lead">This chapter is a toolkit: it shows how to make creation depend on runtime information, control how many objects can exist, constrain where objects are allocated, and put smart behavior behind pointer-like handles. It then explores shared representations, proxy objects, and double dispatch when a result depends on more than one dynamic type.</p>
+      <div class="callout"><strong>Unifying idea:</strong> when C++ has no direct language feature for a design need, a small abstraction can supply it—but every abstraction brings rules, ownership, and maintenance costs of its own.</div>
+    </article>
+
+    <div class="cols">
+      <article class="card">
+        <span class="tag">Item 25 · Runtime-selected objects</span>
+        <h3>Virtualize constructors and non-member functions</h3>
+        <p>A constructor itself cannot be virtual, but a factory can read a tag or input and create the appropriate derived object. A virtual <code class="inline">clone()</code> acts as a “virtual copy constructor,” letting code copy an object without knowing its exact derived type. For non-member behavior such as stream output, keep the natural free-function syntax and delegate to a virtual member.</p>
+        <pre><code>struct Component {
+    virtual ~Component() = default;
+    virtual std::unique_ptr&lt;Component&gt; clone() const = 0;
+    virtual void print_to(std::ostream&amp;) const = 0;
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out,
+                          const Component&amp; value) {
+    value.print_to(out); // dynamic behavior
+    return out;
+}</code></pre>
+        <p class="small">A parser/factory handles runtime type selection; the virtual interface preserves type-specific copying and behavior afterward.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 26 · Object counts</span>
+        <h3>Limit how many objects can exist</h3>
+        <p>Some resources are naturally unique or scarce: a process-wide service, a fixed pool of device handles, or a bounded number of sessions. Restrict construction and centralize access for a single instance; for a limit greater than one, keep a count that is incremented and decremented consistently with object lifetime. Prefer an explicit owner or factory so the limit and failure behavior are visible.</p>
+        <pre><code>// Modern direction for a single shared service:
+class Service {
+public:
+    static Service&amp; instance() {
+        static Service value;
+        return value;
+    }
+private:
+    Service() = default;
+    Service(const Service&amp;) = delete;
+};
+
+// For a bounded pool, prefer a factory/pool that
+// owns slots and reports when no slot is available.</code></pre>
+        <p class="small">The chapter's private-constructor and counted-base techniques need careful treatment of copying, inheritance, and destruction. A global singleton can also make tests and dependencies harder to manage.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 27 · Allocation policy</span>
+        <h3>Require or prohibit heap-based objects deliberately</h3>
+        <p>Class-specific allocation functions can make ordinary heap allocation unavailable while leaving automatic objects usable. Conversely, making destruction inaccessible to ordinary callers can discourage stack objects and require a controlled destruction path for heap-owned instances. These access-control patterns are subtle around inheritance, arrays, and smart-pointer deleters; use them only when the allocation constraint is a real invariant.</p>
+        <div class="callout"><strong>Modern alternative:</strong> often the policy belongs in a factory, owning handle, object pool, or API boundary instead of a class-level trick. Avoid non-portable attempts to infer whether an arbitrary object lives on the stack or heap.</div>
+        <pre><code>class PooledObject {
+public:
+    static std::unique_ptr&lt;PooledObject&gt; create();
+    // clients acquire through the pool/factory
+private:
+    PooledObject();
+};</code></pre>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 28 · Pointer-like abstractions</span>
+        <h3>Use smart pointers for deliberate semantics</h3>
+        <p>A smart pointer can add ownership, automatic cleanup, checked access, or other policies while retaining familiar <code class="inline">*</code> and <code class="inline">-&gt;</code> syntax. Copy and assignment behavior must match the ownership model: copying an exclusive owner cannot silently create two owners of one resource. The book's <code class="inline">auto_ptr</code> is obsolete; in modern C++, use <code class="inline">std::unique_ptr</code> for exclusive ownership and <code class="inline">std::shared_ptr</code> only for genuine shared ownership.</p>
+        <pre><code>auto file = std::make_unique&lt;File&gt;(path); // sole owner
+std::shared_ptr&lt;Image&gt; shared = load_image();
+
+// shared ownership should be intentional;
+// use weak_ptr to observe without extending lifetime.</code></pre>
+        <p class="small">Prefer standard smart pointers and domain-specific handle types to rolling a custom pointer class. Smart pointers are not all interchangeable; choose the one whose ownership model matches the design.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 29 · Shared representations</span>
+        <h3>Use reference counting where sharing pays</h3>
+        <p>Reference counting lets several handles share one representation and releases it when the final owner goes away. It can simplify lifetime management and avoid duplicate storage or copying—especially for large, immutable values. The counter and indirection have costs, and shared ownership can obscure who controls lifetime. Cycles of strong shared ownership do not reach a zero count; use a non-owning link such as <code class="inline">std::weak_ptr</code> where appropriate.</p>
+        <pre><code>auto owner = std::make_shared&lt;Document&gt;();
+auto observer = std::weak_ptr&lt;Document&gt;{owner};
+
+if (auto live = observer.lock()) {
+    live-&gt;render();
+}</code></pre>
+        <p class="small">The book develops manual reference-counted handles. For modern code, prefer standard ownership tools; copy-on-write needs particular care with thread safety, constness, and expected mutation behavior.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 30 · Deferred access</span>
+        <h3>Use proxy classes when a real object is not enough</h3>
+        <p>A proxy stands in for an object or subobject and delays a decision until its use is known. Proxies can provide multi-dimensional indexing with familiar chained syntax, or distinguish a read from a write so a shared representation is copied only when mutation occurs. The cost is that the proxy is not the represented value: conversions, overload resolution, address-taking, and member access may not behave exactly like the real object.</p>
+        <pre><code>class GridRow {
+public:
+    Cell&amp; operator[](std::size_t column);
+};
+
+class Grid {
+public:
+    GridRow operator[](std::size_t row);
+};
+
+// Proxy rows can support: grid[row][column]</code></pre>
+        <p class="small">Use a proxy when it materially improves the interface or enables otherwise unavailable behavior. Test interactions with generic code and references carefully.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 31 · Double dispatch</span>
+        <h3>Make behavior depend on two dynamic types</h3>
+        <p>A virtual call dispatches on one object's dynamic type. Collision handling, for example, may depend on both participants. Double dispatch emulates a multi-method with two virtual calls: the first selects the left object's implementation, and the second selects behavior for the right object's type. RTTI-driven type-test chains can centralize logic but are brittle as new types are added; a virtual overload matrix is safer at runtime but expands the base interface and can constrain extensibility.</p>
+        <div class="demo" aria-live="polite">
+          <b>Explore a two-type interaction</b>
+          <div class="controls">
+            <label class="small" for="collisionFirst">First object</label>
+            <select class="btn" id="collisionFirst"><option>Ship</option><option>Station</option><option>Asteroid</option></select>
+            <label class="small" for="collisionSecond">Second object</label>
+            <select class="btn" id="collisionSecond"><option>Ship</option><option>Station</option><option>Asteroid</option></select>
+            <button class="btn active" id="dispatchCollision">Dispatch</button>
+          </div>
+          <div class="output" id="collisionOutput">Ship × Ship: the selected handler depends on both dynamic types.</div>
+        </div>
+        <p class="small">The model illustrates the dispatch problem, not a full C++ double-dispatch implementation. If possible, simplify the design so the interaction does not require a growing type-pair matrix.</p>
+      </article>
+    </div>
+
+    <article class="card" style="margin-top:16px">
+      <h3>Two dispatches, two runtime types</h3>
+      <p class="small">Original concept diagram: one virtual call selects the first object's behavior; a second selects the handler for the other object's type.</p>
+      <svg class="diagram" viewBox="0 0 760 190" role="img" aria-labelledby="dispatchTitle dispatchDesc">
+        <title id="dispatchTitle">Double dispatch on two object types</title>
+        <desc id="dispatchDesc">A first virtual call selects the left object's implementation, which then makes a second virtual call to select behavior for the right object's dynamic type.</desc>
+        <rect width="760" height="190" rx="14" fill="#f7f9fc"/>
+        <rect x="24" y="55" width="150" height="70" rx="12" fill="#e5edff" stroke="#7898ec" stroke-width="2"/><text x="47" y="84" font-family="system-ui" font-size="14" font-weight="700" fill="#2349a1">object A</text><text x="47" y="106" font-family="system-ui" font-size="12" fill="#526176">dynamic type</text>
+        <path d="M180 90 H267" stroke="#5174ca" stroke-width="3"/><path d="M267 90 l-10 -7 v14 z" fill="#5174ca"/>
+        <rect x="277" y="55" width="190" height="70" rx="12" fill="#fff2de" stroke="#e0b56c" stroke-width="2"/><text x="298" y="84" font-family="system-ui" font-size="14" font-weight="700" fill="#80520b">virtual call 1</text><text x="298" y="106" font-family="system-ui" font-size="12" fill="#526176">select A's handler</text>
+        <path d="M473 90 H560" stroke="#b07820" stroke-width="3"/><path d="M560 90 l-10 -7 v14 z" fill="#b07820"/>
+        <rect x="570" y="55" width="166" height="70" rx="12" fill="#e8f6f2" stroke="#67ac9d" stroke-width="2"/><text x="591" y="84" font-family="system-ui" font-size="14" font-weight="700" fill="#086b61">virtual call 2</text><text x="591" y="106" font-family="system-ui" font-size="12" fill="#526176">select B's handler</text>
+        <text x="24" y="160" font-family="system-ui" font-size="12" fill="#657386">Chosen behavior now reflects the pair (A type, B type), not just one object.</text>
+      </svg>
+    </article>
+
+    <article class="card" style="margin-top:16px">
+      <h3>Chapter 5 takeaways</h3>
+      <ol>
+        <li>Use factories and virtual clone/behavior functions when runtime types must remain hidden behind a base interface.</li>
+        <li>Centralize object limits and allocation policies; avoid non-portable stack/heap detection.</li>
+        <li>Choose smart pointers by ownership semantics, and avoid obsolete <code class="inline">auto_ptr</code>.</li>
+        <li>Use reference counting and proxies only when their sharing or deferred-access benefits outweigh their complexity.</li>
+        <li>For behavior depending on multiple dynamic types, weigh double dispatch against extensibility and consider redesigning the interaction.</li>
+      </ol>
+    </article>
+  </section>
+
+  <section class="section" id="miscellany">
+    <div class="section-head"><span class="num">6</span><div><h2>Chapter 6: Miscellany</h2><p>Design for change, keep inheritance honest, cross language boundaries deliberately, and know your standard.</p></div></div>
+    <article class="card" style="margin-bottom:16px">
+      <h3>Chapter at a glance</h3>
+      <p class="lead">The final chapter steps back from individual language features to the life of a software system. It recommends designing for plausible change, structuring inheritance so base-class behavior stays coherent, and treating C/C++ integration as an ABI and lifetime boundary. Its final reminder is to learn the language and library standard rather than relying on memory, folklore, or a single compiler's extensions.</p>
+      <div class="callout"><strong>Unifying idea:</strong> robust C++ depends on the contracts between code, users, compilers, libraries, and future maintainers—not only on today's implementation.</div>
+    </article>
+
+    <div class="cols">
+      <article class="card">
+        <span class="tag">Item 32 · Change over time</span>
+        <h3>Program in the future tense</h3>
+        <p>Assume software will evolve: new derived types, overloads, call sites, and clients may appear. Design the class for the use it is meant to support, not merely its current accidental use. Keep interfaces unsurprising, make common operations safe, reject invalid states where practical, and consider portability. For a base intended for polymorphic deletion, provide a virtual destructor from the start rather than waiting until client code makes deletion through the base possible.</p>
+        <pre><code>class Plugin {
+public:
+    virtual ~Plugin() = default; // polymorphic base
+    virtual void run() = 0;
+};</code></pre>
+        <p class="small">Future-proofing is not speculative generalization without limits. Prepare for credible change while keeping present-day interfaces understandable.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 33 · Inheritance structure</span>
+        <h3>Make non-leaf classes abstract</h3>
+        <p>A concrete class used as a base may invite partial assignment: assigning through a base pointer can update only the base subobject and leave derived state unchanged. The chapter's remedy is to separate common abstractions from concrete implementation classes, so intermediate bases are abstract rather than instantiable values. In modern designs, also consider deleting base assignment or avoiding value assignment through polymorphic interfaces altogether.</p>
+        <pre><code>struct Animal {                 // abstract interface
+    virtual ~Animal() = default;
+    virtual void speak() const = 0;
+};
+
+struct Lizard final : Animal {
+    void speak() const override;
+    int scale_count = 0;
+};</code></pre>
+        <p class="small">The goal is to prevent surprising base-subobject assignment and clarify what the inheritance relationship means—not to add abstract classes mechanically.</p>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 34 · C and C++ interoperability</span>
+        <h3>Combine C and C++ with an explicit boundary</h3>
+        <p>Interoperability involves more than compiling both languages: link names, runtime startup, allocation ownership, and data layout must agree. Use <code class="inline">extern "C"</code> for C-linkage declarations and headers that can be included from either language. Keep the boundary to C-compatible functions and data; opaque handles are often safer than exposing C++ classes. Pair <code class="inline">new</code> with <code class="inline">delete</code>, and <code class="inline">malloc</code> with <code class="inline">free</code>.</p>
+        <pre><code>#ifdef __cplusplus
+extern "C" {
+#endif
+
+struct Record; // C-compatible opaque handle
+void record_process(struct Record* record);
+
+#ifdef __cplusplus
+}
+#endif</code></pre>
+        <p class="small">A C++ class with virtual functions, inheritance, standard-library members, or compiler-specific layout is not a portable C data structure. <code class="inline">extern "C"</code> controls language linkage; it does not make unrelated compiler ABIs compatible.</p>
+        <div class="demo" aria-live="polite">
+          <b>Check allocator/deallocator pairing</b>
+          <div class="controls">
+            <button class="btn active" data-allocator="new">new → delete</button>
+            <button class="btn" data-allocator="malloc">malloc → free</button>
+            <button class="btn" data-allocator="mismatch">new → free</button>
+          </div>
+          <div class="output" id="allocatorOutput">Matched pair: new storage is released with delete.</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <span class="tag">Item 35 · Standards literacy</span>
+        <h3>Familiarize yourself with the language standard</h3>
+        <p>The standard defines what C++ programs may rely on and what implementations must provide. Knowing the version your project targets helps distinguish portable language/library features from extensions, compiler bugs, and outdated advice. Use current references and compiler documentation, check the selected language mode, and verify important portability assumptions on the compilers you support.</p>
+        <div class="callout"><strong>For today's C++:</strong> the book's discussion reflects the era before the first ISO C++ standard and is not a current feature checklist. Consult the standard version your project adopts (for example, C++17, C++20, or C++23), up-to-date library references, and your implementation's conformance notes.</div>
+        <pre><code>// Build configuration should say what it targets:
+// CMake example:
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+// Then avoid relying on extensions unless intended.</code></pre>
+      </article>
+    </div>
+
+    <article class="card" style="margin-top:16px">
+      <h3>Chapter 6 takeaways</h3>
+      <ol>
+        <li>Design stable, intuitive interfaces for credible future use; make polymorphic bases safe to destroy through.</li>
+        <li>Keep concrete value types from inheriting in ways that permit partial or misleading base assignment.</li>
+        <li>Treat C/C++ calls as a boundary with explicit linkage, compatible data, runtime startup, and matched ownership.</li>
+        <li>Know the C++ standard version your program targets and distinguish standard behavior from implementation extensions.</li>
+      </ol>
+    </article>
+  </section>
+
+  <section class="section" id="supplement">
+    <div class="section-head"><span class="num">+</span><div><h2>After Chapter 6: Supplementary Material</h2><p>The book has no seventh chapter; these are brief guides to the sections that follow it.</p></div></div>
+    <div class="cols">
+      <article class="card">
+        <span class="tag">Recommended Reading</span>
+        <h3>A historically curated reading map</h3>
+        <p>The author's reading list is selective and reflects the C++ ecosystem of the mid-1990s. Rather than treating every recommendation as current, read it as a map of the kinds of knowledge a C++ practitioner benefits from:</p>
+        <ul>
+          <li><b>Language and design rationale:</b> references that explain both the rules and why the language evolved that way.</li>
+          <li><b>Robust programming and exception safety:</b> critical reviews and design discussions that test whether code behaves under failure and change.</li>
+          <li><b>Reusable libraries and patterns:</b> material on interfaces, trade-offs, extensibility, and object-oriented design.</li>
+          <li><b>Domain-specific C++:</b> numerical/scientific computing and other application areas.</li>
+          <li><b>Community and standards:</b> technical periodicals and forums for discussing language rules.</li>
+        </ul>
+        <div class="callout"><strong>Current use:</strong> several titles and periodicals named in the original list are now historical. For present-day study, pair classic design insights with current C++ references, current standards material, and actively maintained library documentation.</div>
+      </article>
+
+      <article class="card">
+        <span class="tag">Appendix · An auto_ptr Implementation</span>
+        <h3>The ownership idea—and why the type is obsolete</h3>
+        <p>The appendix expands the earlier smart-pointer discussion into a small exclusive-owner abstraction. It stores one raw pointer, deletes the owned object at destruction, and provides pointer-like access plus operations to inspect, release, or reset ownership. Its unusual feature is that copying transfers ownership out of the source rather than making a second owner.</p>
+        <pre><code>// Modern equivalent: ownership transfer is explicit.
+auto first = std::make_unique&lt;Widget&gt;();
+auto second = std::move(first);
+
+// second now owns the Widget;
+// first is empty.</code></pre>
+        <p><code class="inline">std::auto_ptr</code> was deprecated in C++11 and removed in C++17. Its transfer-on-copy behavior made ordinary-looking copies surprising and unsafe in many generic/container contexts. Use <code class="inline">std::unique_ptr</code> for exclusive ownership; move it explicitly. Choose <code class="inline">std::shared_ptr</code> only when shared lifetime is actually needed.</p>
+        <div class="demo" aria-live="polite">
+          <b>Ownership-transfer model</b>
+          <div class="controls"><button class="btn active" id="resetOwnership">Reset</button><button class="btn" id="moveOwnership">Move owner →</button></div>
+          <div class="memory" style="grid-template-columns:1fr auto 1fr">
+            <div class="object selected" id="ownerA"><b>first</b><strong id="ownerAValue">owns Widget</strong></div>
+            <div class="arrow">move →</div>
+            <div class="object" id="ownerB"><b>second</b><strong id="ownerBValue">empty</strong></div>
+          </div>
+          <div class="output" id="ownershipOutput">One exclusive owner at a time. A move transfers ownership; it does not duplicate it.</div>
+        </div>
+        <p class="small">This is a visual model of <code class="inline">std::unique_ptr</code> move semantics, not an implementation of the historical class.</p>
+      </article>
+    </div>
+    <article class="card" style="margin-top:16px">
+      <h3>What to retain from the appendix</h3>
+      <ol>
+        <li>Put ownership in a small object so cleanup is automatic.</li>
+        <li>Make transfer, sharing, borrowing, and observation distinct operations.</li>
+        <li>Prefer standard smart pointers over hand-written pointer wrappers unless a distinct policy is truly needed.</li>
+        <li>Do not use <code class="inline">auto_ptr</code> in modern C++; migrate exclusive ownership to <code class="inline">unique_ptr</code>.</li>
+      </ol>
+    </article>
+  </section>
+
+  <footer class="footer"><strong>Source note:</strong> Original summaries of the “Basics” chapter (Items 1–4), “Operators” chapter (Items 5–8), “Exceptions” chapter (Items 9–15), “Efficiency” chapter (Items 16–24), “Techniques” chapter (Items 25–31), and “Miscellany” chapter (Items 32–35), plus brief guides to the “Recommended Reading” and “An auto_ptr Implementation” supplementary sections, from Scott Meyers, <em>More Effective C++: 35 New Ways to Improve Your Programs</em>. The diagrams, interactive models, wording, and illustrative code on this page were created for this study guide; no book page images or book code listings are reproduced. Historical advice is labeled where modern C++ practice differs. For full explanations and caveats, consult the book itself.</footer>
+</main>
+<script>
+(() => {
+  let pointerTarget = 'one';
+  let first = 10, second = 20;
+  const one = document.getElementById('objOne');
+  const two = document.getElementById('objTwo');
+  const arrow = document.getElementById('arrow');
+  const output = document.getElementById('pointerOutput');
+  function render() {
+    document.getElementById('valueOne').textContent = first;
+    document.getElementById('valueTwo').textContent = second;
+    one.classList.toggle('selected', pointerTarget === 'one');
+    two.classList.toggle('selected', pointerTarget === 'two');
+    arrow.textContent = pointerTarget === 'one' ? 'pointer →' : '← pointer';
+    output.textContent = `Reference remains bound to first (now ${first}). Pointer currently targets ${pointerTarget === 'one' ? 'first' : 'second'} (value ${pointerTarget === 'one' ? first : second}).`;
+    document.querySelectorAll('[data-target]').forEach(b => b.classList.toggle('active', b.dataset.target === pointerTarget));
+  }
+  document.querySelectorAll('[data-target]').forEach(button => button.addEventListener('click', () => { pointerTarget = button.dataset.target; render(); }));
+  document.getElementById('writeThrough').addEventListener('click', () => {
+    first = second;
+    render();
+    output.textContent = `Reference assignment copied second's value into first (${first}); it did not rebind. Pointer still targets ${pointerTarget === 'one' ? 'first' : 'second'}.`;
+  });
+  document.getElementById('resetDemo').addEventListener('click', () => { first = 10; second = 20; pointerTarget = 'one'; render(); });
+  const shortCircuitOutput = document.getElementById('shortCircuitOutput');
+  const builtInAnd = document.getElementById('builtInAnd');
+  const overloadedAnd = document.getElementById('overloadedAnd');
+  builtInAnd.addEventListener('click', () => {
+    builtInAnd.classList.add('active'); overloadedAnd.classList.remove('active');
+    shortCircuitOutput.textContent = 'Starting with a false left operand: built-in && skips the right side (0 calls).';
+  });
+  overloadedAnd.addEventListener('click', () => {
+    overloadedAnd.classList.add('active'); builtInAnd.classList.remove('active');
+    shortCircuitOutput.textContent = 'For an overloaded operator call, arguments are evaluated before the function runs: the right-side probe runs (1 call), even though the left value is false.';
+  });
+  const manualFailure = document.getElementById('manualFailure');
+  const raiiFailure = document.getElementById('raiiFailure');
+  const raiiOutput = document.getElementById('raiiOutput');
+  manualFailure.addEventListener('click', () => {
+    manualFailure.classList.add('active'); raiiFailure.classList.remove('active');
+    raiiOutput.textContent = 'Acquire resource → work throws → cleanup line is skipped. Resource leaked.';
+  });
+  raiiFailure.addEventListener('click', () => {
+    raiiFailure.classList.add('active'); manualFailure.classList.remove('active');
+    raiiOutput.textContent = 'Owner acquires resource → work throws → stack unwinds → owner destructor releases it.';
+  });
+  const lazyOutput = document.getElementById('lazyOutput');
+  document.querySelectorAll('[data-demand]').forEach(button => button.addEventListener('click', () => {
+    const requested = Number(button.dataset.demand);
+    document.querySelectorAll('[data-demand]').forEach(option => option.classList.toggle('active', option === button));
+    lazyOutput.textContent = `Eager: 10,000 entries prepared. Lazy: ${requested.toLocaleString()} entr${requested === 1 ? 'y' : 'ies'} prepared (if only those are requested).`;
+  }));
+  const collisionFirst = document.getElementById('collisionFirst');
+  const collisionSecond = document.getElementById('collisionSecond');
+  const collisionOutput = document.getElementById('collisionOutput');
+  const dispatchCollision = () => {
+    collisionOutput.textContent = `${collisionFirst.value} × ${collisionSecond.value}: the selected handler depends on both dynamic types.`;
+  };
+  document.getElementById('dispatchCollision').addEventListener('click', dispatchCollision);
+  collisionFirst.addEventListener('change', dispatchCollision);
+  collisionSecond.addEventListener('change', dispatchCollision);
+  const allocatorOutput = document.getElementById('allocatorOutput');
+  document.querySelectorAll('[data-allocator]').forEach(button => button.addEventListener('click', () => {
+    document.querySelectorAll('[data-allocator]').forEach(option => option.classList.toggle('active', option === button));
+    const mode = button.dataset.allocator;
+    allocatorOutput.textContent = mode === 'mismatch'
+      ? 'Mismatch: freeing memory from new with free is undefined behavior. Keep the allocation/deallocation families paired.'
+      : mode === 'malloc'
+        ? 'Matched pair: malloc storage is released with free; constructors/destructors are not run automatically.'
+        : 'Matched pair: new storage is released with delete; construction and destruction are paired.';
+  }));
+  let ownershipMoved = false;
+  const ownerA = document.getElementById('ownerA');
+  const ownerB = document.getElementById('ownerB');
+  const renderOwnership = () => {
+    document.getElementById('ownerAValue').textContent = ownershipMoved ? 'empty' : 'owns Widget';
+    document.getElementById('ownerBValue').textContent = ownershipMoved ? 'owns Widget' : 'empty';
+    ownerA.classList.toggle('selected', !ownershipMoved);
+    ownerB.classList.toggle('selected', ownershipMoved);
+    document.getElementById('ownershipOutput').textContent = ownershipMoved
+      ? 'Ownership transferred to second; first is empty. There is still exactly one owner.'
+      : 'One exclusive owner at a time. A move transfers ownership; it does not duplicate it.';
+  };
+  document.getElementById('moveOwnership').addEventListener('click', () => { ownershipMoved = true; renderOwnership(); });
+  document.getElementById('resetOwnership').addEventListener('click', () => { ownershipMoved = false; renderOwnership(); });
+  render();
+})();
+</script>
+</body>
+</html>
