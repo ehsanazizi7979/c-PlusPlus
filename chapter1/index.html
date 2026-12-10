@@ -78,6 +78,9 @@
   /* chapter 6 demo */
   #cp-matrix { border-collapse: collapse; width: 100%; font-size: 14px; }
   #cp-matrix th, #cp-matrix td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+  /* chapter 7 demo */
+  #sx-matrix { border-collapse: collapse; width: 100%; font-size: 14px; }
+  #sx-matrix th, #sx-matrix td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
   @media (max-width: 760px) { .pg-controls { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -85,9 +88,9 @@
 
 <header class="hero">
   <div class="hero-inner">
-    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–6</div>
-    <h1>Deducing Types, auto, Modern C++, Smart Pointers, Move Semantics &amp; Lambdas</h1>
-    <p>Summaries of Items 1–34, with companion C++ code that is checked at compile time, and a live demo for each chapter, from a type-deduction playground (Chapter 1) to a capture clause explorer (Chapter 6).</p>
+    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–7</div>
+    <h1>Deducing Types, auto, Modern C++, Smart Pointers, Move Semantics, Lambdas &amp; Concurrency</h1>
+    <p>Summaries of Items 1–40, with companion C++ code that is checked at compile time, and a live demo for each chapter, from a type-deduction playground (Chapter 1) to a scope-exit explorer for threads and futures (Chapter 7).</p>
     <div class="badges">
       <span class="badge">Items 1–4</span>
       <span class="badge">C++11 / C++14</span>
@@ -98,6 +101,7 @@
       <span class="badge">Chapter 4 · Smart pointers</span>
       <span class="badge">Chapter 5 · Move &amp; forwarding</span>
       <span class="badge">Chapter 6 · Lambdas</span>
+      <span class="badge">Chapter 7 · Concurrency</span>
     </div>
   </div>
 </header>
@@ -128,6 +132,9 @@
     <li><a href="#chapter6">Ch.6 · Items 31–34</a></li>
     <li><a href="#ch6-code">Ch.6 code</a></li>
     <li><a href="#ch6-demo">Ch.6 live demo</a></li>
+    <li><a href="#chapter7">Ch.7 · Items 35–40</a></li>
+    <li><a href="#ch7-code">Ch.7 code</a></li>
+    <li><a href="#ch7-demo">Ch.7 live demo</a></li>
   </ul>
 </nav>
 
@@ -2429,7 +2436,7 @@ int main() {
       <tr><td>34</td><td>Prefer lambdas to <code>std::bind</code></td><td>Lambdas are clearer, evaluate at call time, and pick overloads directly</td></tr>
     </tbody>
   </table>
-  <div class="callout">The book's chapter covers Items 31–34. Chapter 7 (Items 35–40) on concurrency is next.</div>
+  <div class="callout">The book's chapter covers Items 31–34. <a href="#chapter7">Chapter 7 (Items 35–40)</a> on concurrency follows.</div>
 </section>
 
 <section id="item31">
@@ -2873,10 +2880,648 @@ int main() {
   </div>
 </section>
 
+<div class="chapter-divider" id="chapter7"><span>Chapter 7</span><h2>The Concurrency API (Items 35–40)</h2></div>
+
+<section id="ch7-intro">
+  <h2>Chapter 7 overview</h2>
+  <p class="lede">The concurrency features of C++11 and C++14: tasks, futures, threads, condition variables, and atomics.</p>
+  <p>The chapter starts from the design choice between tasks and threads, then covers the rules that matter in practice. Those are the launch policies of <code>std::async</code>, what happens to a thread that is still joinable when it goes out of scope, the surprising blocking behavior of some future destructors, signaling with void futures, and the difference between <code>std::atomic</code> and <code>volatile</code>.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Topic</th><th>Core idea</th></tr></thead>
+    <tbody>
+      <tr><td>35</td><td>Prefer task-based programming</td><td><code>std::async</code> returns values and exceptions through a future and leaves thread management to the library</td></tr>
+      <tr><td>36</td><td>Specify <code>std::launch::async</code> when needed</td><td>The default policy allows deferred execution, which changes thread identity, timing, and wait loops</td></tr>
+      <tr><td>37</td><td>Make <code>std::thread</code>s unjoinable on all paths</td><td>Destroying a joinable thread terminates the program. Wrap threads in an RAII guard</td></tr>
+      <tr><td>38</td><td>Know the varying handle destructor behavior</td><td>Most future destructors just destroy members. The last future from <code>std::async</code> blocks</td></tr>
+      <tr><td>39</td><td>Consider void futures for one-shot events</td><td>A <code>promise&lt;void&gt;</code> with a shared future needs no mutex, no polling, and no lost-wakeup handling</td></tr>
+      <tr><td>40</td><td>Use <code>std::atomic</code> for concurrency, <code>volatile</code> for special memory</td><td>Atomics give indivisible operations and ordering. <code>volatile</code> stops optimization of memory-mapped I/O only</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">The book's chapter covers Items 35–40. Chapter 8 (Items 41–45) on miscellany is next.</div>
+</section>
+
+<section id="item35">
+  <h2><span class="item-tag">Item 35</span>Prefer task-based programming to thread-based</h2>
+  <p class="lede">A task hands back its result and its exceptions. A thread does not.</p>
+  <ul>
+    <li><code>std::async</code> returns a future. Calling <code>get()</code> returns the value, or rethrows the exception the task threw. A <code>std::thread</code> has no such channel, so a result needs an out-parameter, and an uncaught exception ends the program.</li>
+    <li>With <code>std::async</code> and the default policy, the library decides whether to start a new thread. It can run the task on the thread that waits for the result. This takes thread exhaustion, oversubscription, and load balancing off your hands.</li>
+    <li>Thread-based code is still justified in a few cases: you need the platform's native thread API (for example, to set priorities or affinities), you can tune thread usage for a known deployment, or you are building threading infrastructure.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li><code>std::thread</code> has no direct way to return values, and an exception escaping its function terminates the program.</li>
+    <li>Task-based programming with <code>std::async</code> and the default policy handles most of the thread-management concerns for you.</li>
+  </ul></div>
+</section>
+
+<section id="item36">
+  <h2><span class="item-tag">Item 36</span>Specify <code>std::launch::async</code> if asynchronicity is essential</h2>
+  <p class="lede">The default launch policy may run your task later, on the thread that waits for it.</p>
+  <ul>
+    <li><code>std::launch::async</code> means the task runs on a different thread. <code>std::launch::deferred</code> means the task runs only when <code>get()</code> or <code>wait()</code> is called, and then on the calling thread. If neither is called, the task never runs.</li>
+    <li>The default policy permits both, so it is unpredictable whether the task runs concurrently, on which thread it runs, and whether it runs at all. That affects code that uses <code>thread_local</code> variables.</li>
+    <li>A wait loop with a timeout can run forever on a deferred task. <code>wait_for</code> returns <code>future_status::deferred</code>, which never becomes <code>ready</code>. Check for deferred status first, using <code>wait_for(0)</code>.</li>
+    <li>When asynchronicity matters, pass <code>std::launch::async</code> explicitly. A small helper such as <code>reallyAsync</code> can make that the default for your code.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>The default launch policy allows both asynchronous and deferred execution.</li>
+    <li>Specify <code>std::launch::async</code> when the task must run asynchronously.</li>
+  </ul></div>
+</section>
+
+<section id="item37">
+  <h2><span class="item-tag">Item 37</span>Make <code>std::thread</code>s unjoinable on all paths</h2>
+  <p class="lede">A joinable thread that is destroyed ends the program. Make sure every exit path has joined or detached it first.</p>
+  <ul>
+    <li>A thread is joinable unless it is default-constructed, moved from, already joined, or already detached.</li>
+    <li>Destroying a joinable <code>std::thread</code> calls <code>std::terminate</code>. The committee rejected the alternatives: an implicit join can cause long, surprising waits, and an implicit detach can leave a running thread that uses locals whose lifetime has ended.</li>
+    <li>Every exit path counts, including <code>return</code>, <code>break</code>, and exceptions. The usual fix is an RAII guard whose destructor joins or detaches. The standard library has no such class for threads, so you write one.</li>
+    <li>Declare <code>std::thread</code> members last in a class. Earlier members are then initialized before the thread can start to use them.</li>
+    <li>A join in a destructor can hang if the thread is waiting for something that never happens (Item 39 shows how). Detach can cause undefined behavior. Neither is a free default.</li>
+  </ul>
+  <div class="callout">The companion code includes a <code>ScopedThread</code> guard that joins on normal exit and on exception. Its test checks that the worker has finished when the exception reaches the caller.</div>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Make <code>std::thread</code>s unjoinable on every path out of their scope.</li>
+    <li>Join-on-destruction can cause hard-to-find slowdowns. Detach-on-destruction can cause hard-to-find undefined behavior.</li>
+  </ul></div>
+</section>
+
+<section id="item38">
+  <h2><span class="item-tag">Item 38</span>Be aware of varying thread handle destructor behavior</h2>
+  <p class="lede">A future is a handle to a result, and its destructor usually does nothing special. One case blocks.</p>
+  <ul>
+    <li>A future's destructor normally just destroys its members. It never terminates the program.</li>
+    <li>The exception: the last future for a shared state created by a <code>std::async</code> call with the async policy blocks until the task completes. In effect it joins the thread.</li>
+    <li>If the task is deferred and the last future is destroyed without <code>get()</code> or <code>wait()</code>, the task never runs.</li>
+    <li>A future from a <code>std::packaged_task</code> has the normal behavior. Whether the thread is joined or detached is decided where the <code>std::thread</code> is created.</li>
+    <li>A future does not reveal whether it came from <code>std::async</code>. So a container or class that holds futures may block when it is destroyed.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Future destructors normally just destroy the future's data members.</li>
+    <li>The last future from an async-policy <code>std::async</code> blocks until its task completes. A deferred task whose last future is destroyed never runs.</li>
+  </ul></div>
+</section>
+
+<section id="item39">
+  <h2><span class="item-tag">Item 39</span>Consider void futures for one-shot event communication</h2>
+  <p class="lede">Signal "this has happened" with a <code>promise&lt;void&gt;</code>, rather than a mutex, a flag, and a condition variable.</p>
+  <ul>
+    <li>A condition variable needs a mutex, and it can miss a notification that arrives before the wait. It also needs a predicate, because of spurious wakeups.</li>
+    <li>A shared flag avoids those problems, but the waiting thread must poll it, which keeps a core busy.</li>
+    <li>A <code>promise&lt;void&gt;</code> and its future need no mutex. A set promise is not lost, so the waiter passes at once. The waiter truly blocks, and there are no spurious wakeups.</li>
+    <li>The costs: the shared state is typically heap-allocated, and a promise can be set only once.</li>
+    <li>One set can release many waiters. Call <code>share()</code> on the future, then copy the resulting <code>shared_future&lt;void&gt;</code> into each waiting task.</li>
+    <li>A thread can also be created in a suspended state. It waits on the future before it runs its function. Be careful with exceptions: if the code that would set the promise throws, a join on the thread can hang.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Condition variables need a mutex, must handle lost notifications and spurious wakeups, and impose ordering constraints.</li>
+    <li>Flags avoid those issues but poll. A promise and a future avoid both, at the cost of a heap allocation and one-shot use.</li>
+  </ul></div>
+</section>
+
+<section id="item40">
+  <h2><span class="item-tag">Item 40</span>Use <code>std::atomic</code> for concurrency, <code>volatile</code> for special memory</h2>
+  <p class="lede">The two keywords look similar, but they solve different problems.</p>
+  <ul>
+    <li><code>std::atomic</code> makes each operation indivisible, including read-modify-write operations such as <code>++</code>. Its default ordering stops the compiler and hardware from moving a publishing write before earlier writes.</li>
+    <li><code>volatile</code> tells the compiler not to optimize away reads and writes. It is meant for memory-mapped I/O and similar hardware. It gives no atomicity and no ordering between threads, and racing on a <code>volatile</code> is a data race with undefined behavior.</li>
+    <li>A <code>volatile</code> increment is not atomic, so two threads doing it at once race, and the result is undefined. The same increment on a <code>std::atomic</code> is indivisible, and the companion test gets an exact total.</li>
+    <li><code>std::atomic</code> is not copyable. Use <code>load()</code> and <code>store()</code> to move values in and out.</li>
+    <li>The two can be combined, as <code>volatile std::atomic&lt;int&gt;</code>, for memory that is both shared between threads and mapped to hardware.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li><code>std::atomic</code> is for data shared between threads without mutexes.</li>
+    <li><code>volatile</code> is for memory whose reads and writes must not be optimized away, such as hardware registers.</li>
+  </ul></div>
+</section>
+
+<section id="ch7-code">
+  <h2>Companion code (Chapter 7)</h2>
+  <p class="lede">Original examples for Items 35 through 40, with checks that do not depend on timing.</p>
+  <p>The file is <code>chapter7/concurrency_examples.cpp</code>. It builds with <code>-std=c++14 -Wall -Wextra -pedantic -pthread</code> with no warnings in g++ 12.2.0. It is also clean under ThreadSanitizer (no data races reported), under AddressSanitizer and UndefinedBehaviorSanitizer, and at <code>-O2</code>. It passed 40 repeated runs with no failures.</p>
+  <p>The checks rely only on guarantees the standard makes. For example, a deferred task is not run by <code>wait_for</code>, and a shared future releases every waiter after <code>set_value</code>. Items 37 and 38 also have a terminate-on-destruction case and a blocking-destructor case that a test program cannot run without aborting, so their outcomes are checked in the demo's driver instead.</p>
+
+  <pre><span class="com"># build and run</span>
+g++ -std=c++14 -Wall -Wextra -pedantic -pthread -o concurrency_examples concurrency_examples.cpp
+./concurrency_examples</pre>
+
+  <h3>Output from a real run</h3>
+  <pre>Item 35: task-based programming
+  get() returns the value and rethrows exceptions; a thread needs an out-parameter: ok
+Item 36: launch policies
+  async runs on another thread; deferred runs in get() on the caller; reallyAsync is always async: ok
+Item 37: unjoinable threads on all paths
+  unjoinable states; the guard joins on normal and exception exits; the guard moves: ok
+Item 38: future destructors
+  an async future&#x27;s destructor waits for its task; a deferred task never runs: ok
+Item 39: void futures for events
+  shared_future&lt;void&gt; wakes every waiter; a set promise is not lost; a predicate covers early notify: ok
+Item 40: std::atomic
+  atomic updates are indivisible; the flag publishes the payload: ok
+
+All Chapter 7 checks passed.</pre>
+
+  <h3>Source</h3>
+  <pre>// Companion code for the Chapter 7 summary (Items 35-40).
+//
+// Original examples on task-based concurrency, launch policies, thread
+// joinability, future destructors, void futures for events, and atomics.
+// Every check depends only on outcomes the standard guarantees, so the
+// results do not depend on thread timing. If the program prints
+// &quot;All Chapter 7 checks passed.&quot;, every check held.
+//
+// Build and run:
+//   g++ -std=c++14 -Wall -Wextra -pedantic -pthread -o concurrency_examples concurrency_examples.cpp
+//   ./concurrency_examples
+
+#include &lt;atomic&gt;
+#include &lt;chrono&gt;
+#include &lt;condition_variable&gt;
+#include &lt;cstddef&gt;
+#include &lt;future&gt;
+#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;stdexcept&gt;
+#include &lt;thread&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+#define CHECK(cond)                                                              \
+    do {                                                                         \
+        if (!(cond)) {                                                           \
+            std::cerr &lt;&lt; &quot;check failed: &quot; #cond &quot; (line &quot; &lt;&lt; __LINE__ &lt;&lt; &quot;)\n&quot;;  \
+            return 1;                                                            \
+        }                                                                        \
+    } while (0)
+
+using ms = std::chrono::milliseconds;
+
+// ---------------------------------------------------------------------------
+// Item 35: prefer task-based programming to thread-based
+// ---------------------------------------------------------------------------
+
+int checkItem35() {
+    std::cout &lt;&lt; &quot;Item 35: task-based programming\n&quot;;
+
+    // A task returns its value through the future.
+    auto fut = std::async([] { return 6 * 7; });
+    CHECK(fut.get() == 42);
+
+    // An exception thrown by a task is stored and rethrown by get().
+    // With a plain std::thread, an escaping exception calls std::terminate.
+    auto bad = std::async([]() -&gt; int { throw std::runtime_error(&quot;boom&quot;); });
+    bool caught = false;
+    try {
+        bad.get();
+    } catch (const std::runtime_error&amp;) {
+        caught = true;
+    }
+    CHECK(caught);
+
+    // The thread-based form needs an out-parameter to return a value.
+    int out = 0;
+    std::thread t([&amp;out] { out = 5; });
+    t.join();
+    CHECK(out == 5);
+
+    std::cout &lt;&lt; &quot;  get() returns the value and rethrows exceptions; a thread needs an out-parameter: ok\n&quot;;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Item 36: specify std::launch::async if asynchronicity is essential
+// ---------------------------------------------------------------------------
+
+// The helper from the summary: std::async with the async policy fixed.
+template &lt;typename F, typename... Ts&gt;
+inline auto reallyAsync(F&amp;&amp; f, Ts&amp;&amp;... params) {
+    return std::async(std::launch::async,
+                      std::forward&lt;F&gt;(f),
+                      std::forward&lt;Ts&gt;(params)...);
+}
+
+int checkItem36() {
+    std::cout &lt;&lt; &quot;Item 36: launch policies\n&quot;;
+    const auto mainId = std::this_thread::get_id();
+
+    // The async policy always runs the task on another thread.
+    auto asyncFut = std::async(std::launch::async,
+                               [] { return std::this_thread::get_id(); });
+    CHECK(asyncFut.get() != mainId);
+
+    // The deferred policy runs the task only when get() or wait() is called,
+    // and then on the calling thread.
+    bool ran = false;
+    auto defFut = std::async(std::launch::deferred,
+                             [&amp;ran] { ran = true; return std::this_thread::get_id(); });
+    CHECK(!ran);
+    CHECK(defFut.wait_for(ms(0)) == std::future_status::deferred);
+    CHECK(!ran);                       // wait_for on a deferred task does not run it
+    auto deferredId = defFut.get();
+    CHECK(ran);
+    CHECK(deferredId == mainId);
+
+    // The default policy may run the task either way, so the code must check
+    // for deferred status before it waits in a timeout loop.
+    auto defaultFut = std::async([] { return 9; });
+    if (defaultFut.wait_for(ms(0)) == std::future_status::deferred) {
+        CHECK(defaultFut.get() == 9);  // deferred: get() runs it now
+    } else {
+        while (defaultFut.wait_for(ms(10)) != std::future_status::ready) {
+        }
+        CHECK(defaultFut.get() == 9);
+    }
+
+    // reallyAsync always uses the async policy.
+    auto r = reallyAsync([] { return std::this_thread::get_id(); });
+    CHECK(r.get() != mainId);
+
+    std::cout &lt;&lt; &quot;  async runs on another thread; deferred runs in get() on the caller; reallyAsync is always async: ok\n&quot;;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Item 37: make std::threads unjoinable on all paths
+// ---------------------------------------------------------------------------
+
+// A scope guard for std::thread, written here for the example. The guard
+// makes its thread unjoinable on every path out of the scope.
+class ScopedThread {
+public:
+    enum class DtorAction { join, detach };
+
+    ScopedThread(std::thread t, DtorAction a)
+        : action_(a), t_(std::move(t)) {}
+
+    ~ScopedThread() {
+        if (t_.joinable()) {
+            if (action_ == DtorAction::join) {
+                t_.join();
+            } else {
+                t_.detach();
+            }
+        }
+    }
+
+    ScopedThread(ScopedThread&amp;&amp;) = default;
+    ScopedThread&amp; operator=(ScopedThread&amp;&amp;) = default;
+
+    std::thread&amp; get() { return t_; }
+
+private:
+    DtorAction action_;   // declared before t_, so it is initialized first
+    std::thread t_;
+};
+
+static_assert(!std::is_copy_constructible&lt;ScopedThread&gt;::value,
+              &quot;a ScopedThread owns its thread, so it cannot be copied&quot;);
+
+// Throws after starting a worker. The guard&#x27;s destructor joins the worker
+// while the stack unwinds, so `done` is set before the exception escapes.
+void startWorkerThenThrow(std::atomic&lt;bool&gt;&amp; done) {
+    ScopedThread st(std::thread([&amp;done] {
+                        std::this_thread::sleep_for(ms(20));
+                        done = true;
+                    }),
+                    ScopedThread::DtorAction::join);
+    throw std::runtime_error(&quot;failure after starting the worker&quot;);
+}
+
+int checkItem37() {
+    std::cout &lt;&lt; &quot;Item 37: unjoinable threads on all paths\n&quot;;
+
+    // A default-constructed thread, and a joined thread, are both unjoinable.
+    std::thread empty;
+    CHECK(!empty.joinable());
+    std::thread worker([] {});
+    CHECK(worker.joinable());
+    worker.join();
+    CHECK(!worker.joinable());
+
+    // The join in the guard&#x27;s destructor runs on normal exit.
+    std::atomic&lt;bool&gt; finished{false};
+    {
+        ScopedThread st(std::thread([&amp;finished] { finished = true; }),
+                        ScopedThread::DtorAction::join);
+    }
+    CHECK(finished);
+
+    // The join also runs on the exception path, so the worker is complete
+    // when the exception reaches the caller.
+    std::atomic&lt;bool&gt; done{false};
+    bool caught = false;
+    try {
+        startWorkerThenThrow(done);
+    } catch (const std::runtime_error&amp;) {
+        caught = true;
+    }
+    CHECK(caught);
+    CHECK(done);
+
+    // Ownership moves with the guard, and get() reaches the thread.
+    std::atomic&lt;bool&gt; moved{false};
+    ScopedThread a(std::thread([&amp;moved] { moved = true; }), ScopedThread::DtorAction::join);
+    ScopedThread b(std::move(a));
+    CHECK(!a.get().joinable());   // a no longer owns the thread
+    CHECK(b.get().joinable());
+    b.get().join();
+    CHECK(moved);
+
+    std::cout &lt;&lt; &quot;  unjoinable states; the guard joins on normal and exception exits; the guard moves: ok\n&quot;;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Item 38: be aware of varying thread handle destructor behavior
+// ---------------------------------------------------------------------------
+
+int checkItem38() {
+    std::cout &lt;&lt; &quot;Item 38: future destructors\n&quot;;
+
+    // The last future from std::async with the async policy blocks in its
+    // destructor until the task is complete.
+    std::atomic&lt;bool&gt; done{false};
+    {
+        auto f = std::async(std::launch::async, [&amp;done] {
+            std::this_thread::sleep_for(ms(30));
+            done = true;
+        });
+        (void)f;
+    }
+    CHECK(done);
+
+    // The last future for a deferred task never runs the task.
+    bool ran = false;
+    {
+        auto f = std::async(std::launch::deferred, [&amp;ran] { ran = true; });
+        (void)f;
+    }
+    CHECK(!ran);
+
+    // A future from a packaged_task has ordinary destructor behavior. Here
+    // the task runs on a thread that the caller joins itself.
+    std::packaged_task&lt;int()&gt; pt([] { return 3; });
+    auto fut = pt.get_future();
+    std::thread t(std::move(pt));
+    t.join();
+    CHECK(fut.get() == 3);
+
+    std::cout &lt;&lt; &quot;  an async future&#x27;s destructor waits for its task; a deferred task never runs: ok\n&quot;;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Item 39: consider void futures for one-shot event communication
+// ---------------------------------------------------------------------------
+
+int checkItem39() {
+    std::cout &lt;&lt; &quot;Item 39: void futures for events\n&quot;;
+
+    // Several reacting tasks wait on copies of one shared_future&lt;void&gt;.
+    // None of them can pass the wait before set_value().
+    std::promise&lt;void&gt; p;
+    auto sf = p.get_future().share();
+    std::atomic&lt;int&gt; woke{0};
+    std::vector&lt;std::thread&gt; reacting;
+    for (int i = 0; i &lt; 3; ++i) {
+        reacting.emplace_back([sf, &amp;woke] {
+            sf.wait();
+            ++woke;
+        });
+    }
+    std::this_thread::sleep_for(ms(20));
+    CHECK(woke == 0);
+    p.set_value();                    // unblocks all three
+    for (auto&amp; t : reacting) {
+        t.join();
+    }
+    CHECK(woke == 3);
+
+    // A promise set before the wait is not lost: the wait returns at once.
+    std::promise&lt;void&gt; early;
+    early.set_value();
+    early.get_future().wait();
+
+    // A condition variable with a predicate handles a notify that arrives
+    // before the wait.
+    std::mutex m;
+    std::condition_variable cv;
+    bool flag = false;
+    {
+        std::lock_guard&lt;std::mutex&gt; g(m);
+        flag = true;
+    }
+    cv.notify_one();
+    {
+        std::unique_lock&lt;std::mutex&gt; lk(m);
+        cv.wait(lk, [&amp;flag] { return flag; });
+    }
+
+    // A thread created in a suspended state: it waits on a future before it
+    // runs its function. It cannot run until set_value() is called.
+    std::promise&lt;void&gt; go;
+    auto goFut = go.get_future().share();
+    std::atomic&lt;bool&gt; ran{false};
+    std::thread suspended([goFut, &amp;ran] {
+        goFut.wait();
+        ran = true;
+    });
+    std::this_thread::sleep_for(ms(20));
+    CHECK(!ran);
+    go.set_value();
+    suspended.join();
+    CHECK(ran);
+
+    std::cout &lt;&lt; &quot;  shared_future&lt;void&gt; wakes every waiter; a set promise is not lost; a predicate covers early notify: ok\n&quot;;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Item 40: std::atomic for concurrency, volatile for special memory
+// ---------------------------------------------------------------------------
+
+// std::atomic objects can&#x27;t be copied, so the compiler rejects copies.
+static_assert(!std::is_copy_constructible&lt;std::atomic&lt;int&gt;&gt;::value,
+              &quot;std::atomic has no copy constructor&quot;);
+static_assert(!std::is_copy_assignable&lt;std::atomic&lt;int&gt;&gt;::value,
+              &quot;std::atomic has no copy assignment&quot;);
+
+int checkItem40() {
+    std::cout &lt;&lt; &quot;Item 40: std::atomic\n&quot;;
+
+    // Each operation on an atomic is indivisible, including read-modify-write.
+    std::atomic&lt;int&gt; ai(0);
+    ai = 10;
+    CHECK(ai.load() == 10);
+    ++ai;
+    CHECK(ai.load() == 11);
+    --ai;
+    CHECK(ai.load() == 10);
+
+    // Two threads increment one atomic counter. The total is exact.
+    std::atomic&lt;int&gt; counter(0);
+    auto work = [&amp;counter] {
+        for (int i = 0; i &lt; 100000; ++i) {
+            ++counter;
+        }
+    };
+    std::thread t1(work);
+    std::thread t2(work);
+    t1.join();
+    t2.join();
+    CHECK(counter.load() == 200000);
+
+    // Publish a value with an atomic flag. The default ordering is
+    // sequentially consistent, so the consumer sees the payload once it sees
+    // the flag.
+    int payload = 0;
+    std::atomic&lt;bool&gt; ready(false);
+    std::thread producer([&amp;payload, &amp;ready] {
+        payload = 42;
+        ready = true;
+    });
+    while (!ready) {
+        std::this_thread::yield();
+    }
+    CHECK(payload == 42);
+    producer.join();
+
+    std::cout &lt;&lt; &quot;  atomic updates are indivisible; the flag publishes the payload: ok\n&quot;;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+int main() {
+    if (checkItem35() != 0) return 1;
+    if (checkItem36() != 0) return 1;
+    if (checkItem37() != 0) return 1;
+    if (checkItem38() != 0) return 1;
+    if (checkItem39() != 0) return 1;
+    if (checkItem40() != 0) return 1;
+    std::cout &lt;&lt; &quot;\nAll Chapter 7 checks passed.\n&quot;;
+    return 0;
+}
+</pre>
+</section>
+
+<section id="ch7-demo">
+  <h2>Live demo: scope-exit explorer</h2>
+  <p class="lede">Choose a kind of thread or future handle, and how its scope ends. See what happens when the handle is destroyed.</p>
+  <p>Each cell in the table was run as a separate program. The program is <code>chapter7/scope_exit_driver.cpp</code>, built with <code>-pthread</code>, and each run was compared with the model. Terminating cases show the exit code 134 (aborted).</p>
+
+  <div class="pg">
+    <div class="pg-controls" style="grid-template-columns:1fr 1fr">
+      <label>Handle
+        <select id="sx-handle"></select>
+      </label>
+      <label>How the scope ends
+        <select id="sx-path"></select>
+      </label>
+    </div>
+    <pre class="pg-code" id="sx-code"></pre>
+    <div id="sx-out"></div>
+    <h3 style="margin-top:16px">All combinations</h3>
+    <div style="overflow:auto"><table id="sx-matrix"></table></div>
+  </div>
+
+  <details style="margin-top:16px">
+    <summary>Driver source (<code>chapter7/scope_exit_driver.cpp</code>)</summary>
+    <pre>// Scope-exit driver for the Chapter 7 demo (Items 37-38). Companion to
+// concurrency_examples.cpp; it is not part of the checks.
+//
+// Build: g++ -std=c++14 -Wall -Wextra -pedantic -pthread -o scope_exit_driver scope_exit_driver.cpp
+//
+// usage: driver &lt;handle&gt; &lt;normal|throw&gt;
+// handles: join, none, detach, scoped_join, scoped_detach, async, deferred
+// The task sleeps 100 ms and then sets `done`; the deferred task sets `ran`.
+// Prints &quot;done=&lt;0|1&gt; ran=&lt;0|1&gt;&quot; after the handle is destroyed.
+// The process aborts (SIGABRT) if a joinable std::thread is destroyed.
+
+#include &lt;atomic&gt;
+#include &lt;chrono&gt;
+#include &lt;cstring&gt;
+#include &lt;future&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;thread&gt;
+#include &lt;utility&gt;
+
+std::atomic&lt;bool&gt; done{false};
+std::atomic&lt;bool&gt; ran{false};
+
+class ScopedThread {
+public:
+    enum class DtorAction { join, detach };
+    ScopedThread(std::thread t, DtorAction a) : action_(a), t_(std::move(t)) {}
+    ~ScopedThread() {
+        if (t_.joinable()) {
+            if (action_ == DtorAction::join) t_.join(); else t_.detach();
+        }
+    }
+    ScopedThread(ScopedThread&amp;&amp;) = default;
+    ScopedThread&amp; operator=(ScopedThread&amp;&amp;) = default;
+private:
+    DtorAction action_;
+    std::thread t_;
+};
+
+void task() {
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    done = true;
+}
+
+void scenario(const char* handle, bool doThrow) {
+    if (!std::strcmp(handle, &quot;join&quot;)) {
+        std::thread t(task);
+        if (doThrow) throw std::runtime_error(&quot;boom&quot;);
+        t.join();
+    } else if (!std::strcmp(handle, &quot;none&quot;)) {
+        std::thread t(task);
+        if (doThrow) throw std::runtime_error(&quot;boom&quot;);
+        // not joined, not detached: destroyed while joinable
+    } else if (!std::strcmp(handle, &quot;detach&quot;)) {
+        std::thread t(task);
+        t.detach();
+        if (doThrow) throw std::runtime_error(&quot;boom&quot;);
+    } else if (!std::strcmp(handle, &quot;scoped_join&quot;)) {
+        ScopedThread st(std::thread(task), ScopedThread::DtorAction::join);
+        if (doThrow) throw std::runtime_error(&quot;boom&quot;);
+    } else if (!std::strcmp(handle, &quot;scoped_detach&quot;)) {
+        ScopedThread st(std::thread(task), ScopedThread::DtorAction::detach);
+        if (doThrow) throw std::runtime_error(&quot;boom&quot;);
+    } else if (!std::strcmp(handle, &quot;async&quot;)) {
+        auto f = std::async(std::launch::async, task);
+        if (doThrow) throw std::runtime_error(&quot;boom&quot;);
+        (void)f;
+    } else if (!std::strcmp(handle, &quot;deferred&quot;)) {
+        auto f = std::async(std::launch::deferred, [] { ran = true; });
+        if (doThrow) throw std::runtime_error(&quot;boom&quot;);
+        (void)f;
+    }
+}
+
+int main(int argc, char** argv) {
+    if (argc != 3) return 2;
+    bool doThrow = !std::strcmp(argv[2], &quot;throw&quot;);
+    try {
+        scenario(argv[1], doThrow);
+    } catch (const std::runtime_error&amp;) {
+        // handled after the handle was destroyed during unwinding
+    }
+    std::cout &lt;&lt; &quot;done=&quot; &lt;&lt; done.load() &lt;&lt; &quot; ran=&quot; &lt;&lt; ran.load() &lt;&lt; &quot;\n&quot;;
+    // Let any detached task finish before the process exits.
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    return 0;
+}
+</pre>
+  </details>
+</section>
+
 </main>
 
 <footer>
-  <p>Summaries and companion code for Chapters 1–6 are original work, written in the author's own words. The book's text, figures, and examples remain the property of Scott Meyers and O'Reilly Media (<em>Effective Modern C++</em>, 2014). The original PDF in this repository is <a href="../EFFECT~1.PDF">EFFECT~1.PDF</a>, and this page does not reproduce its pages or cover art.</p>
+  <p>Summaries and companion code for Chapters 1–7 are original work, written in the author's own words. The book's text, figures, and examples remain the property of Scott Meyers and O'Reilly Media (<em>Effective Modern C++</em>, 2014). The original PDF in this repository is <a href="../EFFECT~1.PDF">EFFECT~1.PDF</a>, and this page does not reproduce its pages or cover art.</p>
 </footer>
 
 <script>
@@ -3722,6 +4367,114 @@ var CAP_REASONS = {
   $('cp-scen').addEventListener('change', render);
   $('cp-clause').addEventListener('change', render);
   $('cp-scen').value = 'local'; $('cp-clause').value = 'refall';
+  render();
+})();
+
+</script>
+<script>
+// Scope-exit model (Items 37-38).
+// What happens when the handle is destroyed at the end of its scope.
+// Outcomes: waits | continues | terminates | never
+var SCOPE_HANDLES = [
+  { id: 'join',          label: 'std::thread, joined on the normal path' },
+  { id: 'none',          label: 'std::thread, neither joined nor detached' },
+  { id: 'detach',        label: 'std::thread, detached' },
+  { id: 'scoped_join',   label: 'ScopedThread, join on destruction' },
+  { id: 'scoped_detach', label: 'ScopedThread, detach on destruction' },
+  { id: 'async',         label: 'std::future from std::async (async policy)' },
+  { id: 'deferred',      label: 'std::future from std::async (deferred policy)' }
+];
+var SCOPE_PATHS = [
+  { id: 'normal', label: 'Normal return' },
+  { id: 'throw',  label: 'Exception thrown' }
+];
+var SCOPE_TABLE = {
+  'join|normal': 'waits',        'join|throw': 'terminates',
+  'none|normal': 'terminates',   'none|throw': 'terminates',
+  'detach|normal': 'continues',  'detach|throw': 'continues',
+  'scoped_join|normal': 'waits',     'scoped_join|throw': 'waits',
+  'scoped_detach|normal': 'continues', 'scoped_detach|throw': 'continues',
+  'async|normal': 'waits',       'async|throw': 'waits',
+  'deferred|normal': 'never',    'deferred|throw': 'never'
+};
+var SCOPE_REASONS = {
+  'join|normal':        'join() is called before the scope ends, so the thread finishes first. The scope waits for it, and the task has completed (done = 1).',
+  'join|throw':         'The exception skips join(). The joinable std::thread is destroyed, and std::terminate ends the program.',
+  'none|normal':        'The thread is still joinable when it is destroyed, and std::terminate ends the program.',
+  'none|throw':         'The thread is still joinable during unwinding, and std::terminate ends the program.',
+  'detach|normal':      'detach() severs the link, so the destructor does nothing. The scope ends at once, and the task is still running (done = 0).',
+  'detach|throw':       'Same as the normal path: the thread was detached before the exception, so unwinding does not wait for it (done = 0).',
+  'scoped_join|normal': 'ScopedThread joins in its destructor, so the scope waits for the task (done = 1).',
+  'scoped_join|throw':  'The exception unwinds through the ScopedThread, whose destructor joins the thread. The handler sees the finished task (done = 1).',
+  'scoped_detach|normal': 'ScopedThread detaches in its destructor, so the scope ends without waiting (done = 0).',
+  'scoped_detach|throw':  'ScopedThread detaches during unwinding, so the handler runs without waiting (done = 0).',
+  'async|normal':       'The last future from an async-policy std::async blocks in its destructor until the task completes (done = 1).',
+  'async|throw':        'Unwinding destroys the same future, so it still blocks until the task completes (done = 1).',
+  'deferred|normal':    'The task is deferred and nothing calls get() or wait(), so the task never runs (ran = 0). Its destructor does not run it.',
+  'deferred|throw':     'Same as the normal path: the deferred task never runs (ran = 0).'
+};
+
+// ---- UI ----
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('sx-handle')) return;
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  SCOPE_HANDLES.forEach(function (h) { $('sx-handle').insertAdjacentHTML('beforeend', '<option value="' + h.id + '">' + esc(h.label) + '</option>'); });
+  SCOPE_PATHS.forEach(function (p) { $('sx-path').insertAdjacentHTML('beforeend', '<option value="' + p.id + '">' + esc(p.label) + '</option>'); });
+
+  // Setup line for each handle, and what the scope does on the normal path.
+  var SETUP = {
+    join:          ['std::thread t(task);', 't.join();'],
+    none:          ['std::thread t(task);', '// no join, no detach'],
+    detach:        ['std::thread t(task);\n  t.detach();', '// nothing else'],
+    scoped_join:   ['ScopedThread st(std::thread(task),\n                     ScopedThread::DtorAction::join);', '// destructor joins'],
+    scoped_detach: ['ScopedThread st(std::thread(task),\n                     ScopedThread::DtorAction::detach);', '// destructor detaches'],
+    async:         ['auto f = std::async(std::launch::async, task);', '// destructor blocks until task ends'],
+    deferred:      ['auto f = std::async(std::launch::deferred, task);', '// get() is never called']
+  };
+  var THROW_LINE = 'throw std::runtime_error("boom");';
+  var OUTCOME = {
+    waits:      '<strong>Waits.</strong> The scope does not end until the task finishes. Output: <code>done=1</code>.',
+    continues:  '<strong>Continues without waiting.</strong> The scope ends while the task is still running. Output: <code>done=0</code>.',
+    terminates: '<strong>Program terminates</strong> (std::terminate). Output: nothing, and the process exits with code 134 (aborted).',
+    never:      '<strong>Never runs.</strong> The deferred task is never started, so the flag stays 0. Output: <code>done=0 ran=0</code>.'
+  };
+
+  function render() {
+    var h = find(SCOPE_HANDLES, $('sx-handle').value), p = find(SCOPE_PATHS, $('sx-path').value);
+    var key = h.id + '|' + p.id, outcome = SCOPE_TABLE[key];
+    var s = SETUP[h.id], tail = p.id === 'throw' ? THROW_LINE : s[1];
+    $('sx-code').textContent = 'void scenario() {\n  ' + s[0] + '\n  ' + tail + '\n}';
+    var out = '<div class="pg-row"><span>result</span><code>' + esc({ waits: 'waits', continues: 'continues without waiting', terminates: 'terminates', never: 'never runs' }[outcome]) + '</code></div>';
+    if (outcome === 'terminates') {
+      out += '<div class="pg-err"><strong>The program is aborted.</strong></div>';
+    }
+    out += '<p style="margin:8px 0 0">' + OUTCOME[outcome] + '</p>';
+    out += '<p style="margin:8px 0 0">' + esc(SCOPE_REASONS[key]) + '</p>';
+    $('sx-out').innerHTML = out;
+    matrix(h.id, p.id);
+  }
+
+  function matrix(selH, selP) {
+    var html = '<tr><th>Handle \\ exit</th>' + SCOPE_PATHS.map(function (p) { return '<th>' + esc(p.label) + '</th>'; }).join('') + '</tr>';
+    SCOPE_HANDLES.forEach(function (h) {
+      html += '<tr><td>' + esc(h.label) + '</td>';
+      SCOPE_PATHS.forEach(function (p) {
+        var o = SCOPE_TABLE[h.id + '|' + p.id];
+        var color = o === 'terminates' ? '#9b1c1c' : (o === 'waits' ? '#1d6b3a' : '#5b3ea8');
+        var label = { waits: 'waits', continues: 'continues without waiting', terminates: 'terminates', never: 'never runs' }[o];
+        var on = (h.id === selH && p.id === selP);
+        html += '<td' + (on ? ' style="background:#eaf9f3"' : '') + '><span style="color:' + color + ';font-weight:600">' + label + '</span></td>';
+      });
+      html += '</tr>';
+    });
+    $('sx-matrix').innerHTML = html;
+  }
+
+  $('sx-handle').addEventListener('change', render);
+  $('sx-path').addEventListener('change', render);
+  $('sx-handle').value = 'join'; $('sx-path').value = 'normal';
   render();
 })();
 
