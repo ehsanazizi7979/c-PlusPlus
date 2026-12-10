@@ -173,5 +173,50 @@
   "stdout": "handle : Meyers b. 1995-01-01 | sizeof(Person)=16 (one pointer)\niface  : Meyers | sizeof(RealPerson)=40 (vptr + data)\ncost per access: one indirection (handle) or one virtual call\n(interface); benefit: impl changes never recompile clients.\n",
   "stderr": "",
   "rc": 0
+ },
+ "item32-is-a": {
+  "stdout": "is-a in action (public inheritance):\n    eating (any Person ok)\n    eating (any Person ok)\n    studying (Students only)\npenguins: Bird::fly absent => p.fly() could never compile\n    has_fly<FlyingBird>=1, has_fly<Penguin>=0\nthe square/rectangle trap:\n    before makeBigger: 4x4\n    makeBigger: height still 4 (was 4)\n    after  makeBigger: 14x4  <- not a square anymore!\neverything true of the base must be true of the derived;\notherwise model has-a / is-implemented-in-terms-of instead.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item33-name-hiding": {
+  "stdout": "name lookup: derived scope hides EVERY base name of that name\n    can call mf1(7) on Hidden ?  0   (compile error: Base::mf1(int) is hidden)\n    can call mf1(7) on Visible?  1   (using-declarations restore it)\nwith using declarations:\n    Visible::mf1()\n    Base::mf1(7)\n    Visible::mf3()\n    Base::mf3(3.5)\nprivate inheritance + forwarding function exposes one form:\n    Base::mf1()\n    can call mf1(7) on Forwarder? 0\nunder public inheritance hiding is never what you want:\nusing declarations (or forwarding functions) fix it.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item36-nonvirtual-redefine": {
+  "stdout": "same object, two pointer types, non-virtual mf:\n    B::mf (non-virtual)\n    D::mf (redefinition!)\nsame object, virtual vf (dynamic binding, no surprise):\n    D::vf\n    D::vf\nnon-virtual = invariant over specialization: redefining it\ncontradicts is-a; make it virtual or don't derive publicly.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item37-default-param": {
+  "stdout": "pr->draw() with static type Shape*, dynamic type Rectangle*:\n    Rectangle::draw(Red)\nexplicit argument behaves as expected:\n    Rectangle::draw(Green)\nNVI fix: the non-virtual wrapper owns the default:\n    RectangleFixed::doDraw(Red)\nvirtuals bind dynamically, default values bind statically:\nnever redefine an inherited default parameter value.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item38-composition": {
+  "stdout": "has-a      : Meyers of Pittsburgh (555-0100)\npublic inheritance from list: size after dup insert = 2  (a Set can never hold duplicates)\ncomposition (is-implemented-in-terms-of): size = 2, member(7)=1, member(8)=0\nafter remove(7): size = 1\napplication domain => has-a; implementation domain =>\nis-implemented-in-terms-of; both are composition, never is-a.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item39-private-inheritance": {
+  "stdout": "private inheritance is not is-a:\n    StudentPub*  -> Person* convertible? 1\n    StudentPriv* -> Person* convertible? 0\nbut it lets a class redefine inherited virtuals:\n    Widget collects usage stats\nempty base optimization (edge case that beats composition):\n    sizeof(int)=4  sizeof(HoldsMember)=8  sizeof(HoldsBase)=4\nprefer composition whenever you can; private inheritance only\nwhen you must (protected members / virtual redefinition / EBO).\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item40-multiple-inheritance": {
+  "stdout": "ambiguity precedes accessibility:\n    unqualified mp.checkOut() callable? 0 (name lookup is ambiguous)\n    library checkout\nthe deadly diamond, non-virtual vs virtual base:\n    two copies: in.txt / out.txt\n    one copy  : both.txt | sizeof IOFile=64 vs VIOFile=48\nlegitimate MI: public Interface + private implementation help:\n    Homer  (delimiters stripped by CPerson)\nMI costs size, speed and init complexity; use it when it is\ntruly the clearest design, e.g. Interface + implementation mix.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item35-alternatives": {
+  "stdout": "1) plain virtual   : 70\n2) NVI wrapper     : [lock/log] [unlock] 95  (before/after hooks guaranteed)\n3) std::function strategies:\n    free function=30, functor=55, bound member=42\n    runtime swap -> 70  (per-object calculators, same type)\n4) classic Strategy: 70 / 80\noutside calculators lose access to non-public parts:\nweigh that against per-object & runtime-swappable behavior.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item34-interface-vs-impl": {
+  "stdout": "pure virtual: interface only; simple virtual: + default;\nnon-virtual: + mandatory implementation (objectID=42)\n    Rectangle::draw\n    [default error] boom\n    Ellipse::draw\n    Ellipse's own error handling\nsimple virtual default inherited by accident:\n    generic autopilot to PDX\npure virtual + protected default: no silent inheritance:\n    ModelC's own flight plan to PDX\nchoose per function: interface only / + default / + mandatory.\n",
+  "stderr": "",
+  "rc": 0
  }
 }
