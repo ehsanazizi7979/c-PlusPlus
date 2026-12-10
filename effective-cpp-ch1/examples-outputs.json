@@ -1,0 +1,312 @@
+{
+ "item1-federation": {
+  "stdout": "C sublanguage: pass an int by value\nObject-Oriented sublanguage: pass a Widget by value\n    [ctor] Widget()\n    [ctor] Widget(copy)\n    [dtor] ~Widget()\nObject-Oriented sublanguage: pass a Widget by reference-to-const\nSTL sublanguage: iterators act like C pointers, so by value is fine\n    sorted: 1 2 3\n    [dtor] ~Widget()\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item10-return-ref": {
+  "stdout": "ints:    x=15 y=15 z=15\nchained: a=7 (a = b = c = Widget(7))\nafter (a += b) += c : a=22\nafter a = 42        : a=42\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item11-self-assignment": {
+  "stdout": "unsafe ordering, w = w:\n    !! copied from an already-DELETED bitmap\n    tag: <dangling read!>\ncareful ordering, w = w:\n    tag: art'\ncopy-and-swap, w = w:\n    tag: art'\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item12-copy-all-parts": {
+  "stdout": "    [log] PriorityBuggy copy ctor (forgets base parts)\nbuggy copy : base = [ / last day 0], priority = 7\n    [log] Customer copy ctor\n    [log] PriorityFixed copy ctor (copies base parts)\nfixed copy : base = [Meyers / last day 15], priority = 7\nderived copying functions must copy local members AND\ninvoke the base class copying functions.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item2-class-constants": {
+  "stdout": "scores elements : 5\nlegacy elements : 5\nFudgeFactor     : 1.35\n&NumTurns       : 0x56498549c0b8 (taking the address is legal)\nAn enum has no address: you cannot take &LegacyTurns.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item2-macro-double-eval": {
+  "stdout": "macro  CALL_WITH_MAX(++a, b)    -> f(7)\n       a is now 7\nmacro  CALL_WITH_MAX(++a, b+10) -> f(10)\n       a is now 6\ninline callWithMax(++a, b)      -> f(6)\n       a is now 6\nThe macro's side effects depend on its other argument!\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item3-const-member-functions": {
+  "stdout": "tb[0]  ->     [non-const operator[], delegates to const]     [const operator[]] H\nctb[0] ->     [const operator[]] W\n    [non-const operator[], delegates to const]     [const operator[]] tb now reads:     [non-const operator[], delegates to const]     [const operator[]] h    [non-const operator[], delegates to const]     [const operator[]] e    [non-const operator[], delegates to const]     [const operator[]] l    [non-const operator[], delegates to const]     [const operator[]] l    [non-const operator[], delegates to const]     [const operator[]] o\nlength() = 5, cached second call = 5\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item3-pointer-const": {
+  "stdout": "Hello | vec[0]=10 | *cIter=2\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item4-init-list": {
+  "stdout": "Assignment inside the body:\n    Name() default ctor\n  -> entering ctor body\n    Name(string) ctor\n    Name::operator=\nMember initialization list:\n    Name(string) ctor\n  -> entering ctor body\nBoth end equal; the init list skipped the wasted default ctor.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item4-init-order": {
+  "stdout": "Init list order is (b, a); declaration order is (a, b):\n    construct a\n    construct b\nActual construction followed declaration order.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item4-local-static": {
+  "stdout": "First call to tempDir(): the file system is built first.\n    FileSystem constructed\n    Directory constructed (needs the file system)\nSecond call: nothing is constructed again (lazy, once).\nOrder is now guaranteed and construction happens only if used.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item5-silent-functions": {
+  "stdout": "NamedObject<int>    copy-assignable? true\nNamedObjectRef<int> copy-assignable? false   (ref/const members => no implicit operator=)\nNamedObjectRef<int> copy-constructible? true   (binding refs in a copy is fine)\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item6-uncopyable": {
+  "stdout": "HomeForSale   copy-constructible? false, copy-assignable? false\nModernNoCopy  copy-constructible? false, copy-assignable? false\nnormal use still works: price = 42\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item7-virtual-dtor": {
+  "stdout": "sizeof(Point)=8  sizeof(PointV)=16  (the vptr costs +8 bytes: 50-100% growth)\ndelete derived object via base ptr, virtual dtor:\n    TimeKeeper ctor\n    AtomicClock ctor\n    ~AtomicClock (derived part cleaned)\n    ~TimeKeeper (virtual)\npure virtual destructor keeps AWOV abstract:\n    Concrete ok; AWOV itself could never be instantiated.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item8-dtor-exceptions": {
+  "stdout": "1) client calls close() and reacts to the failure:\n    [db] connection opened\n    [db] closing...\n    [client] caught: close failed -> handled\n    [db] closing...\n    [dtor] exception caught and SWALLOWED: close failed\n2) client forgets to close; dtor backup swallows:\n    [db] connection opened\n    [db] closing...\n    [dtor] exception caught and SWALLOWED: close failed\nprogram still alive: no exception ever left a destructor\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item9-virtual-in-ctor": {
+  "stdout": "v1: virtual call inside the base ctor resolves to BASE:\n    [v1] Transaction::logTransaction  <- BASE version ran!\nv2: derived ctor passes log info up; correct entry made:\n    [v2] logged: Buy transaction\nonce fully constructed, virtual dispatch is normal again:\n        [v1] BuyTransaction::logTransaction\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item13-raii": {
+  "stdout": "manual delete, exception takes the early exit:\n    Investment created  (live=1)\n    caught: something failed mid-function\ninvestments leaked by this call: 1  <- the delete never ran\nsame function, resource inside a shared_ptr:\n    Investment created  (live=2)\n    Investment destroyed (live=1)\n    caught: something failed mid-function\ninvestments leaked by this call: 0  <- the dtor released it\ncopying semantics of the two classic RAII pointers:\n    Investment created  (live=2)\n    shared_ptr copies share: use_count=2\n    after s2 dies: use_count=1\n    Investment created  (live=3)\n    unique_ptr move: u1 now null, u2 owns\n    Investment destroyed (live=2)\n    Investment destroyed (live=1)\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item14-copy-behavior": {
+  "stdout": "policy 1 - copying prohibited:\n    [api] lock(mutex#1)\n    [api] unlock(mutex#1)\n    Lock copy-constructible? false\npolicy 2 - copies share the lock until the last one dies:\n    [api] lock(mutex#1)\n    refs=1\n    refs=2 (copy increments)\n    refs=1 (copy destroyed)\n    [api] unlock(mutex#1)\n    ...and unlock happened exactly once, via the deleter.\nother policies: deep-copy the resource, or transfer ownership\n(auto_ptr-style); the resource decides what 'copy' means.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item15-raw-access": {
+  "stdout": "explicit conversion via get():\n    [api] getFont -> handle 1\n    [api] changeFontSize(handle 1, 12)\n    [api] releaseFont(handle 1)\nimplicit conversion: natural, until it bites:\n    [api] getFont -> handle 2\n    [api] changeFontSize(handle 2, 14)\n    but this line copies a bare handle: 2\n    [api] releaseFont(handle 2)\n    [api] !! changeFontSize on RELEASED handle 2\nexplicit get() is usually the safer default (Item 18).\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item16-new-delete-forms": {
+  "stdout": "single object: new / delete\n    destructors run: 1\narray: new[] / delete[]\n    destructors run: 3\ntypedef'd array: 'new AddressLines' still needs delete[]\n    ok (and prefer vector<string>/string over array typedefs)\nmismatched forms = undefined behavior: wrong destructor count,\nwrong layout assumptions (arrays usually store n, singles don't).\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item17-standalone": {
+  "stdout": "one-line call, compiler interleaves priority() between new\nand the shared_ptr constructor:\n    Widget created   (live=1)\n    caught: priority() failed\nwidgets leaked by this call: 1  <- pointer lost before the smart pointer got it\nstandalone statement version, same exception:\n    Widget created   (live=2)\n    Widget destroyed (live=1)\n    caught: priority() failed\nwidgets leaked by this call: 0  <- pw's dtor cleaned up during unwinding\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item18-interface-types": {
+  "stdout": "    3/30/1995\n    Date(int,int,int) constructible?  false\n    Month from an arbitrary int?      false   (only the 12 factories exist)\nsame idea for resources: return shared_ptr from factories so\nclients cannot forget (or double) the delete (Items 13, 18).\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item19-type-design": {
+  "stdout": "creation/destruction and value restrictions:\n    invariant enforced: below absolute zero\npass-by-value meaning and conversions:\n    copy ok: 300 K\n    implicit conversion from double? false\ninheritance graph: derived object via base pointer:\n    373.15 K, destroyed safely (virtual dtor)\noperators that make sense: +delta yes, operator< maybe,\noperator! no - declare only what the type can mean.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item20-pass-by-ref": {
+  "stdout": "pass-by-value          : 6 ctors + 6 dtors (Student+Person+4 strings, twice)\npass-by-reference-to-const: 0 ctors + 0 dtors\nby value (slicing):    Window::display (sliced!)\nby ref   (virtual):    WindowWithScrollBars::display\nexceptions to the rule: built-in types, STL iterators and\nfunction objects are designed to be passed by value.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item21-return-object": {
+  "stdout": "by value    : (a*b) == (c*e)? false   (3/10 vs 2/147 - correctly different)\nstatic ref  : (a*b) == (c*e)? true  <- ALWAYS true: both sides alias one static object\nreferences to locals/heap/statics are all broken here;\nreturn an object and let the compiler optimize the copies.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item22-private-data": {
+  "stdout": "access control: read-only=1, read-write=42, write-only set to 7\nsame public interface, two hidden implementations:\n    average = 60\n    average = 60\nprivate data => swap implementations without breaking clients;\nprotected is no more encapsulated than public.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item23-non-member": {
+  "stdout": "convenience functionality as non-member non-friend:\n    cache cleared\n    history cleared\n    cookies removed\n    bookmarks cleared (added by a client!)\npayoff: +0 functions with private access, headers splittable\nby feature (like <vector> vs <algorithm>), namespace extensible.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item24-mixed-mode": {
+  "stdout": "oneFourth * 2 = 2/4\n2 * oneFourth = 2/4\nimplemented purely via the public interface: friend not needed.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item25-swap": {
+  "stdout": "custom swap   : 0 copies, 0 assigns\ndefault swap  : 2 copies, 4 assigns (3 full object copies!)\nin templates: 'using std::swap;' then call swap(a, b) unqualified;\nnever std::swap(a, b), and never add new things to namespace std.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item26-postpone": {
+  "stdout": "exception path, definition too soon:\n    caught: Password is too short\n    paid 1 ctor + 1 dtor for an object never used\nexception path, definition postponed:\n    caught: Password is too short\n    paid 0 ctors + 0 dtors\nloops, n = 3 (A: define outside + assign, B: define inside):\n    A: 1 ctor + 1 dtor + 3 assigns\n    B: 3 ctors + 3 dtors + 0 assigns\ndefault to B unless assignment beats a ctor-dtor pair AND the\nloop is performance-sensitive; B also keeps scopes small.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item27-casts": {
+  "stdout": "a single object can have more than one address:\n    as Derived*: 0x7ffde85dbb64\n    as Base2*  : 0x7ffde85dbb68   <- offset applied at runtime\nthe classic bogus cast (base part 'resized' on a copy):\n    buggy : base resizeCount=0, specialCount=1  <- base untouched!\n    fixed : base resizeCount=1, specialCount=1\neven 'harmless' casts generate code: 3.5 (int->double conversion)\nprefer C++-style casts (visible, specific); hide necessary casts\ninside functions; design them away with virtuals/safe containers.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item28-handles": {
+  "stdout": "const Rectangle, yet a non-const handle lets clients write:\n    upper-left x is now 50  (const member function, mutable result)\ndangling handle from a temporary:\n    point still alive after the statement? false  <- the handle dangles\nhandles = references, pointers, iterators; returning them\ndefeats encapsulation, breaks constness, and dangles.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item29-exception-safety": {
+  "stdout": "unsafe version, exception mid-change:\n    [Image 1 created]\n    caught: new Image failed\n    imageChanges=1 (claims success) but hasImage? false  <- corrupted state\nstrong version, same exception:\n    [Image 1 created]\n    caught: new Image failed\n    state untouched: id 1 (was 1), changes 0 (was 0)\nguarantees: basic (valid), strong (unchanged), nothrow (never);\na system is only as safe as its weakest called function.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item30-inlining": {
+  "stdout": "the 'empty' Derived() constructor really does work:\n    base+member constructions inside: 5 (2 inherited + 3 own)\ninline Base::Base and S::S, and every call site of Derived's\n'trivial' ctor absorbs copies of all that code (x5 strings!).\nimplicit inline age()=30; explicit inline template myMax(3,5)=5\ninline is a REQUEST: virtual/recursive/big bodies are refused;\ndebuggers struggle; library inlines block binary upgrades;\nstart with no inlines, then optimize the measured 20%.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item31-pimpl": {
+  "stdout": "handle : Meyers b. 1995-01-01 | sizeof(Person)=16 (one pointer)\niface  : Meyers | sizeof(RealPerson)=40 (vptr + data)\ncost per access: one indirection (handle) or one virtual call\n(interface); benefit: impl changes never recompile clients.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item32-is-a": {
+  "stdout": "is-a in action (public inheritance):\n    eating (any Person ok)\n    eating (any Person ok)\n    studying (Students only)\npenguins: Bird::fly absent => p.fly() could never compile\n    has_fly<FlyingBird>=1, has_fly<Penguin>=0\nthe square/rectangle trap:\n    before makeBigger: 4x4\n    makeBigger: height still 4 (was 4)\n    after  makeBigger: 14x4  <- not a square anymore!\neverything true of the base must be true of the derived;\notherwise model has-a / is-implemented-in-terms-of instead.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item33-name-hiding": {
+  "stdout": "name lookup: derived scope hides EVERY base name of that name\n    can call mf1(7) on Hidden ?  0   (compile error: Base::mf1(int) is hidden)\n    can call mf1(7) on Visible?  1   (using-declarations restore it)\nwith using declarations:\n    Visible::mf1()\n    Base::mf1(7)\n    Visible::mf3()\n    Base::mf3(3.5)\nprivate inheritance + forwarding function exposes one form:\n    Base::mf1()\n    can call mf1(7) on Forwarder? 0\nunder public inheritance hiding is never what you want:\nusing declarations (or forwarding functions) fix it.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item36-nonvirtual-redefine": {
+  "stdout": "same object, two pointer types, non-virtual mf:\n    B::mf (non-virtual)\n    D::mf (redefinition!)\nsame object, virtual vf (dynamic binding, no surprise):\n    D::vf\n    D::vf\nnon-virtual = invariant over specialization: redefining it\ncontradicts is-a; make it virtual or don't derive publicly.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item37-default-param": {
+  "stdout": "pr->draw() with static type Shape*, dynamic type Rectangle*:\n    Rectangle::draw(Red)\nexplicit argument behaves as expected:\n    Rectangle::draw(Green)\nNVI fix: the non-virtual wrapper owns the default:\n    RectangleFixed::doDraw(Red)\nvirtuals bind dynamically, default values bind statically:\nnever redefine an inherited default parameter value.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item38-composition": {
+  "stdout": "has-a      : Meyers of Pittsburgh (555-0100)\npublic inheritance from list: size after dup insert = 2  (a Set can never hold duplicates)\ncomposition (is-implemented-in-terms-of): size = 2, member(7)=1, member(8)=0\nafter remove(7): size = 1\napplication domain => has-a; implementation domain =>\nis-implemented-in-terms-of; both are composition, never is-a.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item39-private-inheritance": {
+  "stdout": "private inheritance is not is-a:\n    StudentPub*  -> Person* convertible? 1\n    StudentPriv* -> Person* convertible? 0\nbut it lets a class redefine inherited virtuals:\n    Widget collects usage stats\nempty base optimization (edge case that beats composition):\n    sizeof(int)=4  sizeof(HoldsMember)=8  sizeof(HoldsBase)=4\nprefer composition whenever you can; private inheritance only\nwhen you must (protected members / virtual redefinition / EBO).\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item40-multiple-inheritance": {
+  "stdout": "ambiguity precedes accessibility:\n    unqualified mp.checkOut() callable? 0 (name lookup is ambiguous)\n    library checkout\nthe deadly diamond, non-virtual vs virtual base:\n    two copies: in.txt / out.txt\n    one copy  : both.txt | sizeof IOFile=64 vs VIOFile=48\nlegitimate MI: public Interface + private implementation help:\n    Homer  (delimiters stripped by CPerson)\nMI costs size, speed and init complexity; use it when it is\ntruly the clearest design, e.g. Interface + implementation mix.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item35-alternatives": {
+  "stdout": "1) plain virtual   : 70\n2) NVI wrapper     : [lock/log] [unlock] 95  (before/after hooks guaranteed)\n3) std::function strategies:\n    free function=30, functor=55, bound member=42\n    runtime swap -> 70  (per-object calculators, same type)\n4) classic Strategy: 70 / 80\noutside calculators lose access to non-public parts:\nweigh that against per-object & runtime-swappable behavior.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item34-interface-vs-impl": {
+  "stdout": "pure virtual: interface only; simple virtual: + default;\nnon-virtual: + mandatory implementation (objectID=42)\n    Rectangle::draw\n    [default error] boom\n    Ellipse::draw\n    Ellipse's own error handling\nsimple virtual default inherited by accident:\n    generic autopilot to PDX\npure virtual + protected default: no silent inheritance:\n    ModelC's own flight plan to PDX\nchoose per function: interface only / + default / + mandatory.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item41-implicit-interfaces": {
+  "stdout": "one template, two instantiations (compile-time polymorphism):\n    Doc::normalize\n    Doc::swap\n    Level::normalize\n    Level::swap\nclasses: explicit interfaces (signatures) + runtime polymorphism;\ntemplates: implicit interfaces (valid expressions) + compile-time\npolymorphism (instantiation + overload resolution).\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item42-typename": {
+  "stdout": "typename marks nested dependent TYPE names:\n    second element = 2\n    second element = 8\n    pointee type copied; value = 1\nbut never in a base-class list or mem-init list:\n    base part=5, temp=6\nin a template parameter list, class and typename are synonyms.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item43-base-lookup": {
+  "stdout": "unqualified sendClear(info) inside a derived template would NOT\ncompile: base templates may be specialized (MsgSender<CompanyZ>\nhas no sendClear), so compilers refuse to look in them.\nthree ways to restart inheritance:\n    [log] before\n    A cleartext: hello\n    [log] after\n    [log] before\n    A cleartext: hello\n    [log] after\n    [log] before\n    A cleartext: hello\n    [log] after\nthe promise is checked later: LogThis<CompanyZ> would fail at\ninstantiation \u2014 C++ prefers early diagnosis of the definition.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item44-factor-code": {
+  "stdout": "two sizes, one shared invert:\n    SquareMatrixBase::invert(size=5) \u2014 shared code, called from every size\n    SquareMatrixBase::invert(size=10) \u2014 shared code, called from every size\ndiagonal after invert: sm1(0,0)=1 sm2(0,0)=1\nnon-type parameter n moved from template to function argument:\nno replicated invert bodies per size. (Same idea for type params:\nshare one implementation for types with identical representation,\ne.g. all pointer types via void*.) Trade-off: size-specific code\ncould constant-propagate n; measure both ways.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item46-friend-operator": {
+  "stdout": "oneHalf*2 = 2/2\n3*oneHalf = 3/2\ndeduction never considers implicit conversions, so an outside\noperator* template cannot see T in 'oneHalf * 2'; the in-class\nfriend is declared once Rational<int> exists, and the friend's\nbody delegates to the doMultiply template helper.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item48-tmp": {
+  "stdout": "computed during compilation (no runtime loop ever ran):\n    Factorial<5>::value  = 120\n    Factorial<10>::value = 3628800\n    Fib<10>::value       = 55\n    unrolled Dot<4>      = 100\nTMP shifts work to compile time: earlier error detection,\nsmaller/faster binaries (traits dispatch, dimensional units,\nexpression templates, policy-based design); compilation slows.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item45-member-templates": {
+  "stdout": "generalized copy ctor calls : Top=1 Middle=0 constTop=1\nnormal copy ctor calls      : 1\nconversions mirror built-in pointers (derived->base, ->const);\nSmartPtr<Bottom> from SmartPtr<Top> or SmartPtr<int> from\nSmartPtr<double> still fail to compile: the member init list\nheldPtr(other.get()) only compiles for compatible U* -> T*.\nMember templates don't suppress generated copy ops: declare the\nnormal copy ctor / operator= too when you must control copying.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item47-traits": {
+  "stdout": "vector<int>::iterator:\n    [random access] iter += d (O(1))\n    now at 6\nlist<int>::iterator:\n    [bidirectional] loop of ++/-- (O(n))\n    now at 3\nforward_list<int>::iterator (forward => input overload):\n    [input/forward] one-way loop (O(n))\n    now at 8\nconst char* (pointer => partial specialization):\n    [random access] iter += d (O(1))\n    now at 'a'\ntraits = template + specializations exposing type info\n(iterator_category); overload resolution = compile-time if/else.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item49-new-handler": {
+  "stdout": "global handler runs until allocation succeeds:\n    [new-handler] releasing reserve; operator new may retry\n    handler calls: 1, got int 7\nclass-specific handler (mixin), global one restored after:\n    [Widget's new-handler] class-specific reaction\n    [Widget ctor]\nno handler installed => immediate bad_alloc:\n    caught bad_alloc\nnothrow new guarantees only that operator new won't throw:\n    nothrow result with failing alloc & no handler: nullptr\na good new-handler: frees memory, installs another, deinstalls,\nthrows bad_alloc, or never returns \u2014 otherwise the loop spins.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item50-replace": {
+  "stdout": "why replace new/delete? detection, statistics, speed, space,\nalignment, clustering, unconventional behavior.\n    [custom new] block 64 bytes, signatures planted\n    [Widget ctor]\n    [custom new] block 64 bytes, signatures planted\n    [Widget ctor]\n    (client scribbled past the end of the block)\n    [custom delete] signatures intact, block released\n    [custom delete] SIGNATURE BROKEN -> overrun/underrun detected for this pointer!\nstats: allocs=2 deallocs=2 leaked blocks=0\nhand-rolled managers are easy to get almost right: alignment,\nthread safety and zero-size rules separate almost from really.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item51-conventions": {
+  "stdout": "conformant operator new: loop + new-handler + zero-byte care;\nclass versions forward 'wrong' sizes:\n    [Base::new] served sizeof(Base) request\n    [Base::delete] block released\nderived object through inherited operator new:\n    [Base::delete] wrong size forwarded\nzero-byte request still yields a legitimate pointer:\n    p0 = valid\n    [Base::delete] wrong size forwarded\ndeleting null must always be safe:\n    [Base::delete] null: no-op\noperator delete: null-check first, forward wrong sizes;\nmissing virtual dtors can even make the size argument lie.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item52-placement": {
+  "stdout": "ctor throws after placement new:\n    [placement new] logging allocation\n    [placement delete] ctor threw: undoing the allocation\n    caught: ctor failed (runtime called the matching\n    placement delete; live blocks = 0)\nordinary lifetime uses the NORMAL delete, never placement:\n    [placement new] logging allocation\n    [Widget ctor ok]\n    [normal class delete]\nlive blocks at end: 0  (placement delete exists solely for ctor-throw rollback)\ndeclaring only placement new in a class hides the normal form;\ninherit StandardNewDeleteForms + using declarations to keep both.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item53-warnings": {
+  "stdout": "signed/unsigned comparison in the loop below:\n    v[0]=1\n    v[1]=2\n    v[2]=3\n    B::f (const)\ncompute(true) = 42\n    acting\n    broken dtor class acting\nthe stderr panel above is the point: every one of these\nmistakes was announced at compile time. Understand a warning\nbefore dismissing it, compile warning-free at max level, and\nnever DEPEND on warnings: another compiler may stay silent.\n",
+  "stderr": "examples/item53-warnings.cpp: In function \u2018int main()\u2019:\nexamples/item53-warnings.cpp:37:23: warning: comparison of integer expressions of different signedness: \u2018int\u2019 and \u2018std::vector<int>::size_type\u2019 {aka \u2018long unsigned int\u2019} [-Wsign-compare]\n   37 |     for (int i = 0; i < v.size(); ++i)   // warning: signed vs unsigned\n      |                     ~~^~~~~~~~~~\nexamples/item53-warnings.cpp:34:9: warning: unused variable \u2018forgotten\u2019 [-Wunused-variable]\n   34 |     int forgotten = 7;              // warning: unused variable\n      |         ^~~~~~~~~\nexamples/item53-warnings.cpp: In function \u2018int compute(bool)\u2019:\nexamples/item53-warnings.cpp:31:1: warning: control reaches end of non-void function [-Wreturn-type]\n   31 | }                                   // warning: no return value\n      | ^\n",
+  "rc": 0
+ },
+ "item55-boost": {
+  "stdout": "Boost.Optional  -> std::optional:\n    value_or: 41, -1\nBoost.Variant/Any -> std::variant:\n    holds string: hello\nBoost.Conversion -> lexical_cast-style helper:\n    3.5 / 42\nBoost.Regex -> std::regex:\n    match: true\nBoost.Pool -> fixed-size allocator sketch:\n    acquired: ok\nBoost.Lib (Lambda->lambdas, MPL->TMP, scoped_array->unique_ptr[],\ntuple, random, unordered...) shaped TR1 and C++11: read its\ndocs, mine it for tools, and watch where C++ goes next.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item54-standard-library": {
+  "stdout": "smart pointers (TR1 shared_ptr/weak_ptr):\n    use_count a=1 b=2 (weak adds none)\nfunction + bind (generalized callbacks):\n    code-2, code-4, code-6\nhash containers, tuple, array:\n    um[y]=2, tuple<1>=one, array[2]=6\nregex, random, reference_wrapper:\n    regex matches: 2\n    d6 roll: 6\ntype traits & result_of successor (compile-time info):\n    is_empty<Empty>=1 has_virtual_dtor<WithVirtual>=1 alignment_of<double>=8 invoke_result=NSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE\nC++98 gave STL/iostreams/locales/C89; TR1 added 14 components;\ntoday they all live in std \u2014 know them, they are the toolbox.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "appx-moreeff-exceptions": {
+  "stdout": "1) raw pointer + exception => the handle leaks:\n    [file] open  raw.txt (open=1)\n    caught: I/O failure mid-work\n    open handles now: 1  <- the leak\n2) destructor-managed resource => no leak (Item 9):\n    [file] open  guarded.txt (open=2)\n    [file] close guarded.txt (open=1)\n    caught: I/O failure mid-work\n    open handles now: 1\n3) constructor throws after a raw member (Item 10):\n    [file] open  member-raw.txt (open=2)\n    caught: boom\n    open handles now: 2  <- member leaked\n4) same constructor with an owning member:\n    [file] open  member-owned.txt (open=3)\n    [file] close member-owned.txt (open=2)\n    caught: boom\n    open handles now: 2\n5) throwing destructor, contained (Item 11):\n    [dtor] caught \"I/O failure mid-work\" inside the destructor and swallowed it\n    program still alive: nothing escaped a destructor\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "appx-estl-choose": {
+  "stdout": "Item 1 - choose your containers with care (build + traverse 200000 ints):\n    vector: 1.35313 ms   deque: 1.03315 ms   list: 7.98234 ms\n    contiguous memory wins the traversal; list pays per-node\n    allocation. 'Container-independent code' is an illusion.\nItem 14 - reserve avoids reallocations:\n    without reserve: 19 reallocations, final capacity 262144\n    with reserve(N): 1 reallocations, final capacity 200000\nItem 17 - the swap trick trims excess capacity:\n    before: size 8, capacity 1048576\n    after : size 8, capacity 8\n    string trimmed to capacity 15\ncontainer choice is a design decision: measure, then pick.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "appx-mapping": {
+  "stdout": "50 second-edition Items: 40 moved to one third-edition Item, 1 split across several, 9 dropped.\n2nd ed. Item 39 -> 3rd ed. Item(s) 27  [27: minimize casting]\n2nd ed. Item 18 -> 3rd ed. Item(s) 23  [23: non-member non-friend functions]\n2nd ed. Item 42 -> 3rd ed. Item(s) 39,44\n2nd ed. Item 50 -> no third-edition counterpart\nthe tables map information, not text: 2nd ed. 18 and 3rd ed. 23\nshare a conclusion reached by different reasoning.\n",
+  "stderr": "",
+  "rc": 0
+ }
+}
