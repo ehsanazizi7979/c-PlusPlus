@@ -88,9 +88,9 @@
 
 <header class="hero">
   <div class="hero-inner">
-    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–7</div>
-    <h1>Deducing Types, auto, Modern C++, Smart Pointers, Move Semantics, Lambdas &amp; Concurrency</h1>
-    <p>Summaries of Items 1–40, with companion C++ code that is checked at compile time, and a live demo for each chapter, from a type-deduction playground (Chapter 1) to a scope-exit explorer for threads and futures (Chapter 7).</p>
+    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–8</div>
+    <h1>Deducing Types, auto, Modern C++, Smart Pointers, Move Semantics, Lambdas, Concurrency &amp; Tweaks</h1>
+    <p>Summaries of Items 1–42, with companion C++ code that is checked at compile time, and a live demo for each chapter, from a type-deduction playground (Chapter 1) to a scope-exit explorer for threads and futures (Chapter 7) and a parameter cost explorer (Chapter 8).</p>
     <div class="badges">
       <span class="badge">Items 1–4</span>
       <span class="badge">C++11 / C++14</span>
@@ -102,6 +102,7 @@
       <span class="badge">Chapter 5 · Move &amp; forwarding</span>
       <span class="badge">Chapter 6 · Lambdas</span>
       <span class="badge">Chapter 7 · Concurrency</span>
+      <span class="badge">Chapter 8 · Items 41–42</span>
     </div>
   </div>
 </header>
@@ -135,6 +136,9 @@
     <li><a href="#chapter7">Ch.7 · Items 35–40</a></li>
     <li><a href="#ch7-code">Ch.7 code</a></li>
     <li><a href="#ch7-demo">Ch.7 live demo</a></li>
+    <li><a href="#chapter8">Ch.8 · Items 41–42</a></li>
+    <li><a href="#ch8-code">Ch.8 code</a></li>
+    <li><a href="#ch8-demo">Ch.8 live demo</a></li>
   </ul>
 </nav>
 
@@ -2894,10 +2898,10 @@ int main() {
       <tr><td>37</td><td>Make <code>std::thread</code>s unjoinable on all paths</td><td>Destroying a joinable thread terminates the program. Wrap threads in an RAII guard</td></tr>
       <tr><td>38</td><td>Know the varying handle destructor behavior</td><td>Most future destructors just destroy members. The last future from <code>std::async</code> blocks</td></tr>
       <tr><td>39</td><td>Consider void futures for one-shot events</td><td>A <code>promise&lt;void&gt;</code> with a shared future needs no mutex, no polling, and no lost-wakeup handling</td></tr>
-      <tr><td>40</td><td>Use <code>std::atomic</code> for concurrency, <code>volatile</code> for special memory</td><td>Atomics give indivisible operations and ordering. <code>volatile</code> stops optimization of memory-mapped I/O only</td></tr>
+      <tr><td>40</td><td>Use <code>std::atomic</code> for concurrency, <code>volatile</code> for special memory</td><td>Atomics give indivisible operations and ordering. <code>volatile</code> marks special memory such as memory-mapped I/O, and gives no atomicity or ordering between threads</td></tr>
     </tbody>
   </table>
-  <div class="callout">The book's chapter covers Items 35–40. Chapter 8 (Items 41–45) on miscellany is next.</div>
+  <div class="callout">The book's chapter covers Items 35–40. Chapter 8 (Items 41–42), the final chapter, follows.</div>
 </section>
 
 <section id="item35">
@@ -3518,10 +3522,497 @@ int main(int argc, char** argv) {
   </details>
 </section>
 
+<div class="chapter-divider" id="chapter8"><span>Chapter 8</span><h2>Tweaks (Items 41–42)</h2></div>
+
+<section id="ch8-intro">
+  <h2>Chapter 8 overview</h2>
+  <p class="lede">Two items on how parameters and containers take their values: pass by value versus by reference, and emplacement versus insertion.</p>
+  <p>This is the last chapter of the book. The first item asks when pass by value is a good choice, given that a by-value parameter costs an extra move and, for assignment, can cost an extra allocation. The second asks when <code>emplace_back</code> and similar functions avoid a temporary that <code>push_back</code> would build and then move.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Topic</th><th>Core idea</th></tr></thead>
+    <tbody>
+      <tr><td>41</td><td>Consider pass by value for copyable parameters that are cheap to move and always copied</td><td>By value adds a move, and for assignment it can add an allocation. Overloads or a universal reference avoid both, and by value also slices base-class arguments</td></tr>
+      <tr><td>42</td><td>Consider emplacement instead of insertion</td><td>Emplacement builds the element in the container, so it can skip the temporary. It helps when the value is constructed rather than assigned, the argument type differs from the element type, and duplicates are rare</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">The book's chapter covers Items 41–42. This is the final chapter, since the book has 42 items in total. The original text is in <a href="../EFFECT~1.PDF">EFFECT~1.PDF</a>, pp. 299–319.</div>
+
+  <h3>Item 41 in brief</h3>
+  <ul>
+    <li>Pass by value is reasonable when the parameter is copyable, cheap to move, and always copied. The overloads (<code>const T&amp;</code> and <code>T&amp;&amp;</code>) and the universal reference are better when those conditions do not hold.</li>
+    <li>When the argument is an rvalue, a by-value parameter costs one extra move compared with an rvalue overload. For a move-only type such as <code>std::unique_ptr</code>, the cost is two moves against one.</li>
+    <li>When the parameter is copied by assignment, by value can cost an extra allocation and deallocation. Whether that happens depends on whether the target already has enough capacity, so the cost depends on the values involved.</li>
+    <li>Pass by value is also exposed to slicing. A base-class parameter taken by value keeps only the base part of a derived object, so pass by reference is usually the right choice for polymorphic types.</li>
+    <li>For a move-only type, the copy overload cannot be written, so only the rvalue overload is needed. A by-value parameter is one way to accept such an argument.</li>
+  </ul>
+
+  <h3>Item 42 in brief</h3>
+  <ul>
+    <li><code>push_back("xyzzy")</code> converts the literal to a temporary <code>std::string</code> and then moves the temporary into the vector. <code>emplace_back("xyzzy")</code> passes the literal to the <code>std::string</code> constructor, which builds the element in place.</li>
+    <li>Emplacement uses direct initialization, so an explicit constructor can be used. Insertion uses copy initialization, which cannot use one.</li>
+    <li>The book gives three conditions under which emplacement almost always wins: the value is constructed into the container and not assigned, the argument type differs from the element type, and the container is unlikely to reject the value as a duplicate.</li>
+    <li>Creating a resource owner such as a <code>shared_ptr</code> in a standalone statement, and then passing it to the container, prevents a leak if the container operation throws.</li>
+    <li>The results vary with the implementation, the container, and the value types, so the book's advice is to benchmark both forms when speed matters.</li>
+  </ul>
+</section>
+
+<section id="ch8-code">
+  <h2>Companion code (Chapter 8)</h2>
+  <p class="lede">Original examples for Items 41 and 42. Each check counts the copies and moves that an operation performs.</p>
+  <p>The file is <code>chapter8/parameters_emplace_examples.cpp</code>. It builds with <code>-std=c++14 -Wall -Wextra -pedantic</code> with no warnings in g++ 12.2.0. It is also clean under AddressSanitizer and UndefinedBehaviorSanitizer, and at <code>-O2</code>.</p>
+  <p>Because the checks count operations rather than time them, the results do not depend on the machine. The file also has <code>static_assert</code> checks that confirm which initializations are allowed, so a mistake in the example fails at compile time.</p>
+
+  <pre><span class="com"># build and run</span>
+g++ -std=c++14 -Wall -Wextra -pedantic -o parameters_emplace_examples parameters_emplace_examples.cpp
+./parameters_emplace_examples</pre>
+
+  <h3>Output from a real run</h3>
+  <pre>Item 41: pass by value for copyable parameters
+  lvalues copy and rvalues move in every approach; by-value adds one move; by-value assignment copy-constructs then move-assigns; a base parameter slices: ok
+Item 42: emplacement versus insertion
+  insertion builds a temporary and moves it; emplacement builds in place; explicit constructors work only with emplacement: ok
+
+All Chapter 8 checks passed.</pre>
+
+  <h3>Source</h3>
+  <pre>// Companion code for the Chapter 8 summary (Items 41-42).
+//
+// Original examples that count copies, moves, and constructions, so each
+// check shows which operation ran. If the program prints
+// &quot;All Chapter 8 checks passed.&quot;, every check held.
+//
+// Build and run:
+//   g++ -std=c++14 -Wall -Wextra -pedantic -o parameters_emplace_examples parameters_emplace_examples.cpp
+//   ./parameters_emplace_examples
+
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;list&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+#define CHECK(cond)                                                              \
+    do {                                                                         \
+        if (!(cond)) {                                                           \
+            std::cerr &lt;&lt; &quot;check failed: &quot; #cond &quot; (line &quot; &lt;&lt; __LINE__ &lt;&lt; &quot;)\n&quot;;  \
+            return 1;                                                            \
+        }                                                                        \
+    } while (0)
+
+// ---------------------------------------------------------------------------
+// Item 41: pass by value for copyable parameters that are cheap to move
+// ---------------------------------------------------------------------------
+
+// A name that counts how it was copied, moved, and assigned.
+struct Name {
+    static int copyCtors;
+    static int moveCtors;
+    static int copyAssigns;
+    static int moveAssigns;
+
+    std::string text;
+
+    explicit Name(std::string t) : text(std::move(t)) {}
+    Name(const Name&amp; o) : text(o.text) { ++copyCtors; }
+    Name(Name&amp;&amp; o) noexcept : text(std::move(o.text)) { ++moveCtors; }
+    Name&amp; operator=(const Name&amp; o) { text = o.text; ++copyAssigns; return *this; }
+    Name&amp; operator=(Name&amp;&amp; o) noexcept { text = std::move(o.text); ++moveAssigns; return *this; }
+};
+int Name::copyCtors = 0;
+int Name::moveCtors = 0;
+int Name::copyAssigns = 0;
+int Name::moveAssigns = 0;
+
+void resetNameCounts() {
+    Name::copyCtors = Name::moveCtors = 0;
+    Name::copyAssigns = Name::moveAssigns = 0;
+}
+
+// Approach 1: an overload for lvalues and one for rvalues.
+class RosterOverloads {
+public:
+    void add(const Name&amp; n) { names.push_back(n); }
+    void add(Name&amp;&amp; n) { names.push_back(std::move(n)); }
+    std::vector&lt;Name&gt; names;
+};
+
+// Approach 2: a universal reference, forwarded into the container.
+class RosterTemplate {
+public:
+    template &lt;typename T&gt;
+    void add(T&amp;&amp; n) { names.push_back(std::forward&lt;T&gt;(n)); }
+    std::vector&lt;Name&gt; names;
+};
+
+// Approach 3: pass by value, then move into the container.
+class RosterByValue {
+public:
+    void add(Name n) { names.push_back(std::move(n)); }
+    std::vector&lt;Name&gt; names;
+};
+
+// Password-style setter. Assignment, not construction, copies the parameter.
+class Secret {
+public:
+    explicit Secret(Name n) : value(std::move(n)) {}
+    void changeByValue(Name n) { value = std::move(n); }
+    void changeByRef(const Name&amp; n) { value = n; }
+    Name value;
+};
+
+// Slicing: a by-value base parameter copies only the base part.
+struct Base {
+    virtual ~Base() = default;
+    virtual int kind() const { return 1; }
+};
+struct Derived : Base {
+    int kind() const override { return 2; }
+};
+int kindByValue(Base b) { return b.kind(); }
+int kindByRef(const Base&amp; b) { return b.kind(); }
+
+// A move-only type can only be passed by value through a move.
+class Holder {
+public:
+    void setPtr(std::unique_ptr&lt;std::string&gt; p) { ptr = std::move(p); }
+    std::unique_ptr&lt;std::string&gt; ptr;
+};
+
+int checkItem41() {
+    std::cout &lt;&lt; &quot;Item 41: pass by value for copyable parameters\n&quot;;
+
+    // Each roster reserves space first, so no reallocation moves elements.
+    // The counts then cover only the add call.
+    RosterOverloads ro;
+    ro.names.reserve(4);
+    Name a1(&quot;Bart&quot;);
+    resetNameCounts();
+    ro.add(a1);
+    CHECK(Name::copyCtors == 1 &amp;&amp; Name::moveCtors == 0);
+    Name a2(&quot;Jenne&quot;);
+    resetNameCounts();
+    ro.add(std::move(a2));
+    CHECK(Name::copyCtors == 0 &amp;&amp; Name::moveCtors == 1);
+
+    RosterTemplate rt;
+    rt.names.reserve(4);
+    Name t1(&quot;Bart&quot;);
+    resetNameCounts();
+    rt.add(t1);
+    CHECK(Name::copyCtors == 1 &amp;&amp; Name::moveCtors == 0);
+    Name t2(&quot;Jenne&quot;);
+    resetNameCounts();
+    rt.add(std::move(t2));
+    CHECK(Name::copyCtors == 0 &amp;&amp; Name::moveCtors == 1);
+
+    RosterByValue rv;
+    rv.names.reserve(4);
+    Name v1(&quot;Bart&quot;);
+    resetNameCounts();
+    rv.add(v1);                       // copy into the parameter, then move in
+    CHECK(Name::copyCtors == 1 &amp;&amp; Name::moveCtors == 1);
+    Name v2(&quot;Jenne&quot;);
+    resetNameCounts();
+    rv.add(std::move(v2));            // move into the parameter, then move in
+    CHECK(Name::copyCtors == 0 &amp;&amp; Name::moveCtors == 2);
+
+    // Assignment-based copies: a by-value setter copies, then move-assigns.
+    Secret s(Name(&quot;Supercalifragilisticexpialidocious&quot;));
+    Name newPwd(&quot;Beware the Jabberwock&quot;);
+    resetNameCounts();
+    s.changeByValue(newPwd);
+    CHECK(Name::copyCtors == 1 &amp;&amp; Name::moveAssigns == 1 &amp;&amp; Name::copyAssigns == 0);
+    resetNameCounts();
+    s.changeByRef(newPwd);
+    CHECK(Name::copyAssigns == 1 &amp;&amp; Name::copyCtors == 0 &amp;&amp; Name::moveAssigns == 0);
+    CHECK(s.value.text == &quot;Beware the Jabberwock&quot;);
+
+    // Slicing: the by-value base parameter loses the derived type.
+    Derived d;
+    CHECK(kindByValue(d) == 1);
+    CHECK(kindByRef(d) == 2);
+
+    // A move-only argument can only be passed through a move.
+    Holder h;
+    auto up = std::make_unique&lt;std::string&gt;(&quot;Modern C++&quot;);
+    h.setPtr(std::move(up));
+    CHECK(up == nullptr);
+    CHECK(*h.ptr == &quot;Modern C++&quot;);
+
+    std::cout &lt;&lt; &quot;  lvalues copy and rvalues move in every approach; by-value adds one move; by-value assignment copy-constructs then move-assigns; a base parameter slices: ok\n&quot;;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Item 42: consider emplacement instead of insertion
+// ---------------------------------------------------------------------------
+
+// Counts construction from a string literal, copies, and moves.
+struct Tally {
+    static int fromLiteral;
+    static int copies;
+    static int moves;
+
+    std::string text;
+
+    Tally(const char* s) : text(s) { ++fromLiteral; }   // non-explicit: push_back(&quot;...&quot;) converts
+    Tally(const Tally&amp; o) : text(o.text) { ++copies; }
+    Tally(Tally&amp;&amp; o) noexcept : text(std::move(o.text)) { ++moves; }
+};
+int Tally::fromLiteral = 0;
+int Tally::copies = 0;
+int Tally::moves = 0;
+
+void resetTally() {
+    Tally::fromLiteral = Tally::copies = Tally::moves = 0;
+}
+
+// An explicit constructor from a C string. nullptr is handled safely here,
+// since the standard says the real std::regex constructor requires a non-null pointer.
+class Matcher {
+public:
+    explicit Matcher(const char* p) : pattern(p ? p : &quot;&quot;) {}
+    std::string pattern;
+};
+
+// A resource whose release can be counted.
+struct Res {
+    int id;
+};
+int released = 0;
+void releaseRes(Res* r) {
+    ++released;
+    delete r;
+}
+
+int checkItem42() {
+    std::cout &lt;&lt; &quot;Item 42: emplacement versus insertion\n&quot;;
+
+    // Insertion converts the literal to a temporary Tally, then moves it in.
+    std::vector&lt;Tally&gt; vs;
+    vs.reserve(4);
+    resetTally();
+    vs.push_back(&quot;xyzzy&quot;);
+    CHECK(Tally::fromLiteral == 1 &amp;&amp; Tally::moves == 1 &amp;&amp; Tally::copies == 0);
+
+    // Emplacement builds the element in place from the argument.
+    resetTally();
+    vs.emplace_back(&quot;xyzzy&quot;);
+    CHECK(Tally::fromLiteral == 1 &amp;&amp; Tally::moves == 0 &amp;&amp; Tally::copies == 0);
+    CHECK(vs[0].text == &quot;xyzzy&quot; &amp;&amp; vs[1].text == &quot;xyzzy&quot;);
+
+    // Several constructor arguments are forwarded to std::string.
+    std::vector&lt;std::string&gt; strs;
+    strs.emplace_back(50, &#x27;x&#x27;);
+    CHECK(strs.back() == std::string(50, &#x27;x&#x27;));
+
+    // An explicit constructor is usable by emplacement (direct initialization)
+    // but not by insertion (copy initialization).
+    static_assert(std::is_constructible&lt;Matcher, std::nullptr_t&gt;::value,
+                  &quot;direct initialization may use the explicit constructor&quot;);
+    static_assert(!std::is_convertible&lt;std::nullptr_t, Matcher&gt;::value,
+                  &quot;copy initialization may not use the explicit constructor&quot;);
+    std::vector&lt;Matcher&gt; ms;
+    ms.emplace_back(nullptr);
+    CHECK(ms.back().pattern.empty());
+    ms.emplace_back(&quot;[A-Z]+&quot;);
+    CHECK(ms.back().pattern == &quot;[A-Z]+&quot;);
+
+    // Resource-managing objects: build the owner in a named statement, so an
+    // exception cannot leak the raw pointer. Then move it into the container.
+    std::list&lt;std::shared_ptr&lt;Res&gt;&gt; ptrs;
+    {
+        std::shared_ptr&lt;Res&gt; spw(new Res{1}, releaseRes);
+        ptrs.emplace_back(std::move(spw));
+    }
+    CHECK(released == 0);             // the list still owns the resource
+    ptrs.clear();
+    CHECK(released == 1);
+
+    std::cout &lt;&lt; &quot;  insertion builds a temporary and moves it; emplacement builds in place; explicit constructors work only with emplacement: ok\n&quot;;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+int main() {
+    if (checkItem41() != 0) return 1;
+    if (checkItem42() != 0) return 1;
+    std::cout &lt;&lt; &quot;\nAll Chapter 8 checks passed.\n&quot;;
+    return 0;
+}</pre>
+</section>
+
+<section id="ch8-demo">
+  <h2>Live demo: parameter cost explorer</h2>
+  <p class="lede">Choose how a function takes its parameter, how the argument is used, and whether it is an lvalue or an rvalue. See the copies and moves that the call performs.</p>
+  <p>The table of all combinations and the emplacement comparison come from <code>chapter8/parameter_cost_driver.cpp</code>. The driver prints one line per combination in a single run, and the model in this page was checked against all 14 lines. The results match the companion code's checks.</p>
+
+  <div class="pg">
+    <div class="pg-controls" style="grid-template-columns:1fr 1fr 1fr">
+      <label>Parameter design
+        <select id="pc-design"></select>
+      </label>
+      <label>Use of the parameter
+        <select id="pc-use"></select>
+      </label>
+      <label>Argument
+        <select id="pc-arg"></select>
+      </label>
+    </div>
+    <pre class="pg-code" id="pc-code"></pre>
+    <div id="pc-out"></div>
+    <h3 style="margin-top:16px">All combinations</h3>
+    <div style="overflow:auto"><table id="pc-matrix"></table></div>
+    <h3 style="margin-top:16px">Item 42: <code>push_back</code> versus <code>emplace_back</code> with a literal</h3>
+    <div style="overflow:auto"><table id="pc-emplace"></table></div>
+  </div>
+
+  <details style="margin-top:16px">
+    <summary>Driver source (<code>chapter8/parameter_cost_driver.cpp</code>)</summary>
+    <pre>// Cost driver for the Chapter 8 demo (Items 41-42). Companion to
+// parameters_emplace_examples.cpp; it is not part of the checks.
+//
+// Build: g++ -std=c++14 -Wall -Wextra -pedantic -o parameter_cost_driver parameter_cost_driver.cpp
+//
+// Prints one line per combination with the operations the call performs.
+
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+struct Name {
+    static int copyCtors, moveCtors, copyAssigns, moveAssigns;
+    std::string text;
+    explicit Name(std::string t) : text(std::move(t)) {}
+    Name(const Name&amp; o) : text(o.text) { ++copyCtors; }
+    Name(Name&amp;&amp; o) noexcept : text(std::move(o.text)) { ++moveCtors; }
+    Name&amp; operator=(const Name&amp; o) { text = o.text; ++copyAssigns; return *this; }
+    Name&amp; operator=(Name&amp;&amp; o) noexcept { text = std::move(o.text); ++moveAssigns; return *this; }
+};
+int Name::copyCtors = 0, Name::moveCtors = 0, Name::copyAssigns = 0, Name::moveAssigns = 0;
+
+void reset() { Name::copyCtors = Name::moveCtors = Name::copyAssigns = Name::moveAssigns = 0; }
+
+// Designs for adding to a container.
+struct RosterOverloads {
+    std::vector&lt;Name&gt; names;
+    void add(const Name&amp; n) { names.push_back(n); }
+    void add(Name&amp;&amp; n) { names.push_back(std::move(n)); }
+};
+struct RosterTemplate {
+    std::vector&lt;Name&gt; names;
+    template &lt;typename T&gt; void add(T&amp;&amp; n) { names.push_back(std::forward&lt;T&gt;(n)); }
+};
+struct RosterByValue {
+    std::vector&lt;Name&gt; names;
+    void add(Name n) { names.push_back(std::move(n)); }
+};
+
+// Designs for assigning to an existing member.
+struct TargetOverloads {
+    Name value{std::string(&quot;old&quot;)};
+    void set(const Name&amp; n) { value = n; }
+    void set(Name&amp;&amp; n) { value = std::move(n); }
+};
+struct TargetTemplate {
+    Name value{std::string(&quot;old&quot;)};
+    template &lt;typename T&gt; void set(T&amp;&amp; n) { value = std::forward&lt;T&gt;(n); }
+};
+struct TargetByValue {
+    Name value{std::string(&quot;old&quot;)};
+    void set(Name n) { value = std::move(n); }
+};
+
+void report(const char* item41, const char* design, const char* use, const char* arg) {
+    std::cout &lt;&lt; item41 &lt;&lt; &quot; design=&quot; &lt;&lt; design &lt;&lt; &quot; use=&quot; &lt;&lt; use &lt;&lt; &quot; arg=&quot; &lt;&lt; arg
+              &lt;&lt; &quot; copies=&quot; &lt;&lt; (Name::copyCtors) &lt;&lt; &quot; moves=&quot; &lt;&lt; (Name::moveCtors)
+              &lt;&lt; &quot; copyAssigns=&quot; &lt;&lt; Name::copyAssigns &lt;&lt; &quot; moveAssigns=&quot; &lt;&lt; Name::moveAssigns &lt;&lt; &quot;\n&quot;;
+}
+
+// Item 42: the same counts for insertion and emplacement.
+struct Tally {
+    static int fromLiteral, copies, moves;
+    std::string text;
+    Tally(const char* s) : text(s) { ++fromLiteral; }
+    Tally(const Tally&amp; o) : text(o.text) { ++copies; }
+    Tally(Tally&amp;&amp; o) noexcept : text(std::move(o.text)) { ++moves; }
+};
+int Tally::fromLiteral = 0, Tally::copies = 0, Tally::moves = 0;
+
+int main() {
+    // Adding a fresh name to a container that has room, so nothing reallocates.
+    for (int isRvalue = 0; isRvalue &lt; 2; ++isRvalue) {
+        const char* arg = isRvalue ? &quot;rvalue&quot; : &quot;lvalue&quot;;
+        {
+            RosterOverloads r; r.names.reserve(4);
+            Name n(&quot;Bart&quot;); reset();
+            if (isRvalue) r.add(std::move(n)); else r.add(n);
+            report(&quot;item41&quot;, &quot;overload&quot;, &quot;add&quot;, arg);
+        }
+        {
+            RosterTemplate r; r.names.reserve(4);
+            Name n(&quot;Bart&quot;); reset();
+            if (isRvalue) r.add(std::move(n)); else r.add(n);
+            report(&quot;item41&quot;, &quot;universal&quot;, &quot;add&quot;, arg);
+        }
+        {
+            RosterByValue r; r.names.reserve(4);
+            Name n(&quot;Bart&quot;); reset();
+            if (isRvalue) r.add(std::move(n)); else r.add(n);
+            report(&quot;item41&quot;, &quot;byvalue&quot;, &quot;add&quot;, arg);
+        }
+    }
+    // Assigning a new name to an existing member.
+    for (int isRvalue = 0; isRvalue &lt; 2; ++isRvalue) {
+        const char* arg = isRvalue ? &quot;rvalue&quot; : &quot;lvalue&quot;;
+        {
+            TargetOverloads t;
+            Name n(&quot;Jenne&quot;); reset();
+            if (isRvalue) t.set(std::move(n)); else t.set(n);
+            report(&quot;item41&quot;, &quot;overload&quot;, &quot;assign&quot;, arg);
+        }
+        {
+            TargetTemplate t;
+            Name n(&quot;Jenne&quot;); reset();
+            if (isRvalue) t.set(std::move(n)); else t.set(n);
+            report(&quot;item41&quot;, &quot;universal&quot;, &quot;assign&quot;, arg);
+        }
+        {
+            TargetByValue t;
+            Name n(&quot;Jenne&quot;); reset();
+            if (isRvalue) t.set(std::move(n)); else t.set(n);
+            report(&quot;item41&quot;, &quot;byvalue&quot;, &quot;assign&quot;, arg);
+        }
+    }
+
+    // Item 42: a literal added to a vector of Tally.
+    {
+        std::vector&lt;Tally&gt; v; v.reserve(4);
+        Tally::fromLiteral = Tally::copies = Tally::moves = 0;
+        v.push_back(&quot;xyzzy&quot;);
+        std::cout &lt;&lt; &quot;item42 op=push_back fromLiteral=&quot; &lt;&lt; Tally::fromLiteral
+                  &lt;&lt; &quot; copies=&quot; &lt;&lt; Tally::copies &lt;&lt; &quot; moves=&quot; &lt;&lt; Tally::moves &lt;&lt; &quot;\n&quot;;
+    }
+    {
+        std::vector&lt;Tally&gt; v; v.reserve(4);
+        Tally::fromLiteral = Tally::copies = Tally::moves = 0;
+        v.emplace_back(&quot;xyzzy&quot;);
+        std::cout &lt;&lt; &quot;item42 op=emplace_back fromLiteral=&quot; &lt;&lt; Tally::fromLiteral
+                  &lt;&lt; &quot; copies=&quot; &lt;&lt; Tally::copies &lt;&lt; &quot; moves=&quot; &lt;&lt; Tally::moves &lt;&lt; &quot;\n&quot;;
+    }
+    return 0;
+}</pre>
+  </details>
+</section>
+
 </main>
 
 <footer>
-  <p>Summaries and companion code for Chapters 1–7 are original work, written in the author's own words. The book's text, figures, and examples remain the property of Scott Meyers and O'Reilly Media (<em>Effective Modern C++</em>, 2014). The original PDF in this repository is <a href="../EFFECT~1.PDF">EFFECT~1.PDF</a>, and this page does not reproduce its pages or cover art.</p>
+  <p>Summaries and companion code for Chapters 1–8 are original work, written in the author's own words. The book's text, figures, and examples remain the property of Scott Meyers and O'Reilly Media (<em>Effective Modern C++</em>, 2014). The original PDF in this repository is <a href="../EFFECT~1.PDF">EFFECT~1.PDF</a>, and this page does not reproduce its pages or cover art.</p>
 </footer>
 
 <script>
@@ -4475,6 +4966,129 @@ var SCOPE_REASONS = {
   $('sx-handle').addEventListener('change', render);
   $('sx-path').addEventListener('change', render);
   $('sx-handle').value = 'join'; $('sx-path').value = 'normal';
+  render();
+})();
+
+</script>
+<script>
+// Parameter cost model (Items 41-42).
+// Each cell gives the operations one call performs, for a fresh container or target.
+var PC_DESIGNS = [
+  { id: 'overload',  label: 'Two overloads (const T& and T&&)' },
+  { id: 'universal', label: 'One template, T&&, forwarded' },
+  { id: 'byvalue',   label: 'One function, pass by value' }
+];
+var PC_USES = [
+  { id: 'add',    label: 'Add to a container (push_back)' },
+  { id: 'assign', label: 'Assign to an existing member' }
+];
+var PC_ARGS = [
+  { id: 'lvalue', label: 'Lvalue argument' },
+  { id: 'rvalue', label: 'Rvalue argument (std::move)' }
+];
+var PC_TABLE = {
+  'overload|add|lvalue':    { copies: 1, moves: 0, copyAssigns: 0, moveAssigns: 0 },
+  'overload|add|rvalue':    { copies: 0, moves: 1, copyAssigns: 0, moveAssigns: 0 },
+  'universal|add|lvalue':   { copies: 1, moves: 0, copyAssigns: 0, moveAssigns: 0 },
+  'universal|add|rvalue':   { copies: 0, moves: 1, copyAssigns: 0, moveAssigns: 0 },
+  'byvalue|add|lvalue':     { copies: 1, moves: 1, copyAssigns: 0, moveAssigns: 0 },
+  'byvalue|add|rvalue':     { copies: 0, moves: 2, copyAssigns: 0, moveAssigns: 0 },
+  'overload|assign|lvalue': { copies: 0, moves: 0, copyAssigns: 1, moveAssigns: 0 },
+  'overload|assign|rvalue': { copies: 0, moves: 0, copyAssigns: 0, moveAssigns: 1 },
+  'universal|assign|lvalue':{ copies: 0, moves: 0, copyAssigns: 1, moveAssigns: 0 },
+  'universal|assign|rvalue':{ copies: 0, moves: 0, copyAssigns: 0, moveAssigns: 1 },
+  'byvalue|assign|lvalue':  { copies: 1, moves: 0, copyAssigns: 0, moveAssigns: 1 },
+  'byvalue|assign|rvalue':  { copies: 0, moves: 1, copyAssigns: 0, moveAssigns: 1 }
+};
+var PC_REASONS = {
+  'overload|add|lvalue':    'The lvalue overload copies the name into the vector. One copy, no moves.',
+  'overload|add|rvalue':    'The rvalue overload moves the name into the vector. One move, no copies.',
+  'universal|add|lvalue':   'The forwarding reference is an lvalue, so push_back copies it. One copy.',
+  'universal|add|rvalue':   'std::forward passes the rvalue on, so push_back moves it. One move.',
+  'byvalue|add|lvalue':     'The parameter is copy constructed from the lvalue, then moved into the vector. One copy and one extra move.',
+  'byvalue|add|rvalue':     'The parameter is move constructed, then moved into the vector. Two moves, and one of them is the extra cost of pass by value.',
+  'overload|assign|lvalue': 'The const T& overload copy-assigns into the member. One copy assignment.',
+  'overload|assign|rvalue': 'The T&& overload move-assigns into the member. One move assignment.',
+  'universal|assign|lvalue':'The forwarding reference is an lvalue, so the member is copy-assigned. One copy assignment.',
+  'universal|assign|rvalue':'std::forward gives an rvalue, so the member is move-assigned. One move assignment.',
+  'byvalue|assign|lvalue':  'The parameter is copy constructed, then move-assigned into the member. A copy, plus a move assignment. Heap work in the assignment depends on the sizes of the values.',
+  'byvalue|assign|rvalue':  'The parameter is move constructed, then move-assigned. Two moves in total, though the copy assignment is avoided.'
+};
+// Item 42: insertion and emplacement with a literal "xyzzy" into a vector<Tally>.
+var PC_EMPLACE = {
+  'push_back':   { fromLiteral: 1, copies: 0, moves: 1 },
+  'emplace_back':{ fromLiteral: 1, copies: 0, moves: 0 }
+};
+var PC_EMPLACE_REASONS = {
+  'push_back':    'push_back takes a Tally, so the literal first becomes a temporary Tally. The temporary is then moved into the vector, and destroyed.',
+  'emplace_back': 'emplace_back forwards the literal to the Tally constructor, which builds the element in the vector. No temporary, and no move.'
+};
+
+// ---- UI ----
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('pc-design')) return;
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  PC_DESIGNS.forEach(function (d) { $('pc-design').insertAdjacentHTML('beforeend', '<option value="' + d.id + '">' + esc(d.label) + '</option>'); });
+  PC_USES.forEach(function (u) { $('pc-use').insertAdjacentHTML('beforeend', '<option value="' + u.id + '">' + esc(u.label) + '</option>'); });
+  PC_ARGS.forEach(function (a) { $('pc-arg').insertAdjacentHTML('beforeend', '<option value="' + a.id + '">' + esc(a.label) + '</option>'); });
+
+  function countsText(c) {
+    var parts = [];
+    if (c.copies) parts.push(c.copies + ' copy' + (c.copies > 1 ? ' constructions' : ' construction'));
+    if (c.moves) parts.push(c.moves + ' move' + (c.moves > 1 ? ' constructions' : ' construction'));
+    if (c.copyAssigns) parts.push(c.copyAssigns + ' copy assignment');
+    if (c.moveAssigns) parts.push(c.moveAssigns + ' move assignment' + (c.moveAssigns > 1 ? 's' : ''));
+    return parts.length ? parts.join(', ') : 'no copies and no moves';
+  }
+  function code(d, u, a) {
+    var arg = a === 'lvalue' ? 'name' : 'std::move(name)';
+    if (u === 'add') {
+      if (d === 'overload') return 'void add(const Name& n) { names.push_back(n); }     // lvalue overload\nvoid add(Name&& n)      { names.push_back(std::move(n)); }  // rvalue overload\n\nroster.add(' + arg + ');';
+      if (d === 'universal') return 'template <typename T>\nvoid add(T&& n) { names.push_back(std::forward<T>(n)); }\n\nroster.add(' + arg + ');';
+      return 'void add(Name n) { names.push_back(std::move(n)); }\n\nroster.add(' + arg + ');';
+    }
+    if (d === 'overload') return 'void set(const Name& n) { value = n; }             // lvalue overload\nvoid set(Name&& n)      { value = std::move(n); }    // rvalue overload\n\ntarget.set(' + arg + ');';
+    if (d === 'universal') return 'template <typename T>\nvoid set(T&& n) { value = std::forward<T>(n); }\n\ntarget.set(' + arg + ');';
+    return 'void set(Name n) { value = std::move(n); }\n\ntarget.set(' + arg + ');';
+  }
+
+  function render() {
+    var d = find(PC_DESIGNS, $('pc-design').value), u = find(PC_USES, $('pc-use').value), a = find(PC_ARGS, $('pc-arg').value);
+    var key = d.id + '|' + u.id + '|' + a.id, c = PC_TABLE[key];
+    $('pc-code').textContent = code(d.id, u.id, a.id);
+    var out = '<div class="pg-row"><span>operations</span><code>' + esc(countsText(c)) + '</code></div>';
+    out += '<p style="margin:8px 0 0">' + esc(PC_REASONS[key]) + '</p>';
+    $('pc-out').innerHTML = out;
+    matrix(d.id, u.id, a.id);
+  }
+
+  function matrix(selD, selU, selA) {
+    var html = '<tr><th>Design</th>';
+    PC_USES.forEach(function (u) { PC_ARGS.forEach(function (a) { html += '<th>' + esc(u.id + ', ' + a.id) + '</th>'; }); });
+    html += '</tr>';
+    PC_DESIGNS.forEach(function (d) {
+      html += '<tr><td>' + esc(d.label) + '</td>';
+      PC_USES.forEach(function (u) { PC_ARGS.forEach(function (a) {
+        var c = PC_TABLE[d.id + '|' + u.id + '|' + a.id];
+        var on = (d.id === selD && u.id === selU && a.id === selA);
+        html += '<td' + (on ? ' style="background:#eaf9f3"' : '') + '>' + esc(countsText(c)) + '</td>';
+      }); });
+      html += '</tr>';
+    });
+    $('pc-matrix').innerHTML = html;
+    var e = PC_EMPLACE;
+    $('pc-emplace').innerHTML =
+      '<tr><th>Call</th><th>Temporary built from the literal</th><th>Moves</th><th>Copies</th></tr>' +
+      '<tr><td><code>vs.push_back("xyzzy")</code></td><td>yes (1)</td><td>' + e.push_back.moves + '</td><td>' + e.push_back.copies + '</td></tr>' +
+      '<tr><td><code>vs.emplace_back("xyzzy")</code></td><td>no</td><td>' + e.emplace_back.moves + '</td><td>' + e.emplace_back.copies + '</td></tr>';
+  }
+
+  $('pc-design').addEventListener('change', render);
+  $('pc-use').addEventListener('change', render);
+  $('pc-arg').addEventListener('change', render);
+  $('pc-design').value = 'byvalue'; $('pc-use').value = 'add'; $('pc-arg').value = 'lvalue';
   render();
 })();
 
