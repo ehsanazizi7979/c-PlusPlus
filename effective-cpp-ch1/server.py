@@ -52,7 +52,8 @@ def compile_and_run(source: str) -> dict:
                              timeout=RUN_TIMEOUT, cwd=workdir)
         return {
             "stdout": run.stdout[:MAX_OUTPUT],
-            "stderr": run.stderr[:MAX_OUTPUT],
+            # keep compiler diagnostics visible: warnings are part of the lesson
+            "stderr": (comp.stderr + run.stderr)[:MAX_OUTPUT],
             "rc": run.returncode,
         }
     except subprocess.TimeoutExpired:
