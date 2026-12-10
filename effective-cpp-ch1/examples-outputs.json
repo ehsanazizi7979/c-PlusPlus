@@ -103,5 +103,45 @@
   "stdout": "one-line call, compiler interleaves priority() between new\nand the shared_ptr constructor:\n    Widget created   (live=1)\n    caught: priority() failed\nwidgets leaked by this call: 1  <- pointer lost before the smart pointer got it\nstandalone statement version, same exception:\n    Widget created   (live=2)\n    Widget destroyed (live=1)\n    caught: priority() failed\nwidgets leaked by this call: 0  <- pw's dtor cleaned up during unwinding\n",
   "stderr": "",
   "rc": 0
+ },
+ "item18-interface-types": {
+  "stdout": "    3/30/1995\n    Date(int,int,int) constructible?  false\n    Month from an arbitrary int?      false   (only the 12 factories exist)\nsame idea for resources: return shared_ptr from factories so\nclients cannot forget (or double) the delete (Items 13, 18).\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item19-type-design": {
+  "stdout": "creation/destruction and value restrictions:\n    invariant enforced: below absolute zero\npass-by-value meaning and conversions:\n    copy ok: 300 K\n    implicit conversion from double? false\ninheritance graph: derived object via base pointer:\n    373.15 K, destroyed safely (virtual dtor)\noperators that make sense: +delta yes, operator< maybe,\noperator! no - declare only what the type can mean.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item20-pass-by-ref": {
+  "stdout": "pass-by-value          : 6 ctors + 6 dtors (Student+Person+4 strings, twice)\npass-by-reference-to-const: 0 ctors + 0 dtors\nby value (slicing):    Window::display (sliced!)\nby ref   (virtual):    WindowWithScrollBars::display\nexceptions to the rule: built-in types, STL iterators and\nfunction objects are designed to be passed by value.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item21-return-object": {
+  "stdout": "by value    : (a*b) == (c*e)? false   (3/10 vs 2/147 - correctly different)\nstatic ref  : (a*b) == (c*e)? true  <- ALWAYS true: both sides alias one static object\nreferences to locals/heap/statics are all broken here;\nreturn an object and let the compiler optimize the copies.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item22-private-data": {
+  "stdout": "access control: read-only=1, read-write=42, write-only set to 7\nsame public interface, two hidden implementations:\n    average = 60\n    average = 60\nprivate data => swap implementations without breaking clients;\nprotected is no more encapsulated than public.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item23-non-member": {
+  "stdout": "convenience functionality as non-member non-friend:\n    cache cleared\n    history cleared\n    cookies removed\n    bookmarks cleared (added by a client!)\npayoff: +0 functions with private access, headers splittable\nby feature (like <vector> vs <algorithm>), namespace extensible.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item24-mixed-mode": {
+  "stdout": "oneFourth * 2 = 2/4\n2 * oneFourth = 2/4\nimplemented purely via the public interface: friend not needed.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item25-swap": {
+  "stdout": "custom swap   : 0 copies, 0 assigns\ndefault swap  : 2 copies, 4 assigns (3 full object copies!)\nin templates: 'using std::swap;' then call swap(a, b) unqualified;\nnever std::swap(a, b), and never add new things to namespace std.\n",
+  "stderr": "",
+  "rc": 0
  }
 }
