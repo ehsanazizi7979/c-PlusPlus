@@ -293,5 +293,20 @@
   "stdout": "smart pointers (TR1 shared_ptr/weak_ptr):\n    use_count a=1 b=2 (weak adds none)\nfunction + bind (generalized callbacks):\n    code-2, code-4, code-6\nhash containers, tuple, array:\n    um[y]=2, tuple<1>=one, array[2]=6\nregex, random, reference_wrapper:\n    regex matches: 2\n    d6 roll: 6\ntype traits & result_of successor (compile-time info):\n    is_empty<Empty>=1 has_virtual_dtor<WithVirtual>=1 alignment_of<double>=8 invoke_result=NSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE\nC++98 gave STL/iostreams/locales/C89; TR1 added 14 components;\ntoday they all live in std \u2014 know them, they are the toolbox.\n",
   "stderr": "",
   "rc": 0
+ },
+ "appx-moreeff-exceptions": {
+  "stdout": "1) raw pointer + exception => the handle leaks:\n    [file] open  raw.txt (open=1)\n    caught: I/O failure mid-work\n    open handles now: 1  <- the leak\n2) destructor-managed resource => no leak (Item 9):\n    [file] open  guarded.txt (open=2)\n    [file] close guarded.txt (open=1)\n    caught: I/O failure mid-work\n    open handles now: 1\n3) constructor throws after a raw member (Item 10):\n    [file] open  member-raw.txt (open=2)\n    caught: boom\n    open handles now: 2  <- member leaked\n4) same constructor with an owning member:\n    [file] open  member-owned.txt (open=3)\n    [file] close member-owned.txt (open=2)\n    caught: boom\n    open handles now: 2\n5) throwing destructor, contained (Item 11):\n    [dtor] caught \"I/O failure mid-work\" inside the destructor and swallowed it\n    program still alive: nothing escaped a destructor\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "appx-estl-choose": {
+  "stdout": "Item 1 - choose your containers with care (build + traverse 200000 ints):\n    vector: 1.35313 ms   deque: 1.03315 ms   list: 7.98234 ms\n    contiguous memory wins the traversal; list pays per-node\n    allocation. 'Container-independent code' is an illusion.\nItem 14 - reserve avoids reallocations:\n    without reserve: 19 reallocations, final capacity 262144\n    with reserve(N): 1 reallocations, final capacity 200000\nItem 17 - the swap trick trims excess capacity:\n    before: size 8, capacity 1048576\n    after : size 8, capacity 8\n    string trimmed to capacity 15\ncontainer choice is a design decision: measure, then pick.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "appx-mapping": {
+  "stdout": "50 second-edition Items: 40 moved to one third-edition Item, 1 split across several, 9 dropped.\n2nd ed. Item 39 -> 3rd ed. Item(s) 27  [27: minimize casting]\n2nd ed. Item 18 -> 3rd ed. Item(s) 23  [23: non-member non-friend functions]\n2nd ed. Item 42 -> 3rd ed. Item(s) 39,44\n2nd ed. Item 50 -> no third-edition counterpart\nthe tables map information, not text: 2nd ed. 18 and 3rd ed. 23\nshare a conclusion reached by different reasoning.\n",
+  "stderr": "",
+  "rc": 0
  }
 }
