@@ -218,5 +218,45 @@
   "stdout": "pure virtual: interface only; simple virtual: + default;\nnon-virtual: + mandatory implementation (objectID=42)\n    Rectangle::draw\n    [default error] boom\n    Ellipse::draw\n    Ellipse's own error handling\nsimple virtual default inherited by accident:\n    generic autopilot to PDX\npure virtual + protected default: no silent inheritance:\n    ModelC's own flight plan to PDX\nchoose per function: interface only / + default / + mandatory.\n",
   "stderr": "",
   "rc": 0
+ },
+ "item41-implicit-interfaces": {
+  "stdout": "one template, two instantiations (compile-time polymorphism):\n    Doc::normalize\n    Doc::swap\n    Level::normalize\n    Level::swap\nclasses: explicit interfaces (signatures) + runtime polymorphism;\ntemplates: implicit interfaces (valid expressions) + compile-time\npolymorphism (instantiation + overload resolution).\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item42-typename": {
+  "stdout": "typename marks nested dependent TYPE names:\n    second element = 2\n    second element = 8\n    pointee type copied; value = 1\nbut never in a base-class list or mem-init list:\n    base part=5, temp=6\nin a template parameter list, class and typename are synonyms.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item43-base-lookup": {
+  "stdout": "unqualified sendClear(info) inside a derived template would NOT\ncompile: base templates may be specialized (MsgSender<CompanyZ>\nhas no sendClear), so compilers refuse to look in them.\nthree ways to restart inheritance:\n    [log] before\n    A cleartext: hello\n    [log] after\n    [log] before\n    A cleartext: hello\n    [log] after\n    [log] before\n    A cleartext: hello\n    [log] after\nthe promise is checked later: LogThis<CompanyZ> would fail at\ninstantiation \u2014 C++ prefers early diagnosis of the definition.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item44-factor-code": {
+  "stdout": "two sizes, one shared invert:\n    SquareMatrixBase::invert(size=5) \u2014 shared code, called from every size\n    SquareMatrixBase::invert(size=10) \u2014 shared code, called from every size\ndiagonal after invert: sm1(0,0)=1 sm2(0,0)=1\nnon-type parameter n moved from template to function argument:\nno replicated invert bodies per size. (Same idea for type params:\nshare one implementation for types with identical representation,\ne.g. all pointer types via void*.) Trade-off: size-specific code\ncould constant-propagate n; measure both ways.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item46-friend-operator": {
+  "stdout": "oneHalf*2 = 2/2\n3*oneHalf = 3/2\ndeduction never considers implicit conversions, so an outside\noperator* template cannot see T in 'oneHalf * 2'; the in-class\nfriend is declared once Rational<int> exists, and the friend's\nbody delegates to the doMultiply template helper.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item48-tmp": {
+  "stdout": "computed during compilation (no runtime loop ever ran):\n    Factorial<5>::value  = 120\n    Factorial<10>::value = 3628800\n    Fib<10>::value       = 55\n    unrolled Dot<4>      = 100\nTMP shifts work to compile time: earlier error detection,\nsmaller/faster binaries (traits dispatch, dimensional units,\nexpression templates, policy-based design); compilation slows.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item45-member-templates": {
+  "stdout": "generalized copy ctor calls : Top=1 Middle=0 constTop=1\nnormal copy ctor calls      : 1\nconversions mirror built-in pointers (derived->base, ->const);\nSmartPtr<Bottom> from SmartPtr<Top> or SmartPtr<int> from\nSmartPtr<double> still fail to compile: the member init list\nheldPtr(other.get()) only compiles for compatible U* -> T*.\nMember templates don't suppress generated copy ops: declare the\nnormal copy ctor / operator= too when you must control copying.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item47-traits": {
+  "stdout": "vector<int>::iterator:\n    [random access] iter += d (O(1))\n    now at 6\nlist<int>::iterator:\n    [bidirectional] loop of ++/-- (O(n))\n    now at 3\nforward_list<int>::iterator (forward => input overload):\n    [input/forward] one-way loop (O(n))\n    now at 8\nconst char* (pointer => partial specialization):\n    [random access] iter += d (O(1))\n    now at 'a'\ntraits = template + specializations exposing type info\n(iterator_category); overload resolution = compile-time if/else.\n",
+  "stderr": "",
+  "rc": 0
  }
 }
