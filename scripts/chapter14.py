@@ -1,0 +1,48 @@
+"""Chapter 14 notes, original figures/table, and source code excerpts."""
+import base64
+from html import escape
+import pymupdf
+from source_code import code_gallery
+
+
+def render(doc):
+    def embed(pix,caption):
+        if pix.colorspace.n!=3:
+            pix=pymupdf.Pixmap(pymupdf.csRGB,pix)
+        data=base64.b64encode(pix.tobytes('png')).decode()
+        return f'<figure style="margin:22px 0"><img loading="lazy" style="max-width:100%;height:auto" src="data:image/png;base64,{data}" alt="{escape(caption)}"><figcaption style="font-size:12px;color:var(--muted)">{caption}</figcaption></figure>'
+
+    def image(page,caption,name='Im0'):
+        item=next(i for i in doc[page-1].get_images() if i[7]==name)
+        return embed(pymupdf.Pixmap(doc,item[0]),caption)
+
+    s='<section id="chapter14"><div class="hero"><div><div class="chapter">Part I · Chapter 14 · Printed pages 375–381</div><h2 style="font-size:45px">C-Style<br>Programming</h2><p class="dek">Keep the C boundary narrow, and use C++ safely on your side of it.</p><div class="meta"><span>7 SOURCE PAGES</span><span>3 RULES · 4 FIGURES · 1 TABLE</span></div></div><div>'
+    s+=image(416,'“Cippi mixes C with C++ code.” · Printed p. 375')+'</div></div>'
+    s+='<div class="takeaway"><span class="mark">↗</span><div><div class="eyebrow">The chapter in one thought</div><p>C and C++ are related, not interchangeable. Use a compatible interface and toolchain rather than assuming source or binary compatibility.</p></div></div><p class="lead">The chapter’s three guidelines address legacy C code, mixed-language builds, function overloading, and C language linkage.</p><p><a href="#c14-summary">Summary</a> &nbsp; · &nbsp; <a href="#c14-cautions">Interoperability cautions</a> &nbsp; · &nbsp; <a href="#c14-table">Name-mangling table</a> &nbsp; · &nbsp; <a href="#c14-figures">Figures</a> &nbsp; · &nbsp; <a href="#c14-code">Book code</a></p><div id="c14-summary">'
+    cards=[
+        ('cpp','CPL.1 · p. 375','Prefer C++ for the implementation',
+         'Use C++ type checking, abstractions, and resource-management facilities where possible. A required C API does not force its implementation or its callers to abandon C++ techniques. Language choice alone is not a performance guarantee; measure the actual implementation.'),
+        ('subset','CPL.2 · pp. 376–377','When feasible, check shared source as C++',
+         'If the complete source is available and intended to work in both languages, compiling the common subset with a C++ compiler exposes incompatibilities. The deliberately problematic cStyle.c example illustrates an undeclared sqrt, a void* conversion accepted by C but not implicitly by C++, and class used as an identifier even though it is a C++ keyword. Neither language is simply a subset of the other.'),
+        ('characters','LANGUAGE DIFFERENCE · p. 377','The same spelling can have a different type',
+         'An ordinary character literal such as \'a\' has type int in C and char in C++. Therefore sizeof(\'a\') is sizeof(int) in C and 1 in C++, not necessarily 4 versus 1 on every implementation. This is a type difference in the literal, not a claim that the size of char differs between the languages.'),
+        ('build','MIXED BUILDS · p. 378','Use a compatible runtime and ABI',
+         'If C source or a prebuilt library must remain separate, compile C translation units as C and C++ units as C++ with compatible ABIs. The book recommends a C++ main and the C++ compiler driver for final linking so required C++ runtime support is included. A compatible compiler family is a useful starting point; verify calling conventions, architecture, build options, and library/runtime compatibility.'),
+        ('linkage','CPL.3 · pp. 378–381','Use C language linkage at the boundary',
+         'C++ overloads are commonly distinguished by implementation-specific decorated names. extern "C" requests C language linkage for declarations, individually or in a block. A shared header can wrap its C declarations in #ifdef __cplusplus so the same header parses in C and C++. Keep the boundary representable in C, then adapt it to normal C++ abstractions in calling code.'),
+    ]
+    for key,tag,title,body in cards:
+        s+=f'<article id="c14-{key}" style="padding:24px 0;border-bottom:1px solid var(--line)"><div class="section-title"><span>{tag}</span><h3 style="margin:0;font:25px Georgia,serif">{title}</h3></div><p>{body}</p></article>'
+    s+='</div><article id="c14-cautions" class="card" style="margin:25px 0"><h3>Editorial and interoperability cautions</h3><ul><li><strong>cStyle.c is deliberately bad code:</strong> it is not a portable C90 example. It uses // comments and declarations after statements, which strict C90 does not accept. Historical compiler extension acceptance does not establish standard conformance.</li><li><strong>sqrt declaration:</strong> use &lt;math.h&gt; in C, or &lt;cmath&gt; with std::sqrt in C++. C99 and later do not allow implicit function declarations. The printed snippet’s missing declaration is not a sound way to call the function even if an old compiler emits only a warning.</li><li><strong>printf mismatch:</strong> sizeof returns size_t, not int; %d is the wrong format and creates undefined behavior. For C99 and C++11 or later, use %zu. For strict C90, use a suitable explicit conversion and matching format. The source screenshots are compiler observations, not reliable output guarantees for the invalid program.</li><li><strong>Pointer conversion:</strong> C permits implicit void* to object-pointer conversion, but an int* aimed at char storage is not valid int storage merely because that conversion compiled. Alignment, lifetime, and valid access still matter.</li><li><strong>Shared source:</strong> do not blindly recompile arbitrary C as C++. Some valid C constructs are not valid C++, and some shared syntax has different semantics. Test a deliberately maintained common subset, or preserve a real C compilation boundary.</li><li><strong>ABI compatibility:</strong> using the same vendor is neither a complete proof of compatibility nor always necessary. Compiler versions, target ABI, architecture, packing, calling convention, and runtime settings can all matter.</li><li><strong>extern "C" is language linkage, not a universal bridge:</strong> it does not translate C++ classes, exceptions, templates, or ownership protocols into C. Keep exposed signatures C-compatible, document allocation/release responsibilities, and prevent C++ exceptions from escaping into C callers.</li><li><strong>Header protection:</strong> #ifdef __cplusplus controls linkage syntax; it is not a multiple-inclusion guard. Add a conventional header guard separately. The printed dots in the header sketch are placeholders, not C/C++ declarations.</li><li><strong>Linkage is not overload export:</strong> distinct C++ overloads cannot simply share one C-linkage name. Export distinct C entry-point names if several operations must cross the boundary. Definitions and declarations must agree on linkage.</li><li><strong>Name mangling:</strong> Table 14.1 records particular compiler/ABI outputs. Exact symbol spelling is not a C++ standard guarantee; C-linkage names can also be decorated according to the target platform.</li></ul></article>'
+    s+='<div id="c14-table" style="padding-top:25px"><h3>Original name-mangling table</h3>'
+    p=doc[420];top=p.search_for('Table 14.1')[-1].y0-5
+    s+=embed(p.get_pixmap(matrix=pymupdf.Matrix(1.7,1.7),clip=pymupdf.Rect(38,top,p.rect.width-30,p.rect.height-30)),'Table 14.1 · Name mangling · GCC 8.3 and MSVC 19.16 examples · Printed p. 380')+'</div>'
+    s+='<div id="c14-figures" style="padding-top:25px"><h3>Original numbered figures</h3>'
+    for page,num,title,name in [(417,1,'Warnings with a C compiler','Im0'),(418,2,'Errors with a C++ compiler','Im0'),(418,3,'Character-literal size with a C++ compiler','Im1'),(420,4,'Function overloading','Im0')]:
+        caption=f'Figure 14.{num} · {title} · Printed p. {page-41}'
+        s+=f'<details class="card" style="margin:12px 0"><summary>{caption}</summary>'+image(page,caption,name)+'</details>'
+    s+='</div><div id="c14-code" style="padding-top:25px"><h3>Book code by source page</h3><p class="lead">Selectable standalone monospaced excerpts from the supplied chapter. The C/C++ incompatibility example intentionally contains errors; the shared-header example has placeholders. Some listings continue across consecutive panels. Independent overload/linkage examples are alternatives, not a combined program; original printed text is retained.</p>'
+    gallery,count=code_gallery(doc,416,422)
+    s+=gallery+f'</div><p class="eyebrow">Code excerpts from {count} source pages · Opening illustration + 4 figures + 1 table embedded</p>'
+    s+='<div class="note"><strong>Chapter 14 recap:</strong> Prefer C++ implementation techniques. Maintain an intentional common source subset only where practical. Otherwise use compatible mixed-language builds and a narrow C-linkage API, with explicit ownership, runtime, and exception rules.</div><p style="font-size:11px;color:var(--muted)"><strong>Source:</strong> Rainer Grimm, <em>C++ Core Guidelines Explained</em>, Chapter 14, “C-Style Programming,” printed pp. 375–381 (PDF pp. 416–422), <code>OREGUI~1.PDF</code>. Book © 2022 Pearson Education, Inc.; Cippi © Beatrix Jaud-Grimm; Figures 14.1–14.4 include Konsole screenshots © KDE, per the supplied copyright page. Captions here are descriptive. Summary and editorial notes are original; images, the source table, and all extracted code are embedded.</p><p><a href="#chapter13">↑ Chapter 13</a> &nbsp; · &nbsp; <a href="#overview">↑ Back to the beginning</a></p></section>'
+    return s
