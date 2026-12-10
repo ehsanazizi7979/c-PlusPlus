@@ -75,6 +75,9 @@
   /* chapter 5 demo */
   #rf-matrix { border-collapse: collapse; width: 100%; font-size: 14px; }
   #rf-matrix th, #rf-matrix td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+  /* chapter 6 demo */
+  #cp-matrix { border-collapse: collapse; width: 100%; font-size: 14px; }
+  #cp-matrix th, #cp-matrix td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
   @media (max-width: 760px) { .pg-controls { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -82,9 +85,9 @@
 
 <header class="hero">
   <div class="hero-inner">
-    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–5</div>
-    <h1>Deducing Types, auto, Modern C++, Smart Pointers &amp; Move Semantics</h1>
-    <p>Summaries of Items 1–30, with companion C++ code that is checked at compile time, and live demos: a type-deduction playground (Chapter 1) and a vector&lt;bool&gt; proxy simulator (Chapter 2).</p>
+    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–6</div>
+    <h1>Deducing Types, auto, Modern C++, Smart Pointers, Move Semantics &amp; Lambdas</h1>
+    <p>Summaries of Items 1–34, with companion C++ code that is checked at compile time, and a live demo for each chapter, from a type-deduction playground (Chapter 1) to a capture clause explorer (Chapter 6).</p>
     <div class="badges">
       <span class="badge">Items 1–4</span>
       <span class="badge">C++11 / C++14</span>
@@ -94,6 +97,7 @@
       <span class="badge">Chapter 3 · Items 7–17</span>
       <span class="badge">Chapter 4 · Smart pointers</span>
       <span class="badge">Chapter 5 · Move &amp; forwarding</span>
+      <span class="badge">Chapter 6 · Lambdas</span>
     </div>
   </div>
 </header>
@@ -121,6 +125,9 @@
     <li><a href="#chapter5">Ch.5 · Items 23–30</a></li>
     <li><a href="#ch5-code">Ch.5 code</a></li>
     <li><a href="#ch5-demo">Ch.5 live demo</a></li>
+    <li><a href="#chapter6">Ch.6 · Items 31–34</a></li>
+    <li><a href="#ch6-code">Ch.6 code</a></li>
+    <li><a href="#ch6-demo">Ch.6 live demo</a></li>
   </ul>
 </nav>
 
@@ -2407,10 +2414,469 @@ int main() {
 </pre>
 </section>
 
+<div class="chapter-divider" id="chapter6"><span>Chapter 6</span><h2>Lambda Expressions (Items 31–34)</h2></div>
+
+<section id="ch6-intro">
+  <h2>Chapter 6 overview</h2>
+  <p class="lede">Lambdas are a convenient way to write function objects. Used carelessly, their captures can hold dangling references or copies you did not mean to make.</p>
+  <p>This chapter covers how lambdas capture variables, how C++14 init capture lets you move objects into a closure, how generic lambdas forward their arguments, and why lambdas are usually a better choice than <code>std::bind</code>. A lambda expression is source code. The closure is the object created at run time from it.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Topic</th><th>Core idea</th></tr></thead>
+    <tbody>
+      <tr><td>31</td><td>Avoid default capture modes</td><td>Name each captured variable. Default captures hide dangling references, <code>this</code> captures, and static variables</td></tr>
+      <tr><td>32</td><td>Use init capture to move objects</td><td><code>[x = expr]</code> moves or computes a value into the closure. C++11 needs a workaround</td></tr>
+      <tr><td>33</td><td>Use <code>decltype</code> on <code>auto&amp;&amp;</code> parameters</td><td>Forward a generic lambda's arguments with <code>std::forward&lt;decltype(x)&gt;(x)</code></td></tr>
+      <tr><td>34</td><td>Prefer lambdas to <code>std::bind</code></td><td>Lambdas are clearer, evaluate at call time, and pick overloads directly</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">The book's chapter covers Items 31–34. Chapter 7 (Items 35–40) on concurrency is next.</div>
+</section>
+
+<section id="item31">
+  <h2><span class="item-tag">Item 31</span>Avoid default capture modes</h2>
+  <p class="lede">A default capture hides what the closure depends on.</p>
+  <ul>
+    <li>C++11 has two default capture modes. <code>[&amp;]</code> captures by reference, and <code>[=]</code> captures by value.</li>
+    <li>Default by-reference capture can leave a closure holding references to locals that no longer exist. This is a problem when the closure outlives the locals, for example when it is stored in a container.</li>
+    <li>Default by-value capture looks safer, but it is not. Copying a pointer does not copy what it points to, and a member function's <code>[=]</code> captures <code>this</code>, a pointer, not the member. A closure can dangle that way too.</li>
+    <li>Static variables are never captured. A <code>[=]</code> closure reads the live static value, which surprises readers who expect a snapshot.</li>
+    <li>Explicit captures make the dependencies visible. Naming each variable lets the reader check its lifetime, and the compiler can warn about some mistakes.</li>
+  </ul>
+  <div class="callout">The demo below compares capture clauses against three kinds of variable. Each result comes from a g++ 12 build.</div>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Default by-reference capture can produce dangling references.</li>
+    <li>Default by-value capture can capture <code>this</code>, and it suggests a closure is self-contained when it may not be.</li>
+  </ul></div>
+</section>
+
+<section id="item32">
+  <h2><span class="item-tag">Item 32</span>Use init capture to move objects into closures</h2>
+  <p class="lede">C++14 lets a capture have its own name and initializer.</p>
+  <ul>
+    <li>C++11 offers no move capture. Move-only types such as <code>std::unique_ptr</code> cannot go into a closure by value, and expensive-to-copy objects are copied.</li>
+    <li>C++14 init capture has the form <code>[name = expression]</code>. The name belongs to the closure, and the expression is evaluated in the enclosing scope when the closure is created.</li>
+    <li>Init capture is general. It can move a value in, copy a value, or store the result of a computation. It cannot be combined with a default capture mode, so Item 31's advice still holds.</li>
+    <li>In C++11, move capture can be emulated with a hand-written function object, or with <code>std::bind</code>. The bind object stores the moved argument, and the lambda receives it by reference.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Use C++14 init capture to move objects into closures.</li>
+    <li>In C++11, emulate init capture with a hand-written class or <code>std::bind</code>.</li>
+  </ul></div>
+</section>
+
+<section id="item33">
+  <h2><span class="item-tag">Item 33</span>Use <code>decltype</code> on <code>auto&amp;&amp;</code> parameters to <code>std::forward</code> them</h2>
+  <p class="lede">A generic lambda can forward its arguments perfectly, but it has no type name to pass to <code>std::forward</code>.</p>
+  <ul>
+    <li>A C++14 generic lambda has <code>auto</code> parameters, so its call operator is a template.</li>
+    <li>To forward a parameter, the lambda must declare it as <code>auto&amp;&amp;</code>, a universal reference. Inside the lambda there is no <code>T</code> to name.</li>
+    <li><code>decltype(x)</code> gives an lvalue reference for an lvalue argument and an rvalue reference for an rvalue argument. Both work with <code>std::forward</code>, because forwarding to <code>T&amp;&amp;</code> collapses to the same result as forwarding to <code>T</code> (Item 28).</li>
+    <li>Pattern: <code>[](auto&amp;&amp; x) { return f(std::forward&lt;decltype(x)&gt;(x)); }</code>. The variadic form uses <code>auto&amp;&amp;... xs</code> and <code>std::forward&lt;decltype(xs)&gt;(xs)...</code>.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>In a generic lambda, use <code>decltype</code> on an <code>auto&amp;&amp;</code> parameter to call <code>std::forward</code>.</li>
+  </ul></div>
+</section>
+
+<section id="item34">
+  <h2><span class="item-tag">Item 34</span>Prefer lambdas to <code>std::bind</code></h2>
+  <p class="lede">Lambdas are clearer, and in C++14 they cover every case <code>std::bind</code> covered.</p>
+  <ul>
+    <li>The lambda body is ordinary code. A <code>std::bind</code> call relies on placeholders such as <code>_1</code>, and the reader must map each placeholder to a parameter.</li>
+    <li>Arguments to <code>std::bind</code> are evaluated when <code>bind</code> is called. A lambda evaluates its body at call time. To defer an expression with <code>bind</code>, you must nest more <code>bind</code> calls.</li>
+    <li>When a function name is overloaded, <code>std::bind</code> needs a cast to pick one overload. A lambda just calls the overload it means.</li>
+    <li><code>std::bind</code> copies its arguments unless you wrap them with <code>std::ref</code>. A lambda's capture list states how each value is stored.</li>
+    <li>If a bind object holds a function pointer, each call goes through that pointer, and the compiler is less likely to inline the target. A lambda that calls the function directly gives the compiler a plain call to inline.</li>
+    <li>In C++11, <code>std::bind</code> remains useful for two things: move capture emulation (Item 32) and binding objects with templated call operators. C++14 lambdas handle both.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Lambdas are more readable and expressive, and may be more efficient, than <code>std::bind</code>.</li>
+    <li>In C++11 only, <code>std::bind</code> can still help with move capture or with polymorphic function objects.</li>
+  </ul></div>
+</section>
+
+<section id="ch6-code">
+  <h2>Companion code (Chapter 6)</h2>
+  <p class="lede">Original examples for Items 31 through 34, with run-time checks.</p>
+  <p>The file is <code>chapter6/lambda_examples.cpp</code>. It builds with <code>-std=c++14 -Wall -Wextra -pedantic</code> with no warnings in g++ 12.2.0. It also runs clean under AddressSanitizer and UndefinedBehaviorSanitizer, and at <code>-O2</code>. It contains no code that dereferences a dangling closure, so the Item 31 hazards appear only as comments.</p>
+
+  <pre><span class="com"># build and run</span>
+g++ -std=c++14 -Wall -Wextra -pedantic -o lambda_examples lambda_examples.cpp
+./lambda_examples</pre>
+
+  <h3>Output from a real run</h3>
+  <pre>Item 31: default capture modes
+  explicit captures snapshot or reference as written; [=] captures this or nothing: ok
+Item 32: init capture
+  unique_ptr and tracked objects move into closures; init capture evaluates once: ok
+Item 33: auto&amp;&amp; and forwarding in generic lambdas
+  decltype(x) keeps the lvalue or rvalue category; variadic packs forward: ok
+Item 34: lambdas versus std::bind
+  lambdas read values at call time, pick overloads directly, and show their captures; bind needs casts and freezes arguments: ok
+
+All Chapter 6 checks passed.</pre>
+
+  <h3>Source</h3>
+  <pre>// Companion code for the Chapter 6 summary (Items 31-34).
+//
+// Original, short examples on lambda captures, init capture, generic lambdas,
+// and lambdas versus std::bind. Each check is run-time and prints its result.
+// If the program prints &quot;All Chapter 6 checks passed.&quot;, every check held.
+//
+// Build and run:
+//   g++ -std=c++14 -Wall -Wextra -pedantic -o lambda_examples lambda_examples.cpp
+//   ./lambda_examples
+
+#include &lt;cstddef&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;tuple&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+#define CHECK(cond)                                                              \
+    do {                                                                         \
+        if (!(cond)) {                                                           \
+            std::cerr &lt;&lt; &quot;check failed: &quot; #cond &quot; (line &quot; &lt;&lt; __LINE__ &lt;&lt; &quot;)\n&quot;;  \
+            return 1;                                                            \
+        }                                                                        \
+    } while (0)
+
+// Namespace-scope state. Lambdas can use these without capturing them.
+static int g_bias = 10;
+static int g_now = 100;
+int getNow() { return g_now; }
+
+// Counts copies and moves, so tests can tell which operation ran.
+struct Tracer {
+    static int copies;
+    static int moves;
+    int v;
+    explicit Tracer(int x) : v(x) {}
+    Tracer(const Tracer&amp; o) : v(o.v) { ++copies; }
+    Tracer(Tracer&amp;&amp; o) noexcept : v(o.v) { ++moves; }
+    Tracer&amp; operator=(const Tracer&amp;) = delete;
+    Tracer&amp; operator=(Tracer&amp;&amp;) = delete;
+};
+int Tracer::copies = 0;
+int Tracer::moves = 0;
+
+void resetCounts() {
+    Tracer::copies = 0;
+    Tracer::moves = 0;
+}
+
+// ---------------------------------------------------------------------------
+// Item 31: avoid default capture modes
+// ---------------------------------------------------------------------------
+
+// A default by-value capture inside a member function captures `this`
+// (a pointer), not the member. The member is read through that pointer.
+class Scaler {
+public:
+    explicit Scaler(int f) : factor(f) {}
+
+    std::function&lt;int(int)&gt; byDefaultCapture() const {
+        return [=](int x) { return x * factor; };          // captures this
+    }
+
+    std::function&lt;int(int)&gt; byExplicitCopy() const {
+        return [f = factor](int x) { return x * f; };      // copies the value
+    }
+
+    int factor;
+};
+
+int checkItem31() {
+    std::cout &lt;&lt; &quot;Item 31: default capture modes\n&quot;;
+
+    // An explicit by-value capture takes a snapshot at closure creation.
+    int threshold = 5;
+    auto isBig = [threshold](int x) { return x &gt; threshold; };
+    threshold = 100;
+    CHECK(isBig(6));          // still compares with the snapshot, 5
+
+    // An explicit by-reference capture sees later changes.
+    int limit = 3;
+    auto under = [&amp;limit](int x) { return x &lt; limit; };
+    limit = 10;
+    CHECK(under(5));
+
+    // [=] here captures nothing, because g_bias is not a local variable.
+    // The lambda reads the live global value.
+    auto withBias = [=](int x) { return x + g_bias; };
+    g_bias = 20;
+    CHECK(withBias(1) == 21);
+
+    // The member-function case: [=] captures this, so changes show through.
+    Scaler s(2);
+    auto byDefault = s.byDefaultCapture();
+    auto byCopy = s.byExplicitCopy();
+    CHECK(byDefault(3) == 6 &amp;&amp; byCopy(3) == 6);
+    s.factor = 5;
+    CHECK(byDefault(3) == 15);   // pointer capture: sees the new factor
+    CHECK(byCopy(3) == 6);       // value capture: keeps the old factor
+
+    // Hazard, not run: a by-reference capture that outlives its local.
+    //   std::function&lt;int(int)&gt; bad;
+    //   { int divisor = 5; bad = [&amp;](int v) { return v % divisor; }; }
+    //   bad(10);   // undefined behavior: divisor no longer exists
+
+    std::cout &lt;&lt; &quot;  explicit captures snapshot or reference as written; [=] captures this or nothing: ok\n&quot;;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Item 32: init capture moves objects into closures
+// ---------------------------------------------------------------------------
+
+int checkItem32() {
+    std::cout &lt;&lt; &quot;Item 32: init capture\n&quot;;
+
+    // A move-only unique_ptr moves into the closure.
+    auto pw = std::make_unique&lt;int&gt;(41);
+    auto f = [p = std::move(pw)]() { return *p + 1; };
+    CHECK(pw == nullptr);
+    CHECK(f() == 42);
+
+    // The closure holds a move-only object, so the closure is move-only too.
+    CHECK(!std::is_copy_constructible&lt;decltype(f)&gt;::value);
+
+    // A tracked object moves in with no copies. The move count may be
+    // more than one, because a closure can be move-constructed on return.
+    resetCounts();
+    Tracer t(7);
+    auto g = [t = std::move(t)]() { return t.v; };
+    CHECK(Tracer::copies == 0);
+    CHECK(Tracer::moves &gt;= 1);
+    CHECK(g() == 7);
+
+    // An init capture can hold the result of an expression, evaluated once.
+    int calls = 0;
+    auto make = [&amp;calls]() { ++calls; return 5; };
+    auto h = [n = make()]() { return n * 2; };
+    CHECK(calls == 1);
+    CHECK(h() == 10 &amp;&amp; h() == 10);
+    CHECK(calls == 1);
+
+    // C++11 emulation: std::bind stores the moved argument, and the lambda
+    // receives it by reference.
+    auto pw2 = std::make_unique&lt;int&gt;(9);
+    auto bound = std::bind(
+        [](const std::unique_ptr&lt;int&gt;&amp; p) { return *p * 2; },
+        std::move(pw2));
+    CHECK(pw2 == nullptr);
+    CHECK(bound() == 18);
+
+    std::cout &lt;&lt; &quot;  unique_ptr and tracked objects move into closures; init capture evaluates once: ok\n&quot;;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Item 33: decltype on auto&amp;&amp; parameters to std::forward them
+// ---------------------------------------------------------------------------
+
+std::string classify(int&amp;) { return &quot;lvalue&quot;; }
+std::string classify(int&amp;&amp;) { return &quot;rvalue&quot;; }
+
+int checkItem33() {
+    std::cout &lt;&lt; &quot;Item 33: auto&amp;&amp; and forwarding in generic lambdas\n&quot;;
+
+    // Without forwarding, a named parameter is always an lvalue.
+    auto noForward = [](auto&amp;&amp; x) { return classify(x); };
+    CHECK(noForward(1) == &quot;lvalue&quot;);
+
+    // With decltype, the parameter&#x27;s category reaches the callee.
+    auto perfect = [](auto&amp;&amp; x) { return classify(std::forward&lt;decltype(x)&gt;(x)); };
+    int n = 1;
+    CHECK(perfect(n) == &quot;lvalue&quot;);
+    CHECK(perfect(2) == &quot;rvalue&quot;);
+
+    // The variadic form forwards every argument. The tuple is built from
+    // the forwarded values: a copy for lvalues, a move for rvalues.
+    auto pack = [](auto&amp;&amp;... xs) {
+        return std::make_tuple(std::forward&lt;decltype(xs)&gt;(xs)...);
+    };
+
+    resetCounts();
+    Tracer a(1);
+    auto tupleFromLvalue = pack(a);
+    CHECK(Tracer::copies == 1);           // exactly one copy from the lvalue
+    CHECK(std::get&lt;0&gt;(tupleFromLvalue).v == 1);
+
+    resetCounts();
+    auto tupleFromRvalue = pack(Tracer(2));
+    CHECK(Tracer::copies == 0);           // rvalue: no copies
+    CHECK(Tracer::moves &gt;= 1);
+    CHECK(std::get&lt;0&gt;(tupleFromRvalue).v == 2);
+
+    std::cout &lt;&lt; &quot;  decltype(x) keeps the lvalue or rvalue category; variadic packs forward: ok\n&quot;;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Item 34: prefer lambdas to std::bind
+// ---------------------------------------------------------------------------
+
+enum class Sound { Beep, Siren, Whistle };
+
+struct AlarmCall {
+    int at;
+    Sound s;
+    int secs;
+    int volume;   // -1 for the three-argument overload
+};
+std::vector&lt;AlarmCall&gt; g_alarms;
+
+// Overloads: the lambda picks one by normal overload resolution. std::bind
+// needs an explicit cast to choose one.
+void setAlarm(int at, Sound s, int secs) { g_alarms.push_back({at, s, secs, -1}); }
+void setAlarm(int at, Sound s, int secs, int volume) { g_alarms.push_back({at, s, secs, volume}); }
+
+struct Widget {
+    int size;
+};
+
+Widget compress(const Widget&amp; w, int level) {
+    return Widget{w.size / level};
+}
+
+// Stores a callable that is polymorphic: its call operator is a template.
+struct PolyCounter {
+    int* calls;
+    template &lt;typename T&gt;
+    void operator()(const T&amp;) const { ++*calls; }
+};
+
+int checkItem34() {
+    std::cout &lt;&lt; &quot;Item 34: lambdas versus std::bind\n&quot;;
+    using namespace std::placeholders;
+    using Set3 = void (*)(int, Sound, int);
+
+    // The lambda calls the three-argument overload.
+    g_alarms.clear();
+    g_now = 100;
+    auto setSoundL = [](Sound s) { setAlarm(g_now + 60, s, 30); };
+    setSoundL(Sound::Siren);
+    CHECK(g_alarms.size() == 1);
+    CHECK(g_alarms[0].at == 160 &amp;&amp; g_alarms[0].s == Sound::Siren &amp;&amp; g_alarms[0].secs == 30);
+
+    // The bind version needs a cast to pick the overload. The nested bind
+    // defers the addition until the call, so g_now is read at call time.
+    auto setSoundB = std::bind(
+        static_cast&lt;Set3&gt;(setAlarm),
+        std::bind(std::plus&lt;&gt;(), std::bind(getNow), 60),
+        _1,
+        30);
+    g_alarms.clear();
+    g_now = 200;
+    setSoundB(Sound::Beep);
+    CHECK(g_alarms.size() == 1 &amp;&amp; g_alarms[0].at == 260);
+
+    // Binding a value instead of a call evaluates it once, at bind time.
+    // This is the mistake to avoid: the alarm time is frozen.
+    auto frozenB = std::bind(static_cast&lt;Set3&gt;(setAlarm), g_now + 60, _1, 30);
+    g_now = 300;
+    g_alarms.clear();
+    frozenB(Sound::Beep);
+    CHECK(g_alarms[0].at == 260);  // 200 + 60, frozen when bound
+    auto liveL = [](Sound s) { setAlarm(g_now + 60, s, 30); };
+    g_alarms.clear();
+    liveL(Sound::Beep);
+    CHECK(g_alarms[0].at == 360);  // 300 + 60, read at call time
+
+    // The overloads cause no trouble for the lambda. Four arguments are
+    // selected by the call, so the four-argument form is used directly.
+    g_alarms.clear();
+    setAlarm(1, Sound::Whistle, 5, 3);
+    CHECK(g_alarms[0].volume == 3);
+
+    // bind copies its arguments, so a later change to w is not seen.
+    // A lambda capture by value does the same. A reference capture sees it.
+    Widget w{100};
+    auto rateB = std::bind(compress, w, _1);
+    auto rateL = [w](int level) { return compress(w, level); };
+    auto rateRef = [&amp;w](int level) { return compress(w, level); };
+    w.size = 500;
+    CHECK(rateB(2).size == 50);
+    CHECK(rateL(2).size == 50);
+    CHECK(rateRef(2).size == 250);
+
+    // A polymorphic function object binds, and the bind object accepts any type.
+    int calls = 0;
+    PolyCounter pc{&amp;calls};
+    auto boundPW = std::bind(pc, _1);
+    boundPW(1930);
+    boundPW(nullptr);
+    boundPW(&quot;Rosebud&quot;);
+    CHECK(calls == 3);
+
+    // The same thing with a generic lambda.
+    calls = 0;
+    auto lamPW = [pc](const auto&amp; param) { pc(param); };
+    lamPW(1930);
+    lamPW(nullptr);
+    lamPW(&quot;Rosebud&quot;);
+    CHECK(calls == 3);
+
+    // A range check written both ways. The results agree for every value.
+    int lowVal = 3, highVal = 7;
+    auto betweenL = [lowVal, highVal](const auto&amp; val) {
+        return lowVal &lt;= val &amp;&amp; val &lt;= highVal;
+    };
+    auto betweenB = std::bind(
+        std::logical_and&lt;&gt;(),
+        std::bind(std::less_equal&lt;&gt;(), lowVal, _1),
+        std::bind(std::less_equal&lt;&gt;(), _1, highVal));
+    for (int v = -1; v &lt;= 11; ++v) {
+        CHECK(betweenL(v) == betweenB(v));
+        CHECK(betweenL(v) == (v &gt;= 3 &amp;&amp; v &lt;= 7));
+    }
+
+    std::cout &lt;&lt; &quot;  lambdas read values at call time, pick overloads directly, and show their captures; bind needs casts and freezes arguments: ok\n&quot;;
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+int main() {
+    if (checkItem31() != 0) return 1;
+    if (checkItem32() != 0) return 1;
+    if (checkItem33() != 0) return 1;
+    if (checkItem34() != 0) return 1;
+    std::cout &lt;&lt; &quot;\nAll Chapter 6 checks passed.\n&quot;;
+    return 0;
+}
+</pre>
+</section>
+
+<section id="ch6-demo">
+  <h2>Live demo: capture clause explorer</h2>
+  <p class="lede">Choose a variable and a capture clause. Then see what the closure returns after the variable changes.</p>
+  <p>The sequence is the same each time: create the closure while the variable is 10, change the variable to 20, then call the closure. Every cell in the table was compiled with g++ 12, and the result was checked against the compiled program.</p>
+
+  <div class="pg">
+    <div class="pg-controls" style="grid-template-columns:1fr 1fr">
+      <label>Where the variable lives
+        <select id="cp-scen"></select>
+      </label>
+      <label>Capture clause
+        <select id="cp-clause"></select>
+      </label>
+    </div>
+    <pre class="pg-code" id="cp-code"></pre>
+    <div id="cp-out"></div>
+    <h3 style="margin-top:16px">All combinations</h3>
+    <div style="overflow:auto"><table id="cp-matrix"></table></div>
+  </div>
+</section>
+
 </main>
 
 <footer>
-  <p>Summaries and companion code for Chapters 1 and 2 are original work, written in the author's own words. The book's text, figures, and examples remain the property of Scott Meyers and O'Reilly Media (<em>Effective Modern C++</em>, 2014). The original PDF in this repository is <a href="../EFFECT~1.PDF">EFFECT~1.PDF</a>, and this page does not reproduce its pages or cover art.</p>
+  <p>Summaries and companion code for Chapters 1–6 are original work, written in the author's own words. The book's text, figures, and examples remain the property of Scott Meyers and O'Reilly Media (<em>Effective Modern C++</em>, 2014). The original PDF in this repository is <a href="../EFFECT~1.PDF">EFFECT~1.PDF</a>, and this page does not reproduce its pages or cover art.</p>
 </footer>
 
 <script>
@@ -3118,6 +3584,144 @@ function refDeduce(formId, arg) {
   $('rf-form').addEventListener('change', render);
   $('rf-arg').addEventListener('change', render);
   $('rf-form').value = 'univ'; $('rf-arg').value = 'lv';
+  render();
+})();
+
+</script>
+<script>
+// Capture-clause model (Items 31-32).
+// Scenario: where the variable x lives. Clause: the lambda's capture list.
+// After the closure is created, x changes from 10 to 20, then the closure is called.
+var CAP_SCENARIOS = [
+  { id: 'local',  label: 'Local variable (int x)' },
+  { id: 'member', label: 'Data member (int x, in a class)' },
+  { id: 'static', label: 'Static local (static int x)' }
+];
+var CAP_CLAUSES = [
+  { id: 'refall', text: '[&]',           body: 'x' },
+  { id: 'valall', text: '[=]',           body: 'x' },
+  { id: 'refx',   text: '[&x]',          body: 'x' },
+  { id: 'valx',   text: '[x]',           body: 'x' },
+  { id: 'init',   text: '[y = x + 1]',   body: 'y' },
+  { id: 'initcp', text: '[x = x]',       body: 'x' },
+  { id: 'this',   text: '[this]',        body: 'x' },
+  { id: 'none',   text: '[]',            body: 'x' }
+];
+// Model results. value = what the closure returns after x changes to 20.
+var CAP_TABLE = {
+  'local|refall':  { ok: true,  value: 20 },
+  'local|valall':  { ok: true,  value: 10 },
+  'local|refx':    { ok: true,  value: 20 },
+  'local|valx':    { ok: true,  value: 10 },
+  'local|init':    { ok: true,  value: 11 },
+  'local|initcp':  { ok: true,  value: 10 },
+  'local|this':    { ok: false },
+  'local|none':    { ok: false },
+  'member|refall': { ok: true,  value: 20 },
+  'member|valall': { ok: true,  value: 20 },
+  'member|refx':   { ok: false },
+  'member|valx':   { ok: false },
+  'member|init':   { ok: true,  value: 11 },
+  'member|initcp': { ok: true,  value: 10 },
+  'member|this':   { ok: true,  value: 20 },
+  'member|none':   { ok: false },
+  'static|refall': { ok: true,  value: 20 },
+  'static|valall': { ok: true,  value: 20 },
+  'static|refx':   { ok: true, value: 20, warn: true },
+  'static|valx':   { ok: true, value: 20, warn: true },
+  'static|init':   { ok: true,  value: 11 },
+  'static|initcp': { ok: true,  value: 10 },
+  'static|this':   { ok: false },
+  'static|none':   { ok: true,  value: 20 }
+};
+var CAP_REASONS = {
+  'local|refall':  '[&] captures x by reference. The closure reads the live local, so it sees 20. The closure must not outlive x.',
+  'local|valall':  '[=] copies x when the closure is created, so later changes to x do not show. It returns 10.',
+  'local|refx':    '[&x] captures x by reference, named explicitly. It sees 20.',
+  'local|valx':    '[x] copies x when the closure is created. It returns 10.',
+  'local|init':    '[y = x + 1] computes y once, when the closure is created: 10 + 1 = 11. Later changes to x do not matter.',
+  'local|initcp':  '[x = x] creates a closure member x, copied from the local when the closure is created. It returns 10.',
+  'local|this':    'There is no this in a free function, so [this] cannot be written here.',
+  'local|none':    'The body uses x, but nothing is captured. The compiler rejects the use.',
+  'member|refall': '[&] inside a member function captures this, not x. The closure reads w.x through the pointer, so it sees 20.',
+  'member|valall': '[=] captures this, a pointer, not a copy of x. The closure reads w.x through the pointer and sees 20. This is the surprise Item 31 warns about.',
+  'member|refx':   'x is a data member, not a local variable, so it cannot be captured by name.',
+  'member|valx':   'x is a data member, not a local variable, so it cannot be captured by name.',
+  'member|init':   '[y = x + 1] reads the member once, when the closure is created: 11. Later changes do not show.',
+  'member|initcp': '[x = x] copies the member value once, when the closure is created. It returns 10.',
+  'member|this':   '[this] captures the pointer, so the closure reads w.x live and sees 20.',
+  'member|none':   'The body uses the member x, which needs this, but nothing is captured. The compiler rejects it.',
+  'static|refall': '[&] captures nothing: a static variable is not a local, so the body uses it directly. It sees 20.',
+  'static|valall': '[=] captures nothing either. The static is shared and read live, so it sees 20.',
+  'static|refx':   'Standard: a capture must name an automatic variable, so this is ill-formed. GCC 12 accepts it with a warning and ignores the capture, so the closure reads the live static (20).',
+  'static|valx':   'Standard: a capture must name an automatic variable, so this is ill-formed. GCC 12 accepts it with a warning and ignores the capture, so the closure reads the live static (20).',
+  'static|init':   '[y = x + 1] computes y once, when the closure is created: 11.',
+  'static|initcp': '[x = x] copies the static\'s value when the closure is created. It returns 10.',
+  'static|this':   'There is no this in a free function, so [this] cannot be written here.',
+  'static|none':   '[] captures nothing, and the body uses the static directly. It sees 20.'
+};
+
+// ---- UI ----
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('cp-scen')) return;
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  CAP_SCENARIOS.forEach(function (s) { $('cp-scen').insertAdjacentHTML('beforeend', '<option value="' + s.id + '">' + esc(s.label) + '</option>'); });
+  CAP_CLAUSES.forEach(function (c) { $('cp-clause').insertAdjacentHTML('beforeend', '<option value="' + c.id + '">' + esc(c.text) + '</option>'); });
+
+  function snippet(s, c) {
+    var lam = c.text + '() { return ' + c.body + '; }';
+    if (s.id === 'local') {
+      return 'int x = 10;\nauto f = ' + lam + ';\nx = 20;\nf();          // ' + resultLabel(s, c);
+    }
+    if (s.id === 'member') {
+      return 'struct Widget {\n  int x = 10;\n  std::function<int()> make() {\n    return ' + lam + ';\n  }\n};\n\nWidget w;\nauto f = w.make();\nw.x = 20;\nf();          // ' + resultLabel(s, c);
+    }
+    return 'int run() {\n  static int x = 10;\n  auto f = ' + lam + ';\n  x = 20;\n  return f();   // ' + resultLabel(s, c) + '\n}';
+  }
+  function resultLabel(s, c) {
+    var r = CAP_TABLE[s.id + '|' + c.id];
+    if (!r.ok) return 'does not compile';
+    return 'returns ' + r.value + (r.warn ? ' (with a warning)' : '');
+  }
+
+  function matrix(selS, selC) {
+    var html = '<tr><th>Variable \\ capture</th>' + CAP_CLAUSES.map(function (c) {
+      return '<th><code>' + esc(c.text) + '</code></th>'; }).join('') + '</tr>';
+    CAP_SCENARIOS.forEach(function (s) {
+      html += '<tr><td>' + esc(s.label) + '</td>';
+      CAP_CLAUSES.forEach(function (c) {
+        var r = CAP_TABLE[s.id + '|' + c.id];
+        var cell = !r.ok
+          ? '<span style="color:#9b1c1c;font-weight:600">does not compile</span>'
+          : 'returns <code>' + r.value + '</code>' + (r.warn ? '<br><span style="color:#8a5a00">warning</span>' : '');
+        var on = (s.id === selS && c.id === selC);
+        html += '<td' + (on ? ' style="background:#eaf9f3"' : '') + '>' + cell + '</td>';
+      });
+      html += '</tr>';
+    });
+    $('cp-matrix').innerHTML = html;
+  }
+
+  function render() {
+    var s = find(CAP_SCENARIOS, $('cp-scen').value), c = find(CAP_CLAUSES, $('cp-clause').value);
+    var key = s.id + '|' + c.id, r = CAP_TABLE[key];
+    $('cp-code').textContent = snippet(s, c);
+    var out = '';
+    if (r.ok) {
+      out += '<div class="pg-row"><span>closure returns</span><code>' + r.value + '</code></div>';
+      if (r.warn) out += '<div class="pg-err" style="background:#fff7e6;border-color:#e0b04b;color:#6b4a00"><strong>Accepted with a warning.</strong><br>The standard requires a named capture to be an automatic variable. GCC 12 accepts this and ignores the capture.</div>';
+    } else {
+      out += '<div class="pg-err"><strong>The lambda does not compile.</strong></div>';
+    }
+    out += '<p style="margin:8px 0 0">' + esc(CAP_REASONS[key]) + '</p>';
+    $('cp-out').innerHTML = out;
+    matrix(s.id, c.id);
+  }
+  $('cp-scen').addEventListener('change', render);
+  $('cp-clause').addEventListener('change', render);
+  $('cp-scen').value = 'local'; $('cp-clause').value = 'refall';
   render();
 })();
 
