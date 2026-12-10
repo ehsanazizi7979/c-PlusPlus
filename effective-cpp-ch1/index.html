@@ -80,6 +80,9 @@
   .quiz .opt:hover{border-color:var(--blue)}
   .quiz .opt.right{border-color:var(--green);background:rgba(93,211,158,.12)}
   .quiz .opt.wrong{border-color:var(--red2);background:rgba(255,81,72,.12)}
+  .mx-q{margin:14px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  .mx-q .fb{margin-top:6px;font-size:14px}
+  #cs-filter,.play input[type="search"]{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
   .quiz .fb{font-size:13.5px;color:var(--muted);margin-top:6px}
   footer{border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;padding:26px 0 46px}
   .pill{display:inline-block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
@@ -106,6 +109,7 @@
         <span class="badge">original SVG diagrams</span>
         <span class="badge">live compile &amp; run demo</span>
         <span class="badge">65-question quiz</span>
+        <span class="badge">cheat sheet · theme map · mock exam</span>
       </div>
     </div>
   </div>
@@ -209,6 +213,10 @@
   <a href="#appxA-estl">Effective STL contents</a>
   <a href="#appendixB">Appendix B · Edition mappings</a>
   <a class="l2" href="#play-mapver">▶ mapping explorer</a>
+  <a href="#studytools">Study tools</a>
+  <a class="l2" href="#cheatsheet">55-Item cheat sheet</a>
+  <a class="l2" href="#themes">theme cross-reference</a>
+  <a class="l2" href="#mockexam">mixed mock exam</a>
   <a href="#runner">Live C++ runner</a>
   <a href="#quiz">Quiz</a>
   <a href="#sources">Sources &amp; notes</a>
@@ -3361,6 +3369,107 @@ result = 2 * oneFourth;    // hooray, it works!"></pre>
   </div>
 </section>
 
+<!-- ============================= STUDY TOOLS ============================= -->
+<section id="studytools">
+  <div class="card">
+    <span class="pill">Study tools</span>
+    <h2>The whole book on one screen</h2>
+    <p class="lead" style="margin:8px 0 0">No new source content — three cross-cutting tools generated from this
+       page’s own summaries: a filterable cheat sheet of all 55 Items, a theme cross-reference showing which Items
+       work together, and a mixed mock exam sampled at random from the 65-question quiz.</p>
+  </div>
+  <div class="card" id="cheatsheet">
+    <h3>Cheat sheet — all 55 Items</h3>
+    <div class="row" style="margin:8px 0">
+      <label>filter: <input id="cs-filter" type="search" placeholder="type to filter — e.g. const, swap, casting, template…" style="min-width:280px"></label>
+      <span class="pill" id="cs-count">55 / 55</span>
+    </div>
+    <table id="cs-table">
+      <tr><th>#</th><th>Item</th><th>Advice in one line</th><th>Core mechanism</th></tr>
+      <tr class="cs-row"><td><a href="#item1">1</a></td><td>View C++ as a federation of languages</td><td>View C++ as a federation of languages.</td><td>Four sublanguages (C, Object-Oriented C++, Template C++, STL) each with their own effective rules.</td></tr>
+      <tr class="cs-row"><td><a href="#item2">2</a></td><td>Prefer consts, enums, and inlines to #defines</td><td>Prefer consts, enums, and inlines to &lt;code class=&quot;inl&quot;&gt;#define&lt;/code&gt;.</td><td>Keep names in the symbol table, respect scope, avoid multiple evaluation of macro arguments.</td></tr>
+      <tr class="cs-row"><td><a href="#item3">3</a></td><td>Use const whenever possible</td><td>Use const whenever possible.</td><td>Compile-time enforcement of invariants; const member functions; logical vs bitwise constness; &lt;code class=&quot;inl&quot;&gt;mutable&lt;/code&gt;.</td></tr>
+      <tr class="cs-row"><td><a href="#item4">4</a></td><td>Make sure that objects are initialized before they’re used</td><td>Make sure objects are initialized before they’re used.</td><td>Manual init of built-ins, member initialization lists, local-static replacement for non-local statics.</td></tr>
+      <tr class="cs-row"><td><a href="#item5">5</a></td><td>Know what functions C++ silently writes and calls</td><td>Know what functions C++ silently writes and calls.</td><td>Implicit default ctor, copy ctor, copy assignment, destructor — public &amp;amp; inline; operator= is refused for ref/const members.</td></tr>
+      <tr class="cs-row"><td><a href="#item6">6</a></td><td>Explicitly disallow the use of compiler-generated functions you do not want</td><td>Explicitly disallow compiler-generated functions you do not want.</td><td>Declare copy ctor/operator= private and never define them (or an &lt;code class=&quot;inl&quot;&gt;Uncopyable&lt;/code&gt; base; C++11: &lt;code class=&quot;inl&quot;&gt;= delete&lt;/code&gt;).</td></tr>
+      <tr class="cs-row"><td><a href="#item7">7</a></td><td>Declare destructors virtual in polymorphic base classes</td><td>Declare destructors virtual in polymorphic base classes.</td><td>Deleting derived objects through a base pointer is UB without a virtual dtor; a vptr costs 50–100% object growth, so don’t add it gratuitously.</td></tr>
+      <tr class="cs-row"><td><a href="#item8">8</a></td><td>Prevent exceptions from leaving destructors</td><td>Prevent exceptions from leaving destructors.</td><td>Catch inside the dtor, then swallow or abort; expose a regular function when clients must react.</td></tr>
+      <tr class="cs-row"><td><a href="#item9">9</a></td><td>Never call virtual functions during construction or destruction</td><td>Never call virtual functions during construction or destruction.</td><td>Such calls never go more derived than the running ctor/dtor; pass information up from derived ctors instead.</td></tr>
+      <tr class="cs-row"><td><a href="#item10">10</a></td><td>Have assignment operators return a reference to *this</td><td>Have assignment operators return a reference to *this.</td><td>Enables chained assignment (&lt;code class=&quot;inl&quot;&gt;a = b = c&lt;/code&gt;), matching built-ins and the standard library.</td></tr>
+      <tr class="cs-row"><td><a href="#item11">11</a></td><td>Handle assignment to self in operator=</td><td>Handle assignment to self in operator=.</td><td>Identity test, careful statement ordering (copy before delete), or copy-and-swap.</td></tr>
+      <tr class="cs-row"><td><a href="#item12">12</a></td><td>Copy all parts of an object</td><td>Copy all parts of an object.</td><td>Copying functions must cover every local member &lt;i&gt;and&lt;/i&gt; invoke base-class copying functions; share code via a third function, never by calling one copying function from the other.</td></tr>
+      <tr class="cs-row"><td><a href="#item13">13</a></td><td>Use objects to manage resources</td><td>Use objects to manage resources.</td><td>RAII: acquire in the constructor, release in the destructor; &lt;code class=&quot;inl&quot;&gt;shared_ptr&lt;/code&gt;/&lt;code class=&quot;inl&quot;&gt;auto_ptr&lt;/code&gt; as prefabs.</td></tr>
+      <tr class="cs-row"><td><a href="#item14">14</a></td><td>Think carefully about copying behavior in resource-managing classes</td><td>Think carefully about copying behavior in resource-managing classes.</td><td>Prohibit copying, reference-count (shared_ptr + custom deleter), deep-copy, or transfer ownership.</td></tr>
+      <tr class="cs-row"><td><a href="#item15">15</a></td><td>Provide access to raw resources in resource-managing classes</td><td>Provide access to raw resources in resource-managing classes.</td><td>Explicit &lt;code class=&quot;inl&quot;&gt;get()&lt;/code&gt; / &lt;code class=&quot;inl&quot;&gt;operator-&amp;gt;&lt;/code&gt;/&lt;code class=&quot;inl&quot;&gt;*&lt;/code&gt;, or an implicit conversion operator.</td></tr>
+      <tr class="cs-row"><td><a href="#item16">16</a></td><td>Use the same form in corresponding uses of new and delete</td><td>Use the same form in corresponding uses of new and delete.</td><td>&lt;code class=&quot;inl&quot;&gt;[]&lt;/code&gt; in new ⇔ &lt;code class=&quot;inl&quot;&gt;[]&lt;/code&gt; in delete; array typedefs hide the brackets.</td></tr>
+      <tr class="cs-row"><td><a href="#item17">17</a></td><td>Store newed objects in smart pointers in standalone statements</td><td>Store newed objects in smart pointers in standalone statements.</td><td>Compilers may reorder evaluation inside one expression; an exception between &lt;code class=&quot;inl&quot;&gt;new&lt;/code&gt; and the smart-pointer ctor leaks.</td></tr>
+      <tr class="cs-row"><td><a href="#item18">18</a></td><td>Make interfaces easy to use correctly and hard to use incorrectly</td><td>Make interfaces easy to use correctly and hard to use incorrectly.</td><td>New types, constrained values/ops, consistency with built-ins, factories returning smart pointers with deleters.</td></tr>
+      <tr class="cs-row"><td><a href="#item19">19</a></td><td>Treat class design as type design</td><td>Treat class design as type design.</td><td>The ten-question checklist: creation, copying, invariants, inheritance, conversions, access, guarantees, generality.</td></tr>
+      <tr class="cs-row"><td><a href="#item20">20</a></td><td>Prefer pass-by-reference-to-const to pass-by-value</td><td>Prefer pass-by-reference-to-const to pass-by-value.</td><td>Avoids constructor/destructor storms and object slicing; built-ins/iterators/function objects excepted.</td></tr>
+      <tr class="cs-row"><td><a href="#item21">21</a></td><td>Don’t try to return a reference when you must return an object</td><td>Don’t try to return a reference when you must return an object.</td><td>Local ⇒ dangling; heap ⇒ leak; static ⇒ always-equal aliasing bug. Return by value.</td></tr>
+      <tr class="cs-row"><td><a href="#item22">22</a></td><td>Declare data members private</td><td>Declare data members private.</td><td>Uniform access, fine-grained control, invariants, implementation flexibility; protected ≈ public.</td></tr>
+      <tr class="cs-row"><td><a href="#item23">23</a></td><td>Prefer non-member non-friend functions to member functions</td><td>Prefer non-member non-friend functions to member functions.</td><td>Fewer functions with private access ⇒ more encapsulation; namespace packaging and extensibility.</td></tr>
+      <tr class="cs-row"><td><a href="#item24">24</a></td><td>Declare non-member functions when type conversions should apply to all parameters</td><td>Declare non-member functions when type conversions should apply to all parameters.</td><td>The implicit &lt;code class=&quot;inl&quot;&gt;this&lt;/code&gt; parameter never converts — mixed-mode arithmetic needs non-members.</td></tr>
+      <tr class="cs-row"><td><a href="#item25">25</a></td><td>Consider support for a non-throwing swap</td><td>Consider support for a non-throwing swap.</td><td>Member swap + same-namespace non-member + (for classes) &lt;code class=&quot;inl&quot;&gt;std::swap&lt;/code&gt; specialization; call unqualified after &lt;code class=&quot;inl&quot;&gt;using std::swap;&lt;/code&gt;.</td></tr>
+      <tr class="cs-row"><td><a href="#item26">26</a></td><td>Postpone variable definitions as long as possible</td><td>Postpone variable definitions as long as possible.</td><td>Definitions cost a ctor now and a dtor at scope exit — even on paths that never use them; postpone until the real initial values exist.</td></tr>
+      <tr class="cs-row"><td><a href="#item27">27</a></td><td>Minimize casting</td><td>Minimize casting.</td><td>Casts subvert the type system, generate code, and can act on temporary copies; use the four C++-style casts, hide them, or design them away.</td></tr>
+      <tr class="cs-row"><td><a href="#item28">28</a></td><td>Avoid returning “handles” to object internals</td><td>Avoid returning “handles” to object internals.</td><td>References/pointers/iterators to private data break encapsulation, make const functions non-const, and dangle when temporaries die.</td></tr>
+      <tr class="cs-row"><td><a href="#item29">29</a></td><td>Strive for exception-safe code</td><td>Strive for exception-safe code.</td><td>RAII for resources, then choose basic / strong / nothrow; strong usually via copy-and-swap; guarantee ≤ weakest callee.</td></tr>
+      <tr class="cs-row"><td><a href="#item30">30</a></td><td>Understand the ins and outs of inlining</td><td>Understand the ins and outs of inlining.</td><td>Inline is a request with a bloat price; virtuals, recursion, big bodies, address-taking and debuggers all resist it.</td></tr>
+      <tr class="cs-row"><td><a href="#item31">31</a></td><td>Minimize compilation dependencies between files</td><td>Minimize compilation dependencies between files.</td><td>Depend on declarations, not definitions: Handle classes (pimpl) and Interface classes + factories; declaration-only headers.</td></tr>
+      <tr class="cs-row"><td><a href="#item32">32</a></td><td>Make sure public inheritance models “is-a”</td><td>Make sure public inheritance models “is-a”.</td><td>Every base-class truth must hold for derived objects; prefer compile-time rejection (no fly for Penguin) over runtime errors; Square/Rectangle fails the test.</td></tr>
+      <tr class="cs-row"><td><a href="#item33">33</a></td><td>Avoid hiding inherited names</td><td>Avoid hiding inherited names.</td><td>Derived scopes hide all base names of the same name; restore them with using declarations or forwarding functions.</td></tr>
+      <tr class="cs-row"><td><a href="#item34">34</a></td><td>Differentiate between inheritance of interface and inheritance of implementation</td><td>Differentiate inheritance of interface from inheritance of implementation.</td><td>Pure virtual = interface only; simple virtual = + default; non-virtual = + mandatory; sever interface from default to stop silent wrong inheritance.</td></tr>
+      <tr class="cs-row"><td><a href="#item35">35</a></td><td>Consider alternatives to virtual functions</td><td>Consider alternatives to virtual functions.</td><td>NVI idiom (Template Method); Strategy via function pointer, std::function, or a separate hierarchy; outside functions lose private access.</td></tr>
+      <tr class="cs-row"><td><a href="#item36">36</a></td><td>Never redefine an inherited non-virtual function</td><td>Never redefine an inherited non-virtual function.</td><td>Static binding makes one object behave by pointer type; non-virtual = invariant over specialization; Item 7 is the special case.</td></tr>
+      <tr class="cs-row"><td><a href="#item37">37</a></td><td>Never redefine a function’s inherited default parameter value</td><td>Never redefine a function’s inherited default parameter value.</td><td>Virtuals bind dynamically, defaults statically — the call mixes base default with derived body; NVI keeps the default in the non-virtual wrapper.</td></tr>
+      <tr class="cs-row"><td><a href="#item38">38</a></td><td>Model “has-a” or “is-implemented-in-terms-of” through composition</td><td>Model “has-a”/“is-implemented-in-terms-of” through composition.</td><td>Application domain = has-a; implementation domain = is-implemented-in-terms-of; Set-in-terms-of-list, never Set-is-a-list.</td></tr>
+      <tr class="cs-row"><td><a href="#item39">39</a></td><td>Use private inheritance judiciously</td><td>Use private inheritance judiciously.</td><td>Means is-implemented-in-terms-of; compose when you can; inherit privately for protected members/virtual redefinition or the empty base optimization.</td></tr>
+      <tr class="cs-row"><td><a href="#item40">40</a></td><td>Use multiple inheritance judiciously</td><td>Use multiple inheritance judiciously.</td><td>Ambiguity precedes accessibility; diamonds need virtual inheritance (costly); best shape = public Interface + private implementation helper.</td></tr>
+      <tr class="cs-row"><td><a href="#item41">41</a></td><td>Understand implicit interfaces and compile-time polymorphism</td><td>Understand implicit interfaces and compile-time polymorphism.</td><td>Template parameters must satisfy the valid expressions the body performs; instantiation + overload resolution pick the calls.</td></tr>
+      <tr class="cs-row"><td><a href="#item42">42</a></td><td>Understand the two meanings of typename</td><td>Understand the two meanings of typename.</td><td>Synonym of class for parameters; mandatory marker for nested dependent type names (except base lists / mem-init lists).</td></tr>
+      <tr class="cs-row"><td><a href="#item43">43</a></td><td>Know how templates use base-class names (they don’t, by default)</td><td>Know how templates use base-class names (they don’t, by default).</td><td>Base templates may be specialized, so compilers skip their scopes; restart lookup with this-&amp;gt;, using, or qualification.</td></tr>
+      <tr class="cs-row"><td><a href="#item44">44</a></td><td>Factor parameter-independent code out of templates</td><td>Factor parameter-independent code out of templates.</td><td>Commonality/variability analysis; non-type parameters become function arguments/data; share implementations for same-representation types.</td></tr>
+      <tr class="cs-row"><td><a href="#item45">45</a></td><td>Use member function templates to accept “all compatible types”</td><td>Use member function templates to accept “all compatible types.”</td><td>Generalized copy ctors/assignment compile only for convertible types; normal copy ops still needed.</td></tr>
+      <tr class="cs-row"><td><a href="#item46">46</a></td><td>Define non-member functions inside templates when type conversions are desired</td><td>Define non-member functions inside templates when type conversions are desired.</td><td>Deduction ignores implicit conversions; an in-class friend operator is declared per instantiation and converts all arguments.</td></tr>
+      <tr class="cs-row"><td><a href="#item47">47</a></td><td>Use traits classes for information about types</td><td>Use traits classes for information about types.</td><td>Template + specializations (iterator_traits incl. T*); tag overloads turn if/else into compile-time dispatch.</td></tr>
+      <tr class="cs-row"><td><a href="#item48">48</a></td><td>Be aware of template metaprogramming</td><td>Be aware of template metaprogramming.</td><td>Programs that run at compile time: recursive instantiation = loops, specializations = conditionals; earlier errors, faster binaries.</td></tr>
+      <tr class="cs-row"><td><a href="#item49">49</a></td><td>Understand the behavior of the new-handler</td><td>Understand the behavior of the new-handler.</td><td>operator new retries in a loop calling the handler; handlers must free memory, swap, deinstall, throw bad_alloc, or abort; class-specific handlers via RAII + CRTP mixin; nothrow new only guards the allocation.</td></tr>
+      <tr class="cs-row"><td><a href="#item50">50</a></td><td>Understand when it makes sense to replace new and delete</td><td>Understand when it makes sense to replace new and delete.</td><td>Error detection (signatures), statistics, speed, space, alignment, clustering, unconventional behavior — beware alignment/thread-safety details.</td></tr>
+      <tr class="cs-row"><td><a href="#item51">51</a></td><td>Adhere to convention when writing new and delete</td><td>Adhere to convention when writing new and delete.</td><td>Retry loop + new-handler + zero-byte-as-one; class versions forward wrong sizes; delete null-checks; new[] only allocates raw memory.</td></tr>
+      <tr class="cs-row"><td><a href="#item52">52</a></td><td>Write placement delete if you write placement new</td><td>Write placement delete if you write placement new.</td><td>Ctor-throw rollback needs the matching extra-parameter delete; normal delete serves live objects; keep global forms visible via using.</td></tr>
+      <tr class="cs-row"><td><a href="#item53">53</a></td><td>Pay attention to compiler warnings</td><td>Pay attention to compiler warnings.</td><td>Warnings catch real bugs cheaply (hidden virtuals, sign compare, missing returns); learn their true meaning, compile clean at max level, but don’t depend on them.</td></tr>
+      <tr class="cs-row"><td><a href="#item54">54</a></td><td>Familiarize yourself with the standard library, including TR1</td><td>Familiarize yourself with the standard library, including TR1.</td><td>C++98 = STL + iostreams + locales + C89; TR1’s 14 components (shared_ptr/weak_ptr, function, bind, unordered, regex, tuple, array, traits, …) became C++11’s std.</td></tr>
+      <tr class="cs-row"><td><a href="#item55">55</a></td><td>Familiarize yourself with Boost</td><td>Familiarize yourself with Boost.</td><td>Peer-reviewed open-source libraries; seeded most of TR1; prototypes future standard features; implementations of TR1 and much more.</td></tr>
+    </table>
+  </div>
+  <div class="card" id="themes">
+    <h3>Theme cross-reference — Items that work together</h3>
+    <table>
+      <tr><th>Theme</th><th>Items</th><th>Why they thread together</th></tr>
+      <tr class="th-row"><td><b>Resource safety &amp; RAII</b></td><td><a href="#item7">7</a> <a href="#item8">8</a> <a href="#item13">13</a> <a href="#item14">14</a> <a href="#item15">15</a> <a href="#item16">16</a> <a href="#item17">17</a> <a href="#item29">29</a></td><td>Ownership and lifetime: virtual destructors, no exceptions from destructors, resource-managing objects, exception-safe code.</td></tr>
+      <tr class="th-row"><td><b>const, contracts &amp; correctness</b></td><td><a href="#item2">2</a> <a href="#item3">3</a> <a href="#item20">20</a> <a href="#item21">21</a> <a href="#item36">36</a> <a href="#item37">37</a></td><td>The compiler as ally: consts over defines, const everywhere, pass-by-reference-to-const, and never breaking inherited contracts.</td></tr>
+      <tr class="th-row"><td><b>Copying, assignment &amp; swap</b></td><td><a href="#item5">5</a> <a href="#item6">6</a> <a href="#item10">10</a> <a href="#item11">11</a> <a href="#item12">12</a> <a href="#item25">25</a></td><td>What the compiler writes for you, what you must write yourself, and swap as the backbone of assignment and of the pimpl idiom.</td></tr>
+      <tr class="th-row"><td><b>Interface &amp; class design</b></td><td><a href="#item4">4</a> <a href="#item18">18</a> <a href="#item19">19</a> <a href="#item22">22</a> <a href="#item23">23</a> <a href="#item24">24</a></td><td>Initialization, easy-to-use-correctly interfaces, class design as type design, privacy, and non-member non-friend functions.</td></tr>
+      <tr class="th-row"><td><b>Inheritance &amp; OOP</b></td><td><a href="#item32">32</a> <a href="#item33">33</a> <a href="#item34">34</a> <a href="#item35">35</a> <a href="#item36">36</a> <a href="#item37">37</a> <a href="#item38">38</a> <a href="#item39">39</a> <a href="#item40">40</a></td><td>is-a, name hiding, interface vs implementation inheritance, alternatives to virtuals, and the judicious uses of private and multiple inheritance.</td></tr>
+      <tr class="th-row"><td><b>Templates &amp; generic programming</b></td><td><a href="#item41">41</a> <a href="#item42">42</a> <a href="#item43">43</a> <a href="#item44">44</a> <a href="#item45">45</a> <a href="#item46">46</a> <a href="#item47">47</a> <a href="#item48">48</a></td><td>Implicit interfaces, typename, base-class names, factoring out code, member templates, traits and template metaprogramming.</td></tr>
+      <tr class="th-row"><td><b>new, delete &amp; allocation</b></td><td><a href="#item49">49</a> <a href="#item50">50</a> <a href="#item51">51</a> <a href="#item52">52</a></td><td>The new-handler, when and how to replace operator new/delete, the conventions they must honor, and placement-delete pairing.</td></tr>
+      <tr class="th-row"><td><b>Warnings, library &amp; ecosystem</b></td><td><a href="#item53">53</a> <a href="#item54">54</a> <a href="#item55">55</a></td><td>Diagnostics as cheap bug-finders, the standard library including TR1, and Boost as the pipeline into future standards.</td></tr>
+    </table>
+  </div>
+  <div class="card" id="mockexam">
+    <h3>Mixed mock exam — 12 random questions from all 65</h3>
+    <p>Sampled without replacement from the entire quiz (chapters 1–9 and the appendices), so every sitting mixes
+       eras of the book the way a real review does. Click an option to grade it instantly; the explanation appears
+       once answered. Start a new exam as often as you like.</p>
+    <div class="row" style="margin:10px 0">
+      <button id="mx-start">Start a new mock exam</button>
+      <span class="pill" id="mx-score">not started</span>
+    </div>
+    <div id="mx-area" class="quiz mx-area"></div>
+  </div>
+</section>
+
 <!-- ============================= RUNNER ============================= -->
 <section id="runner">
   <div class="card">
@@ -3415,6 +3524,8 @@ result = 2 * oneFourth;    // hooray, it works!"></pre>
           <code class="inl">examples/*.cpp</code>; recorded outputs in <code class="inl">examples-outputs.json</code>.</li>
       <li>Live demo server: <code class="inl">server.py</code> (static files + <code class="inl">POST /api/run</code>,
           sandboxed compile &amp; run with timeouts).</li>
+      <li>Study tools (cheat sheet, theme map, mock exam) are generated from this page’s own summaries and quiz —
+          no additional book content.</li>
     </ul>
   </div>
 </section>
@@ -3423,7 +3534,7 @@ result = 2 * oneFourth;    // hooray, it works!"></pre>
 </div>
 
 <footer>
-  <div class="wrap">Effective C++ Chapters 1–9 + Appendices A &amp; B study guide · generated from the repository copy of the book PDF ·
+  <div class="wrap">Effective C++ Chapters 1–9 + Appendices A &amp; B study guide, with cross-cutting study tools · generated from the repository copy of the book PDF ·
   single self-contained HTML file (images &amp; code embedded inline).</div>
 </footer>
 
@@ -4618,6 +4729,58 @@ QUIZ.forEach((item,i)=>{
   }));
   qb.appendChild(d);
 });
+
+/* ---------- study tools: cheat-sheet filter ---------- */
+function csFilter(){
+  const q=(document.getElementById("cs-filter").value||"").toLowerCase().trim();
+  let shown=0;
+  document.querySelectorAll("#cs-table tr.cs-row").forEach(tr=>{
+    const hit=!q||tr.textContent.toLowerCase().indexOf(q)!==-1;
+    tr.style.display=hit?"":"none";
+    if(hit)++shown;
+  });
+  document.getElementById("cs-count").textContent=shown+" / 55";
+}
+document.getElementById("cs-filter").addEventListener("input",csFilter);
+csFilter();
+
+/* ---------- study tools: mixed mock exam ---------- */
+function mxScore(){
+  const qs=document.querySelectorAll("#mx-area .mx-q");
+  if(!qs.length){document.getElementById("mx-score").textContent="not started";return;}
+  let done=0,ok=0;
+  qs.forEach(d=>{if(d.dataset.done){done++;if(d.dataset.ok)ok++;}});
+  document.getElementById("mx-score").textContent=
+    done===qs.length?("Mock exam complete: "+ok+" / "+qs.length+
+      (ok===qs.length?" — flawless. Meyers would nod.":" — revisit the flagged explanations."))
+    :("answered "+done+" / "+qs.length+(done?" · correct "+ok:""));
+}
+function mxStart(){
+  const idx=[];for(let i=0;i<QUIZ.length;i++)idx.push(i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=idx[i];idx[i]=idx[j];idx[j]=t;}
+  const pick=idx.slice(0,12);
+  const area=document.getElementById("mx-area");area.innerHTML="";
+  pick.forEach((qi,pos)=>{
+    const item=QUIZ[qi];
+    const d=document.createElement("div");d.className="mx-q";
+    d.dataset.pos=pos;d.dataset.a=item.a;
+    d.innerHTML="<p><b>M"+(pos+1)+".</b> "+esc(item.q)+"</p>"+
+      item.o.map((o,j)=>'<span class="opt" data-j="'+j+'">'+esc(o)+"</span>").join("")+
+      '<div class="fb"></div>';
+    d.querySelectorAll(".opt").forEach(op=>op.addEventListener("click",()=>{
+      if(d.dataset.done)return;d.dataset.done="1";
+      const j=+op.dataset.j,fb=d.querySelector(".fb");
+      if(j===item.a){op.classList.add("right");d.dataset.ok="1";
+        fb.innerHTML='<span class="ok">Correct.</span> '+esc(item.e);}
+      else{op.classList.add("wrong");d.querySelectorAll(".opt")[item.a].classList.add("right");
+        fb.innerHTML='<span class="bad">Not quite.</span> '+esc(item.e);}
+      mxScore();
+    }));
+    area.appendChild(d);
+  });
+  mxScore();
+}
+document.getElementById("mx-start").addEventListener("click",mxStart);
 </script>
 </body>
 </html>
