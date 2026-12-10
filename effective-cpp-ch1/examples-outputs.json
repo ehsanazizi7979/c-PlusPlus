@@ -4,8 +4,23 @@
   "stderr": "",
   "rc": 0
  },
+ "item10-return-ref": {
+  "stdout": "ints:    x=15 y=15 z=15\nchained: a=7 (a = b = c = Widget(7))\nafter (a += b) += c : a=22\nafter a = 42        : a=42\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item11-self-assignment": {
+  "stdout": "unsafe ordering, w = w:\n    !! copied from an already-DELETED bitmap\n    tag: <dangling read!>\ncareful ordering, w = w:\n    tag: art'\ncopy-and-swap, w = w:\n    tag: art'\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item12-copy-all-parts": {
+  "stdout": "    [log] PriorityBuggy copy ctor (forgets base parts)\nbuggy copy : base = [ / last day 0], priority = 7\n    [log] Customer copy ctor\n    [log] PriorityFixed copy ctor (copies base parts)\nfixed copy : base = [Meyers / last day 15], priority = 7\nderived copying functions must copy local members AND\ninvoke the base class copying functions.\n",
+  "stderr": "",
+  "rc": 0
+ },
  "item2-class-constants": {
-  "stdout": "scores elements : 5\nlegacy elements : 5\nFudgeFactor     : 1.35\n&NumTurns       : 0x562903d8b0b8 (taking the address is legal)\nAn enum has no address: you cannot take &LegacyTurns.\n",
+  "stdout": "scores elements : 5\nlegacy elements : 5\nFudgeFactor     : 1.35\n&NumTurns       : 0x56498549c0b8 (taking the address is legal)\nAn enum has no address: you cannot take &LegacyTurns.\n",
   "stderr": "",
   "rc": 0
  },
@@ -36,6 +51,31 @@
  },
  "item4-local-static": {
   "stdout": "First call to tempDir(): the file system is built first.\n    FileSystem constructed\n    Directory constructed (needs the file system)\nSecond call: nothing is constructed again (lazy, once).\nOrder is now guaranteed and construction happens only if used.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item5-silent-functions": {
+  "stdout": "NamedObject<int>    copy-assignable? true\nNamedObjectRef<int> copy-assignable? false   (ref/const members => no implicit operator=)\nNamedObjectRef<int> copy-constructible? true   (binding refs in a copy is fine)\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item6-uncopyable": {
+  "stdout": "HomeForSale   copy-constructible? false, copy-assignable? false\nModernNoCopy  copy-constructible? false, copy-assignable? false\nnormal use still works: price = 42\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item7-virtual-dtor": {
+  "stdout": "sizeof(Point)=8  sizeof(PointV)=16  (the vptr costs +8 bytes: 50-100% growth)\ndelete derived object via base ptr, virtual dtor:\n    TimeKeeper ctor\n    AtomicClock ctor\n    ~AtomicClock (derived part cleaned)\n    ~TimeKeeper (virtual)\npure virtual destructor keeps AWOV abstract:\n    Concrete ok; AWOV itself could never be instantiated.\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item8-dtor-exceptions": {
+  "stdout": "1) client calls close() and reacts to the failure:\n    [db] connection opened\n    [db] closing...\n    [client] caught: close failed -> handled\n    [db] closing...\n    [dtor] exception caught and SWALLOWED: close failed\n2) client forgets to close; dtor backup swallows:\n    [db] connection opened\n    [db] closing...\n    [dtor] exception caught and SWALLOWED: close failed\nprogram still alive: no exception ever left a destructor\n",
+  "stderr": "",
+  "rc": 0
+ },
+ "item9-virtual-in-ctor": {
+  "stdout": "v1: virtual call inside the base ctor resolves to BASE:\n    [v1] Transaction::logTransaction  <- BASE version ran!\nv2: derived ctor passes log info up; correct entry made:\n    [v2] logged: Buy transaction\nonce fully constructed, virtual dispatch is normal again:\n        [v1] BuyTransaction::logTransaction\n",
   "stderr": "",
   "rc": 0
  }
