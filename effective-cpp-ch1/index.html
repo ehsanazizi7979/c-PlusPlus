@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Effective C++ (3rd ed.) — Chapter 1: Accustoming Yourself to C++ · Interactive Study Guide</title>
+<style>
+  :root{
+    --bg:#101418; --panel:#171d24; --panel2:#1d2530; --ink:#e8edf2; --muted:#9fb0bf;
+    --red:#e02020; --red2:#ff5148; --amber:#ffb454; --green:#5dd39e; --blue:#6ab7ff;
+    --line:#2a3542; --code-bg:#0d1117;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--blue)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header.hero{background:linear-gradient(160deg,#1a222c 0%,#101418 60%);border-bottom:1px solid var(--line)}
+  .hero-in{display:flex;gap:28px;align-items:center;padding:34px 20px;max-width:1180px;margin:0 auto}
+  .hero-in img.num{height:150px;width:auto;filter:drop-shadow(0 6px 18px rgba(224,32,32,.35))}
+  .hero h1{margin:0 0 6px;font-size:30px;line-height:1.2}
+  .hero h1 span{color:var(--red2)}
+  .hero p{margin:4px 0;color:var(--muted)}
+  .badges{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--panel)}
+  .layout{display:grid;grid-template-columns:250px 1fr;gap:28px;max-width:1180px;margin:26px auto 60px;padding:0 20px}
+  nav.toc{position:sticky;top:16px;align-self:start;background:var(--panel);border:1px solid var(--line);
+          border-radius:12px;padding:14px 12px;font-size:14px}
+  nav.toc h3{margin:2px 6px 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  nav.toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:7px}
+  nav.toc a:hover{background:var(--panel2)}
+  nav.toc a.l2{padding-left:20px;color:var(--muted)}
+  section{margin:0 0 34px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  h2{font-size:24px;margin:0 0 4px}
+  h2 .item-no{color:var(--red2)}
+  h3{font-size:17px;margin:22px 0 8px}
+  p.lead{color:var(--muted);margin-top:0}
+  .remember{border-left:4px solid var(--red);background:var(--panel2);border-radius:0 10px 10px 0;
+            padding:12px 16px;margin:18px 0}
+  .remember b{color:var(--red2)}
+  .remember ul{margin:6px 0 2px;padding-left:20px}
+  .remember li{margin:4px 0}
+  pre.code{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+           overflow:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4}
+  code.inl{background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;
+           font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .tk-c{color:#7d8b99;font-style:italic}.tk-s{color:#a5d6a7}.tk-p{color:#c792ea}
+  .tk-k{color:#ff7b72}.tk-t{color:#79c0ff}.tk-n{color:#f2cc60}.tk-f{color:#d2a8ff}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}
+    nav.toc{position:static}.hero-in{flex-direction:column;align-items:flex-start}}
+  figure{margin:18px 0;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  figcaption{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+  svg{max-width:100%;height:auto;display:block;margin:0 auto}
+  .runner{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px 0;background:var(--code-bg)}
+  .runner .bar{display:flex;gap:10px;align-items:center;background:var(--panel2);padding:8px 12px;flex-wrap:wrap}
+  .runner select,.runner button,.play select,.play button,.play input{
+      background:#222c38;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13.5px}
+  .runner button,.play button{cursor:pointer;font-weight:600}
+  .runner button:hover,.play button:hover{border-color:var(--red2);color:var(--red2)}
+  .runner .status{font-size:12.5px;color:var(--muted)}
+  .runner pre{margin:0;padding:14px 16px;max-height:340px;overflow:auto;
+      font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap}
+  .runner pre.err{color:#ff8a80}
+  .play{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+  .play h4{margin:0 0 10px;font-size:15px}
+  .play .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .play label{font-size:13.5px;color:var(--muted)}
+  .out{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+       font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;margin-top:10px}
+  .ok{color:var(--green)} .bad{color:var(--red2)} .warn{color:var(--amber)}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+  th{background:var(--panel2)}
+  .quiz .q{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+  .quiz .q p{margin:0 0 8px;font-weight:600}
+  .quiz .opt{display:block;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin:5px 0;cursor:pointer;font-size:14.5px}
+  .quiz .opt:hover{border-color:var(--blue)}
+  .quiz .opt.right{border-color:var(--green);background:rgba(93,211,158,.12)}
+  .quiz .opt.wrong{border-color:var(--red2);background:rgba(255,81,72,.12)}
+  .quiz .fb{font-size:13.5px;color:var(--muted);margin-top:6px}
+  footer{border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;padding:26px 0 46px}
+  .pill{display:inline-block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+        color:var(--red2);border:1px solid var(--red);border-radius:999px;padding:2px 10px;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <img class="num" alt="Chapter numeral 1 from the book" src="data:image/png;base64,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">
+    <div>
+      <h1>Effective C++ <span>· Chapter 1</span> — Accustoming Yourself to C++</h1>
+      <p>An interactive study summary of Scott Meyers, <i>Effective C++, Third Edition</i> (Addison-Wesley, 2005),
+         Chapter&nbsp;1, Items&nbsp;1–4 (book pages 11–33 / PDF pages 32–54).</p>
+      <div class="badges">
+        <span class="badge">4 Items summarized</span>
+        <span class="badge">8 runnable C++17 examples</span>
+        <span class="badge">original SVG diagrams</span>
+        <span class="badge">live compile &amp; run demo</span>
+        <span class="badge">7-question quiz</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <h3>Contents</h3>
+  <a href="#overview">Overview</a>
+  <a class="l2" href="#pics">About the pictures &amp; code</a>
+  <a href="#item1">Item 1 · Federation of languages</a>
+  <a href="#item2">Item 2 · consts, enums, inlines</a>
+  <a class="l2" href="#play-macro">▶ macro simulator</a>
+  <a href="#item3">Item 3 · Use const whenever possible</a>
+  <a class="l2" href="#play-const">▶ const explorer</a>
+  <a href="#item4">Item 4 · Initialize before use</a>
+  <a class="l2" href="#play-order">▶ init-order checker</a>
+  <a href="#runner">Live C++ runner</a>
+  <a href="#quiz">Quiz</a>
+  <a href="#sources">Sources &amp; notes</a>
+</nav>
+
+<main>
+
+<!-- ============================= OVERVIEW ============================= -->
+<section id="overview">
+  <div class="card">
+    <span class="pill">Chapter summary</span>
+    <h2>Overview — getting used to C++’s way of doing things</h2>
+    <p class="lead">Chapter 1 collects the most fundamental habits of effective C++: how to <i>think</i> about the
+       language, how to let the compiler (not the preprocessor) do the work, how to make <code class="inl">const</code>
+       your ally, and how to guarantee that every object starts life initialized.</p>
+    <table>
+      <tr><th>Item</th><th>Advice in one line</th><th>Core mechanism</th></tr>
+      <tr><td><b>1</b></td><td>View C++ as a federation of languages.</td>
+          <td>Four sublanguages (C, Object-Oriented C++, Template C++, STL) each with their own effective rules.</td></tr>
+      <tr><td><b>2</b></td><td>Prefer consts, enums, and inlines to <code class="inl">#define</code>.</td>
+          <td>Keep names in the symbol table, respect scope, avoid multiple evaluation of macro arguments.</td></tr>
+      <tr><td><b>3</b></td><td>Use const whenever possible.</td>
+          <td>Compile-time enforcement of invariants; const member functions; logical vs bitwise constness; <code class="inl">mutable</code>.</td></tr>
+      <tr><td><b>4</b></td><td>Make sure objects are initialized before they’re used.</td>
+          <td>Manual init of built-ins, member initialization lists, local-static replacement for non-local statics.</td></tr>
+    </table>
+    <p>The chapter’s thread: C++ gives you enormous power, and each of these items converts a class of
+       runtime surprises (garbage values, double side effects, order-dependent crashes) into compile-time
+       diagnostics or guaranteed behavior.</p>
+
+    <h3 id="pics">About the embedded pictures and code</h3>
+    <p>Chapter&nbsp;1 of the printed book contains <b>no figures or diagrams</b> — its only artwork is the large red
+       chapter numeral reproduced in the banner above (extracted from the book PDF in this repository). So the
+       diagrams on this page are <b>original SVG recreations</b> I drew to visualize each Item’s ideas, and every
+       code listing is an <b>original, compilable C++17 re-implementation</b> of the book’s examples, stored in
+       <code class="inl">examples/</code> next to this file. Each listing can be compiled and executed right here
+       through the <a href="#runner">live runner</a> below.</p>
+  </div>
+</section>
+
+<!-- ============================= ITEM 1 ============================= -->
+<section id="item1">
+  <div class="card">
+    <span class="pill">Item 1</span>
+    <h2><span class="item-no">Item 1:</span> View C++ as a federation of languages</h2>
+    <p>C++ did not grow up as one coherent language. It began as “C with Classes,” then absorbed exceptions,
+       templates, the STL, and template metaprogramming. The result is a <i>multiparadigm</i> language — procedural,
+       object-oriented, functional, generic — in which almost every “rule” has an exception. The mental model that
+       makes it tractable: C++ is a <b>federation of four sublanguages</b>, and inside each one the rules are simple
+       and consistent; they just change when you cross a border.</p>
+    <figure>
+      <svg viewBox="0 0 760 330" role="img" aria-label="C++ as a federation of four sublanguages">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#9fb0bf"/></marker></defs>
+        <rect x="290" y="125" width="180" height="80" rx="14" fill="#e02020"/>
+        <text x="380" y="160" text-anchor="middle" fill="#fff" font-size="20" font-weight="700">C++</text>
+        <text x="380" y="183" text-anchor="middle" fill="#ffd9d6" font-size="12">one federation, four sublanguages</text>
+        <g font-size="14" font-weight="600">
+          <rect x="30" y="20" width="200" height="70" rx="10" fill="#1d2530" stroke="#2a3542"/>
+          <text x="130" y="48" text-anchor="middle" fill="#79c0ff">C</text>
+          <text x="130" y="70" text-anchor="middle" fill="#9fb0bf" font-size="11.5" font-weight="400">blocks, preprocessor, arrays,</text>
+          <text x="130" y="84" text-anchor="middle" fill="#9fb0bf" font-size="11.5" font-weight="400">pointers, built-in types</text>
+          <rect x="530" y="20" width="200" height="70" rx="10" fill="#1d2530" stroke="#2a3542"/>
+          <text x="630" y="48" text-anchor="middle" fill="#79c0ff">Object-Oriented C++</text>
+          <text x="630" y="70" text-anchor="middle" fill="#9fb0bf" font-size="11.5" font-weight="400">classes, ctors/dtors, inheritance,</text>
+          <text x="630" y="84" text-anchor="middle" fill="#9fb0bf" font-size="11.5" font-weight="400">polymorphism, virtual funcs</text>
+          <rect x="30" y="240" width="200" height="70" rx="10" fill="#1d2530" stroke="#2a3542"/>
+          <text x="130" y="268" text-anchor="middle" fill="#79c0ff">Template C++</text>
+          <text x="130" y="290" text-anchor="middle" fill="#9fb0bf" font-size="11.5" font-weight="400">generic programming &amp;</text>
+          <text x="130" y="304" text-anchor="middle" fill="#9fb0bf" font-size="11.5" font-weight="400">template metaprogramming</text>
+          <rect x="530" y="240" width="200" height="70" rx="10" fill="#1d2530" stroke="#2a3542"/>
+          <text x="630" y="268" text-anchor="middle" fill="#79c0ff">The STL</text>
+          <text x="630" y="290" text-anchor="middle" fill="#9fb0bf" font-size="11.5" font-weight="400">containers, iterators,</text>
+          <text x="630" y="304" text-anchor="middle" fill="#9fb0bf" font-size="11.5" font-weight="400">algorithms, function objects</text>
+        </g>
+        <g stroke="#9fb0bf" stroke-width="1.4" fill="none">
+          <path d="M230,70 C270,90 280,120 292,140" marker-end="url(#ar)"/>
+          <path d="M530,70 C490,90 480,120 468,140" marker-end="url(#ar)"/>
+          <path d="M230,260 C270,240 280,210 292,192" marker-end="url(#ar)"/>
+          <path d="M530,260 C490,240 480,210 468,192" marker-end="url(#ar)"/>
+        </g>
+        <text x="380" y="322" text-anchor="middle" fill="#9fb0bf" font-size="12.5">
+          Same question, different answers per sublanguage — e.g. “pass by value or by reference?”</text>
+      </svg>
+      <figcaption>Original diagram: the four sublanguages of C++ and the rule that shifts between them.</figcaption>
+    </figure>
+    <p>The book’s running illustration of the border crossings is <b>parameter passing</b>:</p>
+    <ul>
+      <li><b>C:</b> built-in types are cheap to copy → pass-by-value is usually best.</li>
+      <li><b>Object-Oriented C++:</b> user-defined types have constructors/destructors, so copying costs →
+          pass-by-reference-to-const is usually best.</li>
+      <li><b>Template C++:</b> you often don’t even know the type → the reference rule dominates even more.</li>
+      <li><b>STL:</b> iterators and function objects are modeled on C pointers → the C rule (by value) returns.</li>
+    </ul>
+    <div class="remember"><b>Things to remember.</b>
+      <ul><li>Rules for effective C++ programming depend on which part of C++ you are using.</li></ul>
+    </div>
+    <div class="runner" data-example="item1-federation"></div>
+  </div>
+</section>
+
+<!-- ============================= ITEM 2 ============================= -->
+<section id="item2">
+  <div class="card">
+    <span class="pill">Item 2</span>
+    <h2><span class="item-no">Item 2:</span> Prefer consts, enums, and inlines to #defines</h2>
+    <p class="lead">Better name: “prefer the compiler to the preprocessor.”</p>
+    <p>A <code class="inl">#define</code> is processed <i>before</i> the compiler ever sees your source. Three
+       consequences follow, and each has a language-level cure:</p>
+    <ol>
+      <li><b>The name never enters the symbol table.</b> Error messages and debuggers show the raw literal
+          (<code class="inl">1.653</code>) instead of your name (<code class="inl">ASPECT_RATIO</code>).
+          Cure: a <code class="inl">const</code> object, which the compiler sees and records.</li>
+      <li><b>Macros ignore scope.</b> There is no such thing as a private <code class="inl">#define</code>, so
+          class-scoped constants are impossible with macros. Cure: <code class="inl">static const</code> members —
+          or the “enum hack” when you need a compile-time integral value or want to forbid taking an address.</li>
+      <li><b>Macro arguments can evaluate more than once.</b> A function-like macro with side-effecting arguments
+          misbehaves in ways that depend on the <i>other</i> argument. Cure: a template <code class="inl">inline</code>
+          function — macro efficiency, real-function semantics.</li>
+    </ol>
+<pre class="code" data-src="const double AspectRatio = 1.653;          // compiler sees the name; goes in symbol table
+const char* const authorName = &quot;Scott Meyers&quot;;  // header constant: const pointer to const data
+const std::string authorName(&quot;Scott Meyers&quot;);   // usually better: a real string object
+
+class GamePlayer {
+private:
+  static const int NumTurns = 5;   // in-class declaration of an integral class constant
+  int scores[NumTurns];            // ...usable as an array bound right away
+  enum { LegacyTurns = 5 };        // the &quot;enum hack&quot;: a symbolic name for 5, no storage, no address
+};
+const int GamePlayer::NumTurns;    // definition (in a .cpp) only if you take its address
+
+#define CALL_WITH_MAX(a, b) f((a) &gt; (b) ? (a) : (b))   // arguments may evaluate twice!
+template&lt;typename T&gt;
+inline void callWithMax(const T&amp; a, const T&amp; b) { f(a &gt; b ? a : b); }  // safe + fast"></pre>
+    <div class="play" id="play-macro">
+      <h4>▶ Interactive: macro vs inline — count the side effects</h4>
+      <div class="row">
+        <label>a = <input id="mac-a" type="number" value="5" style="width:64px"></label>
+        <label>b = <input id="mac-b" type="number" value="0" style="width:64px"></label>
+        <label>arg a: <select id="mac-ea"><option>a</option><option selected>++a</option><option>a++</option></select></label>
+        <label>arg b: <select id="mac-eb"><option selected>b</option><option>b+10</option><option>++b</option></select></label>
+        <button id="mac-run">Expand &amp; evaluate</button>
+      </div>
+      <div class="out" id="mac-out">Pick arguments and press “Expand &amp; evaluate”.</div>
+    </div>
+    <p>The preprocessor is not obsolete — <code class="inl">#include</code> and
+       <code class="inl">#ifdef</code>/<code class="inl">#ifndef</code> guards still matter — but
+       <code class="inl">#define</code> should be a last resort, not a habit.</p>
+    <div class="remember"><b>Things to remember.</b>
+      <ul>
+        <li>For simple constants, prefer const objects or enums to <code class="inl">#define</code>.</li>
+        <li>For function-like macros, prefer inline functions to <code class="inl">#define</code>.</li>
+      </ul>
+    </div>
+    <div class="grid2">
+      <div class="runner" data-example="item2-macro-double-eval"></div>
+      <div class="runner" data-example="item2-class-constants"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= ITEM 3 ============================= -->
+<section id="item3">
+  <div class="card">
+    <span class="pill">Item 3</span>
+    <h2><span class="item-no">Item 3:</span> Use const whenever possible</h2>
+    <p><code class="inl">const</code> lets you state an invariant — “this shall not change” — and recruits the
+       compiler to enforce it. It works at every level: objects at any scope, pointer vs pointee, function
+       parameters and return types, and member functions as a whole.</p>
+    <figure>
+      <svg viewBox="0 0 760 150" role="img" aria-label="const placement relative to the asterisk">
+        <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="22">
+          <text x="150" y="70" fill="#ff7b72">const</text>
+          <text x="250" y="70" fill="#e8edf2">char</text>
+          <text x="330" y="70" fill="#e8edf2">*</text>
+          <text x="370" y="70" fill="#ff7b72">const</text>
+          <text x="470" y="70" fill="#e8edf2">p</text>
+        </g>
+        <g stroke="#5dd39e" stroke-width="1.6" fill="none">
+          <path d="M180,80 C180,110 250,110 300,95"/>
+          <path d="M400,80 C400,112 460,112 470,95"/>
+        </g>
+        <text x="180" y="132" fill="#5dd39e" font-size="13" text-anchor="middle">left of * → the <tspan font-weight="700">pointee</tspan> is constant</text>
+        <text x="480" y="132" fill="#5dd39e" font-size="13" text-anchor="middle">right of * → the <tspan font-weight="700">pointer</tspan> is constant</text>
+      </svg>
+      <figcaption>Original diagram: read the declaration around the asterisk.</figcaption>
+    </figure>
+    <p>STL iterators follow pointers: <code class="inl">const iterator</code> behaves like
+       <code class="inl">T* const</code> (fixed target, mutable data), while
+       <code class="inl">const_iterator</code> behaves like <code class="inl">const T*</code> (movable cursor over
+       immutable data). On functions, a const <i>return</i> type blocks accidents such as
+       <code class="inl">(a * b) = c</code> or the typo <code class="inl">if (a * b = c)</code>; const
+       <i>parameters</i> catch the classic “<code class="inl">=</code> instead of <code class="inl">==</code>” bug.</p>
+    <h3>const member functions: bitwise vs logical constness</h3>
+    <p>Const member functions are what make const objects usable at all — and passing objects by
+       reference-to-const (Item&nbsp;20’s performance trick) only pays off if such functions exist. Members differing
+       only in constness may be <b>overloaded</b>, letting const and non-const objects get different return types.
+       Compilers enforce <b>bitwise constness</b> (no non-static data member may be assigned), but good design uses
+       <b>logical constness</b>: a const function may change bits the client can never detect, such as a cached
+       length. <code class="inl">mutable</code> is the keyword that grants exactly that exemption.</p>
+    <figure>
+      <svg viewBox="0 0 760 190" role="img" aria-label="bitwise versus logical constness">
+        <rect x="40" y="30" width="310" height="120" rx="12" fill="#1d2530" stroke="#2a3542"/>
+        <text x="195" y="60" text-anchor="middle" fill="#79c0ff" font-size="15" font-weight="700">Bitwise (physical) constness</text>
+        <text x="195" y="86" text-anchor="middle" fill="#9fb0bf" font-size="12.5">what compilers check:</text>
+        <text x="195" y="105" text-anchor="middle" fill="#9fb0bf" font-size="12.5">no assignment to any non-static member</text>
+        <text x="195" y="128" text-anchor="middle" fill="#ff8a80" font-size="12.5">…so a “const” func can still mutate *ptr</text>
+        <rect x="410" y="30" width="310" height="120" rx="12" fill="#1d2530" stroke="#2a3542"/>
+        <text x="565" y="60" text-anchor="middle" fill="#5dd39e" font-size="15" font-weight="700">Logical constness</text>
+        <text x="565" y="86" text-anchor="middle" fill="#9fb0bf" font-size="12.5">what you should promise:</text>
+        <text x="565" y="105" text-anchor="middle" fill="#9fb0bf" font-size="12.5">no change the client can detect</text>
+        <text x="565" y="128" text-anchor="middle" fill="#5dd39e" font-size="12.5">caches ok via mutable members</text>
+      </svg>
+      <figcaption>Original diagram: the two notions of constness for member functions.</figcaption>
+    </figure>
+    <h3>De-duplicating const / non-const twins</h3>
+    <p>When both overloads need the same heavy body (bounds checks, logging, integrity validation), implement it
+       <b>once</b>: have the <i>non-const</i> version call the <i>const</i> one, adding const to
+       <code class="inl">*this</code> with <code class="inl">static_cast</code> and removing const from the result with
+       <code class="inl">const_cast</code>. The reverse direction is wrong — a const function must never delegate to a
+       non-const one, because that could modify an object promised immutable.</p>
+<pre class="code" data-src="class TextBlock {
+public:
+  const char&amp; operator[](std::size_t p) const { /* checks... */ return text[p]; }
+  char&amp; operator[](std::size_t p) {
+    return const_cast&lt;char&amp;&gt;(                       // 2: drop const from the result
+             static_cast&lt;const TextBlock&amp;&gt;(*this)   // 1: add const to *this
+               [p]);                                //    ...so the const twin runs
+  }
+private:
+  std::string text;
+};"></pre>
+    <div class="play" id="play-const">
+      <h4>▶ Interactive: const placement explorer</h4>
+      <div class="row">
+        <label>pointed-to type:
+          <select id="cx-type"><option>char</option><option>int</option><option>Widget</option></select></label>
+        <label><input id="cx-left" type="checkbox" checked> const on pointee (left of *)</label>
+        <label><input id="cx-right" type="checkbox" checked> const on pointer (right of *)</label>
+      </div>
+      <div class="out" id="cx-out"></div>
+    </div>
+    <div class="remember"><b>Things to remember.</b>
+      <ul>
+        <li>const helps compilers detect usage errors; it applies to objects at any scope, to parameters and return types, and to member functions.</li>
+        <li>Compilers enforce bitwise constness — but you should program to logical constness.</li>
+        <li>When const and non-const members functions share an implementation, let the non-const one call the const one.</li>
+      </ul>
+    </div>
+    <div class="grid2">
+      <div class="runner" data-example="item3-pointer-const"></div>
+      <div class="runner" data-example="item3-const-member-functions"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= ITEM 4 ============================= -->
+<section id="item4">
+  <div class="card">
+    <span class="pill">Item 4</span>
+    <h2><span class="item-no">Item 4:</span> Make sure that objects are initialized before they’re used</h2>
+    <p>C++ only <i>sometimes</i> initializes things for you: roughly, the C-like parts (built-ins, arrays) leave
+       values indeterminate when initialization would cost runtime, while the non-C parts often do more. Reading an
+       uninitialized value is <b>undefined behavior</b> — semi-random bits that poison everything downstream. The
+       durable policy is simple: initialize everything yourself, everywhere.</p>
+    <ul>
+      <li><b>Non-member built-ins:</b> initialize by hand (<code class="inl">int x = 0;</code>, or read from a stream).</li>
+      <li><b>Class members:</b> the constructor’s job — and the <b>member initialization list</b> is the tool.
+          Assigning inside the body is not initialization: members of class type are already default-constructed
+          before the body runs, so assignment wastes that work. Init lists are <i>mandatory</i> for const and
+          reference members, and cheaper for almost everything else.</li>
+      <li><b>Order:</b> base classes before derived; members in <b>declaration order</b>, no matter how the init list
+          is written. Write the list in declaration order to keep readers (and bugs) away.</li>
+    </ul>
+    <figure>
+      <svg viewBox="0 0 760 170" role="img" aria-label="initialization order follows declaration order">
+        <text x="40" y="30" fill="#9fb0bf" font-size="13">class ABEntry { std::string theName; std::string theAddress; std::list&lt;PhoneNumber&gt; thePhones; int numTimesConsulted; };</text>
+        <g font-size="13" font-family="ui-monospace,Menlo,Consolas,monospace">
+          <rect x="40"  y="60" width="150" height="44" rx="8" fill="#1d2530" stroke="#5dd39e"/>
+          <text x="115" y="87" text-anchor="middle" fill="#5dd39e">1 theName</text>
+          <rect x="210" y="60" width="150" height="44" rx="8" fill="#1d2530" stroke="#5dd39e"/>
+          <text x="285" y="87" text-anchor="middle" fill="#5dd39e">2 theAddress</text>
+          <rect x="380" y="60" width="150" height="44" rx="8" fill="#1d2530" stroke="#5dd39e"/>
+          <text x="455" y="87" text-anchor="middle" fill="#5dd39e">3 thePhones</text>
+          <rect x="550" y="60" width="170" height="44" rx="8" fill="#1d2530" stroke="#ffb454"/>
+          <text x="635" y="87" text-anchor="middle" fill="#ffb454">4 numTimesConsulted</text>
+        </g>
+        <text x="40" y="140" fill="#9fb0bf" font-size="12.5">Actual order = declaration order. A shuffled init list does not change it — it only misleads readers.</text>
+      </svg>
+      <figcaption>Original diagram: initialization order is fixed by declaration order.</figcaption>
+    </figure>
+    <h3>The static initialization order fiasco (and its cure)</h3>
+    <p>Across translation units, the relative initialization order of <b>non-local static</b> objects (globals,
+       namespace-scope objects, static members, file-scope statics) is <b>undefined</b>. If
+       <code class="inl">Directory tempDir</code> in one file consults <code class="inl">FileSystem tfs</code> from
+       another during construction, <code class="inl">tfs</code> may not exist yet. The fix is a tiny design change:
+       move each non-local static into its own function as a <b>local static</b> and return a reference to it.
+       C++ guarantees a local static is initialized the first time control passes its definition — so order becomes
+       correct by construction, and unused objects are never built at all. (In multithreaded programs, call these
+       functions once during single-threaded startup.)</p>
+    <figure>
+      <svg viewBox="0 0 760 210" role="img" aria-label="non-local static order is undefined; local statics fix it">
+        <rect x="40" y="20" width="300" height="80" rx="10" fill="#1d2530" stroke="#ff8a80"/>
+        <text x="190" y="46" text-anchor="middle" fill="#ff8a80" font-size="14" font-weight="700">file A: FileSystem tfs;</text>
+        <text x="190" y="70" text-anchor="middle" fill="#9fb0bf" font-size="12">non-local static</text>
+        <text x="190" y="88" text-anchor="middle" fill="#9fb0bf" font-size="12">order vs file B: undefined</text>
+        <rect x="420" y="20" width="300" height="80" rx="10" fill="#1d2530" stroke="#ff8a80"/>
+        <text x="570" y="46" text-anchor="middle" fill="#ff8a80" font-size="14" font-weight="700">file B: Directory tempDir;</text>
+        <text x="570" y="70" text-anchor="middle" fill="#9fb0bf" font-size="12">ctor uses tfs …</text>
+        <text x="570" y="88" text-anchor="middle" fill="#9fb0bf" font-size="12">… maybe before it exists</text>
+        <path d="M340,60 L420,60" stroke="#ff8a80" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="380" y="50" text-anchor="middle" fill="#ff8a80" font-size="16">?</text>
+        <rect x="150" y="130" width="460" height="62" rx="10" fill="#1d2530" stroke="#5dd39e"/>
+        <text x="380" y="155" text-anchor="middle" fill="#5dd39e" font-size="14" font-weight="700">FileSystem&amp; tfs() { static FileSystem fs; return fs; }</text>
+        <text x="380" y="177" text-anchor="middle" fill="#9fb0bf" font-size="12">local static: initialized on first call, exactly once → order guaranteed, lazily</text>
+      </svg>
+      <figcaption>Original diagram: the fiasco and the reference-returning-function cure.</figcaption>
+    </figure>
+    <div class="play" id="play-order">
+      <h4>▶ Interactive: initialization-order checker</h4>
+      <div class="row">
+        <label>declaration order: <input id="ord-decl" value="theName, theAddress, thePhones, numTimesConsulted" style="width:340px"></label>
+      </div>
+      <div class="row">
+        <label>init-list order:&nbsp;&nbsp; <input id="ord-list" value="numTimesConsulted, thePhones, theAddress, theName" style="width:340px"></label>
+        <button id="ord-run">Check</button>
+      </div>
+      <div class="out" id="ord-out">Press “Check” to see the real construction order.</div>
+    </div>
+    <div class="remember"><b>Things to remember.</b>
+      <ul>
+        <li>Manually initialize built-in non-member objects; C++ only sometimes does it for you.</li>
+        <li>In constructors, prefer the member initialization list to assignment in the body — and list members in declaration order.</li>
+        <li>Avoid cross-translation-unit initialization-order problems by replacing non-local statics with local statics.</li>
+      </ul>
+    </div>
+    <div class="grid2">
+      <div class="runner" data-example="item4-init-list"></div>
+      <div class="runner" data-example="item4-init-order"></div>
+    </div>
+    <div class="runner" data-example="item4-local-static"></div>
+  </div>
+</section>
+
+<!-- ============================= RUNNER ============================= -->
+<section id="runner">
+  <div class="card">
+    <span class="pill">Live demo</span>
+    <h2>Live C++ runner — compile &amp; execute in the sandbox</h2>
+    <p class="lead">Pick any chapter example; the page sends the source to the local demo server
+       (<code class="inl">server.py</code>), which compiles it with <code class="inl">g++ -std=c++17</code> and runs it.
+       If the server isn’t reachable (e.g. you opened this file directly), the recorded output captured at
+       build time is shown instead.</p>
+    <div class="runner" data-example="__SELECT__" data-chooser="1"></div>
+  </div>
+</section>
+
+<!-- ============================= QUIZ ============================= -->
+<section id="quiz">
+  <div class="card quiz">
+    <span class="pill">Self-test</span>
+    <h2>Quiz — 7 questions on Chapter 1</h2>
+    <div id="quiz-box"></div>
+    <p class="out" id="quiz-score" style="display:none"></p>
+  </div>
+</section>
+
+<!-- ============================= SOURCES ============================= -->
+<section id="sources">
+  <div class="card">
+    <span class="pill">Provenance</span>
+    <h2>Sources &amp; notes</h2>
+    <ul>
+      <li>Summarized work: Scott Meyers, <i>Effective C++, Third Edition</i>, Chapter 1 “Accustoming Yourself to C++”,
+          Items 1–4, book pages 11–33 (PDF pages 32–54 of <code class="inl">EFFECT~1.PDF</code> in this repository).</li>
+      <li>All prose on this page is an original summary/paraphrase written for study purposes; “Things to remember”
+          boxes restate the book’s bullet points in condensed form.</li>
+      <li>Embedded picture: the book’s red chapter numeral, cropped from page 32 of the PDF
+          (<code class="inl">assets/ch1-ornament.png</code>). The chapter itself prints no other figures; every other
+          diagram here is an original SVG drawn for this guide.</li>
+      <li>Embedded code: original C++17 re-implementations of the book’s examples, in
+          <code class="inl">examples/*.cpp</code>; recorded outputs in <code class="inl">examples-outputs.json</code>.</li>
+      <li>Live demo server: <code class="inl">server.py</code> (static files + <code class="inl">POST /api/run</code>,
+          sandboxed compile &amp; run with timeouts).</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <div class="wrap">Effective C++ Chapter 1 study guide · generated from the repository copy of the book PDF ·
+  single self-contained HTML file (images &amp; code embedded inline).</div>
+</footer>
+
+<script id="examples-data" type="application/json">{"item1-federation": {"source": "// Item 1 - C++ is a federation of sublanguages; the \"best\" rule changes per part.\n#include <algorithm>\n#include <iostream>\n#include <vector>\n\nstruct Widget {                                  // Object-Oriented C++\n    Widget()            { std::cout << \"    [ctor] Widget()\\n\"; }\n    Widget(const Widget&){ std::cout << \"    [ctor] Widget(copy)\\n\"; }\n    ~Widget()           { std::cout << \"    [dtor] ~Widget()\\n\"; }\n};\n\nvoid takeByValue(int i)        { (void)i; }      // C part: pass-by-value is cheap\nvoid takeByValue(Widget w)     { (void)w; }      // OO part: copy ctor + dtor!\nvoid takeByRef(const Widget& w){ (void)w; }      // OO part: no temporaries\n\nint main() {\n    std::cout << \"C sublanguage: pass an int by value\\n\";\n    takeByValue(42);\n\n    std::cout << \"Object-Oriented sublanguage: pass a Widget by value\\n\";\n    Widget w;\n    takeByValue(w);\n\n    std::cout << \"Object-Oriented sublanguage: pass a Widget by reference-to-const\\n\";\n    takeByRef(w);\n\n    std::cout << \"STL sublanguage: iterators act like C pointers, so by value is fine\\n\";\n    std::vector<int> v{3, 1, 2};\n    std::sort(v.begin(), v.end());               // iterators passed by value\n    std::cout << \"    sorted:\";\n    for (int x : v) std::cout << ' ' << x;\n    std::cout << '\\n';\n}\n", "output": {"stdout": "C sublanguage: pass an int by value\nObject-Oriented sublanguage: pass a Widget by value\n    [ctor] Widget()\n    [ctor] Widget(copy)\n    [dtor] ~Widget()\nObject-Oriented sublanguage: pass a Widget by reference-to-const\nSTL sublanguage: iterators act like C pointers, so by value is fine\n    sorted: 1 2 3\n    [dtor] ~Widget()\n", "stderr": "", "rc": 0}}, "item2-class-constants": {"source": "// Item 2 - class-scoped constants: static const, and the \"enum hack\".\n#include <iostream>\n\nclass GamePlayer {\npublic:\n    static const int NumTurns = 5;   // in-class declaration (integral const)\n    int scores[NumTurns];            // usable as an array bound\n    enum { LegacyTurns = 5 };        // \"the enum hack\": symbolic name for 5\n    int legacy[LegacyTurns];\n    GamePlayer() { for (int i = 0; i < NumTurns; ++i) { scores[i] = i; legacy[i] = i * 10; } }\n};\nconst int GamePlayer::NumTurns;      // definition goes in a .cpp (no value repeated)\n\nclass CostEstimate {\npublic:\n    static const double FudgeFactor; // non-integral: value only at definition\n};\nconst double CostEstimate::FudgeFactor = 1.35;\n\nint main() {\n    GamePlayer gp;\n    std::cout << \"scores elements : \" << sizeof(gp.scores) / sizeof(int) << \"\\n\";\n    std::cout << \"legacy elements : \" << sizeof(gp.legacy) / sizeof(int) << \"\\n\";\n    std::cout << \"FudgeFactor     : \" << CostEstimate::FudgeFactor << \"\\n\";\n    std::cout << \"&NumTurns       : \" << &GamePlayer::NumTurns << \" (taking the address is legal)\\n\";\n    std::cout << \"An enum has no address: you cannot take &LegacyTurns.\\n\";\n}\n", "output": {"stdout": "scores elements : 5\nlegacy elements : 5\nFudgeFactor     : 1.35\n&NumTurns       : 0x562903d8b0b8 (taking the address is legal)\nAn enum has no address: you cannot take &LegacyTurns.\n", "stderr": "", "rc": 0}}, "item2-macro-double-eval": {"source": "// Item 2 - function-like macros evaluate their arguments more than once.\n#include <iostream>\n\nvoid f(int x) { std::cout << \"f(\" << x << \")\\n\"; }\n\n#define CALL_WITH_MAX(a, b) f((a) > (b) ? (a) : (b))\n\ntemplate<typename T>\ninline void callWithMax(const T& a, const T& b) { f(a > b ? a : b); }\n\nint main() {\n    int a = 5, b = 0;\n\n    std::cout << \"macro  CALL_WITH_MAX(++a, b)    -> \";\n    CALL_WITH_MAX(++a, b);                       // ++a evaluated TWICE\n    std::cout << \"       a is now \" << a << \"\\n\";\n\n    a = 5;\n    std::cout << \"macro  CALL_WITH_MAX(++a, b+10) -> \";\n    CALL_WITH_MAX(++a, b + 10);                  // ++a evaluated ONCE\n    std::cout << \"       a is now \" << a << \"\\n\";\n\n    a = 5;\n    std::cout << \"inline callWithMax(++a, b)      -> \";\n    callWithMax(++a, b);                         // evaluated exactly once\n    std::cout << \"       a is now \" << a << \"\\n\";\n\n    std::cout << \"The macro's side effects depend on its other argument!\\n\";\n}\n", "output": {"stdout": "macro  CALL_WITH_MAX(++a, b)    -> f(7)\n       a is now 7\nmacro  CALL_WITH_MAX(++a, b+10) -> f(10)\n       a is now 6\ninline callWithMax(++a, b)      -> f(6)\n       a is now 6\nThe macro's side effects depend on its other argument!\n", "stderr": "", "rc": 0}}, "item3-const-member-functions": {"source": "// Item 3 - const/non-const overloads, mutable caches, and de-duplication.\n#include <cstring>\n#include <iostream>\n#include <string>\n\nclass TextBlock {\npublic:\n    explicit TextBlock(const std::string& s) : text(s) {}\n\n    const char& operator[](std::size_t pos) const {\n        std::cout << \"    [const operator[]] \";\n        return text[pos];\n    }\n    char& operator[](std::size_t pos) {\n        std::cout << \"    [non-const operator[], delegates to const] \";\n        return const_cast<char&>(                    // drop const on result\n            static_cast<const TextBlock&>(*this)[pos]); // add const on *this\n    }\nprivate:\n    std::string text;\n};\n\nclass CTextBlock {\npublic:\n    explicit CTextBlock(const char* s) : textLength(0), lengthIsValid(false) {\n        pText = new char[std::strlen(s) + 1];\n        std::strcpy(pText, s);\n    }\n    ~CTextBlock() { delete[] pText; }\n\n    std::size_t length() const {          // logically const: caches invisibly\n        if (!lengthIsValid) {\n            textLength = std::strlen(pText);   // needs mutable members\n            lengthIsValid = true;\n        }\n        return textLength;\n    }\nprivate:\n    char* pText;\n    mutable std::size_t textLength;   // may change even in const functions\n    mutable bool lengthIsValid;\n};\n\nint main() {\n    TextBlock tb(\"Hello\");\n    const TextBlock ctb(\"World\");\n\n    std::cout << \"tb[0]  -> \"; std::cout << tb[0] << '\\n';\n    std::cout << \"ctb[0] -> \"; std::cout << ctb[0] << '\\n';\n\n    tb[0] = 'h';                      // ok: non-const object, char& returned\n    // ctb[0] = 'w';                  // error: const version returns const char&\n\n    std::cout << \"tb now reads: \";\n    std::cout << tb[0] << tb[1] << tb[2] << tb[3] << tb[4] << '\\n';\n\n    const CTextBlock cctb(\"Hello\");\n    std::cout << \"length() = \" << cctb.length()\n              << \", cached second call = \" << cctb.length() << '\\n';\n}\n", "output": {"stdout": "tb[0]  ->     [non-const operator[], delegates to const]     [const operator[]] H\nctb[0] ->     [const operator[]] W\n    [non-const operator[], delegates to const]     [const operator[]] tb now reads:     [non-const operator[], delegates to const]     [const operator[]] h    [non-const operator[], delegates to const]     [const operator[]] e    [non-const operator[], delegates to const]     [const operator[]] l    [non-const operator[], delegates to const]     [const operator[]] l    [non-const operator[], delegates to const]     [const operator[]] o\nlength() = 5, cached second call = 5\n", "stderr": "", "rc": 0}}, "item3-pointer-const": {"source": "// Item 3 - const left of * => pointee constant; right of * => pointer constant.\n#include <iostream>\n#include <vector>\n\nint main() {\n    char greeting[] = \"Hello\";\n\n    char *p1 = greeting;               // non-const pointer, non-const data\n    const char *p2 = greeting;         // non-const pointer, const data\n    char * const p3 = greeting;        // const pointer, non-const data\n    const char * const p4 = greeting;  // const pointer, const data\n\n    *p1 = 'h';                         // ok\n    // *p2 = 'h';                      // error: pointee is const\n    p2 = p1;                           // ok: the pointer itself may move\n    // p3 = p1;                        // error: pointer is const\n    *p3 = 'H';                         // ok: pointee is not const\n    // p4 = p1;  *p4 = 'x';            // both errors\n    (void)p4;\n\n    std::vector<int> vec{1, 2, 3};\n    const std::vector<int>::iterator iter = vec.begin();  // like T* const\n    *iter = 10;                                           // ok: pointee changes\n    // ++iter;                                            // error: iter is const\n\n    std::vector<int>::const_iterator cIter = vec.begin(); // like const T*\n    // *cIter = 10;                                       // error: pointee const\n    ++cIter;                                              // ok: iterator moves\n\n    std::cout << greeting << \" | vec[0]=\" << vec[0]\n              << \" | *cIter=\" << *cIter << \"\\n\";\n}\n", "output": {"stdout": "Hello | vec[0]=10 | *cIter=2\n", "stderr": "", "rc": 0}}, "item4-init-list": {"source": "// Item 4 - member initialization list vs assignment inside the ctor body.\n#include <iostream>\n#include <string>\n\nstruct Name {\n    std::string s;\n    Name() { std::cout << \"    Name() default ctor\\n\"; }\n    explicit Name(const std::string& v) : s(v) { std::cout << \"    Name(string) ctor\\n\"; }\n    Name& operator=(const Name& o) { s = o.s; std::cout << \"    Name::operator=\\n\"; return *this; }\n};\n\nclass WithAssignment {\npublic:\n    WithAssignment(const std::string& n) {\n        std::cout << \"  -> entering ctor body\\n\";\n        name = Name(n);        // default-construct, then overwrite: wasteful\n    }\nprivate:\n    Name name;\n};\n\nclass WithInitList {\npublic:\n    WithInitList(const std::string& n) : name(n) {\n        std::cout << \"  -> entering ctor body\\n\";\n    }                              // one construction, no wasted default\nprivate:\n    Name name;\n};\n\nint main() {\n    std::cout << \"Assignment inside the body:\\n\";\n    WithAssignment a(\"Meyers\");\n    std::cout << \"Member initialization list:\\n\";\n    WithInitList b(\"Meyers\");\n    std::cout << \"Both end equal; the init list skipped the wasted default ctor.\\n\";\n}\n", "output": {"stdout": "Assignment inside the body:\n    Name() default ctor\n  -> entering ctor body\n    Name(string) ctor\n    Name::operator=\nMember initialization list:\n    Name(string) ctor\n  -> entering ctor body\nBoth end equal; the init list skipped the wasted default ctor.\n", "stderr": "", "rc": 0}}, "item4-init-order": {"source": "// Item 4 - members initialize in DECLARATION order, whatever the init list says.\n#include <iostream>\n\nstruct Member {\n    const char* name;\n    Member(const char* n) : name(n) { std::cout << \"    construct \" << n << '\\n'; }\n};\n\nclass Widget {\npublic:\n    Widget() : b(\"b\"), a(\"a\") {}   // init list deliberately reversed\n    Member a, b;                 // declaration order: a first, then b\n};\n\nint main() {\n    std::cout << \"Init list order is (b, a); declaration order is (a, b):\\n\";\n    Widget w;\n    std::cout << \"Actual construction followed declaration order.\\n\";\n    (void)w;\n}\n", "output": {"stdout": "Init list order is (b, a); declaration order is (a, b):\n    construct a\n    construct b\nActual construction followed declaration order.\n", "stderr": "", "rc": 0}}, "item4-local-static": {"source": "// Item 4 - replace non-local statics with functions returning local statics.\n#include <iostream>\n\nstruct FileSystem {\n    FileSystem() { std::cout << \"    FileSystem constructed\\n\"; }\n    int numDisks() const { return 2; }\n};\n\nstruct Directory {\n    Directory() { std::cout << \"    Directory constructed (needs the file system)\\n\"; }\n};\n\n// Meyers' fix: each non-local static becomes a local static in a function.\nFileSystem& tfs()     { static FileSystem fs; return fs; }\nDirectory&  tempDir() { (void)tfs().numDisks(); static Directory td; return td; }\n\nint main() {\n    std::cout << \"First call to tempDir(): the file system is built first.\\n\";\n    tempDir();\n    std::cout << \"Second call: nothing is constructed again (lazy, once).\\n\";\n    tempDir();\n    std::cout << \"Order is now guaranteed and construction happens only if used.\\n\";\n}\n", "output": {"stdout": "First call to tempDir(): the file system is built first.\n    FileSystem constructed\n    Directory constructed (needs the file system)\nSecond call: nothing is constructed again (lazy, once).\nOrder is now guaranteed and construction happens only if used.\n", "stderr": "", "rc": 0}}}</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("examples-data").textContent);
+
+/* ---------- tiny C++ highlighter ---------- */
+const KW = /\b(?:alignas|alignof|and|asm|auto|bool|break|case|catch|class|const|constexpr|continue|default|delete|do|else|enum|explicit|extern|for|friend|goto|if|inline|mutable|namespace|new|noexcept|nullptr|operator|private|protected|public|return|sizeof|static|static_assert|struct|switch|template|this|throw|try|typedef|typename|union|using|virtual|void|volatile|while)\b/;
+const TY = /\b(?:std|string|vector|list|size_t|int|char|double|float|long|short|unsigned|signed|true|false|FileSystem|Directory|Widget|TextBlock|CTextBlock|GamePlayer|CostEstimate|Name|Member|PhoneNumber|ABEntry|Rational)\b/;
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function highlight(src){
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"?)|('(?:[^'\\\n]|\\.)+')|(^[ \t]*#[^\n]*)|(@KW@)|(@TY@)|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b|([A-Za-z_]\w*)(?=\s*\()/gm;
+  const ksrc = re.source.replace("@KW@",KW.source).replace("@TY@",TY.source);
+  const rx = new RegExp(ksrc,"gm");
+  let out="", last=0, m;
+  while((m=rx.exec(src))){
+    out+=esc(src.slice(last,m.index));
+    const t=m[0];
+    if(m[1]) out+='<span class="tk-c">'+esc(t)+"</span>";
+    else if(m[2]||m[3]) out+='<span class="tk-s">'+esc(t)+"</span>";
+    else if(m[4]) out+='<span class="tk-p">'+esc(t)+"</span>";
+    else if(m[5]) out+='<span class="tk-k">'+esc(t)+"</span>";
+    else if(m[6]) out+='<span class="tk-t">'+esc(t)+"</span>";
+    else if(m[7]) out+='<span class="tk-n">'+esc(t)+"</span>";
+    else if(m[8]) out+='<span class="tk-f">'+esc(t)+"</span>";
+    else out+=esc(t);
+    last=rx.lastIndex;
+  }
+  return out+esc(src.slice(last));
+}
+document.querySelectorAll("pre.code[data-src]").forEach(p=>{p.innerHTML=highlight(p.getAttribute("data-src"));});
+
+/* ---------- runners ---------- */
+function runnerShell(title, chooser){
+  const el=document.createElement("div");
+  el.innerHTML =
+   '<div class="bar">'+
+     (chooser? '<select class="r-sel">'+Object.keys(DATA).map(k=>'<option value="'+k+'">'+k+'</option>').join("")+'</select>' : '<b style="font-size:13.5px">'+title+'</b>')+
+     '<button class="r-run">▶ Run live</button><button class="r-show">{ } View source</button>'+
+     '<span class="status"></span></div>'+
+   '<pre class="r-src" style="display:none"></pre>'+
+   '<pre class="r-out">Press “Run live” to compile &amp; execute with g++ (or show the recorded output offline).</pre>';
+  return el;
+}
+async function runExample(name, outEl, statusEl){
+  statusEl.textContent="compiling…";
+  const src=DATA[name].source;
+  try{
+    const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),25000);
+    const r=await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({source:src}),signal:ctrl.signal});
+    clearTimeout(to);
+    const j=await r.json();
+    if(j.compile_error){outEl.className="r-out err";outEl.textContent="compile error:\n"+j.compile_error;}
+    else{outEl.className="r-out";outEl.textContent=(j.stdout||"(no output)")+(j.stderr?"\n[stderr]\n"+j.stderr:"")+"\n[exit "+j.rc+"]";}
+    statusEl.textContent="live run ✓";
+  }catch(e){
+    const rec=DATA[name].output;
+    outEl.className="r-out";
+    outEl.textContent="(offline snapshot — server unreachable)\n"+
+      (rec.compile_error?"compile error:\n"+rec.compile_error:
+        (rec.stdout||"(no output)")+(rec.stderr?"\n[stderr]\n"+rec.stderr:"")+"\n[exit "+rec.rc+"]");
+    statusEl.textContent="offline snapshot";
+  }
+}
+document.querySelectorAll(".runner").forEach(box=>{
+  const chooser=box.getAttribute("data-chooser")==="1";
+  let name=box.getAttribute("data-example");
+  const shell=runnerShell(name,chooser);
+  box.appendChild(shell);
+  const sel=shell.querySelector(".r-sel"), out=shell.querySelector(".r-out"),
+        st=shell.querySelector(".status"), srcPre=shell.querySelector(".r-src");
+  const cur=()=>chooser? sel.value : name;
+  const showSrc=()=>{srcPre.innerHTML=highlight(DATA[cur()].source);};
+  showSrc();
+  if(sel) sel.addEventListener("change",showSrc);
+  shell.querySelector(".r-show").addEventListener("click",()=>{
+    srcPre.style.display = srcPre.style.display==="none" ? "block" : "none"; showSrc();});
+  shell.querySelector(".r-run").addEventListener("click",()=>runExample(cur(),out,st));
+});
+
+/* ---------- Item 2 macro simulator ---------- */
+function tokenize(s){
+  const t=[]; const rx=/\s*(\+\+|--|[A-Za-z_]\w*|\d+|>>|<<|[()+\-*/%<>=?:,])/g; let m;
+  while((m=rx.exec(s))){ if(m[1]) t.push(m[1]); if(rx.lastIndex>=s.length) break; }
+  if(t.join("").replace(/\s/g,"")!==s.replace(/\s/g,"")) throw new Error("unsupported expression: "+s);
+  return t;
+}
+function parseExpr(tk,pos){ /* AST: ternary > comparison > additive > unary > primary */
+  const [c,p]=parseCmp(tk,pos);
+  if(tk[p]==="?"){
+    const [t,p2]=parseExpr(tk,p+1);
+    if(tk[p2]!==":") throw new Error("expected ':'");
+    const [f,p3]=parseExpr(tk,p2+1);
+    return [{op:"?:",c,t,f},p3];
+  }
+  return [c,p];
+}
+function parseCmp(tk,pos){
+  const [l,p]=parseAdd(tk,pos);
+  if(tk[p]===">"||tk[p]==="<"){const op=tk[p];const [r,q]=parseAdd(tk,p+1);return [{op,l,r},q];}
+  return [l,p];
+}
+function parseAdd(tk,pos){
+  let [l,p]=parseUnary(tk,pos);
+  while(tk[p]==="+"||tk[p]==="-"){const op=tk[p++];const [r,q]=parseUnary(tk,p);l={op,l,r};p=q;}
+  return [l,p];
+}
+function parseUnary(tk,pos){
+  const isVar=t=>/^[A-Za-z_]\w*$/.test(t||"");
+  if((tk[pos]==="++"||tk[pos]==="--")&&isVar(tk[pos+1]))
+    return [{op:tk[pos]==="++"?"pre++":"pre--",name:tk[pos+1]},pos+2];
+  if(tk[pos]==="++"||tk[pos]==="--") throw new Error("++/-- supported only on simple variables here");
+  return parsePrimary(tk,pos);
+}
+function parsePrimary(tk,pos){
+  const t=tk[pos];
+  if(/^\d+$/.test(t)) return [{op:"num",v:+t},pos+1];
+  if(/^[A-Za-z_]\w*$/.test(t)){
+    if(tk[pos+1]==="++") return [{op:"post++",name:t},pos+2];
+    if(tk[pos+1]==="--") return [{op:"post--",name:t},pos+2];
+    return [{op:"var",name:t},pos+1];
+  }
+  if(t==="("){const [n,p]=parseExpr(tk,pos+1); if(tk[p]!==")") throw new Error("paren"); return [n,p+1];}
+  throw new Error("unexpected "+t);
+}
+function evalNode(n,st){
+  switch(n.op){
+    case "?:":  return evalNode(n.c,st) ? evalNode(n.t,st) : evalNode(n.f,st);
+    case ">":   return evalNode(n.l,st) >  evalNode(n.r,st) ? 1 : 0;
+    case "<":   return evalNode(n.l,st) <  evalNode(n.r,st) ? 1 : 0;
+    case "+":   return evalNode(n.l,st) +  evalNode(n.r,st);
+    case "-":   return evalNode(n.l,st) -  evalNode(n.r,st);
+    case "num": return n.v;
+    case "var": return st.get(n.name);
+    case "pre++": {const v=st.get(n.name); st.bump(n.name); st.set(n.name,v+1); return v+1;}
+    case "pre--": {const v=st.get(n.name); st.bump(n.name); st.set(n.name,v-1); return v-1;}
+    case "post++":{const v=st.get(n.name); st.bump(n.name); st.set(n.name,v+1); return v;}
+    case "post--":{const v=st.get(n.name); st.bump(n.name); st.set(n.name,v-1); return v;}
+  }
+  throw new Error("bad node");
+}
+function evalExpr(s,st){const tk=tokenize(s); const [n,p]=parseExpr(tk,0);
+  if(p!==tk.length) throw new Error("trailing tokens"); return evalNode(n,st);}
+function macroSim(){
+  const a0=+document.getElementById("mac-a").value, b0=+document.getElementById("mac-b").value;
+  const ea=document.getElementById("mac-ea").value, eb=document.getElementById("mac-eb").value;
+  const out=document.getElementById("mac-out");
+  const mk=()=>({vars:{a:a0,b:b0},inc:{a:0,b:0},calls:[],
+    get(n){return this.vars[n];},set(n,v){this.vars[n]=v;},
+    bump(n){if(this.inc[n]!==undefined)this.inc[n]++;}});
+  try{
+    /* macro: textual substitution -> arguments re-evaluated */
+    const sm=mk();
+    const A=()=>evalExpr(ea,sm), B=()=>evalExpr(eb,sm);
+    const av=A(), bv=B(); const arg = av>bv ? A() : B();   // f((a) > (b) ? (a) : (b))
+    sm.calls.push(arg);
+    /* inline: each argument evaluated exactly once */
+    const si=mk();
+    const ia=evalExpr(ea,si), ib=evalExpr(eb,si);
+    si.calls.push(ia>ib?ia:ib);
+    const lines=[];
+    lines.push("#define CALL_WITH_MAX(a, b)  f((a) > (b) ? (a) : (b))");
+    lines.push("expansion with a="+ea+", b="+eb+":");
+    lines.push("   f(("+ea+") > ("+eb+") ? ("+ea+") : ("+eb+"))");
+    lines.push("");
+    lines.push("MACRO : f("+arg+")   a: "+a0+"→"+sm.vars.a+"  (incremented "+sm.inc.a+"×)   b: "+b0+"→"+sm.vars.b+" ("+sm.inc.b+"×)");
+    lines.push("INLINE: f("+si.calls[0]+")   a: "+a0+"→"+si.vars.a+"  (incremented "+si.inc.a+"×)   b: "+b0+"→"+si.vars.b+" ("+si.inc.b+"×)");
+    lines.push("");
+    if(sm.inc.a!==si.inc.a||sm.inc.b!==si.inc.b||arg!==si.calls[0])
+      lines.push("⚠ DIVERGENCE: the macro's side effects / result differ from the inline function.");
+    else lines.push("✓ same behavior for these arguments — try ++a against b vs b+10.");
+    out.textContent=lines.join("\n");
+  }catch(err){ out.textContent="Could not evaluate: "+err.message; }
+}
+document.getElementById("mac-run").addEventListener("click",macroSim);
+macroSim();
+
+/* ---------- Item 3 const explorer ---------- */
+function constExplorer(){
+  const t=document.getElementById("cx-type").value;
+  const L=document.getElementById("cx-left").checked, R=document.getElementById("cx-right").checked;
+  const decl=(L?"const ":"")+t+" *"+(R?" const":"")+" p;";
+  const rows=[];
+  rows.push("declaration:  "+decl);
+  rows.push("");
+  rows.push((L?"✔":"✘")+" *p = value;      "+(L?"FORBIDDEN — pointee is constant":"allowed — pointee may change"));
+  rows.push((R?"✔":"✘")+" p = other;       "+(R?"FORBIDDEN — pointer is constant":"allowed — pointer may retarget"));
+  rows.push("");
+  rows.push("reads like: “p is "+(R?"a constant pointer":"a pointer")+" to "+(L?"constant ":"")+t+"”");
+  if(!L&&!R) rows.push("note: fully mutable — const is doing nothing here.");
+  if(L&&R)   rows.push("note: strongest form; typical for header-file constant strings.");
+  document.getElementById("cx-out").textContent=rows.join("\n");
+}
+["cx-type","cx-left","cx-right"].forEach(id=>document.getElementById(id).addEventListener("input",constExplorer));
+constExplorer();
+
+/* ---------- Item 4 init-order checker ---------- */
+function orderCheck(){
+  const split=s=>s.split(",").map(x=>x.trim()).filter(Boolean);
+  const decl=split(document.getElementById("ord-decl").value);
+  const list=split(document.getElementById("ord-list").value);
+  const out=document.getElementById("ord-out");
+  const sameSet=decl.length===list.length&&decl.every(n=>list.includes(n));
+  const lines=[];
+  lines.push("init-list order : "+list.join(" → "));
+  lines.push("ACTUAL order    : "+decl.join(" → ")+"   (declaration order wins)");
+  lines.push("");
+  if(!sameSet){ lines.push("⚠ The two lists do not contain the same members."); }
+  else if(JSON.stringify(decl)!==JSON.stringify(list)){
+    lines.push("⚠ Init list is shuffled relative to declaration order.");
+    lines.push("  It compiles, but members still construct in declaration order —");
+    lines.push("  any member initialized from an earlier-listed-but-later-declared one reads garbage.");
+  } else lines.push("✓ Init list matches declaration order — readers and compilers agree.");
+  out.textContent=lines.join("\n");
+}
+document.getElementById("ord-run").addEventListener("click",orderCheck);
+orderCheck();
+
+/* ---------- quiz ---------- */
+const QUIZ=[
+ {q:"Which of these is NOT one of the four sublanguages in Item 1’s federation?",
+  o:["C","Template C++","Concurrent C++","The STL"],a:2,
+  e:"The four are C, Object-Oriented C++, Template C++, and the STL."},
+ {q:"Why is ‘const double AspectRatio = 1.653;’ preferable to ‘#define ASPECT_RATIO 1.653’?",
+  o:["Macros are slower at runtime","The const name is seen by the compiler and enters the symbol table, so errors and debuggers show the name","#define cannot hold floating-point values","const objects are always stored in registers"],a:1,
+  e:"A #define is removed by the preprocessor; the name may never reach the symbol table."},
+ {q:"In ‘char * const p = greeting;’, what is constant?",
+  o:["The characters pointed to","The pointer p itself","Both","Neither"],a:1,
+  e:"const to the RIGHT of * binds the pointer; to the LEFT it binds the pointee."},
+ {q:"What notion of constness do C++ compilers enforce for const member functions?",
+  o:["Logical constness","Bitwise (physical) constness","Transactional constness","They do not enforce constness at all"],a:1,
+  e:"Compilers check that no non-static data member is assigned; ‘mutable’ carves out logical-const caches."},
+ {q:"To avoid duplicating code between const and non-const operator[], you should…",
+  o:["have the const version call the non-const one","have the non-const version call the const one (adding const to *this, then casting the result)","copy the body and accept the duplication","make both functions non-const"],a:1,
+  e:"Non-const → const is safe (the caller already had a mutable object); the reverse could modify a promised-immutable object."},
+ {q:"In what order are a class’s data members initialized?",
+  o:["The order of the member initialization list","Alphabetical order","Declaration order in the class","The order the compiler finds cheapest"],a:2,
+  e:"Declaration order always wins; a shuffled init list only misleads readers."},
+ {q:"How do you fix undefined initialization order of non-local statics across translation units?",
+  o:["Declare them extern in a shared header","Replace each with a function-local static returned by reference","Initialize them all in main()","Use volatile"],a:1,
+  e:"Local statics initialize on first call — order becomes correct by construction (and lazily)."}
+];
+const qb=document.getElementById("quiz-box");
+let answered=0, correct=0;
+QUIZ.forEach((item,i)=>{
+  const d=document.createElement("div"); d.className="q";
+  d.innerHTML="<p>"+(i+1)+". "+esc(item.q)+"</p>"+
+    item.o.map((o,j)=>'<span class="opt" data-j="'+j+'">'+esc(o)+"</span>").join("")+
+    '<div class="fb"></div>';
+  d.querySelectorAll(".opt").forEach(op=>op.addEventListener("click",()=>{
+    if(d.dataset.done) return; d.dataset.done="1"; answered++;
+    const j=+op.dataset.j, fb=d.querySelector(".fb");
+    if(j===item.a){op.classList.add("right");correct++;fb.innerHTML='<span class="ok">Correct.</span> '+esc(item.e);}
+    else{op.classList.add("wrong");d.querySelectorAll(".opt")[item.a].classList.add("right");
+         fb.innerHTML='<span class="bad">Not quite.</span> '+esc(item.e);}
+    if(answered===QUIZ.length){const s=document.getElementById("quiz-score");
+      s.style.display="block";
+      s.textContent="Score: "+correct+" / "+QUIZ.length+(correct===QUIZ.length?" — flawless. Meyers would nod.":" — revisit the flagged items above.");}
+  }));
+  qb.appendChild(d);
+});
+</script>
+</body>
+</html>
