@@ -67,6 +67,11 @@
   #px-table td, #px-table th { font-size: 14px; }
   .px-live { color: var(--accent2); font-weight:700; }
   .px-bad { color: #9b1c1c; font-weight:700; }
+  /* chapter 4 demo */
+  .sp-card { background:#fff; border:1px solid #c9d1e3; border-radius:10px; padding:10px 12px; }
+  .sp-name { font-size:14px; color:var(--muted); }
+  .sp-name code { font-size:15px; color:var(--ink); background:#eef2fa; padding:1px 6px; border-radius:4px; }
+  .sp-state { margin-top:6px; font-weight:600; color:var(--accent2); }
   @media (max-width: 760px) { .pg-controls { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -74,9 +79,9 @@
 
 <header class="hero">
   <div class="hero-inner">
-    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–3</div>
-    <h1>Deducing Types, auto &amp; Modern C++</h1>
-    <p>Summaries of Items 1–17, with companion C++ code that is checked at compile time, and live demos: a type-deduction playground (Chapter 1) and a vector&lt;bool&gt; proxy simulator (Chapter 2).</p>
+    <div class="eyebrow">Effective Modern C++ · Scott Meyers · Chapters 1–4</div>
+    <h1>Deducing Types, auto, Modern C++ &amp; Smart Pointers</h1>
+    <p>Summaries of Items 1–22, with companion C++ code that is checked at compile time, and live demos: a type-deduction playground (Chapter 1) and a vector&lt;bool&gt; proxy simulator (Chapter 2).</p>
     <div class="badges">
       <span class="badge">Items 1–4</span>
       <span class="badge">C++11 / C++14</span>
@@ -84,6 +89,7 @@
       <span class="badge">Live demos</span>
       <span class="badge">Chapter 2 · auto</span>
       <span class="badge">Chapter 3 · Items 7–17</span>
+      <span class="badge">Chapter 4 · Smart pointers</span>
     </div>
   </div>
 </header>
@@ -105,6 +111,9 @@
     <li><a href="#chapter3">Ch.3 · Items 7–17</a></li>
     <li><a href="#ch3-code">Ch.3 code</a></li>
     <li><a href="#ch3-demo">Ch.3 live demo</a></li>
+    <li><a href="#chapter4">Ch.4 · Items 18–22</a></li>
+    <li><a href="#ch4-code">Ch.4 code</a></li>
+    <li><a href="#ch4-demo">Ch.4 live demo</a></li>
   </ul>
 </nav>
 
@@ -1459,6 +1468,450 @@ int main() {
   </div>
 </section>
 
+<div class="chapter-divider" id="chapter4"><span>Chapter 4</span><h2>Smart Pointers (Items 18–22)</h2></div>
+
+<section id="ch4-intro">
+  <h2>Chapter 4 overview</h2>
+  <p class="lede">Resource management without manual delete calls.</p>
+  <p>Smart pointers automate the cleanup of heap objects and other resources. The three standard types each describe a different ownership model: exclusive (<code>unique_ptr</code>), shared (<code>shared_ptr</code>), and non-owning observer (<code>weak_ptr</code>). This chapter also covers the helper functions that create them and a common class design, the Pimpl idiom, that depends on <code>unique_ptr</code> behaving correctly.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Topic</th><th>Core idea</th></tr></thead>
+    <tbody>
+      <tr><td>18</td><td><code>std::unique_ptr</code></td><td>The default choice for exclusive ownership: move-only and as cheap as a raw pointer</td></tr>
+      <tr><td>19</td><td><code>std::shared_ptr</code></td><td>Shared lifetime through a reference count, at the cost of extra size and overhead</td></tr>
+      <tr><td>20</td><td><code>std::weak_ptr</code></td><td>Observe a <code>shared_ptr</code>'s object without owning it, and check whether it still exists</td></tr>
+      <tr><td>21</td><td><code>make_unique</code> and <code>make_shared</code></td><td>Create smart pointers with one function call instead of <code>new</code></td></tr>
+      <tr><td>22</td><td>Pimpl idiom</td><td>Define special member functions in the implementation file when the class holds a <code>unique_ptr</code> to an incomplete type</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="item18">
+  <h2><span class="item-tag">Item 18</span>Use <code>std::unique_ptr</code> for exclusive-ownership resource management</h2>
+  <p class="lede">When one owner is enough, <code>unique_ptr</code> is usually the right tool.</p>
+  <ul>
+    <li>A <code>unique_ptr</code> is a move-only owner. It cannot be copied, so there is always exactly one owner, and that owner destroys the object.</li>
+    <li>With the default deleter, a <code>unique_ptr</code> is the same size as a raw pointer, and dereferencing it compiles to the same instructions. You can use it even where memory and speed are tight.</li>
+    <li>It is the natural return type of a factory function. The caller receives ownership and nothing else needs to change.</li>
+    <li>A custom deleter can be given. A stateless one costs nothing, but a function pointer or a stateful deleter makes the <code>unique_ptr</code> larger.</li>
+    <li>A <code>unique_ptr</code> converts to a <code>shared_ptr</code> with a move, so choosing <code>unique_ptr</code> does not lock you into exclusive ownership.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li><code>unique_ptr</code> is small, fast, and move-only, for exclusive ownership.</li>
+    <li>Custom deleters are allowed, but stateful deleters and function pointers make the pointer larger.</li>
+  </ul></div>
+</section>
+
+<section id="item19">
+  <h2><span class="item-tag">Item 19</span>Use <code>std::shared_ptr</code> for shared-ownership resource management</h2>
+  <p class="lede">Shared ownership is convenient, and it has real costs.</p>
+  <ul>
+    <li>Several <code>shared_ptr</code>s can own one object. The object is destroyed when the last one is gone, which gives much of the convenience of garbage collection, but with deterministic timing.</li>
+    <li>A <code>shared_ptr</code> holds two pointers: one to the object and one to a control block that stores the reference count and the deleter. That makes it about twice the size of a raw pointer, and count updates are atomic, which costs time.</li>
+    <li>A custom deleter can be supplied, but it does not change the type of the <code>shared_ptr</code>. Two <code>shared_ptr</code>s with different deleters have the same type.</li>
+    <li>Avoid building two <code>shared_ptr</code>s from the same raw pointer. Each creates its own control block, and the object is deleted twice. Create the first one from the raw pointer, or better, use <code>make_shared</code>.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li><code>shared_ptr</code> is typically twice as large as a raw pointer, has control-block overhead, and uses atomic counts.</li>
+    <li>Never create <code>shared_ptr</code>s from a raw pointer variable more than once.</li>
+  </ul></div>
+</section>
+
+<section id="item20">
+  <h2><span class="item-tag">Item 20</span>Use <code>std::weak_ptr</code> for <code>std::shared_ptr</code>-like pointers that can dangle</h2>
+  <p class="lede">An observer that does not keep the object alive.</p>
+  <ul>
+    <li>A <code>weak_ptr</code> refers to an object owned by <code>shared_ptr</code>s without counting as an owner. The reference count does not change when a <code>weak_ptr</code> is created or destroyed.</li>
+    <li>Because the object may be gone, a <code>weak_ptr</code> has to check. <code>expired()</code> reports whether the object is gone, and <code>lock()</code> returns a <code>shared_ptr</code> to it, or an empty one if it has been destroyed.</li>
+    <li>Typical uses are caches (keep entries without keeping objects alive), observer lists, and breaking cycles. In a parent-child structure, a child that refers back to its parent with a <code>shared_ptr</code> keeps both alive forever. A <code>weak_ptr</code> back-pointer avoids that.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Use <code>weak_ptr</code> for pointers that can dangle, such as caches, observers, and back-references that would otherwise form cycles.</li>
+  </ul></div>
+</section>
+
+<section id="item21">
+  <h2><span class="item-tag">Item 21</span>Prefer <code>std::make_unique</code> and <code>std::make_shared</code> to direct use of <code>new</code></h2>
+  <p class="lede">A function call that does the allocation for you, with fewer chances to go wrong.</p>
+  <ul>
+    <li><code>std::make_shared</code> is in C++11. <code>std::make_unique</code> arrived in C++14, but it is easy to write yourself, as the companion code shows.</li>
+    <li>Make functions remove the repeated type name, which keeps code shorter and avoids mismatches.</li>
+    <li><code>make_shared</code> allocates the object and its control block in <strong>one</strong> allocation. Using <code>new</code> followed by a <code>shared_ptr</code> needs <strong>two</strong>. The companion code counts them: one versus two.</li>
+    <li>Exception safety: in C++11 and C++14, a call like <code>f(std::shared_ptr&lt;T&gt;(new T), g())</code> can leak the new object if <code>g()</code> throws before the <code>shared_ptr</code> is built. A make function closes that window.</li>
+    <li>Make functions are not suitable when you need a custom deleter, or when you want to pass a braced initializer list directly.</li>
+    <li>For <code>make_shared</code>, the one-allocation benefit has a cost. Memory for the object is held until the last <code>weak_ptr</code> goes away. For very large objects, that can delay freeing memory.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>Make functions remove duplicated type names, improve exception safety, and (for <code>make_shared</code>) produce smaller, faster code.</li>
+    <li>Use direct <code>new</code> when you need a custom deleter or a braced initializer.</li>
+  </ul></div>
+</section>
+
+<section id="item22">
+  <h2><span class="item-tag">Item 22</span>When using the Pimpl Idiom, define special member functions in the implementation file</h2>
+  <p class="lede">The header can hide the implementation, but special member functions need the complete type.</p>
+  <ul>
+    <li>The Pimpl idiom moves a class's data members into a separate implementation class, and the public class holds a pointer to it. Users of the header do not need to recompile when the implementation changes, which can cut build times.</li>
+    <li>With <code>std::unique_ptr&lt;Impl&gt;</code>, the destructor needs the complete <code>Impl</code> type to delete it. If the compiler generates the destructor in the header, where <code>Impl</code> is still incomplete, the build fails.</li>
+    <li>The fix is to declare the destructor in the header and define it in the implementation file, where <code>Impl</code> is complete. The same applies to the move operations, which the companion code defaults in the .cpp file.</li>
+    <li>Copy operations are not generated for a <code>unique_ptr</code>-based class, so you must write them yourself. The companion code writes a deep copy.</li>
+    <li>A <code>shared_ptr</code> member does not have this problem, because its deleter is fixed when the pointer is created. It is still good practice to put special member definitions in the implementation file.</li>
+  </ul>
+  <div class="remember"><strong>Key points</strong><ul>
+    <li>With Pimpl and <code>unique_ptr</code>, declare the destructor and move operations in the header and define them in the implementation file.</li>
+  </ul></div>
+</section>
+
+<section id="ch4-code">
+  <h2>Companion code (Chapter 4)</h2>
+  <p class="lede">Original examples for Items 18 through 22, with compile-time and run-time checks.</p>
+  <p>The file is <code>chapter4/smart_pointer_examples.cpp</code>. It builds with <code>-std=c++14 -Wall -Wextra -pedantic</code>, and g++ 12.2 gives no warnings. It counts live objects and heap allocations, so the checks can see destruction and the one-versus-two allocation difference. The Pimpl example is split into a header section and an implementation section, as a real project would split them.</p>
+
+  <pre><span class="com"># build and run</span>
+g++ -std=c++14 -Wall -Wextra -pedantic -o smart_pointer_examples smart_pointer_examples.cpp
+./smart_pointer_examples</pre>
+
+  <h3>Output from a real run</h3>
+  <pre>Item 18: unique_ptr
+  factory, move-only semantics, custom deleter, conversion: ok
+Item 19: shared_ptr
+  sharing, control block, deleter does not change the type: ok
+Item 20: weak_ptr
+  observers, caches, and cycles broken by weak_ptr: ok
+Item 21: make_unique and make_shared
+  allocations: make_shared 1, new + shared_ptr 2
+  make functions: one allocation, no duplicated type names: ok
+Item 22: Pimpl with unique_ptr
+  pimpl copy, move, and assignment: ok
+
+All Chapter 4 checks passed.</pre>
+
+  <h3>Source</h3>
+  <pre>// Companion code for the Chapter 4 summary (&quot;Smart Pointers&quot;, Items 18-22).
+//
+// Original, short examples that illustrate the ideas of each item. Expected
+// behavior is checked with static_assert (compile time) and with run-time
+// checks. If the program prints &quot;All Chapter 4 checks passed.&quot;, every check held.
+//
+// Build and run:
+//   g++ -std=c++14 -Wall -Wextra -pedantic -o smart_pointer_examples smart_pointer_examples.cpp
+//   ./smart_pointer_examples
+
+#include &lt;cstddef&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+#define CHECK(cond)                                                              \
+    do {                                                                         \
+        if (!(cond)) {                                                           \
+            std::cerr &lt;&lt; &quot;check failed: &quot; #cond &quot; (line &quot; &lt;&lt; __LINE__ &lt;&lt; &quot;)\n&quot;;  \
+            return 1;                                                            \
+        }                                                                        \
+    } while (0)
+
+// Counts live Res objects, so tests can see when a resource is destroyed.
+struct Res {
+    static int alive;
+    int id;
+    explicit Res(int i) : id(i) { ++alive; }
+    ~Res() { --alive; }
+};
+int Res::alive = 0;
+
+// Counts heap allocations, so Item 21 can show one allocation versus two.
+static int g_allocations = 0;
+void* operator new(std::size_t n) {
+    ++g_allocations;
+    if (void* p = std::malloc(n)) return p;
+    throw std::bad_alloc();
+}
+void operator delete(void* p) noexcept { std::free(p); }
+void operator delete(void* p, std::size_t) noexcept { std::free(p); }
+
+// ---------------------------------------------------------------------------
+// Item 18: std::unique_ptr for exclusive ownership
+// ---------------------------------------------------------------------------
+struct Vehicle {
+    virtual ~Vehicle() = default;
+    virtual int wheels() const = 0;
+};
+struct Car  : Vehicle { int wheels() const override { return 4; } };
+struct Bike : Vehicle { int wheels() const override { return 2; } };
+
+// Factory: the caller receives exclusive ownership.
+std::unique_ptr&lt;Vehicle&gt; makeVehicle(bool asCar) {
+    if (asCar) return std::unique_ptr&lt;Vehicle&gt;(new Car());
+    return std::unique_ptr&lt;Vehicle&gt;(new Bike());
+}
+
+// Custom deleter given as a function pointer: it makes unique_ptr larger.
+int g_customDeletes = 0;
+void countingDelete(Res* p) { ++g_customDeletes; delete p; }
+
+// ---------------------------------------------------------------------------
+// Item 19: std::shared_ptr for shared ownership
+// ---------------------------------------------------------------------------
+// Two shared_ptrs with different deleters have the same type.
+using ResPtr = std::shared_ptr&lt;Res&gt;;
+
+// ---------------------------------------------------------------------------
+// Item 20: std::weak_ptr for shared_ptr-like pointers that can dangle
+// ---------------------------------------------------------------------------
+class ThumbnailCache {
+public:
+    // Returns the cached object if it still exists, otherwise creates it.
+    std::shared_ptr&lt;Res&gt; get(int id) {
+        auto it = cache_.find(id);
+        if (it != cache_.end()) {
+            if (auto alive = it-&gt;second.lock()) return alive;   // still alive: reuse
+        }
+        std::shared_ptr&lt;Res&gt; fresh(new Res(id));
+        cache_[id] = fresh;                                    // weak: does not own
+        return fresh;
+    }
+    std::size_t entries() const { return cache_.size(); }
+private:
+    std::map&lt;int, std::weak_ptr&lt;Res&gt;&gt; cache_;
+};
+
+// A parent/child pair. The child refers back to the parent with a weak_ptr,
+// so the two do not keep each other alive.
+struct TreeNode {
+    std::shared_ptr&lt;TreeNode&gt; child;   // owns the child
+    std::weak_ptr&lt;TreeNode&gt;   parent;  // does not own the parent
+    int id;
+    explicit TreeNode(int i) : id(i) { ++Res::alive; }
+    ~TreeNode() { --Res::alive; }
+};
+
+// ---------------------------------------------------------------------------
+// Item 21: prefer make_unique and make_shared
+// ---------------------------------------------------------------------------
+template &lt;typename T, typename... Args&gt;
+std::unique_ptr&lt;T&gt; myMakeUnique(Args&amp;&amp;... args) {       // C++11 stand-in for make_unique
+    return std::unique_ptr&lt;T&gt;(new T(std::forward&lt;Args&gt;(args)...));
+}
+
+// ---------------------------------------------------------------------------
+// Item 22: Pimpl idiom. The header declares, the source file defines.
+// The sections below are split the way a real project would split them.
+// ---------------------------------------------------------------------------
+
+// ----- widget.h -----
+class Widget {
+public:
+    Widget();
+    ~Widget();                                  // defined in widget.cpp
+    Widget(Widget&amp;&amp;) noexcept;                  // defined in widget.cpp
+    Widget&amp; operator=(Widget&amp;&amp;) noexcept;       // defined in widget.cpp
+    Widget(const Widget&amp; other);                // defined in widget.cpp (deep copy)
+    Widget&amp; operator=(const Widget&amp; other);     // defined in widget.cpp
+    int value() const;
+    void setValue(int v);
+private:
+    struct Impl;                                // incomplete type in the header
+    std::unique_ptr&lt;Impl&gt; pImpl;
+};
+
+// ----- widget.cpp -----
+struct Widget::Impl {
+    int value = 0;
+    std::vector&lt;int&gt; history;                   // members that used to live in Widget
+};
+
+Widget::Widget() : pImpl(new Impl()) {}
+Widget::~Widget() = default;                    // needs the complete Impl type: safe here
+Widget::Widget(Widget&amp;&amp;) noexcept = default;
+Widget&amp; Widget::operator=(Widget&amp;&amp;) noexcept = default;
+Widget::Widget(const Widget&amp; other) : pImpl(new Impl(*other.pImpl)) {}
+Widget&amp; Widget::operator=(const Widget&amp; other) {
+    if (this != &amp;other) *pImpl = *other.pImpl;
+    return *this;
+}
+int Widget::value() const { return pImpl-&gt;value; }
+void Widget::setValue(int v) { pImpl-&gt;history.push_back(pImpl-&gt;value); pImpl-&gt;value = v; }
+
+// ---------------------------------------------------------------------------
+// main: run the checks
+// ---------------------------------------------------------------------------
+int main() {
+    std::cout &lt;&lt; &quot;Item 18: unique_ptr\n&quot;;
+    static_assert(sizeof(std::unique_ptr&lt;Res&gt;) == sizeof(Res*),
+                  &quot;default deleter adds no size&quot;);
+    static_assert(sizeof(std::unique_ptr&lt;Res, void (*)(Res*)&gt;) &gt; sizeof(Res*),
+                  &quot;a function-pointer deleter adds size&quot;);
+    static_assert(!std::is_copy_constructible&lt;std::unique_ptr&lt;Res&gt;&gt;::value,
+                  &quot;unique_ptr cannot be copied&quot;);
+    {
+        auto v = makeVehicle(true);
+        CHECK(v-&gt;wheels() == 4);
+        auto moved = std::move(v);                 // ownership moves
+        CHECK(v == nullptr &amp;&amp; moved-&gt;wheels() == 4);
+    }
+    {
+        std::unique_ptr&lt;int[]&gt; arr(new int[3]{7, 8, 9});   // array form
+        CHECK(arr[1] == 8);
+    }
+    {
+        std::unique_ptr&lt;Res, void (*)(Res*)&gt; custom(new Res(1), countingDelete);
+        CHECK(Res::alive == 1);
+    }
+    CHECK(g_customDeletes == 1 &amp;&amp; Res::alive == 0);
+    {
+        std::unique_ptr&lt;Res&gt; u(new Res(2));
+        std::shared_ptr&lt;Res&gt; s = std::move(u);     // unique_ptr converts to shared_ptr
+        CHECK(u == nullptr &amp;&amp; s.use_count() == 1);
+    }
+    CHECK(Res::alive == 0);
+    std::cout &lt;&lt; &quot;  factory, move-only semantics, custom deleter, conversion: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 19: shared_ptr\n&quot;;
+    static_assert(sizeof(ResPtr) &gt; sizeof(Res*), &quot;shared_ptr holds a control block pointer too&quot;);
+    {
+        ResPtr a = std::make_shared&lt;Res&gt;(3);       // one allocation for object + control block
+        CHECK(a.use_count() == 1);
+        {
+            ResPtr b = a;                          // shared ownership
+            CHECK(a.use_count() == 2 &amp;&amp; b.use_count() == 2);
+        }
+        CHECK(a.use_count() == 1 &amp;&amp; Res::alive == 1);
+    }
+    CHECK(Res::alive == 0);
+    // Different deleters, same type:
+    ResPtr plain(new Res(4));
+    ResPtr custom(new Res(5), [](Res* p) { delete p; });
+    static_assert(std::is_same&lt;decltype(plain), decltype(custom)&gt;::value,
+                  &quot;the deleter is not part of the shared_ptr type&quot;);
+    plain.reset();
+    custom.reset();
+    CHECK(Res::alive == 0);
+    // Do not write: ResPtr x(raw); ResPtr y(raw);  -&gt; two control blocks, double delete.
+    std::cout &lt;&lt; &quot;  sharing, control block, deleter does not change the type: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 20: weak_ptr\n&quot;;
+    {
+        ResPtr owner = std::make_shared&lt;Res&gt;(6);
+        std::weak_ptr&lt;Res&gt; observer = owner;
+        CHECK(owner.use_count() == 1);             // weak_ptr does not count
+        CHECK(!observer.expired());
+        if (auto locked = observer.lock()) CHECK(locked-&gt;id == 6);
+        owner.reset();
+        CHECK(observer.expired());                 // the object is gone
+        CHECK(observer.lock() == nullptr);
+    }
+    CHECK(Res::alive == 0);
+    {
+        ThumbnailCache cache;
+        auto first = cache.get(7);
+        auto again = cache.get(7);                 // reuses the live object
+        CHECK(first.get() == again.get());
+        first.reset();
+        again.reset();                             // now nothing holds it
+        auto fresh = cache.get(7);                 // creates a new one
+        CHECK(fresh-&gt;id == 7 &amp;&amp; cache.entries() == 1);
+    }
+    CHECK(Res::alive == 0);
+    {
+        auto parent = std::make_shared&lt;TreeNode&gt;(1);
+        auto child = std::make_shared&lt;TreeNode&gt;(2);
+        parent-&gt;child = child;                     // parent owns child
+        child-&gt;parent = parent;                    // child refers back weakly
+        CHECK(parent.use_count() == 1 &amp;&amp; child.use_count() == 2);
+        CHECK(child-&gt;parent.lock() == parent);
+    }
+    CHECK(Res::alive == 0);                        // no cycle: both were destroyed
+    std::cout &lt;&lt; &quot;  observers, caches, and cycles broken by weak_ptr: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 21: make_unique and make_shared\n&quot;;
+    {
+        int before = g_allocations;
+        auto made = std::make_shared&lt;Res&gt;(8);
+        int madeCount = g_allocations - before;
+        before = g_allocations;
+        std::shared_ptr&lt;Res&gt; direct(new Res(9));
+        int directCount = g_allocations - before;
+        CHECK(madeCount == 1);                     // object and control block together
+        CHECK(directCount == 2);                   // object, then control block
+        std::cout &lt;&lt; &quot;  allocations: make_shared &quot; &lt;&lt; madeCount
+                  &lt;&lt; &quot;, new + shared_ptr &quot; &lt;&lt; directCount &lt;&lt; &quot;\n&quot;;
+    }
+    CHECK(Res::alive == 0);
+    {
+        auto p = myMakeUnique&lt;Res&gt;(10);            // C++11 version of make_unique
+        CHECK(p-&gt;id == 10);
+        auto q = std::make_unique&lt;std::vector&lt;int&gt;&gt;(3, 5);   // C++14 std::make_unique
+        CHECK(q-&gt;size() == 3 &amp;&amp; (*q)[0] == 5);
+        // Braced initializers are not forwarded by make_unique; spell out the list:
+        auto vp = std::unique_ptr&lt;std::vector&lt;int&gt;&gt;(new std::vector&lt;int&gt;{10, 20});
+        CHECK(vp-&gt;size() == 2);
+    }
+    // In f(std::shared_ptr&lt;T&gt;(new T), g()), the new T could leak if g() throws
+    // before the shared_ptr is built. Passing std::make_shared&lt;T&gt;() avoids that window.
+    std::cout &lt;&lt; &quot;  make functions: one allocation, no duplicated type names: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;Item 22: Pimpl with unique_ptr\n&quot;;
+    {
+        Widget w;
+        w.setValue(5);
+        w.setValue(9);
+        CHECK(w.value() == 9);
+        Widget copy(w);                            // deep copy defined in widget.cpp
+        copy.setValue(1);
+        CHECK(w.value() == 9 &amp;&amp; copy.value() == 1);
+        Widget moved(std::move(w));                // move defined in widget.cpp
+        CHECK(moved.value() == 9);
+        Widget assigned;
+        assigned = copy;                           // copy assignment in widget.cpp
+        CHECK(assigned.value() == 1);
+    }
+    std::cout &lt;&lt; &quot;  pimpl copy, move, and assignment: ok\n&quot;;
+
+    std::cout &lt;&lt; &quot;\nAll Chapter 4 checks passed.\n&quot;;
+    return 0;
+}
+</pre>
+</section>
+
+<section id="ch4-demo">
+  <h2>Live demo: smart pointer ownership simulator</h2>
+  <p class="lede">Create, copy, move, observe, and reset smart pointers, and watch who owns what.</p>
+  <p>The simulator has one <code>unique_ptr</code> (<code>u</code>), two <code>shared_ptr</code>s (<code>s1</code>, <code>s2</code>), and one <code>weak_ptr</code> (<code>w1</code>). A resource stays alive while any owner refers to it, and it is destroyed when the last owner lets go. Operations that the C++ types forbid are rejected with the same reason the compiler would give. The walkthrough runs thirteen steps that were checked against a real C++ program: its state after every step matches the program's output.</p>
+
+  <div class="pg">
+    <div class="sp-cards" id="sp-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5b6478;font-weight:600">Operation
+        <select id="sp-op" style="font:15px system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid #c9d1e3">
+          <option value="make">make (new object into dst)</option>
+          <option value="move">move (src to dst)</option>
+          <option value="copy">copy (src to dst)</option>
+          <option value="observe">observe (weak from src)</option>
+          <option value="lock">lock (weak src to shared dst)</option>
+          <option value="reset">reset (dst)</option>
+        </select></label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5b6478;font-weight:600">Source
+        <select id="sp-src" style="font:15px system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid #c9d1e3"></select></label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5b6478;font-weight:600">Destination
+        <select id="sp-dst" style="font:15px system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid #c9d1e3"></select></label>
+      <button type="button" id="sp-apply" style="font:15px system-ui,sans-serif;padding:9px 14px;border-radius:8px;border:0;background:#2b59c3;color:#fff;cursor:pointer">Apply</button>
+      <button type="button" id="sp-scenario" style="font:15px system-ui,sans-serif;padding:9px 14px;border-radius:8px;border:0;background:#0f8b6f;color:#fff;cursor:pointer">Run the 13-step walkthrough</button>
+      <button type="button" id="sp-reset" style="font:15px system-ui,sans-serif;padding:9px 14px;border-radius:8px;border:0;background:#e6eaf4;color:#1d2433;cursor:pointer">Reset</button>
+    </div>
+    <p id="sp-status" style="margin:6px 0 10px;font-weight:600;color:#2b3345"></p>
+    <pre class="pg-code" id="sp-code"></pre>
+    <table id="sp-table" style="margin-top:6px"></table>
+    <h3 style="margin-top:14px">Log</h3>
+    <ol id="sp-log" style="font-family:ui-monospace,monospace;font-size:13px;color:#2b3345;padding-left:22px;max-height:260px;overflow:auto"></ol>
+  </div>
+</section>
+
 </main>
 
 <footer>
@@ -1864,6 +2317,207 @@ function deduce(expr, formId, mode) {
   });
 
   render();
+})();
+
+</script>
+<script>
+// Ownership model for smart pointers (Items 18-20).
+// Handles: u (unique_ptr), s1 and s2 (shared_ptr), w1 (weak_ptr).
+// A resource is alive while at least one unique or shared handle refers to it.
+// Each handle stores the id of the resource it refers to, or null.
+function newOwnershipState() {
+  return {
+    handles: {
+      u:  { kind: 'unique', res: null },
+      s1: { kind: 'shared', res: null },
+      s2: { kind: 'shared', res: null },
+      w1: { kind: 'weak',   res: null }
+    },
+    nextId: 1
+  };
+}
+function isAlive(st, id) {
+  if (id === null) return false;
+  return Object.keys(st.handles).some(function (k) {
+    var h = st.handles[k];
+    return h.kind !== 'weak' && h.res === id;
+  });
+}
+function liveIds(st) {
+  var ids = [];
+  Object.keys(st.handles).forEach(function (k) {
+    var h = st.handles[k];
+    if (h.kind !== 'weak' && h.res !== null && ids.indexOf(h.res) < 0 && isAlive(st, h.res)) ids.push(h.res);
+  });
+  return ids.sort(function (a, b) { return a - b; });
+}
+function strongCount(st, id) {
+  return Object.keys(st.handles).filter(function (k) {
+    var h = st.handles[k];
+    return h.kind !== 'weak' && h.res === id;
+  }).length;
+}
+function weakCount(st, id) {
+  return Object.keys(st.handles).filter(function (k) {
+    var h = st.handles[k];
+    return h.kind === 'weak' && h.res === id;
+  }).length;
+}
+// Apply one operation. Returns { ok, error, label, cpp }.
+// op = { type: 'make'|'copy'|'move'|'reset'|'observe'|'lock', src, dst }
+function applyOp(st, op) {
+  var H = st.handles;
+  function fail(msg) { return { ok: false, error: msg }; }
+  var cpp = '';
+  switch (op.type) {
+    case 'make': {
+      var d = H[op.dst];
+      if (d.kind === 'weak') return fail(op.dst + ' is a weak_ptr: it cannot own a new object.');
+      d.res = st.nextId++;
+      cpp = op.dst + (d.kind === 'unique' ? ' = std::make_unique<Res>(' : ' = std::make_shared<Res>(') + d.res + ');';
+      break;
+    }
+    case 'copy': {
+      var cs = H[op.src], cd = H[op.dst];
+      if (cs.kind === 'unique') return fail('A unique_ptr cannot be copied. Use std::move instead.');
+      if (cs.kind !== 'shared' || cd.kind !== 'shared') return fail('Copy is shown here only between shared_ptrs.');
+      cd.res = cs.res;
+      cpp = op.dst + ' = ' + op.src + ';';
+      break;
+    }
+    case 'move': {
+      var ms = H[op.src], md = H[op.dst];
+      var okMove = (ms.kind === md.kind) || (ms.kind === 'unique' && md.kind === 'shared');
+      if (!okMove || ms.kind === 'weak' || md.kind === 'weak' || (md.kind === 'unique' && ms.kind !== 'unique')) {
+        return fail('This move is not allowed: ' + ms.kind + ' to ' + md.kind + '.');
+      }
+      md.res = ms.res;
+      ms.res = null;
+      cpp = op.dst + ' = std::move(' + op.src + ');';
+      break;
+    }
+    case 'reset': {
+      H[op.dst].res = null;
+      cpp = op.dst + '.reset();';
+      break;
+    }
+    case 'observe': {
+      var os = H[op.src], ow = H[op.dst];
+      if (os.kind !== 'shared' || ow.kind !== 'weak') return fail('observe goes from a shared_ptr to a weak_ptr.');
+      ow.res = os.res;
+      cpp = op.dst + ' = ' + op.src + ';';
+      break;
+    }
+    case 'lock': {
+      var ls = H[op.src], ld = H[op.dst];
+      if (ls.kind !== 'weak' || ld.kind !== 'shared') return fail('lock goes from a weak_ptr to a shared_ptr.');
+      ld.res = isAlive(st, ls.res) ? ls.res : null;
+      cpp = op.dst + ' = ' + op.src + '.lock();';
+      break;
+    }
+    default:
+      return fail('Unknown operation.');
+  }
+  return { ok: true, cpp: cpp };
+}
+// One line of state, in the same format as the C++ driver.
+function stateLine(st, label) {
+  var H = st.handles;
+  function v(k) { var h = H[k]; if (h.kind === 'weak') return isAlive(st, h.res) ? h.res : -1; return h.res === null ? -1 : h.res; }
+  return label + ' | u=' + v('u') + ' s1=' + v('s1') + ' s2=' + v('s2') + ' w1=' + v('w1') + ' live=' + liveIds(st).length;
+}
+
+// ---- UI ----
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('sp-cards')) return;
+  var HANDLES = ['u', 's1', 's2', 'w1'];
+  var NAME = { u: 'unique_ptr', s1: 'shared_ptr', s2: 'shared_ptr', w1: 'weak_ptr' };
+  var st, log;
+  var SCENARIO = [
+    ['make u', {type:'make', dst:'u'}],
+    ['convert u->s1', {type:'move', src:'u', dst:'s1'}],
+    ['copy s1->s2', {type:'copy', src:'s1', dst:'s2'}],
+    ['observe s1->w1', {type:'observe', src:'s1', dst:'w1'}],
+    ['lock w1->s2', {type:'lock', src:'w1', dst:'s2'}],
+    ['reset s1', {type:'reset', dst:'s1'}],
+    ['reset s2', {type:'reset', dst:'s2'}],
+    ['lock w1->s1', {type:'lock', src:'w1', dst:'s1'}],
+    ['make s1', {type:'make', dst:'s1'}],
+    ['observe s1->w1', {type:'observe', src:'s1', dst:'w1'}],
+    ['reset s1', {type:'reset', dst:'s1'}],
+    ['make s1', {type:'make', dst:'s1'}],
+    ['move s1->s2', {type:'move', src:'s1', dst:'s2'}]
+  ];
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function describe(k) {
+    var h = st.handles[k];
+    if (h.kind === 'weak') return isAlive(st, h.res) ? 'observes resource #' + h.res : (h.res === null ? 'empty' : 'expired');
+    return h.res === null ? 'empty' : 'owns resource #' + h.res;
+  }
+  function render(lastCpp, note) {
+    $('sp-cards').innerHTML = HANDLES.map(function (k) {
+      var h = st.handles[k];
+      return '<div class="sp-card"><div class="sp-name"><code>' + k + '</code> <span>' + NAME[k] + '</span></div>' +
+        '<div class="sp-state">' + describe(k) + '</div></div>';
+    }).join('');
+    var ids = [];
+    HANDLES.forEach(function (k) { var h = st.handles[k]; if (h.kind !== 'weak' && h.res !== null && ids.indexOf(h.res) < 0) ids.push(h.res); });
+    ids.sort(function (a, b) { return a - b; });
+    var rows = '<tr><th>Resource</th><th>Status</th><th>Strong owners</th><th>Weak observers</th></tr>';
+    if (ids.length === 0) rows += '<tr><td colspan="4" style="color:#5b6478">No resource exists right now.</td></tr>';
+    ids.forEach(function (id) {
+      var alive = isAlive(st, id);
+      rows += '<tr><td>#' + id + '</td><td style="color:' + (alive ? '#0f8b6f' : '#9b1c1c') + ';font-weight:600">' +
+        (alive ? 'alive' : 'destroyed') + '</td><td>' + strongCount(st, id) + '</td><td>' + weakCount(st, id) + '</td></tr>';
+    });
+    $('sp-table').innerHTML = rows;
+    $('sp-code').textContent = lastCpp || '// Choose an operation, or run the walkthrough.';
+    $('sp-status').textContent = note || '';
+    $('sp-log').innerHTML = log.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('');
+  }
+  function fillSelects() {
+    var opts = function (list) { return list.map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join(''); };
+    $('sp-src').innerHTML = opts(HANDLES);
+    $('sp-dst').innerHTML = opts(HANDLES);
+    if ($('sp-src').options.length > 1) $('sp-dst').value = 's2';
+  }
+  function run(op, label) {
+    var r = applyOp(st, op);
+    if (!r.ok) { render('', r.error); return false; }
+    log.push(stateLine(st, label || r.cpp));
+    render(r.cpp, 'Done: ' + r.cpp);
+    return true;
+  }
+  $('sp-apply').addEventListener('click', function () {
+    var type = $('sp-op').value, src = $('sp-src').value, dst = $('sp-dst').value;
+    var op = { type: type, src: src, dst: dst };
+    if (type === 'make' || type === 'reset') op = { type: type, dst: dst };
+    run(op);
+  });
+  $('sp-scenario').addEventListener('click', function () {
+    st = newOwnershipState(); log = [];
+    render('', 'Running the walkthrough...');
+    var lastCpp = '';
+    SCENARIO.forEach(function (step) {
+      var r = applyOp(st, step[1]);
+      if (r.ok) { lastCpp = r.cpp; log.push(stateLine(st, step[0])); }
+    });
+    render(lastCpp, 'Walkthrough finished. The final line is what remains alive.');
+  });
+  $('sp-reset').addEventListener('click', function () {
+    st = newOwnershipState(); log = [];
+    render('', 'Everything is empty. Start with make u.');
+  });
+  $('sp-op').addEventListener('change', function () {
+    var t = $('sp-op').value;
+    $('sp-src').disabled = (t === 'make' || t === 'reset');
+    $('sp-dst').disabled = false;
+  });
+  st = newOwnershipState(); log = [];
+  fillSelects();
+  $('sp-op').dispatchEvent(new Event('change'));
+  render('', 'Everything is empty. Start with make u.');
 })();
 
 </script>
