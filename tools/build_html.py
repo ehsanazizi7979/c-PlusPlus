@@ -3,7 +3,7 @@
 """Build chapter1.html — the self-contained study summary of
 Professional C++, 6th Edition (Marc Gregoire, Wiley 2024).
 
-Currently covers Chapters 1-15. Embeds each chapter's figures
+Currently covers Chapters 1-16. Embeds each chapter's figures
 (base64) and every code listing extracted from the book PDF, plus a
 live-demo panel backed by demo_server.py /run.
 """
@@ -31,6 +31,7 @@ import ch12_content  # noqa: E402
 import ch13_content  # noqa: E402
 import ch14_content  # noqa: E402
 import ch15_content  # noqa: E402
+import ch16_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
@@ -63,6 +64,8 @@ CHAPTERS = [
      "Book pages 585\u2013628", "Ch 14 \u00b7 Error Handling", "work/ch14", ch14_content),
     ("ch15", "15", "Overloading C++ Operators",
      "Book pages 629\u2013670", "Ch 15 \u00b7 Operator Overloading", "work/ch15", ch15_content),
+    ("ch16", "16", "Overview of the C++ Standard Library",
+     "Book pages 671\u2013704", "Ch 16 \u00b7 Standard Library Overview", "work/ch16", ch16_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -212,6 +215,7 @@ def load_demos():
         ("20_io_streams", "Ch13 \u00b7 I/O & filesystem", "Chapter 13's stream toolbox made runnable: output manipulators, ostringstream building and istringstream parsing with quoted, file streams with open modes, and seekp/seekg/tellp random access -- the book's 54321 to 54021 seek test (p. 557-578)."),
         ("21_error_handling", "Ch14 \u00b7 Error handling", "Chapter 14's exception toolbox made runnable: a custom FileError hierarchy with what(), catching by reference-to-const, catch ordering, nested exceptions with throw_with_nested, bare-throw rethrow without slicing, and source_location in a custom exception (p. 590-613)."),
         ("22_operator_overloading", "Ch15 \u00b7 Operator overloading", "Chapter 15's SpreadsheetCell toolbox made runnable: unary minus, prefix and postfix increment with the dummy-int hack, nesting stream insertion/extraction, an explicit conversion operator, operator[] with const read-only access, and a Squarer functor (p. 641-653)."),
+        ("23_standard_library", "Ch16 \u00b7 Standard Library overview", "Chapter 16's toolbox tour made runnable: std::numbers constants and cmp_greater safe mixed signed/unsigned comparisons, popcount/countl_one/bit_ceil from <bit>, the default container vector with sort/binary_search/accumulate, map vs unordered_map, a priority_queue, and a string_view (p. 671-677)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -325,7 +329,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–15 Summary: from Crash Course to Operator Overloading</title>
+<title>Professional C++ (6e) — Chapters 1–16 Summary: from Crash Course to the Standard Library Tour</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -490,7 +494,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <h2>Summary &amp; annotated code</h2>
     __TOC__
     <h2>Enjoy!</h2>
-    <a href="#live-demo" class="lv4">Run 22 examples with real g++</a>
+    <a href="#live-demo" class="lv4">Run 23 examples with real g++</a>
     <a href="#ch8-summary" class="lv4">Final summary (Ch8)</a>
     <a href="#ch9-summary" class="lv4">Final summary (Ch9)</a>
     <a href="#ch10-summary" class="lv4">Final summary (Ch10)</a>
@@ -499,6 +503,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch13-summary" class="lv4">Final summary (Ch13)</a>
     <a href="#ch14-summary" class="lv4">Final summary (Ch14)</a>
     <a href="#ch15-summary" class="lv4">Final summary (Ch15)</a>
+    <a href="#ch16-summary" class="lv4">Final summary (Ch16)</a>
     <a href="#ch1-exercises" class="lv4">Ch1 exercises</a>
     <a href="#ch2-exercises" class="lv4">Ch2 exercises</a>
     <a href="#ch3-exercises" class="lv4">Ch3 exercises</a>
@@ -514,27 +519,28 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch13-exercises" class="lv4">Ch13 exercises</a>
     <a href="#ch14-exercises" class="lv4">Ch14 exercises</a>
     <a href="#ch15-exercises" class="lv4">Ch15 exercises</a>
+    <a href="#ch16-exercises" class="lv4">Ch16 exercises</a>
     </div>
   </nav>
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1&ndash;15</h1>
+      <h1>Professional C++ &mdash; Chapters 1&ndash;16</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
         <code style="color:#cfe3ff">std::string</code>, the formatting library,
         professional program design, designing with classes, designing for reuse,
         memory management, classes &amp; objects in depth, mastering classes,
-        modules &amp; header files, templates &amp; concepts, handling errors, and overloading C++ operators &mdash;
+        modules &amp; header files, templates &amp; concepts, handling errors, overloading C++ operators, and an overview of the C++ Standard Library &mdash;
         with the book&rsquo;s own
         figures and code listings embedded on this page.</div>
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;670</span>
+        <span class="chip">&#128196; Book pages 55&ndash;704</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
         <span class="chip">&#128444;&#65039; 61 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 22 runnable demo examples</span>
+        <span class="chip">&#9654;&#65039; 23 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -584,7 +590,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;15 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;16 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
