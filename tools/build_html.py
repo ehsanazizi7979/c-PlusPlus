@@ -3,7 +3,7 @@
 """Build chapter1.html — the self-contained study summary of
 Professional C++, 6th Edition (Marc Gregoire, Wiley 2024).
 
-Currently covers Chapters 1-9. Embeds each chapter's figures
+Currently covers Chapters 1-10. Embeds each chapter's figures
 (base64) and every code listing extracted from the book PDF, plus a
 live-demo panel backed by demo_server.py /run.
 """
@@ -25,6 +25,7 @@ import ch6_content  # noqa: E402
 import ch7_content  # noqa: E402
 import ch8_content  # noqa: E402
 import ch9_content  # noqa: E402
+import ch10_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
@@ -45,6 +46,8 @@ CHAPTERS = [
      "Book pages 311\u2013346", "Ch 8 \u00b7 Classes & Objects", "work/ch8", ch8_content),
     ("ch9", "9", "Mastering Classes and Objects",
      "Book pages 347\u2013408", "Ch 9 \u00b7 Mastering Classes", "work/ch9", ch9_content),
+    ("ch10", "10", "Discovering Inheritance Techniques",
+     "Book pages 409\u2013472", "Ch 10 \u00b7 Inheritance", "work/ch10", ch10_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -73,6 +76,19 @@ OUTPUT_PATTERNS = [
     re.compile(r"^Normal constructor"),
     re.compile(r"^Before exchange"),
     re.compile(r"^'Spreadsheet"),
+    # Chapter 10 program outputs
+    re.compile(r"^This is \w+'s version"),
+    re.compile(r"^m_string (allocated|deallocated)"),
+    re.compile(r"^Woof!"),
+    re.compile(r"^(Gasoline tank|Batteries charged)"),
+    re.compile(r"^(BaseStatic|DerivedStatic)"),
+    re.compile(r"^(Normal|Efficient) estimator"),
+    re.compile(r"^(Base|Derived)'s go"),
+    re.compile(r"^Shy "),
+    re.compile(r"^class Foo: Hello logger"),
+    re.compile(r"^3Foo: Hello logger"),
+    re.compile(r"^Weight: "),
+    re.compile(r"overriding virtual function"),
 ]
 
 def is_output_block(text):
@@ -173,6 +189,7 @@ def load_demos():
         ("14_smart_pointers", "Ch7 \u00b7 Smart pointers in action", "Chapter 7's memory story made runnable: a Simple object that announces construction/destruction, then unique_ptr sole ownership, shared_ptr reference counting (two owners, one free), and weak_ptr observing after the resource is gone -- no delete anywhere (p. 296-305)."),
         ("15_object_lifecycle", "Ch8 \u00b7 Object life cycle traced", "Chapter 8's SpreadsheetCell made observable: constructor, copy constructor, operator=, and destructor announce themselves -- stack destruction in reverse order, copy constructor vs operator= (declarations copy, assignments assign), self-assignment protection, and smart-pointer cleanup (p. 321-343)."),
         ("16_move_semantics", "Ch9 \u00b7 Move semantics traced", "Chapter 9's Spreadsheet with a dynamic grid that logs every special-member call: temporaries are MOVED (shallow hand-off of the pointer, source reset), never copied -- move constructor via std::move(), move into a vector with reallocation, and move assignment (p. 359-371)."),
+        ("17_inheritance", "Ch10 \u00b7 Polymorphic SpreadsheetCell", "Chapter 10's abstract SpreadsheetCell hierarchy made runnable: pure virtual members, sibling StringSpreadsheetCell and DoubleSpreadsheetCell classes, a heterogeneous vector processed uniformly through base-class pointers, and virtual destruction (p. 432-438)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -286,7 +303,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–9 Summary: from Crash Course to Mastering Classes &amp; Objects</title>
+<title>Professional C++ (6e) — Chapters 1–10 Summary: from Crash Course to Inheritance Techniques</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -454,6 +471,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#live-demo" class="lv4">Run 16 examples with real g++</a>
     <a href="#ch8-summary" class="lv4">Final summary (Ch8)</a>
     <a href="#ch9-summary" class="lv4">Final summary (Ch9)</a>
+    <a href="#ch10-summary" class="lv4">Final summary (Ch10)</a>
     <a href="#ch1-exercises" class="lv4">Ch1 exercises</a>
     <a href="#ch2-exercises" class="lv4">Ch2 exercises</a>
     <a href="#ch3-exercises" class="lv4">Ch3 exercises</a>
@@ -463,26 +481,28 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch7-exercises" class="lv4">Ch7 exercises</a>
     <a href="#ch8-exercises" class="lv4">Ch8 exercises</a>
     <a href="#ch9-exercises" class="lv4">Ch9 exercises</a>
+    <a href="#ch10-exercises" class="lv4">Ch10 exercises</a>
     </div>
   </nav>
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1&ndash;9</h1>
+      <h1>Professional C++ &mdash; Chapters 1&ndash;10</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
         <code style="color:#cfe3ff">std::string</code>, the formatting library,
         professional program design, designing with classes, designing for reuse,
-        memory management, classes &amp; objects in depth, and mastering classes &mdash;
+        memory management, classes &amp; objects in depth, mastering classes, and
+        inheritance techniques &mdash;
         with the book&rsquo;s own
         figures and code listings embedded on this page.</div>
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;408</span>
+        <span class="chip">&#128196; Book pages 55&ndash;472</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
-        <span class="chip">&#128444;&#65039; 46 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 16 runnable demo examples</span>
+        <span class="chip">&#128444;&#65039; 58 book figures embedded</span>
+        <span class="chip">&#9654;&#65039; 17 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -532,7 +552,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;9 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;10 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
