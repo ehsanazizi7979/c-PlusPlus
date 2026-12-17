@@ -3,7 +3,7 @@
 """Build chapter1.html — the self-contained study summary of
 Professional C++, 6th Edition (Marc Gregoire, Wiley 2024).
 
-Currently covers Chapters 1-4. Embeds each chapter's figures
+Currently covers Chapters 1-5. Embeds each chapter's figures
 (base64) and every code listing extracted from the book PDF, plus a
 live-demo panel backed by demo_server.py /run.
 """
@@ -20,6 +20,7 @@ import ch1_content  # noqa: E402
 import ch2_content  # noqa: E402
 import ch3_content  # noqa: E402
 import ch4_content  # noqa: E402
+import ch5_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
@@ -30,6 +31,8 @@ CHAPTERS = [
      "Book pages 171\u2013194", "Ch 3 \u00b7 Coding with Style", "work/ch3", ch3_content),
     ("ch4", "4", "Designing Professional C++ Programs",
      "Book pages 197\u2013228", "Ch 4 \u00b7 Program Design", "work/ch4", ch4_content),
+    ("ch5", "5", "Designing with Classes",
+     "Book pages 229\u2013248", "Ch 5 \u00b7 Designing with Classes", "work/ch5", ch5_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -141,6 +144,7 @@ def load_demos():
         ("09_formatting", "Ch2 \u00b7 Formatting specifiers", "width, fill, align, sign, #, type, precision, 0 and ranges (p. 108-113)."),
         ("10_self_documenting", "Ch3 \u00b7 Self-documenting code", "Constants vs magic numbers, isEven() naming, decomposition (p. 125-135)."),
         ("11_chess_design", "Ch4 \u00b7 Chess design in action", "The chapter's chess design as runnable code: ChessBoard abstraction, ChessPiece hierarchy, the Figure 4.8 TakeTurn sequence (p. 200-225)."),
+        ("12_multi_associative_array", "Ch5 \u00b7 AssociativeArray vs MultiAssociativeArray", "The chapter's worked example made runnable: the one-value-per-key overwrite problem, the has-a design of Figure 5.6, and why is-a would break the Liskov substitution principle (p. 238-242)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -254,7 +258,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–4 Summary: Crash Course, Strings, Style &amp; Design</title>
+<title>Professional C++ (6e) — Chapters 1–5 Summary: Crash Course, Strings, Style, Design &amp; Classes</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -419,30 +423,31 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <h2>Summary &amp; annotated code</h2>
     __TOC__
     <h2>Enjoy!</h2>
-    <a href="#live-demo" class="lv4">Run 11 examples with real g++</a>
-    <a href="#ch4-summary" class="lv4">Final summary (Ch4)</a>
+    <a href="#live-demo" class="lv4">Run 12 examples with real g++</a>
+    <a href="#ch5-summary" class="lv4">Final summary (Ch5)</a>
     <a href="#ch1-exercises" class="lv4">Ch1 exercises</a>
     <a href="#ch2-exercises" class="lv4">Ch2 exercises</a>
     <a href="#ch3-exercises" class="lv4">Ch3 exercises</a>
     <a href="#ch4-exercises" class="lv4">Ch4 exercises</a>
+    <a href="#ch5-exercises" class="lv4">Ch5 exercises</a>
     </div>
   </nav>
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1, 2, 3 &amp; 4</h1>
+      <h1>Professional C++ &mdash; Chapters 1, 2, 3, 4 &amp; 5</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
         <code style="color:#cfe3ff">std::string</code>, the formatting library,
-        coding with style, and professional program design &mdash; with the book&rsquo;s own figures
-        and code listings embedded on this page.</div>
+        professional program design, and designing with classes &mdash; with the book&rsquo;s own
+        figures and code listings embedded on this page.</div>
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;228</span>
+        <span class="chip">&#128196; Book pages 55&ndash;248</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
-        <span class="chip">&#128444;&#65039; 15 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 11 runnable demo examples</span>
+        <span class="chip">&#128444;&#65039; 27 book figures embedded</span>
+        <span class="chip">&#9654;&#65039; 12 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -492,7 +497,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;4 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;5 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
