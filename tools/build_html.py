@@ -3,7 +3,7 @@
 """Build chapter1.html — the self-contained study summary of
 Professional C++, 6th Edition (Marc Gregoire, Wiley 2024).
 
-Currently covers Chapter 1 and Chapter 2. Embeds each chapter's figures
+Currently covers Chapters 1-3. Embeds each chapter's figures
 (base64) and every code listing extracted from the book PDF, plus a
 live-demo panel backed by demo_server.py /run.
 """
@@ -18,12 +18,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import ch1_content  # noqa: E402
 import ch2_content  # noqa: E402
+import ch3_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
      "Book pages 55\u2013138", "Ch 1 \u00b7 Crash Course", "work/ch1", ch1_content),
     ("ch2", "2", "Working with Strings and String Views",
      "Book pages 139\u2013170", "Ch 2 \u00b7 Strings & Views", "work/ch2", ch2_content),
+    ("ch3", "3", "Coding with Style",
+     "Book pages 171\u2013194", "Ch 3 \u00b7 Coding with Style", "work/ch3", ch3_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -133,6 +136,7 @@ def load_demos():
         ("07_string_view", "Ch2 \u00b7 std::string_view", "extractExtension() over strings, C strings, and raw buffers \u2014 zero copies (p. 100-102)."),
         ("08_numeric_conversions", "Ch2 \u00b7 Numeric conversions", "to_string/stoi plus <charconv> perfect round-tripping (p. 96-100)."),
         ("09_formatting", "Ch2 \u00b7 Formatting specifiers", "width, fill, align, sign, #, type, precision, 0 and ranges (p. 108-113)."),
+        ("10_self_documenting", "Ch3 \u00b7 Self-documenting code", "Constants vs magic numbers, isEven() naming, decomposition (p. 125-135)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -246,7 +250,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–2 Summary: Crash Course &amp; Strings</title>
+<title>Professional C++ (6e) — Chapters 1–3 Summary: Crash Course, Strings &amp; Style</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -411,28 +415,29 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <h2>Summary &amp; annotated code</h2>
     __TOC__
     <h2>Enjoy!</h2>
-    <a href="#live-demo" class="lv4">Run 9 examples with real g++</a>
-    <a href="#ch2-summary" class="lv4">Final summary (Ch2)</a>
+    <a href="#live-demo" class="lv4">Run 10 examples with real g++</a>
+    <a href="#ch3-summary" class="lv4">Final summary (Ch3)</a>
     <a href="#ch1-exercises" class="lv4">Ch1 exercises</a>
     <a href="#ch2-exercises" class="lv4">Ch2 exercises</a>
+    <a href="#ch3-exercises" class="lv4">Ch3 exercises</a>
     </div>
   </nav>
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1 &amp; 2</h1>
+      <h1>Professional C++ &mdash; Chapters 1, 2 &amp; 3</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
-        <code style="color:#cfe3ff">std::string</code>,
-        <code style="color:#cfe3ff">std::string_view</code> and the formatting library &mdash;
-        with the book&rsquo;s own figures and code listings embedded on this page.</div>
+        <code style="color:#cfe3ff">std::string</code>, the formatting library, and
+        coding with style &mdash; with the book&rsquo;s own figures and code listings
+        embedded on this page.</div>
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;170</span>
+        <span class="chip">&#128196; Book pages 55&ndash;194</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
-        <span class="chip">&#128444;&#65039; 4 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 9 runnable demo examples</span>
+        <span class="chip">&#128444;&#65039; 7 book figures embedded</span>
+        <span class="chip">&#9654;&#65039; 10 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -482,7 +487,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;2 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;3 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
