@@ -276,6 +276,15 @@ a:hover{text-decoration:underline}
 .sidebar a.active{background:#24406e;color:#fff}
 .sidebar .demo-link{margin-top:18px;display:block;background:#1d4ed8;color:#fff;text-align:center;
   padding:10px;border-radius:9px;font-weight:600}
+.toc-toggle{display:none;width:100%;margin-top:14px;background:#1d2b47;color:#fff;border:1px solid #33507f;
+  border-radius:9px;padding:11px;font-size:14px;font-weight:600;cursor:pointer}
+/* floating jump button — reach the live demo from anywhere */
+.float-demo{position:fixed;right:22px;bottom:22px;z-index:60;display:none;
+  background:linear-gradient(135deg,#1d4ed8,#0e7490);color:#fff;text-decoration:none;
+  padding:14px 22px;border-radius:999px;font-size:15px;font-weight:700;
+  box-shadow:0 12px 32px rgba(29,78,216,.5)}
+.float-demo:hover{text-decoration:none;filter:brightness(1.12)}
+.float-demo.show{display:inline-block}
 /* main */
 .main{flex:1;min-width:0;padding:0 44px 90px}
 .hero{margin:26px 0 10px;background:linear-gradient(135deg,#16233f,#1d3a6e 55%,#0e7490);
@@ -380,10 +389,14 @@ textarea{resize:vertical}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 @media (max-width:920px){
   .layout{flex-direction:column}
-  .sidebar{position:relative;width:100%;flex:none;height:auto;max-height:340px}
+  .sidebar{position:relative;width:100%;flex:none;height:auto;max-height:none;overflow:visible}
+  .toc-toggle{display:block}
+  .toc-body{display:none}
+  .sidebar.open .toc-body{display:block}
   .main{padding:0 18px 60px}
   .hero{padding:24px 22px}
   .hero h1{font-size:23px}
+  .float-demo{right:14px;bottom:14px;padding:12px 18px;font-size:14px}
 }
 </style>
 </head>
@@ -393,6 +406,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <div class="brand">Professional C++, 6th Edition
       <small>Marc Gregoire &middot; Wiley 2024 &middot; Study Summary</small></div>
     <a class="demo-link" href="#live-demo">&#9654;&#65039; Live demo &mdash; run the code</a>
+    <button class="toc-toggle" id="toc-toggle">&#9776; Table of contents &#9662;</button>
+    <div class="toc-body" id="toc-body">
     <h2>Summary &amp; annotated code</h2>
     __TOC__
     <h2>Enjoy!</h2>
@@ -400,6 +415,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch2-summary" class="lv4">Final summary (Ch2)</a>
     <a href="#ch1-exercises" class="lv4">Ch1 exercises</a>
     <a href="#ch2-exercises" class="lv4">Ch2 exercises</a>
+    </div>
   </nav>
   <main class="main">
     <header class="hero">
@@ -471,6 +487,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     </footer>
   </main>
 </div>
+<a class="float-demo" id="float-demo" href="#live-demo">&#9654;&#65039; Live demo &mdash; run the code</a>
 <script type="application/json" id="demo-data">__DEMOS_JSON__</script>
 <script>
 // ---------- TOC highlighting ----------
@@ -481,11 +498,25 @@ const obs = new IntersectionObserver(entries => {
     if (e.isIntersecting) {
       tocLinks.forEach(a => a.classList.remove('active'));
       const link = byId.get(e.target.id);
-      if (link) { link.classList.add('active'); link.scrollIntoView({block:'nearest'}); }
+      if (link) { link.classList.add('active'); }
     }
   }
 }, {rootMargin:'-15% 0px -75% 0px'});
 document.querySelectorAll('section[id]').forEach(s => obs.observe(s));
+
+// ---------- floating "Live demo" button (visible once you scroll) ----------
+const floatBtn = document.getElementById('float-demo');
+window.addEventListener('scroll', () => {
+  floatBtn.classList.toggle('show', window.scrollY > 700);
+}, {passive:true});
+
+// ---------- mobile TOC toggle ----------
+const tocToggle = document.getElementById('toc-toggle');
+const sidebar = document.getElementById('toc');
+tocToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.querySelectorAll('.sidebar a[href^="#"]').forEach(a => {
+  a.addEventListener('click', () => sidebar.classList.remove('open'));
+});
 
 // ---------- copy buttons ----------
 document.querySelectorAll('.copy').forEach(btn => {
