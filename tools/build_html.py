@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Build chapter1.html — a self-contained summary of Chapter 1 of
+"""Build chapter1.html — the self-contained study summary of
 Professional C++, 6th Edition (Marc Gregoire, Wiley 2024).
 
-Embeds the chapter's figures (base64) and every code listing extracted from
-the book PDF, plus a live-demo panel backed by demo_server.py /run.
+Currently covers Chapter 1 and Chapter 2. Embeds each chapter's figures
+(base64) and every code listing extracted from the book PDF, plus a
+live-demo panel backed by demo_server.py /run.
 """
 import base64
 import html
@@ -16,19 +17,29 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import ch1_content  # noqa: E402
+import ch2_content  # noqa: E402
 
-BLOCKS = json.load(open(os.path.join(ROOT, "work/ch1/code_blocks.json")))
+CHAPTERS = [
+    ("ch1", "1", "A Crash Course in C++ and the Standard Library",
+     "Book pages 55\u2013138", "Ch 1 \u00b7 Crash Course", "work/ch1", ch1_content),
+    ("ch2", "2", "Working with Strings and String Views",
+     "Book pages 139\u2013170", "Ch 2 \u00b7 Strings & Views", "work/ch2", ch2_content),
+]
 
 # ---------------------------------------------------------------- classification
 OUTPUT_PATTERNS = [
     re.compile(r"^(warning|error)\b", re.I),
-    re.compile(r"warning C\d+"),
+    re.compile(r"(warning|error) C\d+"),
     re.compile(r"is deprecated"),
     re.compile(r"^There are \d+ ways"),
     re.compile(r"^int:\nMax int value"),
-    re.compile(r"Exception caught"),
     re.compile(r"^5\nException caught"),
     re.compile(r"not all control paths return a value"),
+    # Chapter 2 program outputs
+    re.compile(r"^Is the following a tab character"),
+    re.compile(r"^Parsed value:"),
+    re.compile(r"^Numbers: 1 and 2\."),
+    re.compile(r"^\s*Default: Key 1"),
 ]
 
 def is_output_block(text):
@@ -54,9 +65,13 @@ std string string_view vector array pair optional variant any expected span tupl
 multiset unordered_map unordered_set deque list forward_list stack queue priority_queue bitset
 cout cin cerr clog endl print println format basic_string nullopt size_t byte numeric_limits
 initializer_list logic_error invalid_argument runtime_error exception bad_optional_access
-strong_ordering weak_ordering partial_ordering to_underlying as_const is_eq is_neq is_lt is_lteq
-is_gt is_gteq push_back emplace_back has_value value_or move forward make_unique unique_ptr
-shared_ptr weak_ptr make_shared string_view getline
+format_error strong_ordering weak_ordering partial_ordering to_underlying as_const is_eq is_neq
+is_lt is_lteq is_gt is_gteq push_back emplace_back has_value value_or move forward make_unique
+unique_ptr shared_ptr weak_ptr make_shared string_view getline to_string stoi stol stoul stoll
+stoull stof stod stold to_chars from_chars to_chars_result from_chars_result chars_format errc
+make_format_args vprint_unicode vprint_nonunicode vformat formatter format_to substr find replace
+starts_with ends_with contains compare c_str data remove_prefix remove_suffix rfind append
+locale strcpy strcat strlen strcmp sizeof npos
 """.split())
 
 TOKEN_RE = re.compile(
@@ -108,14 +123,18 @@ def figure_uri(path):
     return "data:image/png;base64," + b64
 
 def load_demos():
-    demos = []
     meta = [
-        ("01_hello", "Hello, World!", "The chapter's first program (p. 5-6)."),
-        ("02_operators", "Operators & precedence", "The \u201cfigure out the output\u201d program plus both parenthesizations (p. 20)."),
-        ("03_optional", "std::optional", "getData() returning a value or nothing (p. 40-41)."),
-        ("04_separate_odds_evens", "separateOddsAndEvens()", "The final vector + result-struct version (p. 68-69)."),
-        ("05_employee_records", "Employee Records System", "The full chapter capstone: Employee + Database + menu UI (p. 76-85). Try it with the sample input!"),
+        ("01_hello", "Ch1 \u00b7 Hello, World!", "The chapter's first program (p. 5-6)."),
+        ("02_operators", "Ch1 \u00b7 Operators & precedence", "The \u201cfigure out the output\u201d program plus both parenthesizations (p. 20)."),
+        ("03_optional", "Ch1 \u00b7 std::optional", "getData() returning a value or nothing (p. 40-41)."),
+        ("04_separate_odds_evens", "Ch1 \u00b7 separateOddsAndEvens()", "The final vector + result-struct version (p. 68-69)."),
+        ("05_employee_records", "Ch1 \u00b7 Employee Records System", "The full chapter capstone: Employee + Database + menu UI (p. 76-85). Try it with the sample input!"),
+        ("06_string_basics", "Ch2 \u00b7 std::string basics", "Concatenation, comparison, memory, operations, s literals, raw strings (p. 90-96)."),
+        ("07_string_view", "Ch2 \u00b7 std::string_view", "extractExtension() over strings, C strings, and raw buffers \u2014 zero copies (p. 100-102)."),
+        ("08_numeric_conversions", "Ch2 \u00b7 Numeric conversions", "to_string/stoi plus <charconv> perfect round-tripping (p. 96-100)."),
+        ("09_formatting", "Ch2 \u00b7 Formatting specifiers", "width, fill, align, sign, #, type, precision, 0 and ranges (p. 108-113)."),
     ]
+    demos = []
     for name, title, desc in meta:
         src = open(os.path.join(ROOT, "demo", name + ".cpp")).read()
         out_path = os.path.join(ROOT, "work/bin", "out_" + name.split("_")[0] + ".txt")
@@ -127,17 +146,14 @@ def load_demos():
                       "expected": out, "stdin": stdin})
     return demos
 
-DEMO_INPUT_HINT = {
-    "05_employee_records":
-        "1\nJohn\nDoe\n1\nJane\nSmith\n3\n1000\n5000\n2\n1002\n4\n5\n6\n0\n",
-}
-
 # ---------------------------------------------------------------- html pieces
 def render_code_block(b, page):
     if is_output_block(b["text"]):
-        kind, label = "out", f"Program output &middot; book p.&nbsp;{page}"
+        label = f"Program output &middot; book p.&nbsp;{page}"
+        kind = "out"
     else:
-        kind, label = "code", f"C++ code &middot; book p.&nbsp;{page}"
+        label = f"C++ code &middot; book p.&nbsp;{page}"
+        kind = "code"
     body = highlight(b["text"])
     return (
         f'<figure class="listing {kind}">'
@@ -154,66 +170,75 @@ def render_callouts(callouts):
 
 def slugify(title):
     s = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
-    return "sec-" + (s or "x")
+    return s or "x"
 
 def build():
-    # group code blocks by section title, preserving book order
-    by_section = {}
-    for b in BLOCKS:
-        by_section.setdefault(b["section"], []).append(b)
+    content_parts = []
+    toc_parts = []
+    total_blocks = 0
 
-    used = set()
-    toc = []
-    content = []
-    counter = {}
-
-    # chapter intro block
-    content.append(f'<section class="intro">{ch1_content.INTRO}</section>')
-
-    for level, title, summary, callouts in ch1_content.SECTIONS:
-        sid = slugify(title)
-        counter[sid] = counter.get(sid, 0) + 1
-        if counter[sid] > 1:
-            sid += f"-{counter[sid]}"
-        blocks = by_section.get(title, [])
-        used.add(title)
-        figs = ch1_content.FIGURES.get(title, [])
-        parts = [f'<section id="{sid}" class="sec lv{level}">']
-        parts.append(f'<h{level+1} class="sec-title">{html.escape(title)}</h{level+1}>')
-        parts.append(f'<div class="summary">{summary}</div>')
-        parts.append(render_callouts(callouts))
-        for fpath, cap in figs:
-            parts.append(
-                f'<figure class="bookfig"><img src="{figure_uri(fpath)}" alt="{html.escape(cap)}" loading="lazy">'
-                f'<figcaption>{html.escape(cap)} <span class="credit">(from the book)</span></figcaption></figure>'
-            )
+    for chkey, chnum, chtitle, chpages, chshort, workdir, mod in CHAPTERS:
+        blocks = json.load(open(os.path.join(ROOT, workdir, "code_blocks.json")))
+        total_blocks += len(blocks)
+        by_section = {}
         for b in blocks:
-            parts.append(render_code_block(b, b["page"]))
-        parts.append("</section>")
-        content.append("".join(parts))
-        if level <= 4:
-            toc.append((level, title, sid))
+            by_section.setdefault(b["section"], []).append(b)
+        used = set()
 
-    unknown = set(by_section) - used
-    if unknown:
-        print("WARNING: code blocks in unknown sections:", unknown)
+        # chapter divider + intro
+        toc_parts.append(f'<h2 class="toc-chapter">{html.escape(chshort)}</h2>')
+        toc_parts.append(f'<a class="lv3" href="#{chkey}-intro">{html.escape(chtitle)}</a>')
+        content_parts.append(
+            f'<section id="{chkey}-intro" class="chapter-divider">'
+            f'<div class="ch-kicker">Chapter {chnum}</div>'
+            f'<h2 class="ch-title">{html.escape(chtitle)}</h2>'
+            f'<div class="ch-pages">{html.escape(chpages)}</div>'
+            f'<div class="summary">{mod.INTRO}</div></section>'
+        )
 
-    toc_html = []
-    for level, title, sid in toc:
-        toc_html.append(f'<a class="lv{level}" href="#{sid}">{html.escape(title)}</a>')
+        counter = {}
+        for level, title, summary, callouts in mod.SECTIONS:
+            sid = slugify(title)
+            counter[sid] = counter.get(sid, 0) + 1
+            if counter[sid] > 1:
+                sid += f"-{counter[sid]}"
+            sid = f"{chkey}-{sid}"
+            blks = by_section.get(title, [])
+            used.add(title)
+            figs = mod.FIGURES.get(title, [])
+            parts = [f'<section id="{sid}" class="sec lv{level}">']
+            parts.append(f'<h{level+1} class="sec-title">{html.escape(title)}</h{level+1}>')
+            parts.append(f'<div class="summary">{summary}</div>')
+            parts.append(render_callouts(callouts))
+            for fpath, cap in figs:
+                parts.append(
+                    f'<figure class="bookfig"><img src="{figure_uri(fpath)}" alt="{html.escape(cap)}" loading="lazy">'
+                    f'<figcaption>{html.escape(cap)} <span class="credit">(from the book)</span></figcaption></figure>'
+                )
+            for b in blks:
+                parts.append(render_code_block(b, b["page"]))
+            parts.append("</section>")
+            content_parts.append("".join(parts))
+            if level <= 4:
+                toc_parts.append(f'<a class="lv{level}" href="#{sid}">{html.escape(title)}</a>')
+
+        unknown = set(by_section) - used
+        if unknown:
+            print(f"WARNING [{chkey}]: code blocks in unknown sections:", unknown)
 
     demos = load_demos()
     demos_json = json.dumps(demos).replace("</", "<\\/")
 
     html_doc = TEMPLATE
-    html_doc = html_doc.replace("__TOC__", "\n".join(toc_html))
-    html_doc = html_doc.replace("__CONTENT__", "\n".join(content))
+    html_doc = html_doc.replace("__TOC__", "\n".join(toc_parts))
+    html_doc = html_doc.replace("__CONTENT__", "\n".join(content_parts))
     html_doc = html_doc.replace("__DEMOS_JSON__", demos_json)
-    html_doc = html_doc.replace("__BLOCKCOUNT__", str(len(BLOCKS)))
+    html_doc = html_doc.replace("__BLOCKCOUNT__", str(total_blocks))
     out_path = os.path.join(ROOT, "chapter1.html")
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html_doc)
-    print("wrote", out_path, os.path.getsize(out_path) // 1024, "KB")
+    print("wrote", out_path, os.path.getsize(out_path) // 1024, "KB,",
+          total_blocks, "code panels,", len(demos), "demo examples")
 
 # ---------------------------------------------------------------- template
 TEMPLATE = r"""<!DOCTYPE html>
@@ -221,7 +246,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapter 1 Summary: A Crash Course in C++ and the Standard Library</title>
+<title>Professional C++ (6e) — Chapters 1–2 Summary: Crash Course &amp; Strings</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -241,11 +266,12 @@ a:hover{text-decoration:underline}
 .sidebar{width:300px;flex:0 0 300px;position:sticky;top:0;height:100vh;overflow-y:auto;
   background:#111a2e;color:#c9d4e8;padding:22px 16px 40px}
 .sidebar h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8fa3c4;margin:18px 0 8px}
+.sidebar h2.toc-chapter{color:#e8b755;border-top:1px solid #2a3a5c;padding-top:14px}
 .sidebar .brand{font-size:17px;font-weight:700;color:#fff;line-height:1.35}
 .sidebar .brand small{display:block;font-weight:400;color:#9db1cf;font-size:12px;margin-top:6px}
 .sidebar a{display:block;color:#c9d4e8;padding:5px 10px;border-radius:7px;font-size:13.5px;line-height:1.4}
 .sidebar a:hover{background:#1d2b47;text-decoration:none;color:#fff}
-.sidebar a.lv3{font-weight:700;margin-top:10px;color:#fff}
+.sidebar a.lv3{font-weight:700;margin-top:6px;color:#fff}
 .sidebar a.lv4{padding-left:22px;color:#aebbd4}
 .sidebar a.active{background:#24406e;color:#fff}
 .sidebar .demo-link{margin-top:18px;display:block;background:#1d4ed8;color:#fff;text-align:center;
@@ -260,6 +286,15 @@ a:hover{text-decoration:underline}
 .hero .meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px}
 .hero .chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
   border-radius:999px;padding:5px 13px;font-size:12.5px}
+.chapter-divider{margin:34px 0 8px;padding:26px 30px;border-radius:16px;color:#fff;
+  background:linear-gradient(120deg,#0f2b52,#155e75);box-shadow:0 12px 30px rgba(15,43,82,.25)}
+.chapter-divider .ch-kicker{font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+.chapter-divider .ch-title{font:700 26px/1.3 Georgia,"Times New Roman",serif;margin:8px 0 4px}
+.chapter-divider .ch-pages{font-size:13px;opacity:.8;margin-bottom:10px}
+.chapter-divider .summary{color:#e7eefb}
+.chapter-divider .summary code{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2);color:#dceafe}
+.chapter-divider .chapter-bullets{columns:2;gap:26px}
+@media (max-width:1080px){.chapter-divider .chapter-bullets{columns:1}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px;
   margin:22px 0;box-shadow:0 3px 14px rgba(24,39,75,.05)}
 .intro p{margin:.7em 0}
@@ -349,7 +384,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
   .main{padding:0 18px 60px}
   .hero{padding:24px 22px}
   .hero h1{font-size:23px}
-  .chapter-bullets{columns:1}
 }
 </style>
 </head>
@@ -357,27 +391,32 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 <div class="layout">
   <nav class="sidebar" id="toc">
     <div class="brand">Professional C++, 6th Edition
-      <small>Marc Gregoire &middot; Wiley 2024</small></div>
+      <small>Marc Gregoire &middot; Wiley 2024 &middot; Study Summary</small></div>
     <a class="demo-link" href="#live-demo">&#9654;&#65039; Live demo &mdash; run the code</a>
-    <h2>Chapter 1 Summary</h2>
+    <h2>Summary &amp; annotated code</h2>
     __TOC__
     <h2>Enjoy!</h2>
-    <a href="#live-demo" class="lv4">Run examples with real g++</a>
-    <a href="#sec-summary" class="lv4">Book summary</a>
-    <a href="#sec-exercises" class="lv4">Exercises</a>
+    <a href="#live-demo" class="lv4">Run 9 examples with real g++</a>
+    <a href="#ch2-summary" class="lv4">Final summary (Ch2)</a>
+    <a href="#ch1-exercises" class="lv4">Ch1 exercises</a>
+    <a href="#ch2-exercises" class="lv4">Ch2 exercises</a>
   </nav>
   <main class="main">
     <header class="hero">
-      <div class="kicker">Chapter 1 &middot; Summary &amp; annotated code</div>
-      <h1>A Crash Course in C++ and the Standard Library</h1>
-      <div class="subtitle">Everything from &ldquo;Hello, World&rdquo; to the complete Employee Records System &mdash;
+      <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
+      <h1>Professional C++ &mdash; Chapters 1 &amp; 2</h1>
+      <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
+        <code style="color:#cfe3ff">std::string</code>,
+        <code style="color:#cfe3ff">std::string_view</code> and the formatting library &mdash;
         with the book&rsquo;s own figures and code listings embedded on this page.</div>
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;138</span>
+        <span class="chip">&#128196; Book pages 55&ndash;170</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
+        <span class="chip">&#128444;&#65039; 4 book figures embedded</span>
+        <span class="chip">&#9654;&#65039; 9 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -387,15 +426,16 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
       <div class="demo-note">
         This demo server compiles your code with <strong>real g++ (GCC 12)</strong> in the sandbox and shows
         actual program output. The book&rsquo;s listings use C++23 modules (<code>import std;</code>) and
-        <code>std::println()</code>; on this GCC&nbsp;12 toolchain the runnable versions use exactly the
-        fallback the book describes for older compilers: <code>#include</code> headers + I/O streams
-        (see <a href="#sec-i-o-streams">I/O Streams</a>). Edit the code below and press
+        <code>std::println()</code>/<code>std::format()</code>; on this GCC&nbsp;12 toolchain the runnable
+        versions use exactly the fallbacks the book describes for older compilers: <code>#include</code>
+        headers + I/O streams (see <a href="#ch1-i-o-streams">I/O Streams</a>, Ch. 1) and
+        <code>&lt;iomanip&gt;</code>-style formatting (Ch. 2). Edit the code below and press
         <strong>Run</strong> (or Ctrl+Enter).
       </div>
       <div class="demo-grid">
         <div>
           <div class="demo-row">
-            <label for="demo-select">Example from the chapter</label>
+            <label for="demo-select">Example from the chapters</label>
             <select id="demo-select"></select>
           </div>
           <div class="demo-row">
@@ -426,7 +466,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapter 1 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;2 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
@@ -434,7 +474,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 <script type="application/json" id="demo-data">__DEMOS_JSON__</script>
 <script>
 // ---------- TOC highlighting ----------
-const tocLinks = [...document.querySelectorAll('.sidebar a[href^="#sec-"]')];
+const tocLinks = [...document.querySelectorAll('.sidebar a[href^="#ch"]')];
 const byId = new Map(tocLinks.map(a => [a.getAttribute('href').slice(1), a]));
 const obs = new IntersectionObserver(entries => {
   for (const e of entries) {
