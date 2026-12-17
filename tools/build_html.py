@@ -3,7 +3,7 @@
 """Build chapter1.html — the self-contained study summary of
 Professional C++, 6th Edition (Marc Gregoire, Wiley 2024).
 
-Currently covers Chapters 1-10. Embeds each chapter's figures
+Currently covers Chapters 1-11. Embeds each chapter's figures
 (base64) and every code listing extracted from the book PDF, plus a
 live-demo panel backed by demo_server.py /run.
 """
@@ -26,6 +26,7 @@ import ch7_content  # noqa: E402
 import ch8_content  # noqa: E402
 import ch9_content  # noqa: E402
 import ch10_content  # noqa: E402
+import ch11_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
@@ -48,6 +49,8 @@ CHAPTERS = [
      "Book pages 347\u2013408", "Ch 9 \u00b7 Mastering Classes", "work/ch9", ch9_content),
     ("ch10", "10", "Discovering Inheritance Techniques",
      "Book pages 409\u2013472", "Ch 10 \u00b7 Inheritance", "work/ch10", ch10_content),
+    ("ch11", "11", "Modules, Header Files, and Miscellaneous Topics",
+     "Book pages 473\u2013502", "Ch 11 \u00b7 Modules & Headers", "work/ch11", ch11_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -190,6 +193,7 @@ def load_demos():
         ("15_object_lifecycle", "Ch8 \u00b7 Object life cycle traced", "Chapter 8's SpreadsheetCell made observable: constructor, copy constructor, operator=, and destructor announce themselves -- stack destruction in reverse order, copy constructor vs operator= (declarations copy, assignments assign), self-assignment protection, and smart-pointer cleanup (p. 321-343)."),
         ("16_move_semantics", "Ch9 \u00b7 Move semantics traced", "Chapter 9's Spreadsheet with a dynamic grid that logs every special-member call: temporaries are MOVED (shallow hand-off of the pointer, source reset), never copied -- move constructor via std::move(), move into a vector with reallocation, and move assignment (p. 359-371)."),
         ("17_inheritance", "Ch10 \u00b7 Polymorphic SpreadsheetCell", "Chapter 10's abstract SpreadsheetCell hierarchy made runnable: pure virtual members, sibling StringSpreadsheetCell and DoubleSpreadsheetCell classes, a heterogeneous vector processed uniformly through base-class pointers, and virtual destruction (p. 432-438)."),
+        ("18_misc_topics", "Ch11 \u00b7 Macros, static & varargs", "Chapter 11's legacy toolbox made observable: SQUARE macro pitfalls (textual substitution, double evaluation of arguments), #if/#elif conditional compilation, function-local static initialization, and C-style va_list variable-length argument lists (p. 488-500)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -303,7 +307,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–10 Summary: from Crash Course to Inheritance Techniques</title>
+<title>Professional C++ (6e) — Chapters 1–11 Summary: from Crash Course to Modules &amp; Headers</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -468,10 +472,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <h2>Summary &amp; annotated code</h2>
     __TOC__
     <h2>Enjoy!</h2>
-    <a href="#live-demo" class="lv4">Run 16 examples with real g++</a>
+    <a href="#live-demo" class="lv4">Run 18 examples with real g++</a>
     <a href="#ch8-summary" class="lv4">Final summary (Ch8)</a>
     <a href="#ch9-summary" class="lv4">Final summary (Ch9)</a>
     <a href="#ch10-summary" class="lv4">Final summary (Ch10)</a>
+    <a href="#ch11-summary" class="lv4">Final summary (Ch11)</a>
     <a href="#ch1-exercises" class="lv4">Ch1 exercises</a>
     <a href="#ch2-exercises" class="lv4">Ch2 exercises</a>
     <a href="#ch3-exercises" class="lv4">Ch3 exercises</a>
@@ -482,27 +487,28 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch8-exercises" class="lv4">Ch8 exercises</a>
     <a href="#ch9-exercises" class="lv4">Ch9 exercises</a>
     <a href="#ch10-exercises" class="lv4">Ch10 exercises</a>
+    <a href="#ch11-exercises" class="lv4">Ch11 exercises</a>
     </div>
   </nav>
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1&ndash;10</h1>
+      <h1>Professional C++ &mdash; Chapters 1&ndash;11</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
         <code style="color:#cfe3ff">std::string</code>, the formatting library,
         professional program design, designing with classes, designing for reuse,
-        memory management, classes &amp; objects in depth, mastering classes, and
-        inheritance techniques &mdash;
+        memory management, classes &amp; objects in depth, mastering classes,
+        inheritance techniques, and modules &amp; header files &mdash;
         with the book&rsquo;s own
         figures and code listings embedded on this page.</div>
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;472</span>
+        <span class="chip">&#128196; Book pages 55&ndash;502</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
         <span class="chip">&#128444;&#65039; 58 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 17 runnable demo examples</span>
+        <span class="chip">&#9654;&#65039; 18 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -552,7 +558,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;10 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;11 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
