@@ -1,0 +1,669 @@
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     Chrome: reading progress, active nav, back-to-top, lightbox
+     ============================================================ */
+  var progress = document.getElementById("progress");
+  var toTop = document.getElementById("toTop");
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll("nav.rail a[data-nav]"));
+
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    progress.style.width = pct.toFixed(2) + "%";
+    toTop.classList.toggle("show", h.scrollTop > 900);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  toTop.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  if ("IntersectionObserver" in window) {
+    var byId = {};
+    navLinks.forEach(function (a) { byId[a.getAttribute("data-nav")] = a; });
+    var seen = {};
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        seen[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0;
+      });
+      var best = null, bestRatio = 0;
+      Object.keys(seen).forEach(function (k) {
+        if (seen[k] > bestRatio) { bestRatio = seen[k]; best = k; }
+      });
+      navLinks.forEach(function (a) { a.classList.remove("active"); });
+      if (best && byId[best]) byId[best].classList.add("active");
+    }, { rootMargin: "-80px 0px -55% 0px", threshold: [0, 0.15, 0.4, 0.75, 1] });
+    navLinks.forEach(function (a) {
+      var el = document.getElementById(a.getAttribute("data-nav"));
+      if (el) obs.observe(el);
+    });
+  }
+
+  var lightbox = document.getElementById("lightbox");
+  var lightboxImg = document.getElementById("lightboxImg");
+  document.querySelectorAll("figure img").forEach(function (img) {
+    img.addEventListener("click", function () {
+      lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt || "";
+      lightbox.classList.add("open");
+    });
+  });
+  function closeLightbox() { lightbox.classList.remove("open"); lightboxImg.removeAttribute("src"); }
+  lightbox.addEventListener("click", closeLightbox);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeLightbox();
+  });
+
+  /* ============================================================
+     Code viewer: tabs, copy, wrap
+     ============================================================ */
+  var tabs = document.querySelectorAll(".tabs [data-tab]");
+  tabs.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var id = btn.getAttribute("data-tab");
+      tabs.forEach(function (b) {
+        var sel = b === btn;
+        b.setAttribute("aria-selected", sel ? "true" : "false");
+        var panel = document.getElementById(b.getAttribute("data-tab"));
+        if (panel) panel.hidden = !sel;
+      });
+      var meta = {
+        "tab-cpp": ["demo/master_file_update.cpp", "c++17"],
+        "tab-out": ["demo/run-output.txt", "text"],
+        "tab-build": ["shell", "bash"]
+      }[id];
+      if (meta) {
+        document.getElementById("codePath").textContent = meta[0];
+        document.getElementById("codeLang").textContent = meta[1];
+      }
+      document.getElementById("codeScroll").scrollTop = 0;
+    });
+  });
+
+  var copyBtn = document.getElementById("copyBtn");
+  copyBtn.addEventListener("click", function () {
+    var panel = document.querySelector(".tab-panel:not([hidden])");
+    if (!panel) return;
+    var text = panel.innerText;
+    var done = function () { copyBtn.textContent = "Copied"; setTimeout(function () { copyBtn.textContent = "Copy"; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (err) {}
+      document.body.removeChild(ta); done();
+    }
+  });
+
+  var wrapOn = false;
+  document.getElementById("wrapBtn").addEventListener("click", function () {
+    wrapOn = !wrapOn;
+    document.querySelectorAll("#codeScroll pre, #codeScroll code").forEach(function (el) {
+      el.style.whiteSpace = wrapOn ? "pre-wrap" : "pre";
+      el.style.overflowWrap = wrapOn ? "anywhere" : "normal";
+    });
+    this.textContent = wrapOn ? "No wrap" : "Wrap";
+  });
+
+  /* ============================================================
+     Demo 1: chunking + state space
+     ============================================================ */
+  var letters = "ABCDEFGHIJKLMNOPQRSTUVWX".split("");
+  var chunkRow = document.getElementById("chunkRow");
+  var chunkCount = document.getElementById("chunkCount");
+  var chunkToggle = document.getElementById("chunkToggle");
+  var grouped = false;
+  letters.forEach(function (ch, i) {
+    var s = document.createElement("span");
+    s.textContent = ch;
+    s.dataset.group = Math.floor(i / 4);
+    chunkRow.appendChild(s);
+  });
+  chunkToggle.addEventListener("click", function () {
+    grouped = !grouped;
+    chunkRow.classList.toggle("grouped", grouped);
+    chunkRow.querySelectorAll("span").forEach(function (s) {
+      s.className = grouped ? "g" + s.dataset.group : "";
+    });
+    chunkCount.textContent = grouped ? "chunks: 6" : "chunks: 24";
+    chunkCount.style.color = grouped ? "var(--teal)" : "";
+    chunkToggle.textContent = grouped ? "Ungroup" : "Group into chunks";
+  });
+
+  var nVars = document.getElementById("nVars");
+  var nVals = document.getElementById("nVals");
+  function fmtBig(x) {
+    if (x < 1e6) return Math.round(x).toLocaleString("en-US");
+    var e = Math.floor(Math.log10(x));
+    var m = x / Math.pow(10, e);
+    return m.toFixed(2) + "e" + e;
+  }
+  function updateStates() {
+    var n = +nVars.value, v = +nVals.value;
+    document.getElementById("nVarsOut").textContent = n;
+    document.getElementById("nValsOut").textContent = v;
+    var whole = Math.pow(v, n);
+    var mods = 4;
+    var per = Math.ceil(n / mods);
+    var split = mods * Math.pow(v, per);
+    var maxLog = Math.log10(whole);
+    var minLog = Math.log10(split);
+    document.getElementById("barA").style.width = "100%";
+    var frac = minLog / maxLog;
+    document.getElementById("barB").style.width = Math.max(3, Math.min(100, frac * 100)).toFixed(1) + "%";
+    document.getElementById("valA").textContent = fmtBig(whole);
+    document.getElementById("valB").textContent = fmtBig(split);
+    var ratio = whole / split;
+    document.getElementById("stateNote").textContent =
+      "One lump: " + fmtBig(whole) + " global states to reason about. Four concerns: " +
+      fmtBig(split) + " — a factor of " + fmtBig(ratio) + " less, with nothing deleted.";
+  }
+  nVars.addEventListener("input", updateStates);
+  nVals.addEventListener("input", updateStates);
+  updateStates();
+
+  /* ============================================================
+     Demo 2: figure switcher
+     ============================================================ */
+  var FIG_ALGO = document.getElementById("fig13").src;
+  var FIG_OO = document.getElementById("fig14").src;
+  var splitImg = document.getElementById("splitImg");
+  var btnAlgo = document.getElementById("btnAlgo");
+  var btnOO = document.getElementById("btnOO");
+  var splitHint = document.getElementById("splitHint");
+  var splitWhat = document.getElementById("splitWhat");
+  var splitImpl = document.getElementById("splitImpl");
+
+  var SPLIT_TEXT = {
+    algo: {
+      hint: "Steps in a process — the algorithm is the unit of decomposition.",
+      what: "A tree of procedures: Update file, Get master area, Get formatted update, Match, Update, Put unmatched master, further refined into Get old master record, Validate checksum, Edit, Get sequenced card, Seq check, Add checksum, Reformat.",
+      impl: "The algorithm is the unit of decomposition. Functions own no lasting state, so any state they touch must be passed in — and a failure detected deep in the tree must travel back up the call chain to be handled."
+    },
+    oo: {
+      hint: "Things in the problem domain — the object is the unit of decomposition.",
+      what: "Five collaborators: Master File, File of Updates, Update to Card, Master Record, Checksum. The labels on the arrows are messages: Get Formatted Update, Match, Is Valid, Add, Reformat.",
+      impl: "Each object owns its state and its behaviour, so responsibilities are local. A message asks for work; a defective card can declare itself invalid without taking down the rest of the run."
+    }
+  };
+  function selectSplit(mode) {
+    var algo = mode === "algo";
+    btnAlgo.setAttribute("aria-pressed", algo ? "true" : "false");
+    btnOO.setAttribute("aria-pressed", algo ? "false" : "true");
+    splitImg.src = algo ? FIG_ALGO : FIG_OO;
+    splitImg.alt = algo ? "Figure 1-3 algorithmic decomposition" : "Figure 1-4 object-oriented decomposition";
+    splitHint.textContent = SPLIT_TEXT[mode].hint;
+    splitWhat.textContent = SPLIT_TEXT[mode].what;
+    splitImpl.textContent = SPLIT_TEXT[mode].impl;
+  }
+  btnAlgo.addEventListener("click", function () { selectSplit("algo"); });
+  selectSplit("algo");
+  btnOO.addEventListener("click", function () { selectSplit("oo"); });
+
+  /* ============================================================
+     Demo 3: the Master File update engine
+     ============================================================ */
+  var NODES = {
+    n1: "o-algo", n2: "o-file", n3: "o-card", n4: "o-master", n5: "o-record", n6: "o-check"
+  };
+  var LABELS = {
+    algo: [
+      ["Update file", "Top of the structure chart — the algorithm itself"],
+      ["Get formatted update", "Procedure: prepares a card for processing"],
+      ["Get sequenced card / Edit", "Procedures: edit and sequence checking"],
+      ["Match / Update", "Procedures: find the record, apply the change"],
+      ["Put master record", "Procedure: write the result back to the master area"],
+      ["Validate checksum / Add", "Procedures: verify or add the checksum"]
+    ],
+    oo: [
+      ["Master File", "Update · Match · Put unmatched · Put new master record"],
+      ["File of Updates", "Get formatted update → creates an Update to Card"],
+      ["Update to Card", "Owns its payload and its checksum; can say “Is Valid = false”"],
+      ["Master Record", "Add · Is Valid · Reformat one account"],
+      ["Checksum", "Validates the text of one card"],
+      ["New master area", "Where unmatched records go"]
+    ]
+  };
+
+  var OPENING = { "ACCT-102": 1000, "ACCT-205": 2500, "ACCT-311": 300, "ACCT-777": 42 };
+
+  var objmap = document.getElementById("objmap");
+  var wires = document.getElementById("wires");
+  var logEl = document.getElementById("log");
+  var mfRows = document.getElementById("mfRows");
+  var cardsBox = document.getElementById("cardsBox");
+  var corrupt3 = document.getElementById("corrupt3");
+  var verboseBox = document.getElementById("verbose");
+  var runBtn = document.getElementById("runBtn");
+  var stepBtn = document.getElementById("stepBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var modeAlgo = document.getElementById("modeAlgo");
+  var modeOO = document.getElementById("modeOO");
+
+  var mode = "oo";
+  var speed = 420;
+  var steps = [];
+  var cursor = 0;
+  var playing = false;
+  var timer = null;
+  var master = {};
+  var stats = {};
+  var clock = 0;
+  var changed = {};
+
+  function nodeEl(id) { return document.getElementById(NODES[id]); }
+
+  function checksum(text) {
+    var enc = new TextEncoder().encode(text);
+    var s = 0;
+    for (var i = 0; i < enc.length; i++) s = (s * 31 + enc[i]) % 97;
+    return s;
+  }
+
+  function parseCards() {
+    return cardsBox.value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (line, i) {
+      var parts = line.split(",");
+      var key = (parts[0] || "").toUpperCase();
+      var amount = parseInt(parts[1], 10);
+      if (isNaN(amount)) amount = 0;
+      var body = key + "," + amount;
+      var cs = checksum(body);
+      if (i === 2 && corrupt3.checked) cs = (cs + 7) % 97;
+      return { key: key, amount: amount, body: body, checksum: cs, raw: body + "," + cs, index: i };
+    });
+  }
+
+  function padding(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function addLog(text, cls) {
+    clock += 1;
+    var row = document.createElement("div");
+    row.className = "row";
+    var t = document.createElement("span");
+    t.className = "t";
+    t.textContent = padding(clock);
+    var m = document.createElement("span");
+    m.className = "msg " + (cls || "muted");
+    m.textContent = text;
+    row.appendChild(t); row.appendChild(m);
+    logEl.appendChild(row);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function clearHighlight() {
+    document.querySelectorAll(".obj").forEach(function (el) {
+      el.classList.remove("active", "recv", "fail");
+    });
+  }
+
+  function box(el) {
+    var r = el.getBoundingClientRect();
+    var b = objmap.getBoundingClientRect();
+    return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height };
+  }
+  // point on the border of `b`, on the ray from its centre toward (tx, ty)
+  function edgePoint(b, tx, ty) {
+    var cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    var dx = tx - cx, dy = ty - cy;
+    if (!dx && !dy) return { x: cx, y: cy };
+    var sx = dx === 0 ? Infinity : (b.w / 2) / Math.abs(dx);
+    var sy = dy === 0 ? Infinity : (b.h / 2) / Math.abs(dy);
+    var t = Math.min(sx, sy) + 6 / Math.max(1, Math.sqrt(dx * dx + dy * dy) / 40);
+    return { x: cx + dx * Math.min(t, 1), y: cy + dy * Math.min(t, 1) };
+  }
+  function wire(fromId, toId, bad) {
+    if (!fromId || !toId || fromId === toId) return;
+    var a = nodeEl(fromId), b = nodeEl(toId);
+    if (!a || !b) return;
+    var ba = box(a), bb = box(b);
+    var ca = { x: ba.x + ba.w / 2, y: ba.y + ba.h / 2 };
+    var cb = { x: bb.x + bb.w / 2, y: bb.y + bb.h / 2 };
+    var p = edgePoint(ba, cb.x, cb.y);
+    var q = edgePoint(bb, ca.x, ca.y);
+    var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", p.x); line.setAttribute("y1", p.y);
+    line.setAttribute("x2", q.x); line.setAttribute("y2", q.y);
+    line.setAttribute("stroke", bad ? "#a8384a" : "#b9761f");
+    line.setAttribute("stroke-width", "1.6");
+    line.setAttribute("stroke-dasharray", "5 4");
+    line.setAttribute("marker-end", "url(#arrowhead)");
+    line.setAttribute("opacity", "0.95");
+    wires.appendChild(line);
+    if (line.animate) {
+      line.animate([{ opacity: 0.95 }, { opacity: 0 }], { duration: 1100, easing: "ease-out" });
+    }
+    setTimeout(function () { if (line.parentNode) line.parentNode.removeChild(line); }, 1150);
+  }
+
+  function setState(id, text) {
+    var box = nodeEl(id);
+    var el = box ? box.querySelector(".ostate") : null;
+    if (el) el.textContent = text || "\u00a0";
+  }
+
+  function renderMaster() {
+    var keys = Object.keys(master).sort();
+    mfRows.innerHTML = "";
+    keys.forEach(function (k) {
+      var row = document.createElement("div");
+      row.className = "row" + (changed[k] === "new" ? " new" : changed[k] === "changed" ? " changed" : "");
+      var c1 = document.createElement("span"); c1.textContent = k;
+      var c2 = document.createElement("span"); c2.textContent = master[k].toLocaleString("en-US");
+      var c3 = document.createElement("span"); c3.className = "tag"; c3.textContent = changed[k] === "new" ? "new" : changed[k] === "changed" ? "updated" : "";
+      row.appendChild(c1); row.appendChild(c2); row.appendChild(c3);
+      mfRows.appendChild(row);
+    });
+  }
+
+  function renderCounters() {
+    document.getElementById("cApplied").textContent = stats.applied;
+    document.getElementById("cRejected").textContent = stats.rejected;
+    document.getElementById("cUnmatched").textContent = stats.unmatched;
+    document.getElementById("cLost").textContent = stats.lost;
+  }
+
+  function applyLabels() {
+    var labels = LABELS[mode];
+    for (var i = 0; i < 6; i++) {
+      var box = nodeEl("n" + (i + 1));
+      if (!box) continue;
+      box.querySelector(".oname").textContent = labels[i][0];
+      box.querySelector(".odesc").textContent = labels[i][1];
+      var st = box.querySelector(".ostate");
+      st.textContent = "\u00a0";
+      st.style.color = "";
+    }
+  }
+
+  function buildSteps() {
+    var cards = parseCards();
+    var list = [];
+    var balance = {};
+    Object.keys(OPENING).forEach(function (k) { balance[k] = OPENING[k]; });
+
+    function push(o) { list.push(o); }
+
+    if (mode === "oo") {
+      push({ text: "Master File << update(fileOfUpdates)   // one message to one object", cls: "info" });
+      cards.forEach(function (card) {
+        var tag = card.key + " " + (card.amount >= 0 ? "+" : "") + card.amount;
+        push({
+          from: "n2", to: "n3",
+          text: verboseBox.checked
+            ? "File of Updates -> Update to Card : getFormattedUpdate(\"" + card.raw + "\")"
+            : "File of Updates -> Update to Card : getFormattedUpdate()",
+          cls: "send",
+          act: function () {
+            setState("n3", tag + " · checksum " + card.checksum);
+            setState("n2", "card " + (card.index + 1) + " of " + cards.length);
+            changed = {};
+          }
+        });
+        var computed = checksum(card.body);
+        push({
+          from: "n3", to: "n5",
+          text: "Update to Card -> Checksum : of(\"" + card.body + "\") = " + computed +
+                ", the card says " + card.checksum,
+          cls: "send",
+          act: function () {
+            setState("n5", computed === card.checksum ? "checksum " + computed + " ✓" : "expected " + computed);
+          }
+        });
+        if (card.index === 2 && corrupt3.checked) {
+          push({
+            from: "n3", to: "n3",
+            text: "Update to Card : Is Valid = false  ->  card rejected locally, no other object touched",
+            cls: "bad",
+            act: function () {
+              var el = document.getElementById("o-card");
+              clearHighlight();
+              el.classList.add("fail");
+              setState("n3", tag + " · NOT VALID");
+              setState("n5", "mismatch");
+              stats.rejected += 1;
+              renderCounters();
+            }
+          });
+          return;
+        }
+        push({
+          from: "n1", to: "n4",
+          text: verboseBox.checked
+            ? "Master File -> Master Record : match(\"" + card.key + "\")"
+            : "Master File -> Master Record : match()",
+          cls: "send",
+          act: function () { setState("n4", card.key); }
+        });
+        if (Object.prototype.hasOwnProperty.call(balance, card.key)) {
+          push({
+            from: "n4", to: "n4",
+            text: card.key + " -> " + (balance[card.key] + card.amount) + "   (Add, Reformat)",
+            cls: "ok",
+            act: function () {
+              balance[card.key] += card.amount;
+              master[card.key] = balance[card.key];
+              changed = {}; changed[card.key] = "changed";
+              stats.applied += 1;
+              setState("n4", card.key + " = " + master[card.key]);
+              setState("n1", master ? Object.keys(master).length + " records" : "");
+              renderMaster(); renderCounters();
+            }
+          });
+        } else {
+          push({
+            from: "n1", to: "n6",
+            text: card.key + " unmatched -> put new master record in the new master area",
+            cls: "muted",
+            act: function () {
+              master[card.key] = card.amount;
+              changed = {}; changed[card.key] = "new";
+              stats.unmatched += 1;
+              setState("n6", card.key + " = " + card.amount);
+              renderMaster(); renderCounters();
+            }
+          });
+        }
+      });
+      push({
+        text: "Master File : run complete — every card that could be applied was applied",
+        cls: "ok",
+        act: function () { setState("n1", Object.keys(master).length + " records"); }
+      });
+      push({ text: "the defect stayed inside one object: that is encapsulation buying separation of concerns", cls: "muted" });
+    } else {
+      push({ text: "Update file(cards)   // top of the structure chart, shared state in hand", cls: "info" });
+      var aborted = false;
+      cards.forEach(function (card, i) {
+        if (aborted) return;
+        var tag = card.key + " " + (card.amount >= 0 ? "+" : "") + card.amount;
+        push({
+          from: "n1", to: "n2",
+          text: "Update file -> Get formatted update(" + card.raw + ")",
+          cls: "send",
+          act: function () { setState("n2", "card " + (i + 1) + " of " + cards.length); setState("n1", "depth 1"); }
+        });
+        push({
+          from: "n2", to: "n3",
+          text: "Get formatted update -> Get sequenced card -> Edit",
+          cls: "send",
+          act: function () { setState("n3", tag); }
+        });
+        push({
+          from: "n3", to: "n6",
+          text: "Seq check -> Validate checksum(\"" + card.body + "\") -> status " + checksum(card.body),
+          cls: "send",
+          act: function () { setState("n6", "checksum " + checksum(card.body)); }
+        });
+        if (i === 2 && corrupt3.checked) {
+          push({
+            from: "n6", to: "n3",
+            text: "Validate checksum returns 1  ->  Seq check returns 1  ->  Edit returns 1",
+            cls: "bad",
+            act: function () {
+              clearHighlight();
+              document.getElementById("o-card").classList.add("fail");
+              setState("n6", "mismatch -> 1");
+              setState("n3", "status 1");
+            }
+          });
+          push({
+            from: "n3", to: "n2",
+            text: "status 1 propagates up: Get valid card -> Get sequenced card",
+            cls: "bad",
+            act: function () { setState("n2", "status 1"); }
+          });
+          push({
+            from: "n2", to: "n1",
+            text: "status 1 reaches Update file  ->  the whole run ABORTS",
+            cls: "bad",
+            act: function () {
+              setState("n1", "aborted");
+              stats.lost = cards.length - i - 1;
+              renderCounters();
+            }
+          });
+          push({
+            text: "cards " + (i + 2) + ".." + cards.length + " are never read; the master area stays half-updated",
+            cls: "bad",
+          });
+          push({
+            text: "nothing was encapsulated: a defect in one card is a defect in the whole process",
+            cls: "muted"
+          });
+          aborted = true;
+          return;
+        }
+        if (Object.prototype.hasOwnProperty.call(balance, card.key)) {
+          push({
+            from: "n4", to: "n5",
+            text: "Match -> Update -> Put formatted master : " + card.key + " = " + (balance[card.key] + card.amount),
+            cls: "ok",
+            act: function () {
+              balance[card.key] += card.amount;
+              master[card.key] = balance[card.key];
+              changed = {}; changed[card.key] = "changed";
+              stats.applied += 1;
+              setState("n4", card.key + " = " + master[card.key]);
+              setState("n5", "written");
+              renderMaster(); renderCounters();
+            }
+          });
+        } else {
+          push({
+            from: "n4", to: "n5",
+            text: "Match -> Put unmatched master : " + card.key + " goes to the unmatched area",
+            cls: "muted",
+            act: function () {
+              master[card.key] = card.amount;
+              changed = {}; changed[card.key] = "new";
+              stats.unmatched += 1;
+              renderMaster(); renderCounters();
+            }
+          });
+        }
+      });
+      if (!aborted) push({ text: "Update file : all cards processed", cls: "ok" });
+    }
+    return list;
+  }
+
+  function rebuild() {
+    stop();
+    clock = 0;
+    cursor = 0;
+    playing = false;
+    runBtn.textContent = "▶ Run";
+    master = {};
+    Object.keys(OPENING).forEach(function (k) { master[k] = OPENING[k]; });
+    stats = { applied: 0, rejected: 0, unmatched: 0, lost: 0 };
+    changed = {};
+    logEl.innerHTML = "";
+    wires.innerHTML = '<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b9761f"></path></marker></defs>';
+    steps = buildSteps();
+    applyLabels();
+    clearHighlight();
+    renderMaster();
+    renderCounters();
+    if (steps[0]) addLog(steps[0].text, steps[0].cls);
+    if (steps[0] && steps[0].act) steps[0].act();
+    cursor = 1;
+  }
+
+  function stepOnce() {
+    if (cursor >= steps.length) { stop(); return false; }
+    var s = steps[cursor];
+    var bad = s.cls === "bad";
+    if (s.act) s.act();
+    if (s.from || s.to) {
+      clearHighlight();
+      var f = nodeEl(s.from), t = nodeEl(s.to);
+      if (f) f.classList.add(bad ? "fail" : "active");
+      if (t && t !== f) t.classList.add(bad ? "fail" : "recv");
+      wire(s.from, s.to, bad);
+    }
+    addLog(s.text, s.cls);
+    cursor += 1;
+    if (cursor >= steps.length) { stop(); return false; }
+    return true;
+  }
+
+  function start() {
+    if (cursor >= steps.length) rebuild();
+    playing = true;
+    runBtn.textContent = "❚❚ Pause";
+    timer = setInterval(function () {
+      if (!stepOnce()) stop();
+    }, speed);
+    stepOnce();
+  }
+
+  function stop() {
+    playing = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    runBtn.textContent = "▶ Run";
+  }
+
+  runBtn.addEventListener("click", function () {
+    if (playing) stop(); else start();
+  });
+  stepBtn.addEventListener("click", function () {
+    stop();
+    if (cursor >= steps.length) rebuild();
+    stepOnce();
+  });
+  resetBtn.addEventListener("click", rebuild);
+
+  function setMode(m) {
+    mode = m;
+    modeAlgo.setAttribute("aria-pressed", m === "algo" ? "true" : "false");
+    modeOO.setAttribute("aria-pressed", m === "oo" ? "true" : "false");
+    rebuild();
+    selectSplit(m === "algo" ? "algo" : "oo");
+  }
+  modeAlgo.addEventListener("click", function () { setMode("algo"); });
+  modeOO.addEventListener("click", function () { setMode("oo"); });
+
+  document.querySelectorAll(".spd").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".spd").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true");
+      speed = +b.dataset.spd;
+      if (playing) { stop(); start(); }
+    });
+  });
+
+  cardsBox.addEventListener("change", rebuild);
+  corrupt3.addEventListener("change", rebuild);
+  verboseBox.addEventListener("change", rebuild);
+
+
+  rebuild();
+})();
+</script>
+</body>
+</html>

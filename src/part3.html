@@ -1,0 +1,377 @@
+    <section id="s14">
+      <div class="sec-head"><span class="sec-num">§ 1.4</span><h2>Organized and Disorganized Complexity</h2></div>
+      <p class="lede">
+        Common abstractions and mechanisms make complex systems learnable: an experienced pilot can
+        fly an unfamiliar multiengine jet after a few minutes of orientation, because rudder,
+        ailerons and throttle are the same idea everywhere. What remains is only what is unique to
+        that aircraft.
+      </p>
+
+      <h3>“Hierarchy” was being used loosely — there is more than one</h3>
+      <p>
+        A real system does not embody a single hierarchy. Decompose an aircraft into propulsion,
+        flight control and so on and you get a <strong>structural</strong>, “part of” hierarchy.
+        Cut across it orthogonally and you find a <strong>generalization</strong> hierarchy: a turbofan
+        engine <em>is a</em> jet engine, a Pratt &amp; Whitney TF30 <em>is a</em> turbofan engine.
+        Booch insists that both perspectives are essential — the “is a” hierarchy and the “part of”
+        hierarchy — and names them the system's <strong>class structure</strong> and
+        <strong>object structure</strong>.
+      </p>
+      <div class="note warn">
+        <b>Careful, this is not your code.</b> The classes and objects discussed here are at a much
+        higher level of abstraction than the classes and objects you write: a jet engine, an
+        airframe, the kinds of seats, an autopilot subsystem. And since what counts as primitive is
+        relative to the observer, “class” here is a modelling lens, not a keyword.
+      </div>
+
+      <figure>
+        <img id="fig11" src="{{FIG_1_1}}" alt="Figure 1-1: two orthogonal hierarchies of a complex system — the class structure (is a) and the object structure (part of)" width="634" height="448">
+        <figcaption><span class="fig-tag">Figure 1–1</span><b>The Key Hierarchies of Complex Systems.</b>
+          Two orthogonal, layered views of the same system: classes C1–C8 specialize one another
+          (“is a”), while objects collaborate at each level of the object structure (“part of”).
+          Either hierarchy can be read at several levels of abstraction, and what is primitive is
+          relative to the observer.</figcaption>
+      </figure>
+
+      <h3>The canonical form</h3>
+      <p>
+        Combine the class structure, the object structure and the five attributes and virtually all
+        complex systems take the same shape. The class and object structures together are what the
+        book calls a system's <strong>architecture</strong>. The two structures are not independent:
+        each object in the object structure is an instance of some class — in Figure 1–2, classes C3,
+        C5, C7, C8 are instantiated as objects o3, o5, o7, o8. There are usually many more objects
+        than classes, and citing the class structure is how the diagram avoids duplicating knowledge:
+        common properties are captured once instead of once per part.
+      </p>
+
+      <figure>
+        <img id="fig12" src="{{FIG_1_2}}" alt="Figure 1-2: the canonical form of a complex system, combining class structure, object structure, and instantiation" width="634" height="997">
+        <figcaption><span class="fig-tag">Figure 1–2</span><b>The Canonical Form of a Complex System.</b>
+          The two hierarchies of Figure 1–1 combined: dashed links show which class each object
+          instantiates (o3, o5, o7, o8). The object view exposes collaboration and redundancy; the
+          class view captures shared structure and behaviour in one place.</figcaption>
+      </figure>
+
+      <p>
+        There is no single “correct” architecture. The difficulty of architecture is finding the
+        balance between the many possible structures, the five attributes and the needs of the user.
+        The empirical claim is strong and unhedged: systems are rarely delivered on time, within
+        budget and meeting requirements <em>unless</em> their designs explicitly encompass
+        well-engineered class and object structures and embody those five attributes.
+      </p>
+
+      <h3>Then why do we still fail? The limits of human cognition</h3>
+      <p>
+        Because software arrives as disorganized complexity — many parts interacting in a multitude
+        of intricate ways with little perceptible commonality — and design requires thinking about
+        many things at once. In air traffic control you juggle the location, speed and heading of
+        many aircraft while coping with a large, intricate, sometimes non-deterministic state space.
+        Miller's experiments suggest the ceiling is about <strong>seven, plus or minus two</strong>
+        chunks of information at a time; Simon adds that it takes the mind roughly five seconds to
+        accept a new chunk. The dilemma is therefore structural: the systems grow, the channel does
+        not.
+      </p>
+
+      <div class="demo" id="demo-mind">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Seven, plus or minus two — and the state-space explosion</span>
+          <span class="sub">Demo 1 of 3</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-split">
+            <div class="mini">
+              <h4>Chunking: same information, fewer chunks</h4>
+              <p style="font-family:var(--sans); font-size:13.5px; color:var(--ink-soft); margin-top:0">
+                Twenty-four letters. As raw items they exceed Miller's 7 ± 2 span; grouped into six
+                four-letter chunks they fit comfortably. Abstraction does exactly this to information:
+                it raises the semantic content per chunk.
+              </p>
+              <div class="chunk-row" id="chunkRow" aria-live="polite"></div>
+              <div class="controls" style="margin-bottom:0">
+                <button class="btn" id="chunkToggle">Group into chunks</button>
+                <span class="small" id="chunkCount" style="font-family:var(--mono)">chunks: 24</span>
+              </div>
+            </div>
+            <div class="mini">
+              <h4>Why “just test it all” cannot work</h4>
+              <p style="font-family:var(--sans); font-size:13.5px; color:var(--ink-soft); margin-top:0">
+                A discrete system's state count is <code style="font-family:var(--mono)">values<sup>variables</sup></code>.
+                Splitting the same system into independent concerns replaces one impossible number
+                with several merely large ones — that is Parnas's “division of the state space”.
+              </p>
+              <div class="controls" style="margin:10px 0 4px">
+                <label class="range">variables <input type="range" id="nVars" min="4" max="60" value="30" step="1"><output id="nVarsOut">30</output></label>
+                <label class="range">values <input type="range" id="nVals" min="2" max="10" value="4" step="1"><output id="nValsOut">4</output></label>
+              </div>
+              <div class="bars">
+                <div class="bar-row"><span>one lump of state</span><div class="bar-track"><div class="bar-fill a" id="barA" style="width:100%"></div></div><span class="bar-val" id="valA"></span></div>
+                <div class="bar-row"><span>4 separated concerns</span><div class="bar-track"><div class="bar-fill b" id="barB" style="width:40%"></div></div><span class="bar-val" id="valB"></span></div>
+              </div>
+              <p class="small" style="margin:10px 0 0" id="stateNote"></p>
+            </div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          Bars are on a log scale: the amber bar is every global state of the whole system, the teal
+          bar is what one team must reason about when the system is decomposed into four independent
+          concerns (4 × values<sup>variables ÷ 4</sup>). Nothing was deleted — only reorganised.
+        </div>
+      </div>
+    </section>
+
+    <section id="s15">
+      <div class="sec-head"><span class="sec-num">§ 1.5</span><h2>Bringing Order to Chaos</h2></div>
+      <p class="lede">
+        Genius is not a plan. A few extraordinary developers — “the software engineering equivalents
+        of Frank Lloyd Wright or Leonardo da Vinci” — devise the idioms, mechanisms and frameworks
+        others build on, but the world is only sparsely populated with them, and there is no reason
+        to think software has more than its share. So we need discipline.
+      </p>
+
+      <h3>Decomposition: divide et impera</h3>
+      <p>
+        Decompose the system into smaller and smaller parts, each refinable independently, so that
+        understanding any level requires comprehending only a few parts at once. Parnas's sharper
+        claim: intelligent decomposition directly addresses inherent complexity because it forces a
+        <em>division of the state space</em>.
+      </p>
+
+      <h3>Two decompositions of one problem</h3>
+      <p>
+        The chapter then does something concrete: a program that updates the contents of a master
+        file is designed twice. First by <strong>algorithmic decomposition</strong> — a structure
+        chart in which each module is a step in an overall process, in this case generated from a
+        data flow diagram by a structured-design expert system. Then by
+        <strong>object-oriented decomposition</strong> — modules chosen from the vocabulary of the
+        problem domain: Master File, File of Updates, Update to Card, Master Record, Checksum.
+      </p>
+
+      <div class="demo" id="demo-split">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">One task, two decompositions</span>
+          <span class="sub">Demo 2 of 3</span>
+        </div>
+        <div class="demo-body">
+          <div class="controls">
+            <div class="seg" role="group" aria-label="Choose a decomposition">
+              <button id="btnAlgo" aria-pressed="true">Algorithmic · Fig 1–3</button>
+              <button id="btnOO" aria-pressed="false">Object-oriented · Fig 1–4</button>
+            </div>
+            <span class="small" id="splitHint">Steps in a process — the algorithm is the unit of decomposition.</span>
+          </div>
+          <div style="background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; text-align:center">
+            <img id="splitImg" src="" alt="Figure 1-3 algorithmic decomposition structure chart" style="max-height:420px; width:auto; margin:0 auto; cursor:default">
+          </div>
+          <div class="grid two" style="margin-top:16px">
+            <div class="card" style="box-shadow:none">
+              <h4>What you see</h4>
+              <p id="splitWhat">A tree of procedures: Get master area, Get formatted update, Match,
+                 Update, Put unmatched master, further refined into Get old master record, Validate
+                 checksum, Edit, Get sequenced card, Seq check, Add checksum …</p>
+            </div>
+            <div class="card" style="box-shadow:none">
+              <h4>What it implies</h4>
+              <p id="splitImpl">The algorithm is the unit of decomposition. Functions own no lasting
+                 state, so any state they touch must be passed to them — and a failure detected deep
+                 in the tree must travel back up the call chain to be handled.</p>
+            </div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          Same problem, same result, orthogonal views: the algorithmic view highlights the ordering
+          of events; the object-oriented view emphasises the agents that cause action or are acted
+          upon. Booch's recommendation is to start with objects, then use that structure as the
+          framework for expressing the algorithm.
+        </div>
+      </div>
+
+      <p>
+        In the object-oriented version, “Get Formatted Update” does not exist as an independent
+        algorithm; it is an operation on the object <em>File of Updates</em>, and calling it creates
+        another object, <em>Update to Card</em>. Each object embodies its own behaviour and models
+        something in the real world. Objects do things, and we ask them to do it by sending them
+        messages.
+      </p>
+
+      <figure>
+        <img id="fig13" src="{{FIG_1_3}}" alt="Figure 1-3 algorithmic decomposition: structure chart of the master file update program" width="1180" height="591">
+        <figcaption><span class="fig-tag">Figure 1–3</span><b>Algorithmic Decomposition.</b>
+          A structure chart produced by top-down structured design: every box is a procedure, every
+          arrow a call. The modules are named after the steps performed (Get, Validate, Edit, Put,
+          Add, Reformat) rather than after the things in the problem domain.</figcaption>
+      </figure>
+
+      <figure>
+        <img id="fig14" src="{{FIG_1_4}}" alt="Figure 1-4 object-oriented decomposition: Master File, File of Updates, Update to Card, Master Record, Checksum" width="825" height="414">
+        <figcaption><span class="fig-tag">Figure 1–4</span><b>Object-Oriented Decomposition.</b>
+          The same problem, decomposed by key abstractions: <em>Master File</em> collaborates with
+          <em>File of Updates</em>, <em>Update to Card</em> and <em>Master Record</em>;
+          <em>Master Record</em> owns a <em>Checksum</em>. Behaviour now lives with the data it
+          protects, and the labels along the arrows are messages, not calls.</figcaption>
+      </figure>
+
+      <h3>Algorithmic versus object-oriented — the answer is “both, in order”</h3>
+      <p>
+        Which is right? It is a trick question: both views matter. But we cannot construct a system
+        in both ways at once, because they are completely orthogonal. The practice the book
+        recommends is to decompose by objects first — it is better at organising inherent complexity,
+        the way it organised the complexity of computers, plants, galaxies and institutions — and
+        then to express the algorithmic view inside that structure. The four claimed advantages:
+      </p>
+      <ul>
+        <li><strong>Smaller systems</strong> through reuse of common mechanisms — economy of expression.</li>
+        <li><strong>Resilience to change</strong>, because the design rests on stable intermediate forms.</li>
+        <li><strong>Lower risk</strong>, because the system can evolve incrementally from a smaller system
+            in which we already have confidence.</li>
+        <li><strong>Better separation of concerns</strong> in a large state space — the Parnas benefit,
+            obtained by design rather than by luck.</li>
+      </ul>
+
+      <h3>Abstraction and hierarchy do the heavy lifting</h3>
+      <p>
+        Miller's number is independent of information <em>content</em>. By organising stimulus into
+        dimensions and into a sequence of chunks we break the informational bottleneck; in modern
+        terms we call this chunking or <strong>abstraction</strong>. Wulf: unable to master the
+        entirety of a complex object, we ignore its inessential details and deal with a generalised,
+        idealised model. Objects are especially dense, cohesive clusters of information, which is why
+        an object-oriented view pays so well. <strong>Hierarchy</strong> adds semantic content per
+        chunk from the other direction: study one photosynthesising cell rather than every cell,
+        because instances of a class share behaviour; classify objects into groups of related
+        abstractions and the common and distinct properties become explicit. Finding those hierarchies
+        is hard — it requires discovering patterns among objects with complicated behaviour — but once
+        exposed, the structure and our understanding of it simplify dramatically.
+      </p>
+
+      <aside class="card" style="margin:34px 0; border-left:4px solid var(--teal); background:#f6fbfa">
+        <h4>Chapter sidebar</h4>
+        <p class="name">Categories of Analysis and Design Methods</p>
+        <p style="font-size:14.6px">
+          A <b>method</b> is a disciplined procedure for generating a set of models that describe
+          aspects of a system using a well-defined notation. A <b>methodology</b> is a collection of
+          methods applied across the lifecycle, unified by process, practices and a general
+          philosophical approach. Methods matter because they instil discipline, define the products
+          teams communicate through, and define the milestones management needs in order to measure
+          progress and manage risk.
+        </p>
+        <p style="font-size:14.6px">
+          Methods evolved with the economics of computing. In the 1960s–70s hardware costs fell and
+          capabilities rose, so ever more complex applications became worth automating; high-order
+          languages raised productivity and thereby raised expectations. The most influential answer
+          was <b>top-down structured design</b> (composite design), shaped by FORTRAN and COBOL, where
+          the unit of decomposition is the subprogram and programs take the shape of a tree of calls.
+          Stein's observation is quoted: “Structured programming appears to fall apart when
+          applications exceed 100,000 lines or so of code.”
+        </p>
+        <p style="font-size:14.6px">
+          Sommerville's three categories are used to sort the dozens of later methods:
+        </p>
+        <div class="table-wrap" style="margin-bottom:6px">
+          <table>
+            <thead><tr><th>Family</th><th>Unit of decomposition</th><th>Representatives cited</th><th>Stated limitation</th></tr></thead>
+            <tbody>
+              <tr><td>Top-down structured design</td><td>The step / subprogram (algorithmic decomposition)</td>
+                  <td>Yourdon &amp; Constantine, Myers, Page-Jones; foundations in Wirth, and Dahl/Dijkstra/Hoare; variation by Mills, Linger, Hevner</td>
+                  <td>Does not address data abstraction, information hiding or concurrency; does not scale; poor fit for object-based and object-oriented languages</td></tr>
+              <tr><td>Data-driven design</td><td>The shape of the data (inputs mapped to outputs)</td>
+                  <td>Jackson (early work), Orr</td>
+                  <td>Works well for information management where inputs and outputs correspond directly; little help with time-critical events</td></tr>
+              <tr><td>Object-oriented design</td><td>The object and the class hierarchy</td>
+                  <td>Reflects the topology of Smalltalk, Object Pascal, C++, CLOS, Ada, Eiffel, Python, Visual C#, Java</td>
+                  <td>Different way of thinking about decomposition; produces architectures outside the structured-design culture</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </aside>
+
+      <p>
+        A footnote adds historical depth: Langdon traces the duality of “things versus processes” back
+        to the Greeks — Democritus's passive, matter-centred view of atoms against Heraclitus's active
+        view centred on process. The two decompositions of Chapter 1 are ancient arguments wearing
+        modern clothes.
+      </p>
+    </section>
+
+    <section id="s16">
+      <div class="sec-head"><span class="sec-num">§ 1.6</span><h2>On Designing Complex Systems</h2></div>
+      <p class="lede">
+        Every engineering discipline mixes science and art. Petroski: conceiving a design “can involve
+        as much a leap of the imagination and as much a synthesis of experience and knowledge as any
+        artist”; once articulated by the engineer as artist, it “must be analyzed by the engineer as
+        scientist.” Dijkstra: programming is “a large-scale exercise in applied abstraction,” needing
+        the abilities of the formal mathematician blended with the attitude of the competent engineer.
+      </p>
+
+      <h3>Engineering as a science and an art</h3>
+      <p>
+        The artist's role is hardest when the system is entirely new — reactive and command-and-control
+        systems with unique requirements on custom hardware — or when a stable environment is stressed
+        in one dimension: faster, larger, radically more functional. In every case the strategy is the
+        same: build on proven abstractions and mechanisms, Simon's stable intermediate forms, and
+        assemble them innovatively, as a painter or musician pushes the limits of a medium.
+      </p>
+
+      <h3>What design is for</h3>
+      <p>
+        Design is the disciplined approach to inventing a solution — the path from requirements to
+        implementation. Mostow's list of what the designed system must do is quoted as the working
+        definition:
+      </p>
+      <div class="grid two">
+        <div class="card">
+          <h4>Mostow's five obligations</h4>
+          <ul style="margin:0; font-family:var(--sans); font-size:13.8px; color:var(--ink-soft); line-height:1.55">
+            <li>Satisfy a given (perhaps informal) functional specification</li>
+            <li>Conform to limitations of the target medium</li>
+            <li>Meet implicit or explicit requirements on performance and resource usage</li>
+            <li>Satisfy implicit or explicit design criteria on the form of the artifact</li>
+            <li>Respect restrictions on the design process itself — length, cost, available tools</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Stroustrup's summary</h4>
+          <p>“The purpose of design is to create a clean and relatively simple internal structure,
+             sometimes also called an architecture… A design is the end product of the design
+             process.” Design balances competing requirements; its products are models that let us
+             reason about structure, trade off when requirements conflict, and serve as a blueprint
+             for implementation.</p>
+        </div>
+      </div>
+
+      <h3>Model building is the core activity</h3>
+      <p>
+        Model building is accepted across engineering because it appeals to decomposition, abstraction
+        and hierarchy. Each model describes one aspect; as far as possible new models are built on old
+        models we already trust; and models let us <em>fail under controlled conditions</em> — evaluate,
+        then alter when behaviour is not as desired. One model is never enough: designing a personal
+        computer requires both a component-level logical view and a physical board layout (constrained
+        by board size, power, part availability), plus static connection diagrams and dynamic timing
+        diagrams, validated with oscilloscopes and logic analyzers.
+      </p>
+
+      <h3>Every methodology has three common elements</h3>
+      <div class="grid four">
+        <div class="card"><span class="idx">1</span><p class="name">Notation</p><p>The language for expressing each model.</p></div>
+        <div class="card"><span class="idx">2</span><p class="name">Process</p><p>The activities leading to the orderly construction of the system's models.</p></div>
+        <div class="card"><span class="idx">3</span><p class="name">Tools</p><p>The artifacts that remove the tedium of model building and enforce the rules, so errors and inconsistencies surface.</p></div>
+        <div class="card" style="background:#f6fbfa"><span class="idx">✓</span><p class="name">The balance</p><p>A sound method rests on solid theory yet leaves room for artistic innovation. There is no silver bullet, and no cookbook: design is incremental and iterative.</p></div>
+      </div>
+
+      <h3>The models of object-oriented development</h3>
+      <p>
+        Is there a best method? The question is only a veiled form of “what is the best way to
+        decompose a complex system?” Booch's answer is to build models of the <em>things</em> found in
+        the problem space — an object-oriented decomposition — and object-oriented analysis and design
+        is the method that leads there. The promised payoff: software that is resilient to change and
+        written with economy of expression, greater confidence in correctness through intelligent
+        separation of the state space, and ultimately reduced risk. The chapter closes by naming the
+        principles that Chapter 2 will develop: <strong>abstraction, encapsulation, modularity,
+        hierarchy, typing, concurrency and persistence</strong>.
+      </p>
+      <div class="note">
+        <b>Bridge to Chapter 2.</b> Chapter 1 answers “why objects?” with an argument from complexity.
+        Chapter 2 answers “what is an object model?” by turning those seven principles into a
+        method of development.
+      </div>
+    </section>
