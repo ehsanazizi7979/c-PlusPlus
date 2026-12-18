@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the self-contained chapter page.
 
-Reads the template parts in src/, the figures in assets/ch1..ch4/ and the
+Reads the template parts in src/, the figures in assets/ch1..ch5/ and the
 companion programs in demo/, then writes a single HTML file with every image and
 every line of code embedded (no external requests).
 
-    python3 src/build.py            ->  booch-chapters-1-4.html
+    python3 src/build.py            ->  booch-chapters-1-5.html
 """
 import base64
 import html
@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "booch-chapters-1-4.html"
+OUT = ROOT / "booch-chapters-1-5.html"
 
 PARTS = [
     "chapter-01.template.html",   # head, styles, hero, rail
@@ -30,6 +30,10 @@ PARTS = [
     "part12.html",                # chapter 4: divider, 4.1
     "part13.html",                # chapter 4: 4.2
     "part14.html",                # chapter 4: 4.3, code, recap
+    "part15.html",                # chapter 5: divider, 5.1
+    "part16.html",                # chapter 5: 5.2 - 5.6
+    "part17.html",                # chapter 5: 5.7 - 5.10
+    "part18.html",                # chapter 5: 5.11 - 5.14, code, recap
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -64,6 +68,86 @@ FIGURES = {
     "{{FIG_3_11}}": "assets/ch3/fig3-11-multiple-inheritance.png",
     "{{FIG_3_12}}": "assets/ch3/fig3-12-aggregation-classes.png",
     "{{FIG_4_1}}": "assets/ch4/fig4-1-problem-of-classification.png",
+    "{{FIG_5_1}}": "assets/ch5/fig5-01.png",
+    "{{FIG_5_2}}": "assets/ch5/fig5-02.png",
+    "{{FIG_5_3}}": "assets/ch5/fig5-03.png",
+    "{{FIG_5_4}}": "assets/ch5/fig5-04.png",
+    "{{FIG_5_5}}": "assets/ch5/fig5-05.png",
+    "{{FIG_5_6}}": "assets/ch5/fig5-06.png",
+    "{{FIG_5_7}}": "assets/ch5/fig5-07.png",
+    "{{FIG_5_8}}": "assets/ch5/fig5-08.png",
+    "{{FIG_5_9}}": "assets/ch5/fig5-09.png",
+    "{{FIG_5_10}}": "assets/ch5/fig5-10.png",
+    "{{FIG_5_11}}": "assets/ch5/fig5-11.png",
+    "{{FIG_5_12}}": "assets/ch5/fig5-12.png",
+    "{{FIG_5_13}}": "assets/ch5/fig5-13.png",
+    "{{FIG_5_14}}": "assets/ch5/fig5-14.png",
+    "{{FIG_5_15}}": "assets/ch5/fig5-15.png",
+    "{{FIG_5_16}}": "assets/ch5/fig5-16.png",
+    "{{FIG_5_17}}": "assets/ch5/fig5-17.png",
+    "{{FIG_5_18}}": "assets/ch5/fig5-18.png",
+    "{{FIG_5_19}}": "assets/ch5/fig5-19.png",
+    "{{FIG_5_20}}": "assets/ch5/fig5-20.png",
+    "{{FIG_5_21}}": "assets/ch5/fig5-21.png",
+    "{{FIG_5_22}}": "assets/ch5/fig5-22.png",
+    "{{FIG_5_23}}": "assets/ch5/fig5-23.png",
+    "{{FIG_5_24}}": "assets/ch5/fig5-24.png",
+    "{{FIG_5_25}}": "assets/ch5/fig5-25.png",
+    "{{FIG_5_26}}": "assets/ch5/fig5-26.png",
+    "{{FIG_5_27}}": "assets/ch5/fig5-27.png",
+    "{{FIG_5_28}}": "assets/ch5/fig5-28.png",
+    "{{FIG_5_29}}": "assets/ch5/fig5-29.png",
+    "{{FIG_5_30}}": "assets/ch5/fig5-30.png",
+    "{{FIG_5_31}}": "assets/ch5/fig5-31.png",
+    "{{FIG_5_32}}": "assets/ch5/fig5-32.png",
+    "{{FIG_5_33}}": "assets/ch5/fig5-33.png",
+    "{{FIG_5_34}}": "assets/ch5/fig5-34.png",
+    "{{FIG_5_35}}": "assets/ch5/fig5-35.png",
+    "{{FIG_5_36}}": "assets/ch5/fig5-36.png",
+    "{{FIG_5_37}}": "assets/ch5/fig5-37.png",
+    "{{FIG_5_38}}": "assets/ch5/fig5-38.png",
+    "{{FIG_5_39}}": "assets/ch5/fig5-39.png",
+    "{{FIG_5_40}}": "assets/ch5/fig5-40.png",
+    "{{FIG_5_41}}": "assets/ch5/fig5-41.png",
+    "{{FIG_5_42}}": "assets/ch5/fig5-42.png",
+    "{{FIG_5_43}}": "assets/ch5/fig5-43.png",
+    "{{FIG_5_44}}": "assets/ch5/fig5-44.png",
+    "{{FIG_5_45}}": "assets/ch5/fig5-45.png",
+    "{{FIG_5_46}}": "assets/ch5/fig5-46.png",
+    "{{FIG_5_47}}": "assets/ch5/fig5-47.png",
+    "{{FIG_5_48}}": "assets/ch5/fig5-48.png",
+    "{{FIG_5_49}}": "assets/ch5/fig5-49.png",
+    "{{FIG_5_50}}": "assets/ch5/fig5-50.png",
+    "{{FIG_5_51}}": "assets/ch5/fig5-51.png",
+    "{{FIG_5_52}}": "assets/ch5/fig5-52.png",
+    "{{FIG_5_53}}": "assets/ch5/fig5-53.png",
+    "{{FIG_5_54}}": "assets/ch5/fig5-54.png",
+    "{{FIG_5_55}}": "assets/ch5/fig5-55.png",
+    "{{FIG_5_56}}": "assets/ch5/fig5-56.png",
+    "{{FIG_5_57}}": "assets/ch5/fig5-57.png",
+    "{{FIG_5_58}}": "assets/ch5/fig5-58.png",
+    "{{FIG_5_59}}": "assets/ch5/fig5-59.png",
+    "{{FIG_5_60}}": "assets/ch5/fig5-60.png",
+    "{{FIG_5_61}}": "assets/ch5/fig5-61.png",
+    "{{FIG_5_62}}": "assets/ch5/fig5-62.png",
+    "{{FIG_5_63}}": "assets/ch5/fig5-63.png",
+    "{{FIG_5_64}}": "assets/ch5/fig5-64.png",
+    "{{FIG_5_65}}": "assets/ch5/fig5-65.png",
+    "{{FIG_5_66}}": "assets/ch5/fig5-66.png",
+    "{{FIG_5_67}}": "assets/ch5/fig5-67.png",
+    "{{FIG_5_68}}": "assets/ch5/fig5-68.png",
+    "{{FIG_5_69}}": "assets/ch5/fig5-69.png",
+    "{{FIG_5_70}}": "assets/ch5/fig5-70.png",
+    "{{FIG_5_71}}": "assets/ch5/fig5-71.png",
+    "{{FIG_5_72}}": "assets/ch5/fig5-72.png",
+    "{{FIG_5_73}}": "assets/ch5/fig5-73.png",
+    "{{FIG_5_74}}": "assets/ch5/fig5-74.png",
+    "{{FIG_5_75}}": "assets/ch5/fig5-75.png",
+    "{{FIG_5_76}}": "assets/ch5/fig5-76.png",
+    "{{FIG_5_77}}": "assets/ch5/fig5-77.png",
+    "{{FIG_5_78}}": "assets/ch5/fig5-78.png",
+    "{{FIG_5_79}}": "assets/ch5/fig5-79.png",
+    "{{FIG_5_80}}": "assets/ch5/fig5-80.png",
 }
 
 CPP_KEYWORDS = {
@@ -149,6 +233,8 @@ def main() -> int:
     ch3_out = (ROOT / "demo/classes-objects-output.txt").read_text(encoding="utf-8")
     ch4_code = (ROOT / "demo/classification.cpp").read_text(encoding="utf-8")
     ch4_out = (ROOT / "demo/classification-output.txt").read_text(encoding="utf-8")
+    ch5_code = (ROOT / "demo/notation.cpp").read_text(encoding="utf-8")
+    ch5_out = (ROOT / "demo/notation-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_CPP}}", highlight_cpp(code))
     doc = doc.replace("{{CODE_OUT}}", html.escape(run_out, quote=False))
     doc = doc.replace("{{CODE_OBJ}}", highlight_cpp(obj_code))
@@ -157,6 +243,8 @@ def main() -> int:
     doc = doc.replace("{{CODE_OBJ3_OUT}}", html.escape(ch3_out, quote=False))
     doc = doc.replace("{{CODE_OBJ4}}", highlight_cpp(ch4_code))
     doc = doc.replace("{{CODE_OBJ4_OUT}}", html.escape(ch4_out, quote=False))
+    doc = doc.replace("{{CODE_OBJ5}}", highlight_cpp(ch5_code))
+    doc = doc.replace("{{CODE_OBJ5_OUT}}", html.escape(ch5_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:

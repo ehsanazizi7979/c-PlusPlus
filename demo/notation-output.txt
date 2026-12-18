@@ -1,0 +1,88 @@
+Chapter 5 — Notation: model checks and the Duration Timer
+
+1. Diagram taxonomy (Figure 5-1)
+================================
+  package               structure    what depends on what, and who may see whom?
+  class                 structure    what are the types, and how do they relate?
+  component             structure    what replaceable parts exist, and what do they promise?
+  deployment            structure    what runs where?
+  object                structure    what does this snapshot of instances look like?
+  composite structure   structure    what is inside this classifier?
+  use case              behavior     who wants what from the system?
+  activity              behavior     what is the flow of work?
+  state machine         behavior     what is it doing, and what makes it change?
+  sequence              interaction  in what order do these objects talk?
+  communication         interaction  the same conversation, laid out as a graph
+  interaction overview  interaction  which scenario runs, and when?
+  timing                interaction  how long is it in each state?
+
+  structure diagrams : 6
+  behavior diagrams  : 7 (of which 4 are interaction diagrams)
+  total              : 13
+
+2. A small model of the Hydroponics Gardening System
+====================================================
+  package Planning
+    + GardeningPlan       public
+    + PlantingPlan        public
+    - PlanAnalyst         private
+  package CropTypes
+    + CropEncyclopedia    public
+    + Crop                public
+    ~ ScientificName      package
+    - CropCatalog         private
+
+3. Consistency check: client -> supplier and the supplier's visibility
+======================================================================
+  legal    Planning -use-> CropEncyclopedia      CropEncyclopedia is public, so Planning may depend on it
+  legal    Planning -use-> Crop                  Crop is public, so Planning may depend on it
+  ILLEGAL  Planning -import-> ScientificName     ScientificName is package-visible but Planning is in another package
+  ILLEGAL  Planning -access-> CropCatalog        CropCatalog is private to CropTypes
+  legal    Planning -use-> PlanAnalyst           same package, so any visibility is reachable
+
+  2 of 5 dependencies violate the visibility rule.
+
+4. The Duration Timer state machine (Figures 5-52 to 5-57)
+==========================================================
+  from          event       guard                     to
+  Initializing  initialize  -                         Timing
+  Timing        pause       -                         Paused
+  Paused        resume      -                         Timing
+  Timing        timerDone   startTime > 0             Stopped
+
+5. Firing events
+================
+  send initialize [guard=true] from Initializing
+      entry Timing / start timer
+      do    Timing / measure duration
+      ==> Timing
+  send pause [guard=true] from Timing
+      exit  Timing / stop timer
+      ==> Paused
+  send resume [guard=true] from Paused
+      entry Timing / start timer
+      do    Timing / measure duration
+      ==> Timing
+  send timerDone [guard=false] from Timing
+      rejected: no transition accepts this event here
+      ==> Timing
+  send timerDone [guard=true] from Timing
+      exit  Timing / stop timer
+      ==> Stopped
+  send resume [guard=true] from Stopped
+      rejected: no transition accepts this event here
+      ==> Stopped
+
+6. What the machine recorded
+============================
+  1. Initializing --initialize--> Timing
+  2. Timing --pause--> Paused
+  3. Paused --resume--> Timing
+  4. Timing --timerDone--> Stopped
+  rejected events: 2
+    - timerDone (guard startTime > 0 failed in Timing)
+    - resume (no transition from Stopped)
+  final state: Stopped
+
+A diagram that cannot be checked is a drawing. The checks above are the ones
+the chapter says tools exist to perform: consistency, constraints, completeness.

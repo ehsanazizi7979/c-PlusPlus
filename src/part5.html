@@ -1657,6 +1657,714 @@
     paint();
   })();
 
+  /* ============================================================
+     Chapter 5 · demo 12 — UML diagram taxonomy navigator + quiz
+     ============================================================ */
+  (function () {
+    var tree = document.getElementById("taxTree");
+    if (!tree) return;
+    var detail = document.getElementById("taxDetail");
+    var qEl = document.getElementById("taxQ");
+    var choicesEl = document.getElementById("taxChoices");
+    var askBtn = document.getElementById("taxAsk");
+    var scoreEl = document.getElementById("taxScore");
+    var verdictEl = document.getElementById("taxVerdict");
+
+    var TAX = {
+      uml: { name: "UML diagrams", level: 1, tag: "13", kids: ["structure", "behavior"],
+        family: "structure + behavior",
+        question: "what aspect of the system do I need to describe?",
+        notation: "thirteen diagram kinds in two families",
+        fig: "Figure 5–1",
+        text: "The UML model represents the system at some level of fidelity. No single diagram can hold a complex system, so the language offers many views — many camera angles on one model — and every diagram must stay consistent with the rest." },
+      structure: { name: "Structure diagrams", level: 2, tag: "6", kids: ["package", "class", "component", "deployment", "object", "composite"],
+        family: "structure",
+        question: "what are the static parts, and how are they organized?",
+        notation: "packages, classes, components, nodes, instances, parts and ports",
+        fig: "Figures 5–2 to 5–19, 5–33 to 5–41, 5–75 to 5–76",
+        text: "Static structure: architectural organization, physical elements, runtime configuration, domain vocabulary. Structure diagrams are frequently paired with a behaviour diagram — a class with its state machine, an object diagram with the interaction that produced it." },
+      behavior: { name: "Behavior diagrams", level: 2, tag: "7", kids: ["usecase", "activity", "statemachine", "interaction"],
+        family: "behavior",
+        question: "what happens when events arrive?",
+        notation: "actors and use cases, actions and flows, states and transitions, messages",
+        fig: "Figures 5–20 to 5–32, 5–42 to 5–51, 5–52 to 5–74, 5–77 to 5–80",
+        text: "Events happen dynamically in every software-intensive system: objects are created and destroyed, messages are sent in order, external events trigger operations. Describing that on a sheet of paper is the hard problem this family solves." },
+      interaction: { name: "Interaction diagrams", level: 3, tag: "4", kids: ["sequence", "communication", "overview", "timing"],
+        family: "behavior (interaction)",
+        question: "which objects talk to which, in what order, and for how long?",
+        notation: "lifelines and messages, links and sequence numbers, frames, time axes",
+        fig: "Figures 5–42 to 5–51, 5–69 to 5–74, 5–77 to 5–80",
+        text: "Four diagrams, one idea: a set of objects exchanging messages to achieve a purpose. Choose by what the reader needs most — order (sequence), topology (communication), scenario structure (overview) or duration (timing)." },
+      package: { name: "Package diagram", level: 4, tag: "5.2", family: "structure",
+        question: "what depends on what, and who may see whom?",
+        notation: "tab rectangle, +−#~ visibility, dashed dependency, «import»/«access»",
+        fig: "Figures 5–2 to 5–8",
+        text: "Groups model elements into namespaces and shows the dependencies between the groups. The picture you draw when the question is architectural layering rather than classes." },
+      "class": { name: "Class diagram", level: 4, tag: "5.7", family: "structure",
+        question: "what are the types, and how do they relate?",
+        notation: "3 compartments, 6 relationships, templates, constraints, association classes",
+        fig: "Figures 5–33 to 5–41",
+        text: "Classes, interfaces, attributes, operations and every relationship: dependency, association, aggregation, composition, generalization, realization. The densest diagram in the language and the one that carries the most design decisions." },
+      component: { name: "Component diagram", level: 4, tag: "5.3", family: "structure",
+        question: "what replaceable parts exist, and what do they promise?",
+        notation: "«component», ports, provided and required interfaces, realizations",
+        fig: "Figures 5–9 to 5–16",
+        text: "A component is a modular, replaceable part whose implementation hides behind interfaces. Ports are the only way in or out, which is what makes a component genuinely substitutable." },
+      deployment: { name: "Deployment diagram", level: 4, tag: "5.4", family: "structure",
+        question: "what runs where?",
+        notation: "3-D nodes (device, execution environment), «artifact», «manifest», protocol labels",
+        fig: "Figures 5–17 to 5–19",
+        text: "Artifacts deployed on nodes, with communication paths labelled by protocol. This is where design meets the machine and where «manifest» ties implementation back to a component." },
+      object: { name: "Object diagram", level: 4, tag: "5.13", family: "structure",
+        question: "what does this particular snapshot look like?",
+        notation: "underlined instances, attribute values, links",
+        fig: "Figures 5–75 to 5–76",
+        text: "A photograph rather than a set of possibilities: specific instances, their values at one moment, and the links between them. Valid only if the class diagram permits it." },
+      composite: { name: "Composite structure", level: 4, tag: "5.10", family: "structure",
+        question: "what is inside this classifier?",
+        notation: "parts, ports, connectors, collaborations",
+        fig: "Figures 5–50 to 5–51",
+        text: "The runtime anatomy of a single classifier: which parts it is made of, which ports face the world, and how the inside is wired — including collaborations that name roles rather than classes." },
+      usecase: { name: "Use case diagram", level: 4, tag: "5.5", family: "behavior",
+        question: "who wants what from the system?",
+        notation: "actors, ovals, associations, «include»/«extend», generalization",
+        fig: "Figures 5–20 to 5–26",
+        text: "The context of the system and the functionality it offers, in language a business stakeholder will read. Each oval must be a complete course of events that delivers value to an actor." },
+      activity: { name: "Activity diagram", level: 4, tag: "5.6", family: "behavior",
+        question: "what is the flow of work?",
+        notation: "actions, decisions and merges, forks and joins, partitions, object nodes",
+        fig: "Figures 5–27 to 5–32",
+        text: "Control and object flow: the sequence of actions, the choices between them, the paths that run in parallel, and the owners of each step when partitions are added." },
+      statemachine: { name: "State machine diagram", level: 4, tag: "5.11", family: "behavior",
+        question: "what is it doing, and what makes it change?",
+        notation: "states, transitions event [guard] / action, entry/do/exit, composite and concurrent states",
+        fig: "Figures 5–52 to 5–68",
+        text: "One object's lifecycle: the states it can occupy, the events it accepts in each, and the work it performs entering, during and leaving a state. Composite states give you a high-level and a detailed view of the same machine." },
+      sequence: { name: "Sequence diagram", level: 4, tag: "5.8", family: "behavior (interaction)",
+        question: "in what order do these objects talk?",
+        notation: "lifelines, message arrows, execution specifications, ref, loop, alt",
+        fig: "Figures 5–42 to 5–48",
+        text: "Objects across the top, time down the page. The most widely used diagram in the language: order is vertical position, and combined fragments add loops and alternatives." },
+      communication: { name: "Communication diagram", level: 4, tag: "5.14", family: "behavior (interaction)",
+        question: "the same conversation, laid out as a graph",
+        notation: "links, decimal sequence numbers, iteration clauses, guards",
+        fig: "Figures 5–77 to 5–80",
+        text: "Same messages as a sequence diagram, but the layout is chosen for legibility and the order lives in the numbering: 1, 1.1, 1.2, 1.2.1, with 1a/1b for concurrent branches." },
+      overview: { name: "Interaction overview", level: 4, tag: "5.9", family: "behavior (interaction)",
+        question: "which scenario runs, and when?",
+        notation: "frames as nodes, decision, merge, fork, join",
+        fig: "Figure 5–49",
+        text: "An activity diagram whose actions are interactions. It is a table of contents for a set of scenarios — reaches for exactly one question and answers it well." },
+      timing: { name: "Timing diagram", level: 4, tag: "5.12", family: "behavior (interaction)",
+        question: "how long is it in each state?",
+        notation: "horizontal lifelines, state steps, tick marks, duration constraints",
+        fig: "Figures 5–69 to 5–74",
+        text: "Time as a left-to-right axis and each object's state as a step function. The only diagram that can state a timing requirement — {> 3 minutes} — directly." }
+    };
+
+    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+    var html = "";
+    function walk(key) {
+      var n = TAX[key];
+      html += '<button class="tax-node lvl' + n.level + '" type="button" data-tax="' + key +
+        '" aria-pressed="false"><span>' + esc(n.name) + '</span><span class="tag">' + esc(n.tag) + '</span></button>';
+      (n.kids || []).forEach(walk);
+    }
+    walk("uml");
+    tree.innerHTML = html;
+
+    function show(key) {
+      var n = TAX[key];
+      Array.prototype.slice.call(tree.querySelectorAll("[data-tax]")).forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-tax") === key ? "true" : "false");
+      });
+      detail.innerHTML = "<h4>" + esc(n.name) + "</h4><p>" + esc(n.text) + "</p>" +
+        '<div class="kv"><b>family</b><span>' + esc(n.family) + "</span>" +
+        "<b>answers</b><span>" + esc(n.question) + "</span>" +
+        "<b>notation</b><span>" + esc(n.notation) + "</span>" +
+        "<b>figures</b><span>" + esc(n.fig) + "</span></div>";
+    }
+    tree.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-tax]");
+      if (b) show(b.getAttribute("data-tax"));
+    });
+    show("uml");
+
+    var QUIZ = [
+      { q: "You must show the order in which four objects exchange messages for one scenario.",
+        a: "sequence", why: "Order is vertical position on a sequence diagram — that is the whole point of its layout." },
+      { q: "You must show which packages depend on which, and whether the arrows are legal.",
+        a: "package", why: "Packages plus dashed dependencies plus visibility: the package diagram, §5.2." },
+      { q: "A stakeholder who has never read a specification needs to see what the system will do for her.",
+        a: "usecase", why: "Actors and ovals: the one diagram a business reader will actually finish." },
+      { q: "You must show that the heater stays off for more than three minutes after firing.",
+        a: "timing", why: "Only a timing diagram has a time axis and can carry the constraint {> 3 minutes}." },
+      { q: "You must show how one object behaves over its lifetime, including the events it accepts in each phase.",
+        a: "statemachine", why: "States, transitions and guards for a single classifier — §5.11." },
+      { q: "You must show which executable files are installed on which server, and over which protocol they talk.",
+        a: "deployment", why: "Artifacts on nodes with protocol labels: §5.4." },
+      { q: "You must show a dozen scenarios, and which one runs when.",
+        a: "overview", why: "An interaction overview diagram: frames as nodes with control flow between them." },
+      { q: "You must show what a component promises to its neighbours without revealing how it works.",
+        a: "component", why: "Provided and required interfaces on ports: the component diagram, §5.3." },
+      { q: "You must show the flow of work through a warehouse, including who does each step.",
+        a: "activity", why: "Actions, decisions, forks and partitions — swimlanes make the owners visible." },
+      { q: "You must show this particular plan, its current values, and the objects it is linked to today.",
+        a: "object", why: "Instances, values and links: a snapshot, not a set of possibilities." },
+      { q: "You must show the same conversation as the sequence diagram but with the objects arranged for readability.",
+        a: "communication", why: "Communication diagram: identical messages, order carried by sequence numbers." },
+      { q: "You must show that an item is made of parts that die with it, and which parts are merely borrowed.",
+        a: "class", why: "Filled versus hollow diamonds — composition versus aggregation, §5.7." },
+      { q: "You must show the inside of one class: its parts, its ports and its internal wiring.",
+        a: "composite", why: "Composite structure diagram, §5.10." }
+    ];
+    var qi = 0, asked = 0, right = 0;
+
+    function ask() {
+      var item = QUIZ[qi % QUIZ.length];
+      qi += 1; asked += 1;
+      qEl.textContent = item.q;
+      var pool = ["package", "class", "component", "deployment", "object", "composite", "usecase",
+        "activity", "statemachine", "sequence", "communication", "overview", "timing"];
+      var others = pool.filter(function (k) { return k !== item.a; });
+      var picks = [item.a];
+      for (var i = 0; i < 3; i++) {
+        picks.push(others[(qi * 3 + i * 5) % others.length]);
+      }
+      // de-duplicate, keeping the answer first
+      var seen = {}, uniq = [];
+      picks.forEach(function (k) { if (!seen[k]) { seen[k] = 1; uniq.push(k); } });
+      while (uniq.length < 4) {
+        var extra = others[(qi + uniq.length * 7) % others.length];
+        if (!seen[extra]) { seen[extra] = 1; uniq.push(extra); }
+      }
+      var order = [];
+      for (var j = 0; j < 4; j++) order.push(uniq[(j + qi) % 4]);
+      choicesEl.innerHTML = order.map(function (k) {
+        return '<button class="btn" type="button" data-choice="' + k + '">' + esc(TAX[k].name) + "</button>";
+      }).join("");
+      verdictEl.className = "small";
+      verdictEl.style.color = "";
+      verdictEl.textContent = "";
+      scoreEl.textContent = right + " of " + (asked - 1) + " correct";
+      choicesEl.dataset.answer = item.a;
+      choicesEl.dataset.why = item.why;
+      choicesEl.dataset.done = "";
+    }
+
+    choicesEl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-choice]");
+      if (!b || choicesEl.dataset.done) return;
+      choicesEl.dataset.done = "1";
+      var answer = choicesEl.dataset.answer;
+      var ok = b.getAttribute("data-choice") === answer;
+      if (ok) right += 1;
+      Array.prototype.slice.call(choicesEl.querySelectorAll("[data-choice]")).forEach(function (x) {
+        if (x.getAttribute("data-choice") === answer) {
+          x.style.borderColor = "#0e6b70";
+          x.style.background = "#eef7f6";
+        } else if (x === b) {
+          x.style.borderColor = "#a8384a";
+          x.style.background = "#f7e9ec";
+        }
+      });
+      verdictEl.innerHTML = (ok ? "<b>Correct.</b> " : "<b>Not quite — it is the " +
+        esc(TAX[answer].name.toLowerCase()) + ".</b> ") + esc(choicesEl.dataset.why);
+      scoreEl.textContent = right + " of " + asked + " correct";
+    });
+    if (askBtn) askBtn.addEventListener("click", ask);
+    ask();
+  })();
+
+  /* ============================================================
+     Chapter 5 · demo 13 — package lab
+     ============================================================ */
+  (function () {
+    var arrow = document.getElementById("pkgArrow");
+    if (!arrow) return;
+    var label = document.getElementById("pkgLabel");
+    var verdict = document.getElementById("pkgVerdict");
+    var log = document.getElementById("pkgLog");
+    var dir = document.getElementById("pkgDir");
+
+    var ELS = {
+      CropEncyclopedia: { vis: "public", note: "public: anyone may see it" },
+      Crop: { vis: "public", note: "public: anyone may see it" },
+      ScientificName: { vis: "package", note: "package (~): only CropTypes may see it" },
+      CropCatalog: { vis: "private", note: "private (−): only CropTypes' own elements may see it" }
+    };
+    var KEY = { "import": "«import»", access: "«access»", use: "«use»" };
+    var target = "CropEncyclopedia", kind = "use", entries = 0;
+
+    function legal() { return ELS[target].vis === "public"; }
+
+    function paint() {
+      label.textContent = KEY[kind];
+      dir.textContent = "Planning → CropTypes";
+      arrow.classList.toggle("bad", !legal());
+      Array.prototype.slice.call(document.querySelectorAll(".pkg-el")).forEach(function (b) {
+        b.classList.toggle("sel", b.getAttribute("data-el") === target);
+        b.classList.toggle("illegal", b.getAttribute("data-el") === target && !legal());
+      });
+      var msg;
+      if (!legal()) {
+        msg = "Illegal. " + ELS[target].note.charAt(0).toUpperCase() + ELS[target].note.slice(1) +
+          " — Planning is in another package, so no keyword can make this dependency work. " +
+          "Change the supplier's visibility, or move the element, or drop the dependency.";
+        verdict.className = "verdict bad";
+      } else if (kind === "import") {
+        msg = "Legal «import». Planning's namespace gains " + target +
+          "; anything that can see Planning can now use the unqualified name.";
+        verdict.className = "verdict ok";
+      } else if (kind === "access") {
+        msg = "Legal «access». The name is added privately: Planning can drop the qualification, " +
+          "but nothing outside Planning can see that it did.";
+        verdict.className = "verdict ok";
+      } else {
+        msg = "Legal «use». No name is added to Planning's namespace; the arrow records one usage. " +
+          "This is the honest arrow when Planning merely calls " + target + " once.";
+        verdict.className = "verdict ok";
+      }
+      verdict.textContent = msg;
+    }
+
+    function note(text, cls) {
+      entries += 1;
+      var row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = '<span class="t">' + String(entries).padStart(2, "0") + "</span>" +
+        '<span class="msg ' + (cls || "") + '">' + text + "</span>";
+      log.insertBefore(row, log.firstChild);
+      while (log.children.length > 8) log.removeChild(log.lastChild);
+    }
+
+    Array.prototype.slice.call(document.querySelectorAll("#pkgPick [data-target]")).forEach(function (b) {
+      b.addEventListener("click", function () {
+        target = b.getAttribute("data-target");
+        Array.prototype.slice.call(document.querySelectorAll("#pkgPick [data-target]")).forEach(function (x) {
+          x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        });
+        paint();
+        note("target = " + target + " (" + ELS[target].vis + ") -> " + (legal() ? "legal" : "illegal"),
+          legal() ? "ok" : "bad");
+      });
+    });
+    Array.prototype.slice.call(document.querySelectorAll("#pkgKind [data-kind]")).forEach(function (b) {
+      b.addEventListener("click", function () {
+        kind = b.getAttribute("data-kind");
+        Array.prototype.slice.call(document.querySelectorAll("#pkgKind [data-kind]")).forEach(function (x) {
+          x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        });
+        paint();
+        note("keyword = " + KEY[kind] + " on " + target + " -> " + (legal() ? "arrow drawn" : "still illegal"),
+          legal() ? "send" : "bad");
+      });
+    });
+    var reset = document.getElementById("pkgReset");
+    if (reset) reset.addEventListener("click", function () {
+      target = "CropEncyclopedia"; kind = "use"; log.innerHTML = ""; entries = 0;
+      Array.prototype.slice.call(document.querySelectorAll("#pkgPick [data-target]")).forEach(function (x) {
+        x.setAttribute("aria-pressed", x.getAttribute("data-target") === target ? "true" : "false");
+      });
+      Array.prototype.slice.call(document.querySelectorAll("#pkgKind [data-kind]")).forEach(function (x) {
+        x.setAttribute("aria-pressed", x.getAttribute("data-kind") === kind ? "true" : "false");
+      });
+      paint();
+      note("reset: Planning «use» CropEncyclopedia", "muted");
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 5 · demo 14 — «include» versus «extend»
+     ============================================================ */
+  (function () {
+    var pick = document.getElementById("ucPick");
+    if (!pick) return;
+    var read = document.getElementById("ucRead");
+    var svg = document.getElementById("ucSvg");
+    var shapes = svg ? svg.querySelectorAll("ellipse") : [];
+
+    var REL = {
+      ucInc1: {
+        path: "ucInc1", lbl: "ucInc1Lbl", shapes: [0, 1],
+        head: "«include» — Manage Garden always performs Water Crops",
+        sym: "include",
+        from: "Manage Garden", to: "Water Crops",
+        text: "Managing the garden is not possible without watering, so the base use case factors that " +
+          "behaviour out and always performs it. The arrow points at the included use case: " +
+          "Water Crops is the shared behaviour, and other use cases may include it too."
+      },
+      ucInc2: {
+        path: "ucInc2", lbl: "ucInc2Lbl", shapes: [1, 2],
+        head: "«include» — Water Crops always checks the tank level",
+        sym: "include",
+        from: "Water Crops", to: "Check Tank Level",
+        text: "Every path through Water Crops starts by knowing how much water there is; the check is " +
+          "not optional, so it is included rather than extended. Two levels of include is normal: " +
+          "shared behaviour is factored out wherever it repeats."
+      },
+      ucExt: {
+        path: "ucExt", lbl: "ucExtLbl", shapes: [4, 3],
+        head: "«extend» — Adjust Temperature sometimes augments Control Greenhouse",
+        sym: "extend",
+        from: "Adjust Temperature", to: "Control Greenhouse",
+        text: "Control Greenhouse is perfectly usable without ever adjusting the temperature, so the " +
+          "adjustment is an extension: it inserts itself at a named extension point when its " +
+          "condition holds. The arrow points at the base — that is how you tell the two apart at a glance."
+      }
+    };
+
+    function show(key) {
+      var r = REL[key];
+      Array.prototype.slice.call(pick.querySelectorAll("[data-rel]")).forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-rel") === key ? "true" : "false");
+      });
+      Object.keys(REL).forEach(function (k) {
+        var p = document.getElementById(REL[k].path);
+        var l = document.getElementById(REL[k].lbl);
+        if (p) p.classList.toggle("on", k === key);
+        if (l) l.classList.toggle("on", k === key);
+      });
+      Array.prototype.slice.call(shapes).forEach(function (s, i) {
+        s.classList.toggle("on", r.shapes.indexOf(i) >= 0);
+      });
+      read.innerHTML = "<h4>" + r.head + "</h4>" +
+        '<div class="pair"><span>' + r.from + '</span><span class="sym">—' + r.sym + '→</span><span>' +
+        r.to + "</span></div><p>" + r.text + "</p>";
+    }
+    pick.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-rel]");
+      if (b) show(b.getAttribute("data-rel"));
+    });
+    show("ucInc1");
+  })();
+
+  /* ============================================================
+     Chapter 5 · demo 15 — class relationship icon quiz
+     ============================================================ */
+  (function () {
+    var host = document.getElementById("relIcon");
+    if (!host) return;
+    var choices = document.getElementById("relChoices");
+    var verdict = document.getElementById("relVerdict");
+    var nextBtn = document.getElementById("relNext");
+    var scoreEl = document.getElementById("relScore");
+
+    function box(x, label) {
+      return '<rect x="' + x + '" y="46" width="82" height="42" rx="5" fill="#fff" stroke="#8d8676" ' +
+        'stroke-width="1.3"></rect><text x="' + (x + 41) + '" y="71" font-family="ui-sans-serif,system-ui,sans-serif" ' +
+        'font-size="12" text-anchor="middle" fill="#28313d">' + label + "</text>";
+    }
+    function frame(inner) {
+      return '<svg viewBox="0 0 300 134" role="img" aria-label="relationship icon">' +
+        '<defs><marker id="relArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" ' +
+        'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#28313d"></path></marker></defs>' +
+        box(16, "A") + box(202, "B") + inner + "</svg>";
+    }
+
+    var ICONS = [
+      { key: "association", label: "Association",
+        svg: frame('<line x1="98" y1="67" x2="202" y2="67" stroke="#28313d" stroke-width="1.6"></line>'),
+        why: "A plain solid line: A's objects are linked to B's objects. No ownership, no inheritance — the weakest of the six." },
+      { key: "aggregation", label: "Aggregation",
+        svg: frame('<line x1="112" y1="67" x2="202" y2="67" stroke="#28313d" stroke-width="1.6"></line>' +
+          '<polygon points="98,67 105,60 112,67 105,74" fill="#fff" stroke="#28313d" stroke-width="1.4"></polygon>'),
+        why: "Hollow diamond at the whole: B is part of A but may outlive it. Shared or independently owned parts." },
+      { key: "composition", label: "Composition",
+        svg: frame('<line x1="112" y1="67" x2="202" y2="67" stroke="#28313d" stroke-width="1.6"></line>' +
+          '<polygon points="98,67 105,60 112,67 105,74" fill="#28313d" stroke="#28313d" stroke-width="1.4"></polygon>'),
+        why: "Filled diamond: A owns its parts and they die with it. If deleting the whole must delete the part, fill the diamond." },
+      { key: "generalization", label: "Generalization",
+        svg: frame('<line x1="98" y1="67" x2="196" y2="67" stroke="#28313d" stroke-width="1.6"></line>' +
+          '<polygon points="202,67 192,60 192,74" fill="#fff" stroke="#28313d" stroke-width="1.4"></polygon>'),
+        why: "Hollow triangle on a solid line: B is a kind of A and inherits its interface and implementation." },
+      { key: "realization", label: "Realization",
+        svg: frame('<line x1="98" y1="67" x2="196" y2="67" stroke="#28313d" stroke-width="1.6" stroke-dasharray="5 4"></line>' +
+          '<polygon points="202,67 192,60 192,74" fill="#fff" stroke="#28313d" stroke-width="1.4"></polygon>'),
+        why: "Hollow triangle on a dashed line: B implements the contract A declares. The same triangle, a different promise." },
+      { key: "dependency", label: "Dependency",
+        svg: frame('<line x1="98" y1="67" x2="198" y2="67" stroke="#28313d" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#relArrow)"></line>'),
+        why: "Dashed arrow with an open head: A uses B transiently — a parameter, a local, a return type. Nothing is stored." }
+    ];
+
+    var order = [0, 3, 2, 1, 4, 5], step = 0, asked = 0, right = 0;
+
+    function paint() {
+      var icon = ICONS[order[step % order.length]];
+      host.innerHTML = icon.svg;
+      var names = ICONS.map(function (i) { return i.label; });
+      var answer = icon.label;
+      var picks = [answer];
+      for (var i = 1; i < 4; i++) picks.push(names[(step * 2 + i * 3) % names.length]);
+      var seen = {}, uniq = [];
+      picks.forEach(function (n) { if (!seen[n]) { seen[n] = 1; uniq.push(n); } });
+      names.forEach(function (n) { if (uniq.length < 4 && !seen[n]) { seen[n] = 1; uniq.push(n); } });
+      choices.innerHTML = uniq.map(function (n) {
+        return '<button class="btn" type="button" data-choice="' + n + '">' + n + "</button>";
+      }).join("");
+      choices.dataset.answer = answer;
+      choices.dataset.why = icon.why;
+      choices.dataset.done = "";
+      verdict.className = "verdict";
+      verdict.textContent = "Choose the relationship the line draws.";
+      scoreEl.textContent = right + " of " + asked + " correct";
+    }
+
+    choices.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-choice]");
+      if (!b || choices.dataset.done) return;
+      choices.dataset.done = "1";
+      asked += 1;
+      var ok = b.getAttribute("data-choice") === choices.dataset.answer;
+      if (ok) right += 1;
+      verdict.className = "verdict " + (ok ? "ok" : "bad");
+      verdict.textContent = (ok ? "Correct. " : "It is " + choices.dataset.answer + ". ") + choices.dataset.why;
+      scoreEl.textContent = right + " of " + asked + " correct";
+    });
+    if (nextBtn) nextBtn.addEventListener("click", function () { step += 1; paint(); });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 5 · demo 16 — one scenario, two interaction diagrams
+     ============================================================ */
+  (function () {
+    var seqSvg = document.getElementById("seqSvg");
+    if (!seqSvg) return;
+    var comSvg = document.getElementById("comSvg");
+    var stepEl = document.getElementById("mvStep");
+    var noteEl = document.getElementById("mvNote");
+    var nextBtn = document.getElementById("mvNext");
+    var prevBtn = document.getElementById("mvPrev");
+    var playBtn = document.getElementById("mvPlay");
+    var resetBtn = document.getElementById("mvReset");
+
+    var step = 0;
+    var WHO = [":PlanAnalyst", ":PlanMetrics", "c:GrainCrop", "g:GardeningPlan"];
+    var MSG = [
+      { from: 0, to: 1, label: "1: timing()", note: "The PlanAnalyst asks the PlanMetrics component for a timing for the current crop." },
+      { from: 1, to: 2, label: "1.1: maturationTime()", note: "PlanMetrics interrogates the crop. Message 1.1 is sent inside message 1 — that is what the numbering means." },
+      { from: 2, to: 1, label: "1.2: return 45 days", note: "The crop answers with a duration. On a sequence diagram the answer is a dashed arrow; on a communication diagram it is just another numbered message." },
+      { from: 0, to: 2, label: "1.3: yield()", note: "The analyst harvests. Note that 1.3 is not after 1.2.1 — the numbering records nesting, not wall-clock order." },
+      { from: 1, to: 3, label: "2: status(ok)", note: "A new top-level sequence begins: PlanMetrics reports to the GardeningPlan. Back to 2, not 1.6." }
+    ];
+
+    var LX = [60, 160, 260, 360];
+    var CX = [72, 288, 72, 288];
+    var CY = [56, 56, 214, 214];
+
+    function seqRender() {
+      var out = '<defs><marker id="mSeq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" ' +
+        'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"></path></marker></defs>';
+      WHO.forEach(function (w, i) {
+        out += '<rect class="seq-head" x="' + (LX[i] - 44) + '" y="8" width="88" height="26" rx="4"></rect>' +
+          '<text class="seq-box-text" x="' + LX[i] + '" y="25">' + w + "</text>" +
+          '<line class="seq-life" x1="' + LX[i] + '" y1="34" x2="' + LX[i] + '" y2="292"></line>';
+      });
+      MSG.forEach(function (m, k) {
+        var y = 58 + k * 40;
+        var kls = k < step ? (k === step - 1 ? "msg now" : "msg done") : "msg";
+        var x1 = LX[m.from], x2 = LX[m.to];
+        var dirn = x2 > x1 ? -1 : 1;
+        out += '<line class="' + kls + '" x1="' + x1 + '" y1="' + y + '" x2="' + (x2 + dirn * 6) +
+          '" y2="' + y + '" marker-end="url(#mSeq)"></line>' +
+          '<text class="msg-label' + (kls.indexOf("now") >= 0 ? " now" : "") + '" x="' + ((x1 + x2) / 2) +
+          '" y="' + (y - 5) + '" text-anchor="middle">' + m.label + "</text>";
+      });
+      seqSvg.innerHTML = out;
+    }
+
+    function comRender() {
+      var out = '<defs><marker id="mCom" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" ' +
+        'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"></path></marker></defs>';
+      var pairSeen = {};
+      MSG.forEach(function (m, k) {
+        var a = Math.min(m.from, m.to), b = Math.max(m.from, m.to);
+        var key = a + "-" + b;
+        var n = pairSeen[key] || 0;
+        pairSeen[key] = n + 1;
+        var x1 = CX[m.from] + (m.to > m.from ? 78 : -78);
+        var y1 = CY[m.from] + 6;
+        var x2 = CX[m.to] + (m.to > m.from ? -78 : 78);
+        var y2 = CY[m.to] + 6;
+        var off = (n === 0 ? -7 : 7);
+        var kls = k < step ? (k === step - 1 ? "now" : "done") : "";
+        out += '<line class="com-link ' + kls + '" x1="' + x1 + '" y1="' + (y1 + off) + '" x2="' + x2 +
+          '" y2="' + (y2 + off) + '" marker-end="url(#mCom)"></line>' +
+          '<text class="msg-label' + (kls === "now" ? " now" : "") + '" x="' + ((x1 + x2) / 2) +
+          '" y="' + ((y1 + y2) / 2 + off - 6) + '" text-anchor="middle">' + m.label + "</text>";
+      });
+      WHO.forEach(function (w, i) {
+        var on = false;
+        MSG.forEach(function (m, k) { if (k === step - 1 && (m.from === i || m.to === i)) on = true; });
+        out += '<rect class="com-node' + (on ? " on" : "") + '" x="' + (CX[i] - 62) + '" y="' + (CY[i] - 16) +
+          '" width="124" height="30" rx="5"></rect>' +
+          '<text class="seq-box-text" x="' + CX[i] + '" y="' + (CY[i] + 4) + '">' + w + "</text>";
+      });
+      comSvg.innerHTML = out;
+    }
+
+    function paint() {
+      seqRender();
+      comRender();
+      stepEl.textContent = "message " + step + " of " + MSG.length;
+      if (step === 0) {
+        noteEl.className = "verdict";
+        noteEl.textContent = "Both panels show the same five messages. Press “next message” to advance them together.";
+      } else {
+        noteEl.className = "verdict ok";
+        noteEl.textContent = MSG[step - 1].note;
+      }
+      if (prevBtn) prevBtn.disabled = step === 0;
+      if (nextBtn) nextBtn.disabled = step === MSG.length;
+    }
+
+    var timer = null;
+    function stopPlay() {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (playBtn) playBtn.textContent = "play";
+    }
+    if (nextBtn) nextBtn.addEventListener("click", function () {
+      stopPlay();
+      if (step < MSG.length) { step += 1; paint(); }
+    });
+    if (prevBtn) prevBtn.addEventListener("click", function () {
+      stopPlay();
+      if (step > 0) { step -= 1; paint(); }
+    });
+    if (playBtn) playBtn.addEventListener("click", function () {
+      if (timer) { stopPlay(); return; }
+      if (step >= MSG.length) step = 0;
+      playBtn.textContent = "pause";
+      paint();
+      timer = setInterval(function () {
+        if (step >= MSG.length) { stopPlay(); return; }
+        step += 1;
+        paint();
+      }, 850);
+    });
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      stopPlay();
+      step = 0;
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 5 · demo 17 — Duration Timer state machine
+     ============================================================ */
+  (function () {
+    var canvas = document.getElementById("smCanvas");
+    if (!canvas) return;
+    var eventsEl = document.getElementById("smEvents");
+    var guardEl = document.getElementById("smGuard");
+    var stateLabel = document.getElementById("smStateLabel");
+    var logEl = document.getElementById("smLog");
+    var resetBtn = document.getElementById("smReset");
+    var guardToggle = document.getElementById("smGuardToggle");
+
+    canvas.innerHTML =
+      '<div class="sm-row">' +
+      '  <div class="sm-state" data-state="Initializing"><b>Initializing</b><em>simple state</em></div>' +
+      '  <span class="sm-arrow">—— initialize ——▶</span>' +
+      '  <div class="sm-composite"><span class="lbl">Operating · composite state</span>' +
+      '    <div class="sm-row">' +
+      '      <div class="sm-state" data-state="Timing"><b>Timing</b><em>entry / start timer · do / measure duration · exit / stop timer</em></div>' +
+      '      <span class="sm-arrow">◀— pause / resume —▶</span>' +
+      '      <div class="sm-state" data-state="Paused"><b>Paused</b><em>simple state</em></div>' +
+      '    </div>' +
+      '  </div>' +
+      '  <span class="sm-arrow">—— timerDone [startTime &gt; 0] ——▶</span>' +
+      '  <div class="sm-state" data-state="Stopped"><b>Stopped</b><em>final state</em></div>' +
+      "</div>";
+
+    eventsEl.innerHTML = ["initialize", "pause", "resume", "timerDone"].map(function (e) {
+      return '<button class="btn" type="button" data-event="' + e + '">' + e + "</button>";
+    }).join("");
+
+    var T = [
+      { from: "Initializing", ev: "initialize", to: "Timing", entry: "start timer", doit: "measure duration" },
+      { from: "Timing", ev: "pause", exit: "stop timer", to: "Paused" },
+      { from: "Paused", ev: "resume", to: "Timing", entry: "start timer", doit: "measure duration" },
+      { from: "Timing", ev: "timerDone", guard: "startTime > 0", exit: "stop timer", to: "Stopped" }
+    ];
+    var state = "Initializing", n = 0;
+
+    function guardOK() { return !guardToggle || guardToggle.checked; }
+
+    function log(text, cls) {
+      n += 1;
+      var row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = '<span class="t">' + String(n).padStart(2, "0") + "</span>" +
+        '<span class="msg ' + (cls || "") + '">' + text + "</span>";
+      logEl.insertBefore(row, logEl.firstChild);
+      while (logEl.children.length > 14) logEl.removeChild(logEl.lastChild);
+    }
+
+    function paint() {
+      Array.prototype.slice.call(canvas.querySelectorAll("[data-state]")).forEach(function (b) {
+        b.classList.toggle("on", b.getAttribute("data-state") === state);
+      });
+      stateLabel.textContent = "state: " + state;
+      var g = guardOK();
+      guardEl.innerHTML = "guard <b>startTime &gt; 0</b> evaluates to <b class=\"" + (g ? "" : "no") + "\">" +
+        (g ? "true" : "false") + "</b> — " + (g ? "timerDone may fire" : "timerDone is refused in Timing");
+      Array.prototype.slice.call(eventsEl.querySelectorAll("[data-event]")).forEach(function (b) {
+        var ev = b.getAttribute("data-event");
+        var possible = T.some(function (t) {
+          return t.from === state && t.ev === ev && (!t.guard || g);
+        });
+        // The buttons stay live on purpose: an event the machine refuses is the lesson,
+        // so it must reach the transition table and be logged as a rejection.
+        b.setAttribute("data-possible", possible ? "yes" : "no");
+      });
+    }
+
+    function send(ev) {
+      var t = null;
+      for (var i = 0; i < T.length; i++) {
+        if (T[i].from === state && T[i].ev === ev) { t = T[i]; break; }
+      }
+      if (!t) {
+        log("✗ " + ev + " rejected: no transition out of " + state + " accepts it", "bad");
+        paint();
+        return;
+      }
+      if (t.guard && !guardOK()) {
+        log("✗ " + ev + " rejected: guard [" + t.guard + "] is false in " + state, "bad");
+        paint();
+        return;
+      }
+      if (t.exit) log("  exit  " + state + " / " + t.exit, "muted");
+      if (t.entry) log("  entry " + t.to + " / " + t.entry, "muted");
+      if (t.doit) log("  do    " + t.to + " / " + t.doit, "muted");
+      log("→ " + state + " --" + ev + (t.guard ? " [" + t.guard + "]" : "") + "--> " + t.to, "ok");
+      state = t.to;
+      if (state === "Stopped") log("final state reached: the machine has stopped", "info");
+      paint();
+    }
+
+    eventsEl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-event]");
+      if (b) send(b.getAttribute("data-event"));
+    });
+    if (guardToggle) guardToggle.addEventListener("change", function () {
+      log("guard set to " + (guardOK() ? "true" : "false") + " by hand", "info");
+      paint();
+    });
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      state = "Initializing"; n = 0; logEl.innerHTML = "";
+      log("machine reset to its initial pseudostate", "info");
+      paint();
+    });
+    log("machine starts in Initializing (default initial state)", "info");
+    paint();
+  })();
+
   rebuild();
 })();
 </script>

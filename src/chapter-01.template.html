@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–4 — Complexity, The Object Model, Classes and Objects &amp; Classification · Booch, Object-Oriented Analysis and Design with Applications</title>
-<meta name="description" content="An illustrated, runnable summary of Chapters 1–4 of Grady Booch's Object-Oriented Analysis and Design with Applications — Complexity, The Object Model, Classes and Objects, and Classification — with all 30 book figures, four companion C++ programs, and eleven live demos.">
+<title>Chapters 1–5 — Complexity, The Object Model, Classes and Objects, Classification &amp; Notation · Booch, Object-Oriented Analysis and Design with Applications</title>
+<meta name="description" content="An illustrated, runnable summary of Chapters 1–5 of Grady Booch's Object-Oriented Analysis and Design with Applications — Complexity, The Object Model, Classes and Objects, Classification, and Notation — with all 110 book figures, five companion C++ programs, and seventeen live demos.">
 <style>
 /* ============================================================
    Design tokens
@@ -668,13 +668,152 @@ footer a{color:#e2b978}
 .mech.win{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.14)}
 .mech.win .mname::after{content:"✓ chosen"; float:right; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--teal)}
 
+
+/* ============================================================
+   Chapter 5 additions
+   ============================================================ */
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+.chain{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:22px 0; font-family:var(--sans)}
+.chain .node{
+  border:1px solid var(--line-strong); background:#fff; border-radius:10px; padding:8px 12px;
+  font-size:12.5px; text-align:center; line-height:1.35; color:var(--ink);
+}
+.chain .node em{font-style:normal; color:var(--ink-faint); font-size:11px}
+.chain .arrow{color:var(--ink-faint); font-size:11.5px; white-space:nowrap}
+
+/* taxonomy navigator */
+.tax-tree{display:grid; gap:4px; font-family:var(--sans)}
+.tax-node{
+  display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%;
+  text-align:left; border:1px solid var(--line); border-radius:8px; background:#fff;
+  padding:6px 9px; cursor:pointer; color:var(--ink-soft); font-size:12.5px;
+  transition:border-color .15s, box-shadow .15s, color .15s;
+}
+.tax-node:hover{border-color:var(--line-strong); color:var(--ink)}
+.tax-node[aria-pressed="true"]{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.12); color:var(--ink); font-weight:650}
+.tax-node .tag{font-size:10px; color:var(--ink-faint); letter-spacing:.05em}
+.tax-node.lvl1{font-weight:650}
+.tax-node.lvl2{margin-left:14px}
+.tax-node.lvl3{margin-left:28px; font-size:12px}
+.tax-detail{
+  background:#fbf9f4; border:1px solid var(--line); border-radius:12px; padding:14px;
+  min-height:160px; font-family:var(--sans); font-size:13px; color:var(--ink-soft); line-height:1.55;
+}
+.tax-detail h4{margin:0 0 6px; font-size:15px; color:var(--ink)}
+.tax-detail .kv{display:grid; grid-template-columns:88px 1fr; gap:5px 10px; margin-top:10px; font-size:12.5px}
+.tax-detail .kv b{color:var(--ink-faint); font-weight:600}
+.tax-detail .kv code{font-size:12px}
+
+/* package lab */
+.pkg-lab{display:grid; grid-template-columns:1fr 104px 1fr; align-items:center; gap:8px}
+@media (max-width:760px){ .pkg-lab{grid-template-columns:1fr; } .pkg-mid{order:3} }
+.pkg-col{border:1.5px solid var(--line-strong); border-radius:12px; background:#fbf9f4; padding:12px; display:grid; gap:6px}
+.pkg-name{
+  margin:0 0 4px; font-family:var(--sans); font-size:12px; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--ink-faint);
+}
+.pkg-el{
+  text-align:left; font-family:var(--mono); font-size:12.5px; padding:6px 9px; border-radius:7px;
+  border:1px solid var(--line); background:#fff; color:var(--ink); cursor:default;
+}
+.pkg-el.sel{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.12)}
+.pkg-el.illegal{border-color:var(--red); box-shadow:0 0 0 3px rgba(168,56,74,.12)}
+.pkg-mid{display:grid; gap:6px; justify-items:center; font-family:var(--sans)}
+.dep-arrow{position:relative; width:100%; height:2px; background:repeating-linear-gradient(90deg,#5f6d80 0 6px,transparent 6px 11px)}
+.dep-arrow::after{
+  content:""; position:absolute; right:-1px; top:-5px; width:0; height:0;
+  border-left:10px solid #5f6d80; border-top:6px solid transparent; border-bottom:6px solid transparent;
+}
+.dep-arrow.bad{background:repeating-linear-gradient(90deg,var(--red) 0 6px,transparent 6px 11px)}
+.dep-arrow.bad::after{border-left-color:var(--red)}
+.dep-arrow span{
+  position:absolute; top:-24px; left:50%; transform:translateX(-50%); font-size:11px;
+  color:var(--ink-faint); white-space:nowrap;
+}
+.pkg-mid .small{margin:26px 0 0; text-align:center}
+
+/* use case lab */
+.uc-lab{display:grid; grid-template-columns:1.05fr .95fr; gap:18px; align-items:start}
+@media (max-width:820px){ .uc-lab{grid-template-columns:1fr} }
+.uc-lab svg{width:100%; height:auto; background:#fbf9f4; border:1px solid var(--line); border-radius:10px}
+.uc-shape{fill:#fff; stroke:#b9b2a4; stroke-width:1.4}
+.uc-shape.on{stroke:var(--teal); stroke-width:2.4; fill:#eef7f6}
+.uc-text{font-family:var(--sans); font-size:12px; fill:var(--ink); text-anchor:middle}
+.uc-text.small{font-size:10px; fill:var(--ink-faint)}
+.uc-edge{fill:none; stroke:#5f6d80; stroke-width:1.6; stroke-dasharray:5 4}
+.uc-edge.on{stroke:var(--teal); stroke-width:2.6; stroke-dasharray:none}
+.uc-label{font-family:var(--mono); font-size:10.5px; fill:var(--ink-faint)}
+.uc-label.on{fill:var(--teal); font-weight:650}
+.uc-read{font-family:var(--sans); font-size:13px; color:var(--ink-soft); line-height:1.55}
+.uc-read h4{margin:0 0 6px; font-size:14.5px; color:var(--ink)}
+.uc-read .pair{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; margin:10px 0 12px; font-family:var(--mono); font-size:12px}
+.uc-read .pair span{background:#fff; border:1px solid var(--line-strong); border-radius:8px; padding:5px 8px; text-align:center}
+.uc-read .pair .sym{background:none; border:0; color:var(--teal); font-weight:650}
+
+/* relationship quiz */
+.rel-lab{display:grid; grid-template-columns:300px minmax(0,1fr); gap:18px; align-items:start}
+@media (max-width:760px){ .rel-lab{grid-template-columns:1fr} }
+.rel-icon{background:#fbf9f4; border:1px solid var(--line); border-radius:12px; padding:10px; min-height:150px; display:grid; place-items:center}
+.rel-icon svg{width:100%; height:auto}
+.rel-side{display:grid; gap:10px; align-content:start}
+
+/* sequence vs communication */
+.svg-host{background:#fbf9f4; border:1px solid var(--line); border-radius:10px; padding:6px}
+.svg-host svg{width:100%; height:auto; display:block}
+.seq-life{stroke:#b9b2a4; stroke-width:1; stroke-dasharray:4 4}
+.seq-head{fill:#fff; stroke:#b9b2a4; stroke-width:1.2}
+.seq-box-text{font-family:var(--sans); font-size:10.5px; fill:var(--ink); text-anchor:middle}
+.msg{stroke:#5f6d80; stroke-width:1.5; fill:none}
+.msg.done{stroke:#9aa6b5}
+.msg.now{stroke:var(--teal); stroke-width:2.6}
+.msg-label{font-family:var(--mono); font-size:10px; fill:var(--ink-soft)}
+.msg-label.now{fill:var(--teal); font-weight:650}
+.com-node{fill:#fff; stroke:#b9b2a4; stroke-width:1.2}
+.com-node.on{stroke:var(--teal); stroke-width:2.2; fill:#eef7f6}
+.com-link{stroke:#cfc8ba; stroke-width:1.2}
+.com-link.on{stroke:var(--teal); stroke-width:2.2}
+.arrow-head{fill:#5f6d80}
+.arrow-head.on{fill:var(--teal)}
+
+/* state machine runner */
+.sm-lab{display:grid; grid-template-columns:1.15fr .85fr; gap:18px; align-items:start}
+@media (max-width:860px){ .sm-lab{grid-template-columns:1fr} }
+.sm-canvas{
+  position:relative; background:#fbf9f4; border:1px solid var(--line); border-radius:12px;
+  padding:16px 14px 18px; display:grid; gap:12px; font-family:var(--sans);
+}
+.sm-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.sm-arrow{color:var(--ink-faint); font-size:12px; white-space:nowrap}
+.sm-state{
+  border:1.5px solid var(--line-strong); background:#fff; border-radius:10px; padding:7px 11px;
+  font-size:12.5px; color:var(--ink); line-height:1.3; transition:border-color .16s, box-shadow .16s;
+}
+.sm-state b{display:block; font-size:12.5px}
+.sm-state em{font-style:normal; font-size:10.5px; color:var(--ink-faint); display:block; margin-top:2px}
+.sm-state.on{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.14); background:#eef7f6}
+.sm-state.dead{opacity:.55}
+.sm-composite{
+  border:1.5px dashed var(--line-strong); border-radius:12px; padding:10px 12px; background:#fff;
+  display:grid; gap:8px;
+}
+.sm-composite > .lbl{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint)}
+.sm-side{display:grid; gap:10px; align-content:start}
+.sm-guard{
+  font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); background:#f7f4ed;
+  border:1px solid var(--line); border-radius:8px; padding:7px 9px;
+}
+.sm-guard b{color:var(--teal)}
+.sm-guard b.no{color:var(--red)}
+.btn[data-possible="no"]{border-style:dashed; color:var(--ink-faint); background:transparent}
+
 </style>
 </head>
 <body>
 <div id="progress"></div>
 
 <div class="topbar">
-  <div class="brand"><span class="dot"></span>Booch · OOAD&nbsp;with&nbsp;Applications · Chapters&nbsp;1–4</div>
+  <div class="brand"><span class="dot"></span>Booch · OOAD&nbsp;with&nbsp;Applications · Chapters&nbsp;1–5</div>
   <div class="spacer"></div>
   <div class="jump">
     <a href="#s11">1.1</a><a href="#s12">1.2</a><a href="#s13">1.3</a><a href="#s14">1.4</a>
@@ -685,29 +824,36 @@ footer a{color:#e2b978}
     <a href="#s35">3.5</a><a href="#s36">3.6</a>
     <a href="#chapter4">Chapter 4</a>
     <a href="#s41">4.1</a><a href="#s42">4.2</a><a href="#s43">4.3</a>
-    <a href="#code4">Code</a><a href="#recap4">Recaps</a>
+    <a href="#chapter5">Chapter 5</a>
+    <a href="#s51">5.1</a><a href="#s52">5.2</a><a href="#s53">5.3</a><a href="#s54">5.4</a>
+    <a href="#s55">5.5</a><a href="#s56">5.6</a><a href="#s57">5.7</a><a href="#s58">5.8</a>
+    <a href="#s59">5.9</a><a href="#s510">5.10</a><a href="#s511">5.11</a><a href="#s512">5.12</a>
+    <a href="#s513">5.13</a><a href="#s514">5.14</a>
+    <a href="#code5">Code</a><a href="#recap5">Recaps</a>
   </div>
 </div>
 
 <header class="hero">
   <div class="hero-inner">
     <div>
-      <p class="eyebrow">Section I: Concepts · Chapters One to Four</p>
-      <h1>Complexity<span class="hero-alt">&amp; The Object Model, Classes and Objects, and Classification</span></h1>
+      <p class="eyebrow">Section I: Concepts · Chapter Five · Section II: Method</p>
+      <h1>Complexity<span class="hero-alt">&amp; The Object Model, Classes and Objects, Classification, and Notation</span></h1>
       <p class="subtitle">
         A chapter-by-chapter summary of <b>Grady Booch, <i>Object-Oriented Analysis and Design
         with Applications</i></b>: first <em>why</em> software must be decomposed around objects,
         then <em>what</em> the object model is, then <em>what objects and classes themselves are</em> —
         state, behaviour, identity, and the relationships that hold them together — and finally
         <em>how anyone ever finds them</em>: classification, its three schools, and the heuristics that
-        work in practice. Every figure from all four chapters is embedded here, with four companion
-        C++ programs and eleven demos you can run now.
+        work in practice. Chapter 5 then supplies the language all of that gets written in: the
+        Unified Modeling Language, thirteen kinds of diagram, and eighty figures of notation. Every
+        figure from all five chapters is embedded here — 110 of them — with five companion C++ programs
+        and seventeen demos you can run now.
       </p>
       <div class="chips">
-        <span class="chip">142 pages summarized</span>
-        <span class="chip">30 book figures</span>
-        <span class="chip">4 C++ programs</span>
-        <span class="chip">11 live demos</span>
+        <span class="chip">242 pages summarized</span>
+        <span class="chip">110 book figures</span>
+        <span class="chip">5 C++ programs</span>
+        <span class="chip">17 live demos</span>
         <span class="chip">self-contained HTML</span>
       </div>
     </div>
@@ -736,6 +882,14 @@ footer a{color:#e2b978}
           As in any engineering discipline, our design choices are a compromise shaped by many
           competing factors.”
           <cite>— Chapter 4, opening pages</cite>
+        </blockquote>
+      </div>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#5f8fb8">
+          “The act of drawing a diagram does not constitute analysis or design. A diagram simply
+          captures a statement of a system's behavior (for analysis), or the vision and details of an
+          architecture (for design).”
+          <cite>— Chapter 5, opening paragraph</cite>
         </blockquote>
       </div>
       <p class="joke">
@@ -789,14 +943,33 @@ footer a{color:#e2b978}
       <li><a href="#code4" data-nav="code4"><span class="num">▸</span>Companion code</a></li>
       <li><a href="#recap4" data-nav="recap4"><span class="num">▸</span>Recap &amp; glossary</a></li>
     </ol>
-    <p class="rail-note">Figures 1–1 to 1–4, 2–1 to 2–13, 3–1 to 3–12 and 4–1 are extracted from the
-      book PDF in this repository and embedded as images. None of the four chapters contains code
-      listings, so the C++ programs here are companion code written to make each chapter's argument
-      executable.</p>
+    <p class="rail-group">Chapter 5 · Notation</p>
+    <ol>
+      <li><a href="#s51" data-nav="s51"><span class="num">5.1</span>The Unified Modeling Language</a></li>
+      <li><a href="#s52" data-nav="s52"><span class="num">5.2</span>Package Diagrams</a></li>
+      <li><a href="#s53" data-nav="s53"><span class="num">5.3</span>Component Diagrams</a></li>
+      <li><a href="#s54" data-nav="s54"><span class="num">5.4</span>Deployment Diagrams</a></li>
+      <li><a href="#s55" data-nav="s55"><span class="num">5.5</span>Use Case Diagrams</a></li>
+      <li><a href="#s56" data-nav="s56"><span class="num">5.6</span>Activity Diagrams</a></li>
+      <li><a href="#s57" data-nav="s57"><span class="num">5.7</span>Class Diagrams</a></li>
+      <li><a href="#s58" data-nav="s58"><span class="num">5.8</span>Sequence Diagrams</a></li>
+      <li><a href="#s59" data-nav="s59"><span class="num">5.9</span>Interaction Overview</a></li>
+      <li><a href="#s510" data-nav="s510"><span class="num">5.10</span>Composite Structure</a></li>
+      <li><a href="#s511" data-nav="s511"><span class="num">5.11</span>State Machine Diagrams</a></li>
+      <li><a href="#s512" data-nav="s512"><span class="num">5.12</span>Timing Diagrams</a></li>
+      <li><a href="#s513" data-nav="s513"><span class="num">5.13</span>Object Diagrams</a></li>
+      <li><a href="#s514" data-nav="s514"><span class="num">5.14</span>Communication Diagrams</a></li>
+      <li><a href="#code5" data-nav="code5"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap5" data-nav="recap5"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-note">Figures 1–1 to 1–4, 2–1 to 2–13, 3–1 to 3–12, 4–1 and 5–1 to 5–80 are
+      extracted from the book PDF in this repository and embedded as images. None of the five chapters
+      contains code listings, so the C++ programs here are companion code written to make each
+      chapter's argument executable.</p>
   </nav>
 
   <main>
     <noscript>
-      <p class="note warn"><b>JavaScript is off.</b> The summary, all 30 book figures and the
-      C++ code are still here; only the eleven interactive demos need JavaScript.</p>
+      <p class="note warn"><b>JavaScript is off.</b> The summary, all 110 book figures and the
+      C++ code are still here; only the seventeen interactive demos need JavaScript.</p>
     </noscript>

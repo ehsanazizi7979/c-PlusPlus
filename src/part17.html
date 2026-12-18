@@ -1,0 +1,333 @@
+    <section id="s57">
+      <div class="sec-head"><span class="sec-num">§ 5.7</span><h2>Class Diagrams</h2></div>
+      <p class="lede">
+        The class diagram is the one everybody learns first and the one that carries the most
+        decisions: classes and interfaces, attributes and operations, and every relationship the UML
+        can draw between them — association, aggregation, composition, generalization, realization,
+        dependency.
+      </p>
+
+      <h3>Essentials: the class notation</h3>
+      <p>
+        A class is a rectangle with up to three compartments: <em>name</em> (bold, centred),
+        <em>attributes</em> and <em>operations</em>. Attributes and operations may carry their
+        visibility symbol, their type, their multiplicity and their default value; the more of that
+        you fill in, the more the diagram turns from a sketch into a specification. An
+        <strong>abstract class</strong> — one that cannot be instantiated — is marked by putting its
+        name in <em>italics</em>. An <strong>interface</strong> is a class-sized promise: a class
+        rectangle with the keyword <code>«interface»</code>, a name, and operations that have no
+        bodies.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig533" src="{{FIG_5_33}}" alt="Figure 5-33 a general class icon and an example TemperatureSensor" width="582" height="171">
+          <figcaption><span class="fig-tag">Figure 5–33</span><b>A General Class Icon.</b> The three compartments — name, attributes with their types, operations with their signatures — and a worked <code>TemperatureSensor</code> beside it.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig534" src="{{FIG_5_34}}" alt="Figure 5-34 the abstract class adornment" width="481" height="308">
+          <figcaption><span class="fig-tag">Figure 5–34</span><b>Abstract Class Adornment.</b> Italic names for classes that cannot be instantiated — <code>FoodItem</code> in italics, its concrete subclass <code>Tomato</code> in roman.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Essentials: class relationships</h3>
+      <p>
+        Six relationships, six pictures, and an interviewer's favourite question. Read them as
+        increasing strength of coupling:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Relationship</th><th>Notation</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><b>Dependency</b></td><td>dashed arrow, open head</td><td>A uses B: B is a parameter, a local, a return type, or otherwise touched only transiently.</td></tr>
+            <tr><td><b>Association</b></td><td>solid line, optional arrowhead</td><td>A's objects are linked to B's objects — the classic “has a” that is not ownership.</td></tr>
+            <tr><td><b>Aggregation</b></td><td>solid line, hollow diamond at the whole</td><td>B is part of A, but may outlive A; the part is shared or independently owned.</td></tr>
+            <tr><td><b>Composition</b></td><td>solid line, filled diamond at the whole</td><td>B is part of A and dies with A; the whole owns its parts.</td></tr>
+            <tr><td><b>Generalization</b></td><td>solid line, hollow triangle at the parent</td><td>B is a kind of A; B inherits A's interface and implementation.</td></tr>
+            <tr><td><b>Realization</b></td><td>dashed line, hollow triangle at the interface</td><td>B implements the contract declared by A.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure>
+        <img id="fig535" src="{{FIG_5_35}}" alt="Figure 5-35 the icons used to show class relationships" width="660" height="700">
+        <figcaption><span class="fig-tag">Figure 5–35</span><b>Class Relationship Icons.</b>
+          Association, aggregation, composition, generalization, realization, dependency and usage in
+          one place — the visual vocabulary the rest of the chapter reuses.</figcaption>
+      </figure>
+      <p>
+        Composition and aggregation earn their keep in code review: if deleting the whole must delete
+        the part, the diamond should be filled. If the part has an identity of its own — a
+        <code>CropType</code> that survives the <code>PlantingPlan</code> that referenced it — the
+        diamond is hollow, or the relationship is not aggregation at all.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig536" src="{{FIG_5_36}}" alt="Figure 5-36 physical containment" width="486" height="298">
+          <figcaption><span class="fig-tag">Figure 5–36</span><b>Physical Containment.</b> Nesting one class icon inside another states composition graphically — an alternative to the filled diamond when the parts are small and numerous.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig537" src="{{FIG_5_37}}" alt="Figure 5-37 a template class and its bound class" width="314" height="468">
+          <figcaption><span class="fig-tag">Figure 5–37</span><b>Template and Bound Class.</b> A parameterized <code>Item&lt;T&gt;</code>, a <code>Set</code> built from it, and the <code>«bind»</code> dependency that fixes <code>T</code> to <code>GardenPlan</code>.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Advanced concepts: visibility, association ends and qualifiers</h3>
+      <p>
+        Visibility is the same four symbols as everywhere else — <code>+</code> public,
+        <code>−</code> private, <code>#</code> protected, <code>~</code> package — applied to
+        attributes and operations, and it is the main lever for encapsulation on a class diagram.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig538" src="{{FIG_5_38}}" alt="Figure 5-38 class visibility" width="650" height="463">
+          <figcaption><span class="fig-tag">Figure 5–38</span><b>Class Visibility.</b> Public, private, protected and package visibility marked on attributes; the <code>+</code> members are the class's published contract.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig539" src="{{FIG_5_39}}" alt="Figure 5-39 association end names and qualifiers" width="490" height="373">
+          <figcaption><span class="fig-tag">Figure 5–39</span><b>Association End Names and Qualifiers.</b> Roles at the ends (<code>+infoSource</code>, <code>−contributor</code>, <code>+lead</code>) and a qualifier (<code>[scientificName]</code>) that turns a one-to-many into a lookup by key.</figcaption>
+        </figure>
+      </div>
+      <p>
+        An <strong>association end name</strong> — the <em>role</em> — is the name the far class uses
+        for the near one. It is worth writing: <code>Nutritionist +infoSource CropEncyclopedia</code>
+        says exactly which of the several possible references between two classes this line means.
+        A <strong>qualifier</strong> is a small box on the end, and it says “given this key, I can pick
+        one object out of the many” — a map, not a bag.
+      </p>
+
+      <h3>Advanced concepts: constraints, association classes and notes</h3>
+      <p>
+        A <strong>constraint</strong> is a rule in braces — <code>{ordered}</code>,
+        <code>{unique}</code>, <code>{subsets}</code>, or an arbitrary OCL expression — attached to
+        the thing it restricts. Table 5–2 in the book collects the standard ones; the point is that a
+        diagram can state invariants, not just structure, and that stating them is cheaper than
+        discovering them in production.
+      </p>
+      <figure>
+        <img id="fig540" src="{{FIG_5_40}}" alt="Figure 5-40 constraints on a class diagram" width="618" height="541">
+        <figcaption><span class="fig-tag">Figure 5–40</span><b>Constraints.</b> Braced rules attached to associations and classes, including the everyday
+          <code>{ordered}</code> and <code>{unique}</code> and a hand-written invariant in OCL.</figcaption>
+      </figure>
+      <p>
+        An <strong>association class</strong> solves a specific and very common modelling problem: the
+        relationship itself has attributes and behaviour. Enrolment has a date and a grade; the
+        student and the course do not. Draw the association, then hang a class off its middle with a
+        dashed line — the attributes belong to the link, and in code they belong to a third table or a
+        third object. A <strong>note</strong> is the folded-corner rectangle for everything the
+        notation cannot say and the reader still needs to know.
+      </p>
+      <figure>
+        <img id="fig541" src="{{FIG_5_41}}" alt="Figure 5-41 association classes and notes" width="443" height="364">
+        <figcaption><span class="fig-tag">Figure 5–41</span><b>Association Classes and Notes.</b> <code>NutritionSchedule</code> hangs off the association between <code>Crop</code> and <code>Nutrient</code> — the schedule is a property of the pairing, not of either partner — with a note spelling out the business rule.</figcaption>
+      </figure>
+
+      <div class="demo" id="demo-relations">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Relationship icon quiz — read the line, not the label</span>
+          <span class="sub">Demo 15 of 17</span>
+        </div>
+        <div class="demo-body">
+          <div class="rel-lab">
+            <div class="rel-icon" id="relIcon" aria-label="relationship icon"></div>
+            <div class="rel-side">
+              <p class="small" id="relPrompt">Which relationship is this?</p>
+              <div class="controls" id="relChoices" role="group" aria-label="relationship answers"></div>
+              <p class="verdict" id="relVerdict">—</p>
+              <div class="controls" style="margin:0">
+                <button class="btn primary" id="relNext" type="button">Next icon</button>
+                <span class="small" id="relScore">0 of 0 correct</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          Six icons from Figure 5–35, drawn as SVG rather than remembered: hollow versus filled
+          diamond, hollow triangle on a solid line versus the same triangle on a dashed one, and the
+          plain dashed arrow of a dependency.
+        </div>
+      </div>
+    </section>
+
+    <section id="s58">
+      <div class="sec-head"><span class="sec-num">§ 5.8</span><h2>Sequence Diagrams</h2></div>
+      <p class="lede">
+        A sequence diagram is a scenario with a clock. Objects across the top, lifelines down the page,
+        and messages as horizontal arrows whose vertical position is their order in time. It is the
+        most widely used diagram in the whole language, and the one most often drawn badly.
+      </p>
+
+      <h3>Essentials: objects, lifelines and messages</h3>
+      <p>
+        Each participant is drawn as a rectangle with its name — either <code>objectName</code>,
+        <code>objectName:ClassName</code>, <code>:ClassName</code> for an anonymous instance, or the
+        class name alone for a classifier role. A dashed vertical line, the <strong>lifeline</strong>,
+        runs down from it; time flows down the page. A message is a horizontal arrow, labeled with its
+        name and arguments, and optionally a sequence number if you are being explicit.
+      </p>
+      <figure>
+        <img id="fig542" src="{{FIG_5_42}}" alt="Figure 5-42 a sequence diagram and its related communication diagram" width="779" height="917">
+        <figcaption><span class="fig-tag">Figure 5–42</span><b>A Sequence Diagram (Top) and Its Related Communication Diagram (Bottom).</b>
+          The same scenario, twice. Above: order is <em>vertical position</em>. Below: order is the
+          <em>sequence numbers</em> on the links. Neither diagram contains a fact the other lacks.</figcaption>
+      </figure>
+
+      <h3>Essentials: message kinds</h3>
+      <p>
+        Synchronous calls get a filled arrowhead and block the caller until the return; the return
+        itself is a dashed arrow. Asynchronous messages — signals, events — get an open arrowhead and
+        do not block. A <em>lost</em> message has no known receiver, a <em>found</em> message no known
+        sender; both are drawn with the arrow terminating in a small circle. A create message points at
+        the new object's head; a destroy message is an <code>X</code> on the lifeline.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig543" src="{{FIG_5_43}}" alt="Figure 5-43 notations for types of messages" width="508" height="505">
+          <figcaption><span class="fig-tag">Figure 5–43</span><b>Types of Messages.</b> Simple, synchronous and asynchronous calls; create and destroy; lost and found. The arrowhead carries most of the meaning.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig544" src="{{FIG_5_44}}" alt="Figure 5-44 execution specification" width="607" height="352">
+          <figcaption><span class="fig-tag">Figure 5–44</span><b>Execution Specification.</b> The thin bar on a lifeline shows when the object is actually executing — active, not merely alive — and nested bars show nested calls.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Advanced concepts: scripts, interaction uses and operators</h3>
+      <p>
+        A <strong>script</strong> is a note-shaped strip in the margin that states the scenario in
+        prose, step by step, aligned with the messages. It is documentation that cannot drift far,
+        because it sits beside the thing it describes.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig545" src="{{FIG_5_45}}" alt="Figure 5-45 scripts and sequence diagrams" width="779" height="352">
+          <figcaption><span class="fig-tag">Figure 5–45</span><b>Scripts.</b> The left margin narrates the scenario step by step; each paragraph corresponds to the arrows beside it.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig546" src="{{FIG_5_46}}" alt="Figure 5-46 an interaction use, Login" width="763" height="488">
+          <figcaption><span class="fig-tag">Figure 5–46</span><b>An Interaction Use.</b> A frame labeled <code>ref</code> with the name of another interaction — <code>Login</code> — and its parameters. Reuse, at the scale of diagrams.</figcaption>
+        </figure>
+      </div>
+      <p>
+        Control constructs arrive as <strong>combined fragments</strong>: a frame with a pentagon in
+        the corner naming the operator. <code>loop</code> repeats a fragment, optionally with bounds
+        <code>(min,max)</code>; <code>alt</code> holds alternative branches, each with its own guard;
+        <code>opt</code> is a single-branch alt; <code>par</code>, <code>critical</code>,
+        <code>break</code> and <code>neg</code> cover the rest. Read the pentagon first: it changes how
+        every arrow inside the frame is interpreted.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig547" src="{{FIG_5_47}}" alt="Figure 5-47 an interaction operator, loop" width="763" height="527">
+          <figcaption><span class="fig-tag">Figure 5–47</span><b>Interaction Operator: <code>loop</code>.</b> The fragment repeats; the bounds in the pentagon say how often, and the guard says under what condition.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig548" src="{{FIG_5_48}}" alt="Figure 5-48 an interaction operator, alt" width="779" height="633">
+          <figcaption><span class="fig-tag">Figure 5–48</span><b>Interaction Operator: <code>alt</code>.</b> Two or more alternatives, each behind its own guard — the sequence diagram's if/else, with the order of the arrows still doing the work.</figcaption>
+        </figure>
+      </div>
+
+      <div class="demo" id="demo-interaction">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">One scenario, two diagrams — step the messages and watch both views</span>
+          <span class="sub">Demo 16 of 17</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-split">
+            <div>
+              <p class="small" style="margin:0 0 6px">Sequence diagram — order is vertical position</p>
+              <div class="svg-host"><svg id="seqSvg" viewBox="0 0 420 300" role="img" aria-label="sequence diagram"></svg></div>
+            </div>
+            <div>
+              <p class="small" style="margin:0 0 6px">Communication diagram — order is sequence numbers</p>
+              <div class="svg-host"><svg id="comSvg" viewBox="0 0 420 300" role="img" aria-label="communication diagram"></svg></div>
+            </div>
+          </div>
+          <div class="controls" style="margin-top:14px">
+            <button class="btn" id="mvPrev" type="button">◀ back</button>
+            <button class="btn primary" id="mvNext" type="button">next message ▶</button>
+            <button class="btn" id="mvPlay" type="button">play</button>
+            <button class="btn ghost" id="mvReset" type="button">reset</button>
+            <span class="small" id="mvStep">message 0 of 5</span>
+          </div>
+          <p class="verdict" id="mvNote" style="margin-top:0">—</p>
+        </div>
+        <div class="demo-foot">
+          The scenario is the Hydroponics plan timing from Figures 5–42, 5–77 and 5–78: the PlanAnalyst
+          asks the PlanMetrics for a timing, harvests the crop, yields, and the gardening plan confirms
+          status. Both panels advance from the same message table, which is the point — the two
+          diagrams are two projections of one model.
+        </div>
+      </div>
+    </section>
+
+    <section id="s59">
+      <div class="sec-head"><span class="sec-num">§ 5.9</span><h2>Interaction Overview Diagrams</h2></div>
+      <p class="lede">
+        When a scenario is too big for one sequence diagram, the interaction overview diagram takes
+        over: it is an activity diagram whose actions are <em>interactions</em>, connected by control
+        flow.
+      </p>
+
+      <h3>Essentials: frames, control flow and interaction elements</h3>
+      <p>
+        Each node is a frame — normally a <code>ref</code> naming another interaction, occasionally an
+        inline sequence diagram when the detail is worth showing at this level. Between the frames sit
+        the ordinary activity vocabulary: initial and final nodes, decisions and merges with guards,
+        forks and joins. The result reads top-down like a flowchart but every box is a scenario you can
+        open.
+      </p>
+      <figure>
+        <img id="fig549" src="{{FIG_5_49}}" alt="Figure 5-49 the interaction overview diagram for MaintainTemperature" width="672" height="775">
+        <figcaption><span class="fig-tag">Figure 5–49</span><b>The Interaction Overview Diagram for <code>MaintainTemperature</code>.</b>
+          Frames referencing the smaller interactions, a decision on whether heating or cooling is
+          needed, and the two alternative paths back to a merge. It is a table of contents for a set of
+          scenarios.</figcaption>
+      </figure>
+      <div class="note">
+        <b>When to reach for it.</b> When you have half a dozen sequence diagrams that together tell
+        one story and a reader keeps asking “but which one runs first, and under what condition?” The
+        interaction overview answers that question and nothing else, which is exactly its virtue.
+      </div>
+    </section>
+
+    <section id="s510">
+      <div class="sec-head"><span class="sec-num">§ 5.10</span><h2>Composite Structure Diagrams</h2></div>
+      <p class="lede">
+        A class diagram says a class exists; a composite structure diagram says what is inside it. It
+        shows the <em>parts</em> a classifier is made of at runtime, the <em>ports</em> through which
+        the outside world reaches it, and the <em>connectors</em> wiring parts to each other and to
+        those ports.
+      </p>
+
+      <h3>Essentials: parts, ports and connectors</h3>
+      <p>
+        A <strong>part</strong> is a role played inside the whole — drawn as a rectangle inside the
+        containing classifier, labelled <code>name : Type [multiplicity]</code>. A <strong>port</strong>
+        is a small square on the boundary and is the only legal way in or out; interfaces attach to
+        ports, which is how the diagram distinguishes “the component uses this service” from “this
+        internal part uses it”. A <strong>connector</strong> joins two parts, two ports, or a port and
+        a part, and is the runtime wiring.
+      </p>
+      <figure>
+        <img id="fig550" src="{{FIG_5_50}}" alt="Figure 5-50 the composite structure diagram for WaterTank" width="753" height="223">
+        <figcaption><span class="fig-tag">Figure 5–50</span><b>The Composite Structure Diagram for <code>WaterTank</code>.</b>
+          Ports <code>Electricity</code> and <code>HeatedWater</code> on the boundary, parts
+          <code>h : Heater [1]</code> and <code>t : Tank [1]</code>, and connectors running from port to
+          part. The inside of a single class.</figcaption>
+      </figure>
+
+      <h3>Advanced concepts: collaborations</h3>
+      <p>
+        A <strong>collaboration</strong> names a group of roles that work together to deliver a
+        behaviour, drawn as a dashed ellipse containing the roles and the connectors between them. It
+        is the pattern, separated from the classes that will eventually play it — which is why the same
+        collaboration can be bound to different implementations.
+      </p>
+      <figure>
+        <img id="fig551" src="{{FIG_5_51}}" alt="Figure 5-51 the TemperatureControl collaboration" width="490" height="336">
+        <figcaption><span class="fig-tag">Figure 5–51</span><b>The <code>TemperatureControl</code> Collaboration.</b>
+          Roles inside a dashed ellipse: a <code>controller</code> that is a
+          <code>TemperatureController [1]</code>, and a <code>requiredTemp</code> that is a
+          <code>TemperatureRange [1..*]</code>. Roles with multiplicities, not concrete objects.</figcaption>
+      </figure>
+    </section>

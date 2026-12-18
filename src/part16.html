@@ -1,0 +1,545 @@
+    <section id="s52">
+      <div class="sec-head"><span class="sec-num">§ 5.2</span><h2>Package Diagrams</h2></div>
+      <p class="lede">
+        Analysis and design produce a lot of artifacts, and artifacts need somewhere to live.
+        Organizing them serves two ends: physically structuring the model itself, and presenting model
+        elements through different views — for different readers, at different levels of abstraction.
+      </p>
+      <p>The chapter lists the benefits of organizing the artifacts of analysis and design:</p>
+      <div class="grid three">
+        <div class="card"><span class="idx">1</span><p>Provides clarity and understanding in a complex system's development.</p></div>
+        <div class="card"><span class="idx">2</span><p>Supports concurrent model use by multiple users — teams working on one model.</p></div>
+        <div class="card"><span class="idx">3</span><p>Supports version control of the model's pieces.</p></div>
+        <div class="card"><span class="idx">4</span><p>Provides abstraction at multiple levels, from whole systems down to classes in a component.</p></div>
+        <div class="card"><span class="idx">5</span><p>Provides encapsulation and containment; supports modularity.</p></div>
+      </div>
+
+      <h3>Essentials: the package notation</h3>
+      <p>
+        A package is a rectangle with a tab on the top left. UML 2.0 says the name goes
+        <em>inside the rectangle</em> if the package contains no elements, and <em>inside the tab</em>
+        if it does. Figure 5–2 shows the black-box view of the Hydroponics Gardening System — a name
+        and nothing else; the contents are somebody else's concern.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig502" src="{{FIG_5_2}}" alt="Figure 5-2 the package notation for HydroponicsGardeningSystem" width="231" height="119">
+          <figcaption><span class="fig-tag">Figure 5–2</span><b>The Package Notation.</b> A rectangle with a tab; the name sits in the tab because the package has contents.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig503" src="{{FIG_5_3}}" alt="Figure 5-3 the package notation for contained elements, two alternative representations" width="696" height="258">
+          <figcaption><span class="fig-tag">Figure 5–3</span><b>Contained Elements.</b> Left: the <code>Planning</code> and <code>Greenhouse</code> packages drawn physically inside <code>HydroponicsGardeningSystem</code>. Right: the alternate notation, which draws containment as a relationship instead of as nesting.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Essentials: visibility of elements</h3>
+      <p>
+        Access to the services of a group of collaborating classes inside a package — or to any
+        element in a package, nested packages included — is decided by the visibility of the
+        individual elements. The containing package declares each element public or private, and that
+        decision applies both to elements the package owns and to elements it imports. Booch puts
+        the choice bluntly as public or private; UML carries the other two symbols from Chapter 3 into
+        packages as well — <code>+</code> public, <code>−</code> private, <code>#</code> protected,
+        <code>~</code> package — and it is the public ones that form the package's contract.
+      </p>
+      <figure>
+        <img id="fig504" src="{{FIG_5_4}}" alt="Figure 5-4 visibility of elements within the Planning package" width="388" height="203">
+        <figcaption><span class="fig-tag">Figure 5–4</span><b>Visibility within the <code>Planning</code> Package.</b>
+          <code>GardeningPlan</code> is public so other elements may use it; <code>PlanAnalyst</code> is
+          private and stays inside the package's boundary.</figcaption>
+      </figure>
+
+      <h3>Essentials: the dependency relationship</h3>
+      <p>
+        If an element can see another — it has the appropriate visibility — the access is drawn as a
+        <strong>dependency</strong>: a dashed arrow with an open arrowhead. The tail sits at the
+        element that has the dependency (the <em>client</em>), the arrowhead at the element that
+        supports it (the <em>supplier</em>). Keywords in guillemets label the kind:
+        <code>«import»</code>, <code>«access»</code>, <code>«merge»</code> for package-specific
+        dependencies; <code>«trace»</code>, <code>«derive»</code>, <code>«refine»</code>,
+        <code>«permit»</code> and <code>«use»</code> for dependencies that exist because of the
+        relationships among contained elements.
+      </p>
+      <p>
+        When several contained elements have dependencies between two packages, those dependencies
+        are <em>aggregated</em> at the package level — one arrow replaces a hairball. If the contained
+        dependencies are of different kinds, the aggregated arrow carries no keyword.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig505" src="{{FIG_5_5}}" alt="Figure 5-5 the dependency notation for the HydroponicsGardeningSystem" width="548" height="581">
+          <figcaption><span class="fig-tag">Figure 5–5</span><b>The Dependency Notation.</b> Dashed arrows run from client to supplier, each labeled with its kind. <code>CropTypes</code> is the supplier everyone leans on.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig506" src="{{FIG_5_6}}" alt="Figure 5-6 aggregation of contained element dependencies" width="527" height="381">
+          <figcaption><span class="fig-tag">Figure 5–6</span><b>Aggregating Dependencies.</b> The two element-level dependencies between <code>Planning</code> and <code>CropTypes</code> are lifted to one package-level arrow.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Essentials: the package diagram</h3>
+      <p>
+        Put the three pieces together — packages, visibility and dependencies — and you have a package
+        diagram: the UML 2.0 structure diagram whose primary element is the package, showing the
+        dependencies between packages. It is the picture you draw when the question is “what depends
+        on what, and who is allowed to know about whom?”
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig507" src="{{FIG_5_7}}" alt="Figure 5-7 the package notation used for partitioning" width="624" height="698">
+          <figcaption><span class="fig-tag">Figure 5–7</span><b>Partitioning.</b> The gardening system partitioned into packages, with nested packages inside them — <code>Planning</code> holding <code>PlanMetrics</code> and <code>PlanAnalysis</code>, <code>CropTypes</code> holding <code>CropEncyclopedia</code>, <code>NutritionSchedule</code> and <code>EnvironmentalControls</code>.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig508" src="{{FIG_5_8}}" alt="Figure 5-8 package import in the HydroponicsGardeningSystem" width="605" height="876">
+          <figcaption><span class="fig-tag">Figure 5–8</span><b>Package Import.</b> The same system with <code>«import»</code> and <code>«access»</code> arrows between packages — public imports on the outside, private ones where a package borrows a name only for itself.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Advanced concepts: import and access</h3>
+      <p>
+        Import and access are “two sides of the same coin”: <strong>import</strong> is a public
+        package import, <strong>access</strong> a private one. In an import, elements that can see the
+        importing package can also see the imported items; in an access, nothing outside the importing
+        package can see what was added to its namespace.
+      </p>
+      <p>
+        Why bother? Because importing adds names to your namespace, so you can refer to another
+        package's public elements with <em>unqualified</em> names. Two rules keep this from becoming a
+        mess: an imported element whose type and name match something you already own is not added
+        (your own definition wins), and if two imports bring in the same type and name, neither is
+        added — you must qualify.
+      </p>
+
+      <div class="demo" id="demo-packages">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Package lab — visibility, dependency direction and the import/access switch</span>
+          <span class="sub">Demo 13 of 17</span>
+        </div>
+        <div class="demo-body">
+          <div class="pkg-lab">
+            <div class="pkg-col" id="pkgPlanning">
+              <p class="pkg-name">Planning</p>
+              <button class="pkg-el" type="button" data-el="GardeningPlan" data-vis="public">+ GardeningPlan</button>
+              <button class="pkg-el" type="button" data-el="PlanAnalyst" data-vis="private">− PlanAnalyst</button>
+              <button class="pkg-el" type="button" data-el="PlantingPlan" data-vis="public">+ PlantingPlan</button>
+            </div>
+            <div class="pkg-mid">
+              <div class="dep-arrow" id="pkgArrow"><span id="pkgLabel">«use»</span></div>
+              <p class="small" id="pkgDir">Planning → CropTypes</p>
+            </div>
+            <div class="pkg-col" id="pkgCropTypes">
+              <p class="pkg-name">CropTypes</p>
+              <button class="pkg-el sel" type="button" data-el="CropEncyclopedia" data-vis="public">+ CropEncyclopedia</button>
+              <button class="pkg-el" type="button" data-el="Crop" data-vis="public">+ Crop</button>
+              <button class="pkg-el" type="button" data-el="ScientificName" data-vis="public">+ ScientificName</button>
+              <button class="pkg-el" type="button" data-el="CropCatalog" data-vis="private">− CropCatalog</button>
+            </div>
+          </div>
+          <div class="controls" style="margin-top:16px">
+            <span class="small">target element:</span>
+            <div class="seg" id="pkgPick" role="group" aria-label="target element">
+              <button type="button" data-target="CropEncyclopedia" aria-pressed="true">CropEncyclopedia</button>
+              <button type="button" data-target="Crop" aria-pressed="false">Crop</button>
+              <button type="button" data-target="ScientificName" aria-pressed="false">ScientificName</button>
+              <button type="button" data-target="CropCatalog" aria-pressed="false">CropCatalog</button>
+            </div>
+          </div>
+          <div class="controls">
+            <span class="small">keyword:</span>
+            <div class="seg" id="pkgKind" role="group" aria-label="dependency kind">
+              <button type="button" data-kind="import" aria-pressed="false">«import»</button>
+              <button type="button" data-kind="access" aria-pressed="false">«access»</button>
+              <button type="button" data-kind="use" aria-pressed="true">«use»</button>
+            </div>
+            <button class="btn" id="pkgReset" type="button">reset</button>
+          </div>
+          <p class="verdict" id="pkgVerdict">—</p>
+          <div class="log" id="pkgLog" style="margin-top:10px"></div>
+        </div>
+        <div class="demo-foot">
+          The arrow always points from client to supplier. A dependency on a private element is
+          illegal no matter what keyword you choose; «import» and «access» only differ in who can see
+          the name once it is in your namespace.
+        </div>
+      </div>
+    </section>
+
+    <section id="s53">
+      <div class="sec-head"><span class="sec-num">§ 5.3</span><h2>Component Diagrams</h2></div>
+      <p class="lede">
+        A component is a modular, replaceable part of a system that hides its implementation behind
+        well-defined interfaces. Booch treats it as a <em>structured classifier</em>: its detailed
+        assembly can be shown with a composite structure of parts, ports and connectors.
+      </p>
+
+      <h3>Essentials: the component notation</h3>
+      <p>
+        The classifier rectangle carries the component's name in bold, plus one or both of the two
+        component tags: the keyword <code>«component»</code> and the component icon drawn in the
+        upper right corner. On the boundary sit <strong>ports</strong> — small squares. Ports have
+        public visibility unless noted; a port may also be <em>hidden</em>, drawn just inside the
+        boundary with a single edge touching it, for capabilities such as test points that are not to
+        be published.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig509" src="{{FIG_5_9}}" alt="Figure 5-9 the component notation for EnvironmentalControlSystem" width="555" height="293">
+          <figcaption><span class="fig-tag">Figure 5–9</span><b>The Component Notation.</b>
+            <code>EnvironmentalControlSystem</code> with seven ports on its boundary; whoever wires the
+            system talks through those squares and nothing else.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig510" src="{{FIG_5_10}}" alt="Figure 5-10 component notation with interface grouping" width="421" height="294">
+          <figcaption><span class="fig-tag">Figure 5–10</span><b>Interface Grouping.</b> Ports of the same kind collapsed into named groups — <code>AmbientTemp</code>, <code>LightingControl</code>, <code>HeatingControl</code>, <code>CoolingControl</code>, <code>GardenControl</code>, <code>TempRange</code>, <code>Power</code>.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Essentials: the component diagram</h3>
+      <p>
+        A component diagram is the structure diagram in which components are the primary element. The
+        Environmental Control System example allocates three controller components —
+        <code>LightingController</code>, <code>HeatingController</code>, <code>CoolingController</code>
+        — plus <code>Plan</code>, <code>Controller</code> and <code>SensorInput</code>, and shows them
+        wired through interfaces to the enclosing component.
+      </p>
+      <figure>
+        <img id="fig511" src="{{FIG_5_11}}" alt="Figure 5-11 the component diagram for EnvironmentalControlSystem" width="582" height="467">
+        <figcaption><span class="fig-tag">Figure 5–11</span><b>The Component Diagram for <code>EnvironmentalControlSystem</code>.</b>
+          Components inside a component; the interfaces are the only contracts that cross the boundary.</figcaption>
+      </figure>
+
+      <h3>Essentials: interfaces, realizations and containment</h3>
+      <p>
+        A <strong>provided</strong> interface is a promise; a <strong>required</strong> interface is a
+        need. When the picture needs more than a ball on a stick, you write an interface
+        specification: a classifier with the keyword <code>«interface»</code>, its operations inside,
+        and a dashed arrow from the component to it — the component <em>realizes</em> the interface.
+        A component that needs the functionality gets a dependency arrow pointing <em>at</em> the
+        interface.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig512" src="{{FIG_5_12}}" alt="Figure 5-12 the specification of two interfaces for EnvironmentalController" width="485" height="309">
+          <figcaption><span class="fig-tag">Figure 5–12</span><b>Two Interfaces Specified.</b>
+            <code>EnvironmentalController</code> realizes <code>CoolControl</code> (start, stop, set
+            temperature, set fan speed) and depends on <code>AmbientTemp</code> for the temperature it
+            needs to do its job.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig513" src="{{FIG_5_13}}" alt="Figure 5-13 an alternate notation for EnvironmentalController interfaces" width="344" height="396">
+          <figcaption><span class="fig-tag">Figure 5–13</span><b>An Alternate Notation.</b> The same facts drawn with interface rectangles and dependencies; terser, and easier to lay out when there are many interfaces.</figcaption>
+        </figure>
+      </div>
+      <div class="fig-row">
+        <figure>
+          <img id="fig514" src="{{FIG_5_14}}" alt="Figure 5-14 realization dependencies for EnvironmentalController" width="546" height="364">
+          <figcaption><span class="fig-tag">Figure 5–14</span><b>Realization Dependencies.</b> Dashed arrows from component to interface, plus the required interfaces the component consumes.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig515" src="{{FIG_5_15}}" alt="Figure 5-15 containment representation of EnvironmentalControlSystem" width="697" height="328">
+          <figcaption><span class="fig-tag">Figure 5–15</span><b>Containment Representation.</b> The same system with components nested inside the boundary instead of drawn beside it — a white-box view.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Advanced concepts: a component's internal structure</h3>
+      <p>
+        A component diagram can be opened up: parts inside the boundary, ports on the parts, and
+        connectors showing which port talks to which. That is composite structure notation (§5.10)
+        applied to a component, and it is where the design of a component — as opposed to its
+        contract — actually lives.
+      </p>
+      <figure>
+        <img id="fig516" src="{{FIG_5_16}}" alt="Figure 5-16 the internal structure of EnvironmentalControlSystem" width="694" height="634">
+        <figcaption><span class="fig-tag">Figure 5–16</span><b>The Internal Structure of <code>EnvironmentalControlSystem</code>.</b>
+          Parts, ports and connectors inside the component; the outer ports are delegated to the inner
+          ones.</figcaption>
+      </figure>
+    </section>
+
+    <section id="s54">
+      <div class="sec-head"><span class="sec-num">§ 5.4</span><h2>Deployment Diagrams</h2></div>
+      <p class="lede">
+        Everything so far has been design. A deployment diagram is where design meets the machine:
+        which artifacts run on which nodes, and what protocol connects the nodes.
+      </p>
+
+      <h3>Essentials: the artifact notation</h3>
+      <p>
+        An <strong>artifact</strong> is a physical item that implements a portion of the design —
+        usually executable software, but also a source file, a document, or anything else related to
+        the code. The notation is a class rectangle with the name, the keyword <code>«artifact»</code>
+        and an optional icon of a page with a folded corner. An artifact reaches the design with a
+        dependency labeled <code>«manifest»</code>: it physically implements a component, which is
+        exactly the link that ties implementation back to design. One artifact may manifest more than
+        one component.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig517" src="{{FIG_5_17}}" alt="Figure 5-17 the artifact notation" width="212" height="241">
+          <figcaption><span class="fig-tag">Figure 5–17</span><b>The Artifact Notation.</b>
+            <code>HeatingController.exe</code>, with the <code>«manifest»</code> dependency down to the
+            <code>HeatingController</code> component it implements. The <code>.exe</code> extension is
+            part of the name and part of the meaning.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig518" src="{{FIG_5_18}}" alt="Figure 5-18 node notation: a device and an execution environment" width="271" height="336">
+          <figcaption><span class="fig-tag">Figure 5–18</span><b>Node Notations.</b> The three-dimensional cube for a device (a <code>PC</code>), and an execution environment such as an
+            application server, with artifacts deployed inside it.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Essentials: the node notation</h3>
+      <p>
+        A <strong>node</strong> is a computational resource — typically memory plus processing — on
+        which artifacts are deployed for execution. Nodes nest, or relate by composition, to represent
+        complex execution capability. There are two flavours: a <strong>device</strong> is hardware
+        that offers computation (a computer, a modem, a sensor); an
+        <strong>execution environment</strong> is software that hosts particular kinds of executing
+        artifact — <code>«database»</code>, <code>«J2EE server»</code> — and is itself typically
+        hosted by a device.
+      </p>
+
+      <h3>Essentials: the deployment diagram</h3>
+      <figure>
+        <img id="fig519" src="{{FIG_5_19}}" alt="Figure 5-19 the deployment diagram for EnvironmentalControlSystem" width="582" height="944">
+        <figcaption><span class="fig-tag">Figure 5–19</span><b>The Deployment Diagram for <code>EnvironmentalControlSystem</code>.</b>
+          Nodes, nested nodes, the artifacts deployed on each, and the communication paths labeled with
+          their protocols — <code>«TCP/IP»</code> between the servers, simpler links to the sensors and
+          controllers. Component diagrams say what is built; this says where it runs.</figcaption>
+      </figure>
+    </section>
+
+    <section id="s55">
+      <div class="sec-head"><span class="sec-num">§ 5.5</span><h2>Use Case Diagrams</h2></div>
+      <p class="lede">
+        Many software projects fail for one reason above all others: poor or nonexistent communication
+        between the stakeholders. The business knows it has a problem but sends the developers “a
+        general description of what the business wants, with few specific requirements”. Would you
+        build your home that way?
+      </p>
+      <p>
+        The failure has a mirror image. Developers sometimes hold a specification and still have no
+        idea what the business is trying to achieve — reduce costs, offer personalised service, be
+        faster, be innovative — and then make technical decisions during design that quietly contradict
+        the business goal. Use case diagrams are the lightweight instrument that fixes both
+        directions: they show the <em>context</em> of the system, who (or what) interacts with it, and
+        what the outside world wants it to do — without demanding a month of the business staff's time.
+      </p>
+
+      <h3>Essentials: actors and use cases</h3>
+      <p>
+        <strong>Actors</strong> are entities that interface with the system: people or other systems,
+        always external, drawn as stylized stick figures. The useful way to read an actor is as a
+        <em>role</em> — one person may be salesperson, manager, parent and artist, and in a system
+        each of those is a different actor. <strong>Use cases</strong> are what the actors want the
+        system to do for them, drawn as ovals; but not just any capability. A use case must be a
+        complete flow of activity, from the actor's point of view, that delivers value. Jacobson's
+        definition, quoted in the chapter: “a special sequence of related transactions performed by an
+        actor and the system in a dialogue… Each use case is a complete course of events in the system
+        from a user's perspective.”
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig520" src="{{FIG_5_20}}" alt="Figure 5-20 actors: Gardener and Plan Analyst" width="302" height="120">
+          <figcaption><span class="fig-tag">Figure 5–20</span><b>Actors.</b> <code>Gardener</code> and <code>Plan Analyst</code> — roles, not people, and both outside the system boundary.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig521" src="{{FIG_5_21}}" alt="Figure 5-21 use cases: Manage Garden and Update Crop Encyclopedia" width="405" height="114">
+          <figcaption><span class="fig-tag">Figure 5–21</span><b>Use Cases.</b> <code>Manage Garden</code> and <code>Update Crop Encyclopedia</code>: each an oval, each a complete course of events that leaves the actor better off.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Essentials: the use case diagram</h3>
+      <p>
+        Connect the actors to the use cases with plain associations and you have the diagram. The
+        lines say who may <em>initiate</em> what: in Figure 5–22 only the Gardener may maintain the
+        storage tanks, while every actor may view reports.
+      </p>
+      <figure>
+        <img id="fig522" src="{{FIG_5_22}}" alt="Figure 5-22 a use case diagram for the Hydroponics Gardening System" width="697" height="904">
+        <figcaption><span class="fig-tag">Figure 5–22</span><b>A Use Case Diagram.</b>
+          Actors on the outside, use cases on the inside, associations in between. The whole system's
+          purpose on one page — which is precisely why business stakeholders will actually read
+          it.</figcaption>
+      </figure>
+      <p>
+        The ovals are deliberately not enough. The detail of a use case lives in its
+        <em>specification</em>: at minimum a name, a short statement of purpose, the optimistic flow
+        (what happens when everything goes right) and one or more pragmatic flows (what happens when
+        it does not). Activity diagrams and plain text carry that weight; the diagram only carries the
+        map.
+      </p>
+
+      <h3>Advanced concepts: «include» and «extend»</h3>
+      <p>
+        Two relationships fight above their weight in interviews and are routinely confused.
+        <strong>«include»</strong> means the base use case <em>always</em> performs the included one —
+        it is a factored-out common behaviour, and the arrow points <em>at</em> the included use case.
+        <strong>«extend»</strong> means the extending use case inserts itself into the base under a
+        condition — it is optional behaviour, and the arrow points <em>at the base</em>. An extension
+        may name its <strong>extension point</strong>, the place in the base flow where it hooks in.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig523" src="{{FIG_5_23}}" alt="Figure 5-23 a use case diagram showing include relationships" width="642" height="823">
+          <figcaption><span class="fig-tag">Figure 5–23</span><b>«include».</b> Dashed arrows leave the base use cases and point at the shared behaviour they always perform — the arrow points at what is included.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig524" src="{{FIG_5_24}}" alt="Figure 5-24 a use case diagram showing an extend relationship" width="663" height="850">
+          <figcaption><span class="fig-tag">Figure 5–24</span><b>«extend».</b> The arrow points the other way: the extending use case names the base it occasionally augments.</figcaption>
+        </figure>
+      </div>
+      <div class="fig-row">
+        <figure>
+          <img id="fig525" src="{{FIG_5_25}}" alt="Figure 5-25 a use case diagram showing an extension point" width="662" height="851">
+          <figcaption><span class="fig-tag">Figure 5–25</span><b>An Extension Point.</b> The base use case lists the named point where extensions may attach, so the extending case does not have to describe the insertion in prose.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig526" src="{{FIG_5_26}}" alt="Figure 5-26 use case generalization" width="478" height="301">
+          <figcaption><span class="fig-tag">Figure 5–26</span><b>Generalization.</b> A use case may specialize another, inheriting its behaviour and its actors — <code>Purchase Concert Ticket</code>, <code>Purchase Theater Ticket</code> and <code>Purchase Baseball Ticket</code> under <code>Purchase Ticket</code>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="demo" id="demo-usecase">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">«include» or «extend»? — pick a relationship, see the arrow and the argument</span>
+          <span class="sub">Demo 14 of 17</span>
+        </div>
+        <div class="demo-body">
+          <div class="uc-lab">
+            <svg id="ucSvg" viewBox="0 0 640 330" role="img" aria-label="use case diagram with include and extend relationships">
+              <defs>
+                <marker id="ucArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 z" fill="#5f6d80"></path>
+                </marker>
+              </defs>
+              <ellipse class="uc-shape" cx="160" cy="62" rx="104" ry="34"></ellipse>
+              <text class="uc-text" x="160" y="58">Manage Garden</text>
+              <text class="uc-text small" x="160" y="74">«base»</text>
+              <ellipse class="uc-shape" cx="160" cy="190" rx="104" ry="34"></ellipse>
+              <text class="uc-text" x="160" y="186">Water Crops</text>
+              <text class="uc-text small" x="160" y="202">«included»</text>
+              <ellipse class="uc-shape" cx="160" cy="290" rx="104" ry="30"></ellipse>
+              <text class="uc-text" x="160" y="295">Check Tank Level</text>
+              <ellipse class="uc-shape" cx="470" cy="120" rx="112" ry="34"></ellipse>
+              <text class="uc-text" x="470" y="116">Control Greenhouse</text>
+              <text class="uc-text small" x="470" y="132">«base»</text>
+              <ellipse class="uc-shape" cx="470" cy="240" rx="112" ry="34"></ellipse>
+              <text class="uc-text" x="470" y="236">Adjust Temperature</text>
+              <text class="uc-text small" x="470" y="252">«extending»</text>
+              <path class="uc-edge" id="ucInc1" d="M196,95 L196,155" marker-end="url(#ucArrow)"></path>
+              <text class="uc-label" id="ucInc1Lbl" x="206" y="128">«include»</text>
+              <path class="uc-edge" id="ucInc2" d="M216,212 L268,282" marker-end="url(#ucArrow)"></path>
+              <text class="uc-label" id="ucInc2Lbl" x="238" y="270">«include»</text>
+              <path class="uc-edge" id="ucExt" d="M400,220 L290,190" marker-end="url(#ucArrow)"></path>
+              <text class="uc-label" id="ucExtLbl" x="330" y="182">«extend»</text>
+            </svg>
+            <div class="uc-notes">
+              <div class="controls" id="ucPick" role="group" aria-label="relationships">
+                <button class="btn" type="button" data-rel="ucInc1" aria-pressed="true">Manage Garden → Water Crops</button>
+                <button class="btn" type="button" data-rel="ucInc2" aria-pressed="false">Water Crops → Check Tank Level</button>
+                <button class="btn" type="button" data-rel="ucExt" aria-pressed="false">Adjust Temperature → Control Greenhouse</button>
+              </div>
+              <div class="uc-read" id="ucRead"></div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          Rule of thumb: if removing the target use case leaves the base incomplete, it is an
+          «include»; if removing it leaves the base perfectly usable, it is an «extend». Arrowheads
+          follow the same logic — toward the behaviour that is always performed, toward the base that
+          is only sometimes embellished.
+        </div>
+      </div>
+    </section>
+
+    <section id="s56">
+      <div class="sec-head"><span class="sec-num">§ 5.6</span><h2>Activity Diagrams</h2></div>
+      <p class="lede">
+        An activity diagram is a flow chart with object-oriented manners: it models the work — the
+        sequence of actions, the decisions, the parallel splits — whether that work happens in your
+        software, in a business process, or across both.
+      </p>
+
+      <h3>Essentials: actions, start and stop</h3>
+      <p>
+        The unit of work is an <strong>action</strong>: a rounded rectangle containing a short
+        imperative phrase. Its top right corner may carry the <em>rake</em> symbol — the small pitchfork
+        — which marks a <strong>call behavior action</strong>: an action whose behaviour is itself
+        defined by another activity, with its own actions, control nodes and object nodes. Nearly
+        every action in a high-level diagram is of this kind; you use the rake only when you mean it.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig527" src="{{FIG_5_27}}" alt="Figure 5-27 the notation for an action with the call behavior rake" width="152" height="98">
+          <figcaption><span class="fig-tag">Figure 5–27</span><b>An Action.</b> <code>Check Tank Levels</code>, with the rake in the corner marking it as a call to another behaviour.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig528" src="{{FIG_5_28}}" alt="Figure 5-28 initial and final nodes" width="437" height="97">
+          <figcaption><span class="fig-tag">Figure 5–28</span><b>Initial and Final Nodes.</b> A filled circle starts the flow; a filled circle inside a ring ends the whole activity.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Essentials: decision and merge nodes</h3>
+      <p>
+        A <strong>decision</strong> is a diamond with one flow in and several out, each guarded by a
+        condition in square brackets; a <strong>merge</strong> is a diamond with several flows in and
+        one out. Note what the merge is <em>not</em>: it does not wait. It marks the place where
+        alternative paths come back together, and execution continues down the single outgoing edge
+        as soon as any one token arrives. If you need to synchronize, you need a join (§5.6 advanced).
+      </p>
+      <p>
+        A second stopping symbol appears here too: the <strong>flow final</strong> — a circle with a
+        cross — kills one path through the activity, while the activity final kills the lot.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig529" src="{{FIG_5_29}}" alt="Figure 5-29 a decision node" width="345" height="354">
+          <figcaption><span class="fig-tag">Figure 5–29</span><b>A Decision Node.</b> One way in, guarded ways out: <code>[tolerance exceeded]</code> sounds the alert, otherwise the flow continues.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig530" src="{{FIG_5_30}}" alt="Figure 5-30 a merge node with a flow final node" width="259" height="365">
+          <figcaption><span class="fig-tag">Figure 5–30</span><b>Merge and Flow Final.</b> Two paths reconverge at a merge diamond; one of them can terminate on its own at a flow-final node without stopping the rest of the activity.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Essentials: partitions</h3>
+      <p>
+        A <strong>partition</strong> (the UML 2.0 name for what everybody still calls a swimlane)
+        groups actions by owner: by class, by component, by department, by person. Partitions are how
+        an activity diagram answers “who does this?” and they make the hand-offs — the expensive part
+        of any process — visible.
+      </p>
+      <figure>
+        <img id="fig531" src="{{FIG_5_31}}" alt="Figure 5-31 an activity diagram with partitions" width="599" height="1055">
+        <figcaption><span class="fig-tag">Figure 5–31</span><b>An Activity Diagram with Partitions.</b>
+          Vertical lanes allocate each action to an owner; the flows that cross a lane boundary are the
+          hand-offs, and therefore the risk.</figcaption>
+      </figure>
+
+      <h3>Advanced concepts: forks, joins and object flows</h3>
+      <p>
+        A <strong>fork</strong> splits one flow into several that run concurrently; a
+        <strong>join</strong> waits for all of them before continuing. Both are drawn as a thick
+        black bar — the same symbol turned sideways. Do not confuse either with a decision or a merge:
+        diamonds are choices, bars are concurrency.
+      </p>
+      <p>
+        <strong>Object nodes</strong> put the data on the diagram: a rectangle standing for an object
+        or a collection of objects flowing between actions, often with its type in the name
+        compartment, and optionally its state in brackets. When the book says a diagram models
+        “control and object flow”, this is the object flow.
+      </p>
+      <div class="note">
+        <b>Extra elements worth knowing.</b> Send and receive signal actions for asynchronous
+        messages; a region or interruptible region for exceptional exits; a parameter set for
+        alternative inputs; and connectors when the diagram gets too tall to draw in one column.
+      </div>
+      <figure>
+        <img id="fig532" src="{{FIG_5_32}}" alt="Figure 5-32 an activity diagram with object nodes" width="697" height="1052">
+        <figcaption><span class="fig-tag">Figure 5–32</span><b>An Activity Diagram with Object Nodes.</b>
+          Actions consume and produce objects; the small rectangles on the flows are the data itself,
+          which is what makes an activity diagram a design document rather than a to-do list.</figcaption>
+      </figure>
+    </section>

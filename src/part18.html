@@ -1,0 +1,462 @@
+    <section id="s511">
+      <div class="sec-head"><span class="sec-num">§ 5.11</span><h2>State Machine Diagrams</h2></div>
+      <p class="lede">
+        Some objects are defined less by what they hold than by what they are willing to do next. A
+        state machine diagram describes exactly that: the states an object can be in, the events it
+        reacts to, and the transitions that carry it from one state to another. The running example is
+        a <strong>Duration Timer</strong>.
+      </p>
+
+      <h3>Essentials: initial, final and simple states</h3>
+      <p>
+        Every state machine has exactly one <strong>default initial state</strong>, drawn as a filled
+        black circle with an unlabeled transition leaving it — the state the object is in at creation.
+        A <strong>stop state</strong> (final state) is a filled circle inside a ring; reaching one means
+        the state machine is finished. A <strong>simple state</strong> with no substates is a rounded
+        rectangle containing the state's name. Both of the little circles are formally
+        <em>pseudostates</em> — notation rather than real states.
+      </p>
+      <figure>
+        <img id="fig552" src="{{FIG_5_52}}" alt="Figure 5-52 notations for simple states, initial state and final state" width="538" height="126">
+        <figcaption><span class="fig-tag">Figure 5–52</span><b>Simple States, Initial and Final.</b>
+          The initial pseudostate (filled circle), the two simple states of the Duration Timer —
+          <code>Initializing</code> and <code>Timing</code> — and the final state (filled circle in a
+          ring).</figcaption>
+      </figure>
+
+      <h3>Essentials: transitions and events</h3>
+      <p>
+        Movement between states is a <strong>transition</strong> — a directed arrow labelled with the
+        event that triggers it. From any one state there may be many outgoing transitions, but each
+        must be distinguishable: no two transitions out of the same state may fire on the same event
+        under overlapping guards. Moving between states is called <em>firing</em> the transition.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig553" src="{{FIG_5_53}}" alt="Figure 5-53 transitions for the Duration Timer" width="501" height="75">
+          <figcaption><span class="fig-tag">Figure 5–53</span><b>Transitions.</b> <code>Initializing</code> → <code>Timing</code> → final state, each arrow a transition triggered by an event.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig554" src="{{FIG_5_54}}" alt="Figure 5-54 additional states and transition events for the Duration Timer" width="487" height="171">
+          <figcaption><span class="fig-tag">Figure 5–54</span><b>Additional States and Events.</b> A <code>Paused</code> state with <code>pause</code> and <code>resume</code> events — and, in Figure 5–55, the internal work that belongs to each state.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Advanced concepts: state activities — entry, do and exit</h3>
+      <p>
+        A state can do three kinds of work. <strong>entry</strong> runs once when the state is entered,
+        <strong>do</strong> runs for as long as the object stays there, and <strong>exit</strong> runs
+        once on the way out. In the timing state these are <code>entry / start timer</code>,
+        <code>do / measure duration</code> and <code>exit / stop timer</code> — three lines that save a
+        page of prose and rule out most of the ambiguity.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig555" src="{{FIG_5_55}}" alt="Figure 5-55 entry, do and exit activities" width="518" height="263">
+          <figcaption><span class="fig-tag">Figure 5–55</span><b>Entry, Do and Exit.</b> The <code>Timing</code> state with its three activities in the lower compartment, and the transitions that enter and leave it.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig556" src="{{FIG_5_56}}" alt="Figure 5-56 the enhanced state machine diagram for the Duration Timer" width="765" height="381">
+          <figcaption><span class="fig-tag">Figure 5–56</span><b>The Enhanced State Machine.</b> The whole Duration Timer: initial state, <code>Initializing</code>, <code>Timing</code> with entry/do/exit, a guarded transition to a final state, the pause/resume loop through <code>Paused</code>, and the guarded transition out to a final state.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Advanced concepts: controlling transitions</h3>
+      <p>
+        A transition's label has three parts, all optional and always in the same order:
+        <code>event [guard] / action</code>. The <strong>guard</strong> is a boolean expression that
+        must be true for the transition to fire; the <strong>action</strong> is behaviour executed
+        atomically during the firing. A <strong>completion transition</strong> has no event at all: it
+        fires as soon as the state's <code>do</code> activity finishes, or when the state's internal
+        work is done. One more guard-like idea matters: a transition with no event but a condition is
+        not legal — conditions belong in guards, events belong on transitions.
+      </p>
+
+      <h3>Advanced concepts: composite states, concurrency and submachines</h3>
+      <p>
+        A <strong>composite state</strong> contains a whole state machine of its own. That gives you
+        two descriptions of the same object for the price of one: a high-level view (initializing,
+        operating) and a detailed view (the substates of operating). Figure 5–57 shows both, and
+        Figure 5–58 is the high-level view alone — the abstraction that lets a reader stop looking.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig557" src="{{FIG_5_57}}" alt="Figure 5-57 composite and nested states" width="697" height="383">
+          <figcaption><span class="fig-tag">Figure 5–57</span><b>Composite and Nested States.</b> <code>Operating</code> contains <code>Timing</code>, which itself contains <code>Paused</code> — states within states, each level with its own initial state.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig558" src="{{FIG_5_58}}" alt="Figure 5-58 a higher-level view of the state machine" width="354" height="235">
+          <figcaption><span class="fig-tag">Figure 5–58</span><b>A Higher-Level View.</b> The same machine with <code>Operating</code> closed: two states and one decision, for readers who do not need the inside today.</figcaption>
+        </figure>
+      </div>
+      <p>
+        A composite state may be split by dashed lines into <strong>concurrent sub-regions</strong>, and
+        then the object is in one state of <em>each</em> region at the same time. The garden's
+        greenhouse control is the natural example — heating and lighting run independently — and the
+        Duration Timer grows a <code>Maintenance Overdue</code> region that runs alongside its normal
+        operation. Entering such a state means entering all regions; leaving it means leaving all of
+        them.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig559" src="{{FIG_5_59}}" alt="Figure 5-59 concurrent sub-regions in a state machine diagram" width="412" height="360">
+          <figcaption><span class="fig-tag">Figure 5–59</span><b>Concurrent Sub-Regions.</b> One composite state divided into three regions by dashed lines; the object occupies one state in each region simultaneously.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig561" src="{{FIG_5_61}}" alt="Figure 5-61 a generic composite state with concurrent sub-regions" width="438" height="409">
+          <figcaption><span class="fig-tag">Figure 5–61</span><b>The Generic Form.</b> The same picture with lettered states — the template the book then specializes: three regions, three independent lifecycles.</figcaption>
+        </figure>
+      </div>
+      <figure>
+        <img id="fig560" src="{{FIG_5_60}}" alt="Figure 5-60 the composite Maintenance Overdue state with concurrent sub-regions" width="779" height="261">
+        <figcaption><span class="fig-tag">Figure 5–60</span><b><code>Maintenance Overdue</code> with Concurrent Sub-Regions.</b>
+          The specialised version: a <code>Timer Maintenance Overdue</code> region and a
+          <code>Blinking Alarm</code> region running at the same time, entered when the elapsed duration
+          exceeds the maintenance time.</figcaption>
+      </figure>
+      <p>
+        Entry and exit get their own notation once composite states appear. A transition may enter a
+        composite state and dive straight to a specific substate (<strong>transition into a composite
+        state</strong>); a <strong>fork</strong> may enter several regions at once; leaving can be by
+        a <strong>completion transition</strong> out of the composite, by a <strong>join</strong> that
+        waits for every region, or by <strong>individual transitions</strong> from the substates
+        themselves.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig562" src="{{FIG_5_62}}" alt="Figure 5-62 a transition into a composite state" width="563" height="362">
+          <figcaption><span class="fig-tag">Figure 5–62</span><b>A Transition into a Composite State.</b> The arrow crosses the boundary and lands on a named substate — no stop at the door.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig563" src="{{FIG_5_63}}" alt="Figure 5-63 a fork into a composite state" width="572" height="353">
+          <figcaption><span class="fig-tag">Figure 5–63</span><b>A Fork into a Composite State.</b> One incoming transition, a thick bar, three regions entered at once — the only way to enter concurrent regions together.</figcaption>
+        </figure>
+      </div>
+      <div class="fig-row">
+        <figure>
+          <img id="fig564" src="{{FIG_5_64}}" alt="Figure 5-64 a completion transition leaving a composite state" width="566" height="297">
+          <figcaption><span class="fig-tag">Figure 5–64</span><b>Leaving on Completion.</b> The unlabeled arrow fires when the composite state has finished its work — no event required.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig565" src="{{FIG_5_65}}" alt="Figure 5-65 a join leaving a composite state" width="575" height="345">
+          <figcaption><span class="fig-tag">Figure 5–65</span><b>Leaving by a Join.</b> All three regions must reach the bar before the composite state is left — synchronization, not choice.</figcaption>
+        </figure>
+      </div>
+      <div class="fig-row">
+        <figure>
+          <img id="fig566" src="{{FIG_5_66}}" alt="Figure 5-66 individual transitions leaving a composite state" width="576" height="345">
+          <figcaption><span class="fig-tag">Figure 5–66</span><b>Individual Transitions.</b> Each region leaves on its own event, independently of the others — three exits instead of one join.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig567" src="{{FIG_5_67}}" alt="Figure 5-67 partial participation in joins and forks" width="696" height="344">
+          <figcaption><span class="fig-tag">Figure 5–67</span><b>Partial Participation.</b> A region that may be entered and left without going through the fork or join at all — the pragmatic case, and the one most often mis-drawn.</figcaption>
+        </figure>
+      </div>
+      <p>
+        Finally, a <strong>submachine state</strong> factors an entire state machine out into a
+        reusable definition: the state is drawn like a composite state but its name is
+        <code>stateName : submachineName</code>, and the inside lives in a separate diagram. It is the
+        state-machine equivalent of <code>ref</code> on a sequence diagram, and it keeps large machines
+        readable.
+      </p>
+      <figure>
+        <img id="fig568" src="{{FIG_5_68}}" alt="Figure 5-68 using a submachine state in the Duration Timer" width="779" height="356">
+        <figcaption><span class="fig-tag">Figure 5–68</span><b>A Submachine State.</b> The Duration Timer's behaviour factored into a named submachine state — one box on this diagram, a whole machine elsewhere.</figcaption>
+      </figure>
+
+      <div class="demo" id="demo-statemachine">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Duration Timer runner — fire events, watch guards, break the machine</span>
+          <span class="sub">Demo 17 of 17</span>
+        </div>
+        <div class="demo-body">
+          <div class="sm-lab">
+            <div class="sm-canvas" id="smCanvas"></div>
+            <div class="sm-side">
+              <div class="controls" id="smEvents" role="group" aria-label="events"></div>
+              <div class="controls" style="margin:-4px 0 10px">
+                <button class="btn ghost" id="smReset" type="button">reset machine</button>
+                <span class="small" id="smStateLabel">state: —</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="smGuardToggle" checked>
+                guard: startTime &gt; 0</label>
+              <div class="sm-guard" id="smGuard">guard: —</div>
+              <div class="log" id="smLog"></div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          Modelled on Figures 5–52 to 5–57: <code>Initializing</code> → <code>Timing</code> (entry
+          start timer, do measure duration, exit stop timer) with a <code>Paused</code> loop, and a
+          guarded completion that ends the machine. Events that no transition accepts are rejected and
+          logged, which is exactly what a real state machine does.
+        </div>
+      </div>
+    </section>
+
+    <section id="s512">
+      <div class="sec-head"><span class="sec-num">§ 5.12</span><h2>Timing Diagrams</h2></div>
+      <p class="lede">
+        A sequence diagram makes you count arrows to work out when something happened. A timing diagram
+        simply draws time as an axis, left to right, and puts each object's state above it as a
+        step function.
+      </p>
+
+      <h3>Essentials: layout, events and constraints</h3>
+      <p>
+        <strong>Lifelines</strong> run horizontally, one per object, with the object's name at the left
+        and its possible states stacked vertically. <strong>Time</strong> runs left to right, marked by
+        regular <strong>tick marks</strong>. The line steps up or down whenever the state changes, and
+        events sit on the transitions. <strong>Constraints</strong> are drawn as braces spanning a
+        stretch of time — <code>{&gt; 3 minutes}</code>, <code>{duration &lt; maintenance time}</code> —
+        and this is the notation's whole reason for existing: it can state a timing requirement that
+        other diagrams can only mumble.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig569" src="{{FIG_5_69}}" alt="Figure 5-69 a generic timing diagram" width="466" height="276">
+          <figcaption><span class="fig-tag">Figure 5–69</span><b>A Generic Timing Diagram.</b> Lifeline, states, time axis with tick marks, events <code>r</code>, <code>s</code>, <code>q</code>, and a timeline arrow naming the role of each part.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig570" src="{{FIG_5_70}}" alt="Figure 5-70 a timing diagram for the Valve object" width="408" height="169">
+          <figcaption><span class="fig-tag">Figure 5–70</span><b>A Timing Diagram for <code>Valve</code>.</b> Two states, open and closed, and one square pulse — the same information a state machine gives, with the duration made visible.</figcaption>
+        </figure>
+      </div>
+      <div class="fig-row">
+        <figure>
+          <img id="fig571" src="{{FIG_5_71}}" alt="Figure 5-71 a timing diagram for Valve that includes events" width="408" height="168">
+          <figcaption><span class="fig-tag">Figure 5–71</span><b>Valve with Events.</b> The events <code>TankLow</code> and <code>TankFull</code> placed at the moments the state flips — cause attached to effect.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig572" src="{{FIG_5_72}}" alt="Figure 5-72 a timing diagram for two objects with a constraint" width="434" height="321">
+          <figcaption><span class="fig-tag">Figure 5–72</span><b>Two Objects and a Constraint.</b> <code>Valve</code> and <code>Heater</code> on the same time axis, with the constraint that the heater must stay off for more than three minutes.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Advanced concepts: alternate layouts and events versus messages</h3>
+      <p>
+        When there are many states the step functions get tall and unreadable, so the compact form
+        replaces the state axis with a single band naming the state at each instant — a waveform of
+        labels. And when the designer cares about what was <em>sent</em> rather than what the
+        environment did, messages replace events on the transitions: <code>openCmd</code> instead of
+        “the tank went low”.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig573" src="{{FIG_5_73}}" alt="Figure 5-73 compact representation instead of timelines" width="408" height="195">
+          <figcaption><span class="fig-tag">Figure 5–73</span><b>The Compact Representation.</b> States as labels along one timeline — a storage tank's <code>offline → online → filling → operational → draining → offline</code> cycle in a single row.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig574" src="{{FIG_5_74}}" alt="Figure 5-74 using messages instead of events on a timing diagram" width="408" height="302">
+          <figcaption><span class="fig-tag">Figure 5–74</span><b>Messages Instead of Events.</b> The <code>Valve</code> reacts to <code>openCmd</code> and <code>closeCmd</code> sent by a <code>Gardener</code>: the same step function, annotated with the stimulus rather than the observation.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="s513">
+      <div class="sec-head"><span class="sec-num">§ 5.13</span><h2>Object Diagrams</h2></div>
+      <p class="lede">
+        A class diagram is a set of possibilities; an object diagram is a photograph of one moment. It
+        shows specific instances, their current attribute values, and the links between them.
+      </p>
+
+      <h3>Essentials: objects and object relationships</h3>
+      <p>
+        An object is drawn as a rectangle with an <u>underlined</u> name, in one of the forms
+        <code>objectName</code>, <code>objectName : ClassName</code> or <code>:ClassName</code>. The
+        underline is not decoration: it is the one mark that distinguishes an instance from a class.
+        Attribute values may appear in a lower compartment, written <code>attribute = value</code>.
+        <strong>Links</strong> connect objects exactly as associations connect classes — solid lines,
+        with the same role names, navigability and multiplicities.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig575" src="{{FIG_5_75}}" alt="Figure 5-75 a generic object icon" width="251" height="120">
+          <figcaption><span class="fig-tag">Figure 5–75</span><b>The Object Icon.</b> <code>objectName : ClassName</code> with <code>attributeName1 = valueA</code> and <code>attributeName2 = valueB</code> beneath it — the whole notation.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig576" src="{{FIG_5_76}}" alt="Figure 5-76 object relationships in a scenario" width="668" height="583">
+          <figcaption><span class="fig-tag">Figure 5–76</span><b>Object Relationships.</b> A working set of instances — <code>ambrosia:Nutrient</code>, <code>sweet:PlanAnalyst</code>, <code>tomato:PlanAnalyst</code>, <code>tomatoes:CropEncyclopedia</code> — linked into the shape the scenario needs.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Advanced concepts: end names and qualifiers</h3>
+      <p>
+        Everything the class diagram allows on an association end — role names, navigability,
+        multiplicity, qualifiers — is legal on a link. Booch's warning is that the same information
+        must be consistent in both diagrams, since an object diagram is bound by the class diagram that
+        types it, and a qualifier on the link tells you which key selects this particular partner.
+      </p>
+    </section>
+
+    <section id="s514">
+      <div class="sec-head"><span class="sec-num">§ 5.14</span><h2>Communication Diagrams</h2></div>
+      <p class="lede">
+        A communication diagram shows the same interactions as a sequence diagram, but it lays the
+        objects out as a graph and numbers the messages. Where the sequence diagram is a timeline, this
+        is a map with a route drawn on it.
+      </p>
+
+      <h3>Essentials: objects, links and sequence expressions</h3>
+      <p>
+        Objects are boxes with underlined names, as in an object diagram; <strong>links</strong> join
+        them, because a message can only be sent along an existing link. Messages are small arrows
+        parallel to the link, labeled with a <strong>sequence expression</strong> and the message name.
+        The numbering is decimal and hierarchical: <code>1</code>, then <code>1.1</code> and
+        <code>1.2</code> for the messages sent within message 1, then <code>1.2.1</code> for a message
+        sent inside 1.2. An arrow with two numbers — <code>1.2.3 → 2.1</code> — jumps into the middle of
+        another sequence.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig577" src="{{FIG_5_77}}" alt="Figure 5-77 a communication diagram for the Hydroponics Gardening System" width="593" height="574">
+          <figcaption><span class="fig-tag">Figure 5–77</span><b>A Communication Diagram.</b>
+            <code>:PlanAnalyst</code>, <code>:PlanMetrics</code>, <code>c:GrainCrop</code> and
+            <code>g:GardeningPlan</code> with numbered messages such as <code>1.3: yield</code> and
+            <code>1.2: maturationTime</code>. The layout is chosen for legibility, not for time.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig578" src="{{FIG_5_78}}" alt="Figure 5-78 a variant of figure 5-77 with different sequence numbers" width="581" height="575">
+          <figcaption><span class="fig-tag">Figure 5–78</span><b>A Variant.</b> The identical graph with a different numbering — which is precisely the point: the numbers, not the positions, carry the order.</figcaption>
+        </figure>
+      </div>
+
+      <h3>Advanced concepts: messages, synchronization and iteration</h3>
+      <p>
+        Messages can be concurrent: two messages numbered <code>1a</code> and <code>1b</code> (or
+        <code>1.1a</code> and <code>1.1b</code>) are sent in parallel, and this is the one thing a
+        communication diagram can say more naturally than a sequence diagram. A message may also carry
+        an <strong>iteration clause</strong>: <code>1. *[i := 1..n] : turnOn</code> sends
+        <code>turnOn</code> to a whole collection, and a <strong>guard</strong> in square brackets
+        before the name conditions the send, as in
+        <code>2. [temperature &lt; minimum temperature] : startup</code>.
+      </p>
+      <div class="fig-row">
+        <figure>
+          <img id="fig579" src="{{FIG_5_79}}" alt="Figure 5-79 objects and synchronization on a communication diagram" width="593" height="413">
+          <figcaption><span class="fig-tag">Figure 5–79</span><b>Objects and Synchronization.</b> Three controllers around one <code>:EnvironmentalController</code>; the numbers show the startup conversation and where it splits.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig580" src="{{FIG_5_80}}" alt="Figure 5-80 iteration clause and guard on a communication diagram" width="593" height="412">
+          <figcaption><span class="fig-tag">Figure 5–80</span><b>Iteration and Guards.</b> The same diagram with <code>1. *[i := 1..n] : turnOn</code> and the guarded <code>2. [temperature &lt; minimum temperature] : startup</code> — a loop and a condition, in two small labels.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="code-card" id="code5">
+      <div class="code-head">
+        <span class="path">demo/notation.cpp — a companion program, not a book listing</span>
+        <span class="lang">C++17</span>
+        <span class="spacer"></span>
+        <button type="button" data-copy="c5src">copy</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="c5-src">source</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="c5-out">output</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="c5-build">build</button>
+      </div>
+      <div class="code-scroll tab-panel" id="c5-src" role="tabpanel">
+        <pre><code id="c5src">{{CODE_OBJ5}}</code></pre>
+      </div>
+      <div class="code-scroll tab-panel" id="c5-out" role="tabpanel" hidden>
+        <pre><code class="tok-out">{{CODE_OBJ5_OUT}}</code></pre>
+      </div>
+      <div class="code-scroll tab-panel" id="c5-build" role="tabpanel" hidden>
+        <pre><code>g++ -std=c++17 -Wall -Wextra -O2 demo/notation.cpp -o demo/notation
+./demo/notation | tee demo/notation-output.txt</code></pre>
+      </div>
+    </div>
+    <p class="small" style="margin-top:-8px">
+      Chapter 5 contains no code listings — it is a notation reference — so this program is companion
+      code written for this summary. It does what the chapter asks of a diagram tool: it builds a
+      small model out of packages, classes, components and states, then checks the model's
+      consistency (dependency direction and visibility, ambiguous transitions out of one state) and
+      runs the Duration Timer state machine to completion.
+    </p>
+
+    <section id="recap5">
+      <div class="sec-head"><span class="sec-num">Recap</span><h2>Chapter 5 in one page</h2></div>
+      <div class="grid two">
+        <div class="card"><h4>01</h4><p class="name">A diagram is not a design</p><p>The design happens in someone's head. The diagram records a statement of behaviour (analysis) or a vision of architecture (design) — no more, no less.</p></div>
+        <div class="card"><h4>02</h4><p class="name">One language, many views</p><p>Thirteen diagram kinds, split into structure and behaviour, with four interaction diagrams inside behaviour. Each is a camera angle on one model.</p></div>
+        <div class="card"><h4>03</h4><p class="name">Names are global</p><p>Across all diagrams, the same name means the same model item. Overloaded operations are the single exception.</p></div>
+        <div class="card"><h4>04</h4><p class="name">Use a subset</p><p>A proper subset of UML expresses most analysis and design issues. Overspecifying a solution is as dangerous as overspecifying requirements.</p></div>
+        <div class="card"><h4>05</h4><p class="name">Tools amplify</p><p>Consistency, constraint and completeness checks, plus unlimited browsing. They cannot tell you to invent a class; great designs come from great designers.</p></div>
+        <div class="card"><h4>06</h4><p class="name">Conceptual → logical → physical</p><p>Domain vocabulary first, then abstractions and mechanisms, then the concrete software and hardware composition. Which diagrams you need changes along the way.</p></div>
+      </div>
+
+      <h3>The thirteen diagrams, with the one thing each is for</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Diagram</th><th>Answers</th><th>Key notation</th></tr></thead>
+          <tbody>
+            <tr><td><b>Package</b></td><td>What depends on what, and who may see whom?</td><td>tab rectangle, dashed dependency, «import»/«access»</td></tr>
+            <tr><td><b>Component</b></td><td>What replaceable parts exist and what do they promise?</td><td>«component», ports, provided/required interfaces, «manifest»-adjacent realizations</td></tr>
+            <tr><td><b>Deployment</b></td><td>What runs where?</td><td>3-D nodes, «artifact», «manifest», protocol labels</td></tr>
+            <tr><td><b>Use case</b></td><td>Who wants what from the system?</td><td>stick figures, ovals, associations, «include»/«extend»</td></tr>
+            <tr><td><b>Activity</b></td><td>What is the flow of work?</td><td>actions, decisions, merges, forks/joins, partitions, object nodes</td></tr>
+            <tr><td><b>Class</b></td><td>What are the types and how do they relate?</td><td>3 compartments, 6 relationships, templates, constraints, association classes</td></tr>
+            <tr><td><b>Sequence</b></td><td>In what order do these objects talk?</td><td>lifelines, message arrows, activation bars, ref, loop, alt</td></tr>
+            <tr><td><b>Interaction overview</b></td><td>Which scenario runs, and when?</td><td>frames as nodes, decision/merge/join between them</td></tr>
+            <tr><td><b>Composite structure</b></td><td>What is inside this classifier?</td><td>parts, ports, connectors, collaborations</td></tr>
+            <tr><td><b>State machine</b></td><td>What is it doing, and what makes it change?</td><td>states, transitions <code>event [guard] / action</code>, entry/do/exit, composite and concurrent states</td></tr>
+            <tr><td><b>Timing</b></td><td>How long is it in each state?</td><td>horizontal lifelines, state steps, tick marks, duration constraints</td></tr>
+            <tr><td><b>Object</b></td><td>What does this particular snapshot look like?</td><td>underlined instances, attribute values, links</td></tr>
+            <tr><td><b>Communication</b></td><td>The same conversation, laid out as a graph</td><td>links, decimal sequence numbers, iteration clauses, guards</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Glossary</h3>
+      <dl class="glossary">
+        <div><dt>UML</dt><dd>Unified Modeling Language. Adopted by the OMG in November 1997; UML 2.0 is the version used in the book. Thirteen diagram kinds, two families.</dd></div>
+        <div><dt>Structure diagram</dt><dd>A diagram of static structure: package, class, component, deployment, object, composite structure.</dd></div>
+        <div><dt>Behavior diagram</dt><dd>A diagram of dynamic behaviour: use case, activity, state machine, and the four interaction diagrams.</dd></div>
+        <div><dt>Interaction diagram</dt><dd>Sequence, communication, interaction overview, timing — all four describe objects exchanging messages to achieve a purpose.</dd></div>
+        <div><dt>Steady state</dt><dd>A moment when all diagrams are semantically consistent with one another and with the model.</dd></div>
+        <div><dt>Conceptual model</dt><dd>Domain entities and their associations, in business vocabulary, technology-agnostic.</dd></div>
+        <div><dt>Logical model</dt><dd>The key abstractions and mechanisms that determine architecture and overall design.</dd></div>
+        <div><dt>Physical model</dt><dd>The concrete software and hardware composition — technology-specific.</dd></div>
+        <div><dt>Package</dt><dd>A namespace: a rectangle with a tab. Contains elements; declares each public or private.</dd></div>
+        <div><dt>Dependency</dt><dd>Dashed arrow from client to supplier. Keywords in guillemets name the kind: «import», «access», «use», «trace», «refine», «derive», «permit», «merge».</dd></div>
+        <div><dt>Import vs access</dt><dd>Public versus private package import. Both add names to your namespace, so you can drop the qualification.</dd></div>
+        <div><dt>Component</dt><dd>A modular, replaceable part with well-defined interfaces; a structured classifier with ports.</dd></div>
+        <div><dt>Port</dt><dd>A small square on a classifier's boundary — the only legal way in or out. Public unless marked hidden.</dd></div>
+        <div><dt>Artifact</dt><dd>A physical item implementing part of the design: executable, source file, document. Reaches design by «manifest».</dd></div>
+        <div><dt>Node</dt><dd>A computational resource — device (hardware) or execution environment (software such as «database»).</dd></div>
+        <div><dt>Actor</dt><dd>A role external to the system, person or system, drawn as a stick figure.</dd></div>
+        <div><dt>Use case</dt><dd>A complete course of events, from an actor's perspective, that delivers value.</dd></div>
+        <div><dt>«include»</dt><dd>Base always performs the included use case; arrow points at the included one.</dd></div>
+        <div><dt>«extend»</dt><dd>Extending use case inserts itself into the base under a condition; arrow points at the base. May name an extension point.</dd></div>
+        <div><dt>Partition</dt><dd>A swimlane: actions grouped by owner, class, component or department.</dd></div>
+        <div><dt>Action</dt><dd>The unit of work in an activity: a rounded rectangle; the rake marks a call behavior action.</dd></div>
+        <div><dt>Fork / join</dt><dd>Thick bars that split a flow into concurrent paths and synchronize them back together.</dd></div>
+        <div><dt>Association class</dt><dd>A class attached to an association whose attributes belong to the link, not to either end.</dd></div>
+        <div><dt>Qualifier</dt><dd>A box on an association end that selects one object from the many by key.</dd></div>
+        <div><dt>Lifeline</dt><dd>The dashed vertical line under an object in a sequence diagram; time runs downwards.</dd></div>
+        <div><dt>Execution specification</dt><dd>The thin bar on a lifeline showing when the object is actually executing.</dd></div>
+        <div><dt>Combined fragment</dt><dd>A framed operator such as <code>loop</code>, <code>alt</code>, <code>opt</code>, <code>par</code>, <code>break</code>.</dd></div>
+        <div><dt>Interaction use</dt><dd>A <code>ref</code> frame naming another interaction, with parameters.</dd></div>
+        <div><dt>Collaboration</dt><dd>Roles and connectors inside a dashed ellipse — a pattern separated from the classes that play it.</dd></div>
+        <div><dt>Transition</dt><dd>A directed arrow labelled <code>event [guard] / action</code>; firing it moves the object between states.</dd></div>
+        <div><dt>Completion transition</dt><dd>A transition with no event; it fires when the state's work is done.</dd></div>
+        <div><dt>Composite state</dt><dd>A state containing a state machine — nested states, possibly in concurrent sub-regions.</dd></div>
+        <div><dt>Submachine state</dt><dd>A state whose body is a separately defined state machine: <code>name : submachineName</code>.</dd></div>
+        <div><dt>Pseudostate</dt><dd>Initial, final, fork, join, choice and friends — notation, not states you stay in.</dd></div>
+        <div><dt>Sequence expression</dt><dd>Decimal numbering on a communication diagram: 1, 1.1, 1.2, 1.2.1. Parallel branches use 1a, 1b.</dd></div>
+        <div><dt>Iteration clause</dt><dd><code>*[i := 1..n]</code> before a message name: send it to every element of a collection.</dd></div>
+      </dl>
+
+      <h3>The chapter's checklist, in its own terms</h3>
+      <ul class="checklist">
+        <li>Can a stranger read your diagram without you in the room? If not, the notation has not done its job.</li>
+        <li>Is every name in this diagram the same model item as its namesake elsewhere? Overloaded operations excepted.</li>
+        <li>Have you drawn only the diagrams this decision needs — or all thirteen because the tool has them?</li>
+        <li>Does every dependency arrow run from client to supplier, and does the supplier's visibility permit it?</li>
+        <li>Does every use case deliver value to an actor, or is it merely a function in an oval?</li>
+        <li>For every state, can you name the events it accepts, the guards on them, and what happens when it completes?</li>
+        <li>Are your "concurrent" regions actually concurrent — entered by a fork and left by a join?</li>
+        <li>Could a tool check this diagram for consistency? If it could and you have not, you are doing the tool's job by hand.</li>
+      </ul>
+    </section>
