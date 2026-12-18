@@ -48,6 +48,7 @@ import ch29_content  # noqa: E402
 import ch30_content  # noqa: E402
 import ch31_content  # noqa: E402
 import ch32_content  # noqa: E402
+import ch33_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
@@ -114,6 +115,8 @@ CHAPTERS = [
      "Book pages 1169\u20131205", "Ch 31 \u00b7 Conquering Debugging", "work/ch31", ch31_content),
     ("ch32", "32", "Incorporating Design Techniques and Frameworks",
      "Book pages 1207\u20131230", "Ch 32 \u00b7 Design Techniques & Frameworks", "work/ch32", ch32_content),
+    ("ch33", "33", "Applying Design Patterns",
+     "Book pages 1231\u20131262", "Ch 33 \u00b7 Design Patterns", "work/ch33", ch33_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -181,6 +184,14 @@ OUTPUT_PATTERNS = [
     re.compile(r"^Enter a file name"),
     re.compile(r"^\(gdb\)"),
     re.compile(r"^Reading symbols from"),
+    # Chapter 33 program outputs
+    re.compile(r"^Sedan: "),
+    re.compile(r"^(Toyota|Ford)\n"),
+    re.compile(r"^Logger constructor"),
+    re.compile(r"^modified\("),
+    re.compile(r"^<b><p>"),
+    re.compile(r"^Shape::handleMessage"),
+    re.compile(r"^20\d\d-\d\d-\d\d \d\d:"),
 ]
 
 def is_output_block(text):
@@ -411,6 +422,11 @@ def load_demos():
          "Design techniques in action: copy-and-swap strong exception safety, an RAII "
          "guard, the double dispatch truth table, a CRTP mixin, and the sum lambda "
          "(p. 1207-1230)."),
+        ("40_patterns", "Ch33 \u00b7 Applying Design Patterns",
+         "Design patterns in action: a strategy-injected logger, car and product "
+         "factories, a logger adapter, a game-player proxy, a variadic Event observer, "
+         "HTML decorators, the mouse-event handler chain, and a true singleton logger "
+         "(p. 1231-1262)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -524,7 +540,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–32 Summary: from Crash Course to Design Techniques and Frameworks</title>
+<title>Professional C++ (6e) — Chapters 1–33 Summary: from Crash Course to Applying Design Patterns</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -746,7 +762,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1&ndash;32</h1>
+      <h1>Professional C++ &mdash; Chapters 1&ndash;33</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
         <code style="color:#cfe3ff">std::string</code>, the formatting library,
         professional program design, designing with classes, designing for reuse,
@@ -757,11 +773,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;1230</span>
+        <span class="chip">&#128196; Book pages 55&ndash;1262</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
-        <span class="chip">&#128444;&#65039; 95 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 39 runnable demo examples</span>
+        <span class="chip">&#128444;&#65039; 103 book figures embedded</span>
+        <span class="chip">&#9654;&#65039; 40 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -811,7 +827,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;32 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;33 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
