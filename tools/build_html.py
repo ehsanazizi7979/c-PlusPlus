@@ -37,6 +37,7 @@ import ch18_content  # noqa: E402
 import ch19_content  # noqa: E402
 import ch20_content  # noqa: E402
 import ch21_content  # noqa: E402
+import ch22_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
@@ -81,6 +82,8 @@ CHAPTERS = [
      "Book pages 843\u2013881", "Ch 20 \u00b7 Mastering Algorithms", "work/ch20", ch20_content),
     ("ch21", "21", "String Localization and Regular Expressions",
      "Book pages 883\u2013912", "Ch 21 \u00b7 String Localization and Regex", "work/ch21", ch21_content),
+    ("ch22", "22", "Date and Time Utilities",
+     "Book pages 913\u2013930", "Ch 22 \u00b7 Date and Time Utilities", "work/ch22", ch22_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -131,6 +134,8 @@ OUTPUT_PATTERNS = [
     re.compile(r"^First element not"),
     # Chapter 21 program outputs
     re.compile(r"=== Regex \+ Locale Tour ==="),
+    # Chapter 22 program outputs
+    re.compile(r"=== Chrono Tour ==="),
 ]
 
 def is_output_block(text):
@@ -250,6 +255,14 @@ def load_demos():
          "format_first_only, word-per-line replacement, back-reference and lookahead password "
          "validation, and locale-aware character classification/conversion plus stream imbue "
          "(p. 883-912)."),
+        ("29_date_time", "Ch22 \u00b7 Date and Time Utilities",
+         "Chapter 22's chrono tour made runnable: ratio compile-time rational numbers "
+         "(add/compare/SI aliases), duration arithmetic and unit conversion with "
+         "duration_cast, predefined duration types and literals, hh_mm_ss splitting, "
+         "steady_clock timing, time_point arithmetic and time_point_cast, date "
+         "construction with the 2020y/June/22d syntax and weekday calculation, "
+         "serial-vs-field date arithmetic (the average-year surprise), and interactive "
+         "regex + year_month_day date validation (p. 913-930)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -363,7 +376,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–21 Summary: from Crash Course to String Localization and Regular Expressions</title>
+<title>Professional C++ (6e) — Chapters 1–22 Summary: from Crash Course to Date and Time Utilities</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -528,7 +541,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <h2>Summary &amp; annotated code</h2>
     __TOC__
     <h2>Enjoy!</h2>
-    <a href="#live-demo" class="lv4">Run 28 examples with real g++</a>
+    <a href="#live-demo" class="lv4">Run 29 examples with real g++</a>
     <a href="#ch8-summary" class="lv4">Final summary (Ch8)</a>
     <a href="#ch9-summary" class="lv4">Final summary (Ch9)</a>
     <a href="#ch10-summary" class="lv4">Final summary (Ch10)</a>
@@ -543,6 +556,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch19-summary" class="lv4">Final summary (Ch19)</a>
     <a href="#ch20-summary" class="lv4">Final summary (Ch20)</a>
     <a href="#ch21-summary" class="lv4">Final summary (Ch21)</a>
+    <a href="#ch22-summary" class="lv4">Final summary (Ch22)</a>
     <a href="#ch1-exercises" class="lv4">Ch1 exercises</a>
     <a href="#ch2-exercises" class="lv4">Ch2 exercises</a>
     <a href="#ch3-exercises" class="lv4">Ch3 exercises</a>
@@ -564,27 +578,28 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch19-exercises" class="lv4">Ch19 exercises</a>
     <a href="#ch20-exercises" class="lv4">Ch20 exercises</a>
     <a href="#ch21-exercises" class="lv4">Ch21 exercises</a>
+    <a href="#ch22-exercises" class="lv4">Ch22 exercises</a>
     </div>
   </nav>
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1&ndash;21</h1>
+      <h1>Professional C++ &mdash; Chapters 1&ndash;22</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
         <code style="color:#cfe3ff">std::string</code>, the formatting library,
         professional program design, designing with classes, designing for reuse,
         memory management, classes &amp; objects in depth, mastering classes,
-        modules &amp; header files, templates &amp; concepts, handling errors, overloading C++ operators, an overview of the C++ Standard Library, iterators &amp; the ranges library, the Standard Library containers, function pointers, function objects &amp; lambda expressions, mastering the Standard Library algorithms, and string localization and regular expressions &mdash;
+        modules &amp; header files, templates &amp; concepts, handling errors, overloading C++ operators, an overview of the C++ Standard Library, iterators &amp; the ranges library, the Standard Library containers, function pointers, function objects &amp; lambda expressions, mastering the Standard Library algorithms, string localization and regular expressions, and date and time utilities &mdash;
         with the book&rsquo;s own
         figures and code listings embedded on this page.</div>
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;912</span>
+        <span class="chip">&#128196; Book pages 55&ndash;930</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
         <span class="chip">&#128444;&#65039; 61 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 28 runnable demo examples</span>
+        <span class="chip">&#9654;&#65039; 29 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -634,7 +649,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;21 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;22 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
