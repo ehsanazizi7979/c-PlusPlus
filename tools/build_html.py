@@ -44,6 +44,7 @@ import ch25_content  # noqa: E402
 import ch26_content  # noqa: E402
 import ch27_content  # noqa: E402
 import ch28_content  # noqa: E402
+import ch29_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
@@ -102,6 +103,8 @@ CHAPTERS = [
      "Book pages 1037\u20131092", "Ch 27 \u00b7 Multithreaded Programming with C++", "work/ch27", ch27_content),
     ("ch28", "28", "Maximizing Software Engineering Methods",
      "Book pages 1095\u20131116", "Ch 28 \u00b7 Maximizing Software Engineering Methods", "work/ch28", ch28_content),
+    ("ch29", "29", "Writing Efficient C++",
+     "Book pages 1117\u20131143", "Ch 29 \u00b7 Writing Efficient C++", "work/ch29", ch29_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -161,6 +164,9 @@ OUTPUT_PATTERNS = [
     re.compile(r"=== Random Numbers Tour ==="),
     # Chapter 24 program outputs
     re.compile(r"=== Vocabulary Types Tour ==="),
+    # Chapter 29 program outputs
+    re.compile(r"^Starting loop using"),
+    re.compile(r"^index\s+%time"),
 ]
 
 def is_output_block(text):
@@ -367,6 +373,19 @@ def load_demos():
          "the life cycle models (waterfall, sashimi, spiral-like, agile), methodologies "
          "(Scrum, UP, RUP, XP, Software Triage), and the three kinds of version control "
          "(p. 1095-1116)."),
+        ("36_efficiency", "Ch29 \u00b7 Writing Efficient C++",
+         "Chapter 29's efficiency lessons made measurable with deterministic counters "
+         "(wall-clock timings are not reproducible): hidden temporary objects counted "
+         "per construction/destruction around SpreadsheetCell-style operator+ calls "
+         "(aThirdCell = myCell + 5.6 builds two temporaries), the book's object pool "
+         "with placement new, a shared_ptr custom deleter returning objects to the free "
+         "list, and the doubling chunk growth (5, 10, ...) proven with 30 acquisitions "
+         "and zero outstanding objects, the NameDB profiling case run as both designs "
+         "with exact work counters -- the vector design's 1,000,000 linear-search entry "
+         "visits versus the map redesign's 30,471 key comparisons, mirroring gprof's "
+         "14.06s to 0.21s finding and the Visual C++ drill-down that showed "
+         "nameExists() and incrementNameCount() dominating -- plus rank lookups and "
+         "Mark Unreachable Code's default: unreachable() switch (p. 1117-1143)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -480,7 +499,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–28 Summary: from Crash Course to Maximizing Software Engineering Methods</title>
+<title>Professional C++ (6e) — Chapters 1–29 Summary: from Crash Course to Writing Efficient C++</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -645,7 +664,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <h2>Summary &amp; annotated code</h2>
     __TOC__
     <h2>Enjoy!</h2>
-    <a href="#live-demo" class="lv4">Run 35 examples with real g++</a>
+    <a href="#live-demo" class="lv4">Run 36 examples with real g++</a>
     <a href="#ch8-summary" class="lv4">Final summary (Ch8)</a>
     <a href="#ch9-summary" class="lv4">Final summary (Ch9)</a>
     <a href="#ch10-summary" class="lv4">Final summary (Ch10)</a>
@@ -667,6 +686,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch26-summary" class="lv4">Final summary (Ch26)</a>
     <a href="#ch27-summary" class="lv4">Final summary (Ch27)</a>
     <a href="#ch28-summary" class="lv4">Final summary (Ch28)</a>
+    <a href="#ch29-summary" class="lv4">Final summary (Ch29)</a>
     <a href="#ch1-exercises" class="lv4">Ch1 exercises</a>
     <a href="#ch2-exercises" class="lv4">Ch2 exercises</a>
     <a href="#ch3-exercises" class="lv4">Ch3 exercises</a>
@@ -695,12 +715,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch26-exercises" class="lv4">Ch26 exercises</a>
     <a href="#ch27-exercises" class="lv4">Ch27 exercises</a>
     <a href="#ch28-exercises" class="lv4">Ch28 exercises</a>
+    <a href="#ch29-exercises" class="lv4">Ch29 exercises</a>
     </div>
   </nav>
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1&ndash;28</h1>
+      <h1>Professional C++ &mdash; Chapters 1&ndash;29</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
         <code style="color:#cfe3ff">std::string</code>, the formatting library,
         professional program design, designing with classes, designing for reuse,
@@ -711,11 +732,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;1116</span>
+        <span class="chip">&#128196; Book pages 55&ndash;1143</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
-        <span class="chip">&#128444;&#65039; 77 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 35 runnable demo examples</span>
+        <span class="chip">&#128444;&#65039; 80 book figures embedded</span>
+        <span class="chip">&#9654;&#65039; 36 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -765,7 +786,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;28 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;29 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
