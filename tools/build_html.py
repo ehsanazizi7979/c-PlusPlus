@@ -36,6 +36,7 @@ import ch17_content  # noqa: E402
 import ch18_content  # noqa: E402
 import ch19_content  # noqa: E402
 import ch20_content  # noqa: E402
+import ch21_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
@@ -78,6 +79,8 @@ CHAPTERS = [
      "Book pages 813\u2013841", "Ch 19 \u00b7 Function Pointers & Lambdas", "work/ch19", ch19_content),
     ("ch20", "20", "Mastering Standard Library Algorithms",
      "Book pages 843\u2013881", "Ch 20 \u00b7 Mastering Algorithms", "work/ch20", ch20_content),
+    ("ch21", "21", "String Localization and Regular Expressions",
+     "Book pages 883\u2013912", "Ch 21 \u00b7 String Localization and Regex", "work/ch21", ch21_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -126,6 +129,8 @@ OUTPUT_PATTERNS = [
     re.compile(r"^Populate the vector:"),
     re.compile(r"^Enter elements for set 1:"),
     re.compile(r"^First element not"),
+    # Chapter 21 program outputs
+    re.compile(r"=== Regex \+ Locale Tour ==="),
 ]
 
 def is_output_block(text):
@@ -237,6 +242,14 @@ def load_demos():
         ("25_containers", "Ch18 \u00b7 Standard Library containers", "Chapter 18's container families made runnable: vector insert/erase/capacity, deque at both ends, list sort/unique/remove, forward_list splice_after with before_begin, array through a span, queue/priority_queue/stack adapters, map/multimap/set with find/equal_range, unordered_map bucket stats, and bitset bitwise operators (p. 739-807)."),
         ("26_functional", "Ch19 \u00b7 Function pointers & lambdas", "Chapter 19's callback toolbox made runnable: findMatches() with function pointers and matchers, a pointer to a member function, the IsLargerThan functor, standard arithmetic/transparent/comparison functors with a heterogeneous set lookup and a min-first priority queue, bind/bind_front/not_fn with std::ref, std::function storing different functors, and lambdas: captures by value/reference, mutable, move capture with unique_ptr, generic and templated lambdas with a requires clause, lambdas as parameters and return values, stateless lambda to function pointer, recursion via std::function, std::invoke on functions and member functions, and erase_if() with a predicate (p. 814-841)."),
         ("27_algorithms", "Ch20 \u00b7 Standard Library algorithms", "Chapter 20's algorithm tour made runnable: find/find_if with function, functor and lambda callbacks, accumulate sums and products, the search family (find_if_not, adjacent_find, find_first_of, search, find_end, search_n) with a Boyer-Moore searcher, equal/mismatch/lexicographical_compare and all_of/any_of/none_of, count_if with captures, generate/transform/copy family, move/replace/erase_if and the remove-erase idiom, unique/shuffle/sample/reverse, shift_left/shift_right, for_each/for_each_n, partition_copy/partition, sort and nth_element, lower_bound/binary_search, set algorithms and merge, min/max/minmax/clamp, iota/reduce/inner_product/transform_reduce/exclusive_scan/partial_sum, and ranges::find/generate/for_each with views::filter (p. 845-880)."),
+        ("28_regex_locale", "Ch21 \u00b7 String Localization and Regular Expressions",
+         "Chapter 21's regex and locale tour made runnable: regex_match date validation with "
+         "capture-group extraction, regex_search comment extraction with prefix()/suffix(), "
+         "regex_iterator word splitting, regex_token_iterator over chosen submatch indices and "
+         "-1 delimiter tokenization, regex_replace with $1/$2, format_no_copy and "
+         "format_first_only, word-per-line replacement, back-reference and lookahead password "
+         "validation, and locale-aware character classification/conversion plus stream imbue "
+         "(p. 883-912)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -350,7 +363,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–20 Summary: from Crash Course to Standard Library Algorithms</title>
+<title>Professional C++ (6e) — Chapters 1–21 Summary: from Crash Course to String Localization and Regular Expressions</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -515,7 +528,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <h2>Summary &amp; annotated code</h2>
     __TOC__
     <h2>Enjoy!</h2>
-    <a href="#live-demo" class="lv4">Run 27 examples with real g++</a>
+    <a href="#live-demo" class="lv4">Run 28 examples with real g++</a>
     <a href="#ch8-summary" class="lv4">Final summary (Ch8)</a>
     <a href="#ch9-summary" class="lv4">Final summary (Ch9)</a>
     <a href="#ch10-summary" class="lv4">Final summary (Ch10)</a>
@@ -529,6 +542,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch18-summary" class="lv4">Final summary (Ch18)</a>
     <a href="#ch19-summary" class="lv4">Final summary (Ch19)</a>
     <a href="#ch20-summary" class="lv4">Final summary (Ch20)</a>
+    <a href="#ch21-summary" class="lv4">Final summary (Ch21)</a>
     <a href="#ch1-exercises" class="lv4">Ch1 exercises</a>
     <a href="#ch2-exercises" class="lv4">Ch2 exercises</a>
     <a href="#ch3-exercises" class="lv4">Ch3 exercises</a>
@@ -549,27 +563,28 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch18-exercises" class="lv4">Ch18 exercises</a>
     <a href="#ch19-exercises" class="lv4">Ch19 exercises</a>
     <a href="#ch20-exercises" class="lv4">Ch20 exercises</a>
+    <a href="#ch21-exercises" class="lv4">Ch21 exercises</a>
     </div>
   </nav>
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1&ndash;20</h1>
+      <h1>Professional C++ &mdash; Chapters 1&ndash;21</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
         <code style="color:#cfe3ff">std::string</code>, the formatting library,
         professional program design, designing with classes, designing for reuse,
         memory management, classes &amp; objects in depth, mastering classes,
-        modules &amp; header files, templates &amp; concepts, handling errors, overloading C++ operators, an overview of the C++ Standard Library, iterators &amp; the ranges library, the Standard Library containers, function pointers, function objects &amp; lambda expressions, and mastering the Standard Library algorithms &mdash;
+        modules &amp; header files, templates &amp; concepts, handling errors, overloading C++ operators, an overview of the C++ Standard Library, iterators &amp; the ranges library, the Standard Library containers, function pointers, function objects &amp; lambda expressions, mastering the Standard Library algorithms, and string localization and regular expressions &mdash;
         with the book&rsquo;s own
         figures and code listings embedded on this page.</div>
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;881</span>
+        <span class="chip">&#128196; Book pages 55&ndash;912</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
         <span class="chip">&#128444;&#65039; 61 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 27 runnable demo examples</span>
+        <span class="chip">&#9654;&#65039; 28 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -619,7 +634,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;20 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;21 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
