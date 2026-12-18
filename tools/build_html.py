@@ -49,6 +49,7 @@ import ch30_content  # noqa: E402
 import ch31_content  # noqa: E402
 import ch32_content  # noqa: E402
 import ch33_content  # noqa: E402
+import ch34_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
@@ -117,6 +118,9 @@ CHAPTERS = [
      "Book pages 1207\u20131230", "Ch 32 \u00b7 Design Techniques & Frameworks", "work/ch32", ch32_content),
     ("ch33", "33", "Applying Design Patterns",
      "Book pages 1231\u20131262", "Ch 33 \u00b7 Design Patterns", "work/ch33", ch33_content),
+    ("ch34", "34", "Developing Cross-Platform and Cross-Language Applications",
+     "Book pages 1263\u20131287", "Ch 34 \u00b7 Cross-Platform & Cross-Language",
+     "work/ch34", ch34_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -192,6 +196,11 @@ OUTPUT_PATTERNS = [
     re.compile(r"^<b><p>"),
     re.compile(r"^Shape::handleMessage"),
     re.compile(r"^20\d\d-\d\d-\d\d \d\d:"),
+    # Chapter 34 program outputs
+    re.compile(r"^ptr size is "),
+    re.compile(r"^Written by C#"),
+    re.compile(r"^Hello from Java!"),
+    re.compile(r"^Login: "),
 ]
 
 def is_output_block(text):
@@ -427,6 +436,14 @@ def load_demos():
          "factories, a logger adapter, a game-player proxy, a variadic Event observer, "
          "HTML decorators, the mouse-event handler chain, and a true singleton logger "
          "(p. 1231-1262)."),
+        ("41_crossplatform", "Ch34 \u00b7 Cross-Platform & Cross-Language",
+         "Cross-platform and cross-language techniques made runnable: every "
+         "standard and cstdint integer size, pointer vs uintptr_t sizes, "
+         "std::endian detection and the byte layout of 513, 16/32-bit endian "
+         "swapping (Exercise 34-2), a C-style handles-and-free() networking "
+         "library wrapped in RAII HostRecord/WebHost classes, and the userlog "
+         "password-encryption script driving an extern-C encryptString "
+         "(p. 1263-1287)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -540,7 +557,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–33 Summary: from Crash Course to Applying Design Patterns</title>
+<title>Professional C++ (6e) — Chapters 1–34 Summary: from Crash Course to Cross-Platform and Cross-Language Development</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -762,7 +779,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1&ndash;33</h1>
+      <h1>Professional C++ &mdash; Chapters 1&ndash;34</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
         <code style="color:#cfe3ff">std::string</code>, the formatting library,
         professional program design, designing with classes, designing for reuse,
@@ -773,11 +790,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;1262</span>
+        <span class="chip">&#128196; Book pages 55&ndash;1287</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
         <span class="chip">&#128444;&#65039; 103 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 40 runnable demo examples</span>
+        <span class="chip">&#9654;&#65039; 41 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -827,7 +844,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;33 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;34 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
