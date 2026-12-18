@@ -40,6 +40,7 @@ import ch21_content  # noqa: E402
 import ch22_content  # noqa: E402
 import ch23_content  # noqa: E402
 import ch24_content  # noqa: E402
+import ch25_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
@@ -90,6 +91,8 @@ CHAPTERS = [
      "Book pages 931\u2013941", "Ch 23 \u00b7 Random Number Facilities", "work/ch23", ch23_content),
     ("ch24", "24", "Additional Vocabulary Types",
      "Book pages 943\u2013957", "Ch 24 \u00b7 Additional Vocabulary Types", "work/ch24", ch24_content),
+    ("ch25", "25", "Customizing and Extending the Standard Library",
+     "Book pages 961\u2013995", "Ch 25 \u00b7 Customizing and Extending the Standard Library", "work/ch25", ch25_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -101,6 +104,9 @@ OUTPUT_PATTERNS = [
     re.compile(r"^int:\nMax int value"),
     re.compile(r"^5\nException caught"),
     re.compile(r"not all control paths return a value"),
+    # Chapter 25 program outputs
+    re.compile(r"^Found \d+ matching elements"),
+    re.compile(r"^digraph Graph1"),
     # Chapter 2 program outputs
     re.compile(r"^Is the following a tab character"),
     re.compile(r"^Parsed value:"),
@@ -292,6 +298,18 @@ def load_demos():
          "std::expected (emulated for -std=c++20) reproducing the book's parseInteger "
          "results; and an Exercise 24-3 style name=value parser into "
          "pair<string, variant<bool,int,string>> (p. 943-957)."),
+        ("32_customizing_stdlib", "Ch25 \u00b7 Customizing and Extending the Standard Library",
+         "Chapter 25's case studies made runnable: a constrained find_all() algorithm "
+         "(forward_iterator + output_iterator + indirect_unary_predicate concepts) and its "
+         "modernized form with sentinels and projections reproducing the book's exact outputs; "
+         "a Standard Library-style directed_graph<T> with graph_node adjacency lists, "
+         "insert/insert_edge/erase/erase_edge, operator==, get_adjacent_nodes_values, a "
+         "bidirectional const iterator with reverse iterators via std::reverse_iterator, "
+         "begin/end/cbegin/cend, pair<iterator,bool> insert, initializer_list and range "
+         "interfaces (CTAD-friendly), at() bounds checking, and a to_dot() printer emitting "
+         "the book's DOT output verbatim; plus Exercises 25-1 transform_if, 25-2 "
+         "generate_fibonacci (loop-free, via std::generate), 25-3 find(), and 25-4 "
+         "contains() (p. 961-995)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -405,7 +423,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–24 Summary: from Crash Course to Additional Vocabulary Types</title>
+<title>Professional C++ (6e) — Chapters 1–25 Summary: from Crash Course to Customizing and Extending the Standard Library</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -570,7 +588,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <h2>Summary &amp; annotated code</h2>
     __TOC__
     <h2>Enjoy!</h2>
-    <a href="#live-demo" class="lv4">Run 31 examples with real g++</a>
+    <a href="#live-demo" class="lv4">Run 32 examples with real g++</a>
     <a href="#ch8-summary" class="lv4">Final summary (Ch8)</a>
     <a href="#ch9-summary" class="lv4">Final summary (Ch9)</a>
     <a href="#ch10-summary" class="lv4">Final summary (Ch10)</a>
@@ -588,6 +606,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch22-summary" class="lv4">Final summary (Ch22)</a>
     <a href="#ch23-summary" class="lv4">Final summary (Ch23)</a>
     <a href="#ch24-summary" class="lv4">Final summary (Ch24)</a>
+    <a href="#ch25-summary" class="lv4">Final summary (Ch25)</a>
     <a href="#ch1-exercises" class="lv4">Ch1 exercises</a>
     <a href="#ch2-exercises" class="lv4">Ch2 exercises</a>
     <a href="#ch3-exercises" class="lv4">Ch3 exercises</a>
@@ -612,12 +631,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch22-exercises" class="lv4">Ch22 exercises</a>
     <a href="#ch23-exercises" class="lv4">Ch23 exercises</a>
     <a href="#ch24-exercises" class="lv4">Ch24 exercises</a>
+    <a href="#ch25-exercises" class="lv4">Ch25 exercises</a>
     </div>
   </nav>
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1&ndash;24</h1>
+      <h1>Professional C++ &mdash; Chapters 1&ndash;25</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
         <code style="color:#cfe3ff">std::string</code>, the formatting library,
         professional program design, designing with classes, designing for reuse,
@@ -628,11 +648,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;957</span>
+        <span class="chip">&#128196; Book pages 55&ndash;995</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
-        <span class="chip">&#128444;&#65039; 65 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 31 runnable demo examples</span>
+        <span class="chip">&#128444;&#65039; 67 book figures embedded</span>
+        <span class="chip">&#9654;&#65039; 32 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -682,7 +702,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;24 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;25 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
