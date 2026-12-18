@@ -1,0 +1,89 @@
+Chapter 3 - Classes and Objects: a companion program
+--------------------------------------------------------------
+
+=== 3.1  State, behaviour, identity ---------------------------
+  object #101  Tom  Engineering  salary 6200
+  object #103  Tom  Engineering  salary 6200
+  object #102  Kaitlyn  Sales  salary 5900
+  tom and tomTwin hold the same state: yes
+  ... but they are different objects: identity #101 vs #103
+  address of tom       = 0x7fffbf997d00
+  address of tomTwin   = 0x7fffbf997de0
+  after promote(400):  salary 6600, state-equal to tomTwin now: no
+  copy of tom:         identity #104, same state: yes
+  Team: 3 members, iterated by selector: Tom Kaitlyn Tom
+  (the team holds copies; every copy is a distinct object)
+
+=== 3.2  Links, aggregation, lifetimes, guarded objects -------
+  before: heaters alive = 0, ever made = 0
+  TemperatureController constructed: heaters alive = 1
+  regulate(18.5) -> heater of the controller on = yes
+  regulate(23.0) -> on = no
+  leaving the block destroys the whole and its part
+  after:  heaters alive = 0
+  by reference: heater alive while the whole lives = 1
+  whole destroyed, part still alive = 1 (independent heater)
+  part released last: heaters alive = 0
+  ramp server: interpolate(0.0, 0.5, 1.0) of 21.0 = 0 10.5 21
+  guarded object: 20000 concurrent samples recorded, invariant held (maximum 23.4999)
+  a sequential object would need no lock: one thread, one
+  message at a time, so its invariant cannot be raced.
+
+=== 3.3  Interface and implementation -------------------------
+  outside view: presentValue=12500 rate=1.15 kind=BankAccount coverage=250000
+  inside view is private; only a friend may look:
+      audit() (friend) sees private balance_ = 12500
+      Asset::presentValue()            = 0
+      InsurableItem::presentValue()    = 0  (the mixin's own default)
+
+=== 3.4  Association, inheritance, polymorphism ---------------
+  one message, four behaviours - dispatched through the vtable:
+    Circle               Circle::draw    r=5 at 10,20
+    Triangle             Triangle::draw  base=8 at 30,40
+    Rectangle            Rectangle::draw 12x24 at 50,60
+    SolidRectangle       Rectangle::draw 4x9 at 70,80
+      SolidRectangle::draw fills that rectangle
+  move(1,1) on every item, then location() (not virtual):
+    Circle                 location 11,21
+    Triangle               location 31,41
+    Rectangle              location 51,61
+    SolidRectangle         location 71,81
+  virtual destructor: deleting through a base pointer destroys
+  the whole object (sizes: DisplayItem-derived Circle = 32 bytes, two doubles + a vptr)
+  early binding:      EarlyBound::who  (chosen by the compiler)
+  late binding:       LateBoundChild::who
+  single inheritance, Figure 3-8: ElectricalData is a TelemetryData
+      ElectricalData::transmit(), fuel cell 1 at 12.4 V
+  multiple inheritance (Figure 3-11): BankAccount mixes in
+  Insurable and InterestBearing behaviour
+    sizeof(BankAccount) = 72 bytes
+    through Asset*: BankAccount worth 12500
+  repeated inheritance without virtual bases: two copies of Base
+    &Left::tag  = 0x7fffbf997b78   &Right::tag = 0x7fffbf997b7c   equal: no
+  with virtual bases: one shared copy
+    &Left::tag  = 0x7fffbf997be0   &Right::tag = 0x7fffbf997be0   equal: yes
+  aggregation instead of inheritance: Car has-a Engine, and is
+  not an Engine; power() asks once, it does not reach through.
+    car.power() = 204 hp
+
+=== 3.5  Classes are static, objects are dynamic --------------
+  live FlightPlan objects at start: 0
+  five plans filed: live = 5
+  block ends, all five destroyed: live = 0
+  the class FlightPlan is unchanged by all of it.
+
+=== 3.6  Coupling, cohesion, sufficiency, completeness, primitiveness 
+  Set after add 3, 1, 3: size = 2, contains(3) = yes
+  after remove(1):      size = 1, contains(1) = no
+  addAll({5,7,9}) - a convenience, not a primitive: size = 4
+
+  quality of this chapter's examples, judged by the book's five measures:
+    coupling      Car -> Engine only; no client touches Engine
+    cohesion      Set speaks only of set membership
+    sufficiency   Set can add, remove and test - it is usable
+    completeness  Set is not a full container; that is deliberate
+    primitiveness  add and remove need the representation; addAll does not
+
+--------------------------------------------------------------
+Objects were created and destroyed at a furious rate; the classes
+that gave them shape existed, unchanged, before the program ran.

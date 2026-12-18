@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the self-contained chapter page.
 
-Reads the template parts in src/, the figures in assets/ch1/ and the companion
-program in demo/, then writes a single HTML file with every image and every line
-of code embedded (no external requests).
+Reads the template parts in src/, the figures in assets/ch1..ch3/ and the
+companion programs in demo/, then writes a single HTML file with every image and
+every line of code embedded (no external requests).
 
-    python3 src/build.py            ->  chapter-01-complexity.html
+    python3 src/build.py            ->  booch-chapters-1-3.html
 """
 import base64
 import html
@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "booch-chapters-1-2.html"
+OUT = ROOT / "booch-chapters-1-3.html"
 
 PARTS = [
     "chapter-01.template.html",   # head, styles, hero, rail
@@ -24,6 +24,9 @@ PARTS = [
     "part4.html",                 # chapter 1: update-file demo, code, recap
     "part6.html",                 # chapter 2: divider, 2.1 - 2.2
     "part7.html",                 # chapter 2: 2.3 - 2.4, code, recap
+    "part9.html",                 # chapter 3: divider, 3.1 - 3.2
+    "part10.html",                # chapter 3: 3.3 - 3.4
+    "part11.html",                # chapter 3: 3.5 - 3.6, code, recap
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -45,6 +48,18 @@ FIGURES = {
     "{{FIG_2_11}}": "assets/ch2/fig2-11-carrot.png",
     "{{FIG_2_12}}": "assets/ch2/fig2-12-cherrytree.png",
     "{{FIG_2_13}}": "assets/ch2/fig2-13-repeated-inheritance.png",
+    "{{FIG_3_1}}": "assets/ch3/fig3-1-employee-class.png",
+    "{{FIG_3_2}}": "assets/ch3/fig3-2-employee-objects.png",
+    "{{FIG_3_3}}": "assets/ch3/fig3-3-employee-class-protected.png",
+    "{{FIG_3_4}}": "assets/ch3/fig3-4-object-identity.png",
+    "{{FIG_3_5}}": "assets/ch3/fig3-5-links.png",
+    "{{FIG_3_6}}": "assets/ch3/fig3-6-aggregation-objects.png",
+    "{{FIG_3_7}}": "assets/ch3/fig3-7-association.png",
+    "{{FIG_3_8}}": "assets/ch3/fig3-8-inheritance-telemetry.png",
+    "{{FIG_3_9}}": "assets/ch3/fig3-9-single-inheritance.png",
+    "{{FIG_3_10}}": "assets/ch3/fig3-10-displayitem.png",
+    "{{FIG_3_11}}": "assets/ch3/fig3-11-multiple-inheritance.png",
+    "{{FIG_3_12}}": "assets/ch3/fig3-12-aggregation-classes.png",
 }
 
 CPP_KEYWORDS = {
@@ -126,10 +141,14 @@ def main() -> int:
     run_out = (ROOT / "demo/run-output.txt").read_text(encoding="utf-8")
     obj_code = (ROOT / "demo/object_model.cpp").read_text(encoding="utf-8")
     obj_out = (ROOT / "demo/object-model-output.txt").read_text(encoding="utf-8")
+    ch3_code = (ROOT / "demo/classes_and_objects.cpp").read_text(encoding="utf-8")
+    ch3_out = (ROOT / "demo/classes-objects-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_CPP}}", highlight_cpp(code))
     doc = doc.replace("{{CODE_OUT}}", html.escape(run_out, quote=False))
     doc = doc.replace("{{CODE_OBJ}}", highlight_cpp(obj_code))
     doc = doc.replace("{{CODE_OBJ_OUT}}", html.escape(obj_out, quote=False))
+    doc = doc.replace("{{CODE_OBJ3}}", highlight_cpp(ch3_code))
+    doc = doc.replace("{{CODE_OBJ3_OUT}}", html.escape(ch3_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:

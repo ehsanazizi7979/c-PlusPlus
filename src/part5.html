@@ -63,8 +63,8 @@
      ============================================================ */
   document.querySelectorAll(".code-card").forEach(function (card) {
     var tabs = card.querySelectorAll("[data-tab]");
-    var pathEl = card.querySelector("[data-path]");
-    var langEl = card.querySelector("[data-lang]");
+    var pathEl = card.querySelector(".code-head [data-path]");
+    var langEl = card.querySelector(".code-head [data-lang]");
     var scroll = card.querySelector("[data-scroll]");
     var copyBtn = card.querySelector("[data-copy]");
     var wrapBtn = card.querySelector("[data-wrap]");
@@ -1134,6 +1134,276 @@
       });
       renderPersist("Save the object, end the program, then start a new one — the state survives, because it lives outside the program.");
     }
+  })();
+
+
+  /* ============================================================
+     Chapter 3 · Demo 6: identity lab
+     ============================================================ */
+  (function initIdentity() {
+    var host = document.getElementById("idCards");
+    if (!host) return;
+    var logEl = document.getElementById("idLog");
+    var serial = 102;
+    var people;
+    var lines = [];
+
+    function reset() {
+      serial = 102;
+      people = [
+        { id: 101, name: "Tom", dept: "Engineering", salary: 6200, role: "instance", focus: false },
+        { id: 102, name: "Kaitlyn", dept: "Sales", salary: 5900, role: "instance", focus: false }
+      ];
+      lines = ["two objects, two identities, two states"];
+      render();
+    }
+
+    function say(text) {
+      lines.push(text);
+      if (lines.length > 7) lines.shift();
+      logEl.textContent = lines.join("\n");
+    }
+
+    function money(v) { return "$" + v.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+    function card(p) {
+      var cls = "idcard";
+      if (p.focus) cls += " focus";
+      if (p.role === "twin") cls += " twin";
+      if (p.role === "copy") cls += " new";
+      var foot = p.role === "twin" ? "equal state · new serial"
+               : p.role === "copy" ? "same state · new object"
+               : "instance of Employee";
+      return '<div class="' + cls + '">' +
+        '<div class="who">' + p.name + '</div>' +
+        '<div class="ser">serial #' + p.id + '</div>' +
+        '<dl>' +
+          '<dt>dept</dt><dd>' + p.dept + '</dd>' +
+          '<dt>salary</dt><dd>' + money(p.salary) + '</dd>' +
+        '</dl>' +
+        '<div class="foot">' + foot + '</div>' +
+      '</div>';
+    }
+
+    function render() {
+      host.innerHTML = people.map(card).join("");
+      logEl.textContent = lines.join("\n");
+    }
+
+    function sameState(a, b) {
+      return a.name === b.name && a.dept === b.dept && a.salary === b.salary;
+    }
+
+    document.getElementById("idModify").addEventListener("click", function () {
+      var tom = people[0];
+      tom.salary += 400;
+      tom.focus = true;
+      people.forEach(function (p) { if (p !== tom) p.focus = false; });
+      say("promote(400) on #" + tom.id + ": salary is now " + money(tom.salary) +
+          ". The state changed; identity #" + tom.id + " did not.");
+      render();
+    });
+
+    document.getElementById("idTwin").addEventListener("click", function () {
+      var k = people.filter(function (p) { return p.name === "Kaitlyn"; })[0] || people[1];
+      var twin = { id: ++serial, name: k.name, dept: k.dept, salary: k.salary, role: "twin", focus: false };
+      people.forEach(function (p) { p.focus = false; });
+      twin.focus = true;
+      people.push(twin);
+      say("copy of Kaitlyn: new object #" + twin.id + ", equal state: " +
+          (sameState(twin, k) ? "yes" : "no") + ". Same values, different identity.");
+      render();
+    });
+
+    document.getElementById("idCompare").addEventListener("click", function () {
+      var tom = people.filter(function (p) { return p.name === "Tom"; })[0];
+      var k = people.filter(function (p) { return p.name === "Kaitlyn"; })[0];
+      var twin = people.filter(function (p) { return p.role === "twin"; })[0];
+      people.forEach(function (p) { p.focus = false; });
+      tom.focus = true; k.focus = true;
+      var msg = "Tom #" + tom.id + " vs Kaitlyn #" + k.id + ": same state: " +
+                (sameState(tom, k) ? "yes" : "no") + "; same identity: no.";
+      if (twin) {
+        msg += "\nKaitlyn #" + k.id + " vs copy #" + twin.id + ": same state: " +
+               (sameState(k, twin) ? "yes" : "no") + "; same identity: no.";
+        twin.focus = true;
+      }
+      say(msg);
+      render();
+    });
+
+    document.getElementById("idReset").addEventListener("click", reset);
+    reset();
+  })();
+
+  /* ============================================================
+     Chapter 3 · Demo 7: dispatch lab (early vs late binding)
+     ============================================================ */
+  (function initDispatch() {
+    var chain = document.getElementById("dspChain");
+    if (!chain) return;
+    var rows = document.getElementById("dspRows");
+    var out = document.getElementById("dspOut");
+    var callEl = document.getElementById("dspCall");
+    var virtBox = document.getElementById("dspVirtual");
+    var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-shape]"));
+    var current = "Circle";
+
+    var shapes = {
+      Circle: {
+        draw: "Circle::draw",
+        body: "Circle::draw  r=5 at 10,20",
+        extra: ""
+      },
+      Triangle: {
+        draw: "Triangle::draw",
+        body: "Triangle::draw  base=8 at 30,40",
+        extra: ""
+      },
+      Rectangle: {
+        draw: "Rectangle::draw",
+        body: "Rectangle::draw  12x24 at 50,60",
+        extra: ""
+      },
+      SolidRectangle: {
+        draw: "SolidRectangle::draw",
+        body: "Rectangle::draw  4x9 at 70,80",
+        extra: "SolidRectangle::draw fills that rectangle"
+      }
+    };
+
+    function pick(name) {
+      current = name;
+      buttons.forEach(function (b) {
+        b.setAttribute("aria-selected", b.dataset.shape === name ? "true" : "false");
+      });
+      paint();
+    }
+
+    function paint() {
+      var s = shapes[current];
+      var virtual = virtBox.checked;
+      var target = virtual ? s.draw : "DisplayItem::draw";
+      callEl.textContent = "DisplayItem* item = new " + current + "(...);\nitem->draw();";
+
+      chain.innerHTML =
+        '<span class="node"><b>item</b><br>DisplayItem*</span>' +
+        '<span class="arw">→</span>' +
+        '<span class="node">vptr</span>' +
+        '<span class="arw">→</span>' +
+        '<span class="node' + (virtual ? " hot" : " cold") + '">vtable[draw]</span>' +
+        '<span class="arw">→</span>' +
+        '<span class="node' + (virtual ? " hot" : " cold") + '">' + target + '</span>';
+
+      rows.innerHTML =
+        '<tr class="' + (virtual ? "hot" : "") + '"><td>draw</td><td class="mono">' + target + '</td></tr>' +
+        '<tr><td>move</td><td class="mono">DisplayItem::move</td></tr>' +
+        '<tr><td>location() — not virtual</td><td class="mono">static: DisplayItem::location</td></tr>' +
+        '<tr><td>~DisplayItem()</td><td class="mono">virtual destructor, always late-bound</td></tr>';
+
+      if (virtual) {
+        out.textContent =
+          "resolved at run time from the object's class\n" +
+          "  " + s.body + "\n" +
+          (s.extra ? "  " + s.extra + "\n" : "") +
+          "no searching: one indirect call through the vtable";
+      } else {
+        out.textContent =
+          "compile-time type of item is DisplayItem*\n" +
+          "  every one of the four objects would run DisplayItem::draw\n" +
+          "  the subclass's draw is never consulted\n" +
+          "DisplayItem::draw is pure virtual here, so the call would abort;\n" +
+          "  had it a body, all four shapes would draw the same thing.";
+      }
+    }
+
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () { pick(b.dataset.shape); });
+    });
+    virtBox.addEventListener("change", paint);
+    pick("Circle");
+  })();
+
+  /* ============================================================
+     Chapter 3 · Demo 8: quality meter
+     ============================================================ */
+  (function initQuality() {
+    var meters = document.getElementById("qualityMeters");
+    if (!meters) return;
+    var inputs = Array.prototype.slice.call(meters.querySelectorAll("input[data-q]"));
+    var scoreEl = document.getElementById("qScore");
+    var barsEl = document.getElementById("qBars");
+    var verdictEl = document.getElementById("qVerdict");
+    var weights = { coupling: 0.30, cohesion: 0.25, sufficiency: 0.20, completeness: 0.15, primitiveness: 0.10 };
+    var order = ["coupling", "cohesion", "sufficiency", "completeness", "primitiveness"];
+    var labels = { coupling: "coupling", cohesion: "cohesion", sufficiency: "sufficiency",
+                   completeness: "completeness", primitiveness: "primitiveness" };
+    var presets = {
+      textbook: { coupling: 8, cohesion: 9, sufficiency: 8, completeness: 7, primitiveness: 8 },
+      god:      { coupling: 9, cohesion: 2, sufficiency: 9, completeness: 10, primitiveness: 3 },
+      anemic:   { coupling: 2, cohesion: 5, sufficiency: 2, completeness: 3, primitiveness: 9 }
+    };
+
+    function value(name) {
+      var el = inputs.filter(function (i) { return i.dataset.q === name; })[0];
+      return el ? Number(el.value) : 0;
+    }
+
+    function compute() {
+      var v = {};
+      var logSum = 0;
+      inputs.forEach(function (i) {
+        v[i.dataset.q] = Number(i.value);
+        logSum += Math.log(Math.max(Number(i.value), 0.5)) * weights[i.dataset.q];
+        var out = i.parentNode.querySelector("output");
+        if (out) out.textContent = i.value;
+      });
+      /* A weighted geometric mean: a class is only as good as its weakest measure,
+         so a single near-zero dimension drags the whole score down. */
+      var score = Math.round(Math.exp(logSum) * 10);
+      order.forEach(function (name) {
+        if (v[name] < 4) score -= 6;
+      });
+      score = Math.max(0, Math.min(100, score));
+      scoreEl.textContent = score;
+
+      barsEl.innerHTML = inputs.map(function (i) {
+        var pct = Number(i.value) * 10;
+        var cls = i.value >= 7 ? "b" : (i.value >= 4 ? "a" : "a");
+        return '<div class="qbar"><span>' + labels[i.dataset.q] + '</span>' +
+               '<div class="bar-track"><div class="bar-fill ' + cls +
+               '" style="width:' + pct + '%"></div></div></div>';
+      }).join("");
+
+      var notes = [];
+      if (v.coupling < 4) notes.push("Strongly coupled: a change in any neighbouring class forces a change here, and no module can be understood alone.");
+      if (v.cohesion < 4) notes.push("Coincidental cohesion: unrelated abstractions share one class — dogs and spacecraft in the same module.");
+      if (v.sufficiency < 4) notes.push("Not sufficient: a client cannot get its work done with these operations. This shows up the first time someone writes a client.");
+      if (v.completeness < 4) notes.push("Incomplete: meaningful characteristics of the abstraction have no operation at all.");
+      if (v.primitiveness < 4) notes.push("Not primitive: conveniences that a client could compose from the primitive operations are crowding the interface.");
+
+      var verdict = notes.slice(0, 2).join(" ");
+      var ok = notes.length === 0;
+      verdictEl.className = "verdict " + (ok ? "ok" : "bad");
+      if (ok) {
+        verdict = score >= 75
+          ? "A well-shaped abstraction: decoupled, functionally cohesive, usable, and primitive enough to build on."
+          : "No single measure fails, but the whole is only fair: check completeness (all meaningful characteristics) without sacrificing primitiveness.";
+      }
+      verdictEl.textContent = verdict;
+    }
+
+    inputs.forEach(function (i) { i.addEventListener("input", compute); });
+    Array.prototype.slice.call(document.querySelectorAll("[data-preset]")).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var preset = presets[b.dataset.preset];
+        inputs.forEach(function (i) {
+          if (preset[i.dataset.q] !== undefined) i.value = preset[i.dataset.q];
+        });
+        compute();
+      });
+    });
+    compute();
   })();
 
   rebuild();

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–2 — Complexity &amp; The Object Model · Booch, Object-Oriented Analysis and Design with Applications</title>
-<meta name="description" content="An illustrated, runnable summary of Chapters 1 (Complexity) and 2 (The Object Model) from Grady Booch's Object-Oriented Analysis and Design with Applications — with the book's figures, two companion C++ programs, and five live demos.">
+<title>Chapters 1–3 — Complexity, The Object Model &amp; Classes and Objects · Booch, Object-Oriented Analysis and Design with Applications</title>
+<meta name="description" content="An illustrated, runnable summary of Chapters 1 (Complexity), 2 (The Object Model) and 3 (Classes and Objects) from Grady Booch's Object-Oriented Analysis and Design with Applications — with all 29 book figures, three companion C++ programs, and eight live demos.">
 <style>
 /* ============================================================
    Design tokens
@@ -563,38 +563,96 @@ footer a{color:#e2b978}
 }
 .persist-box .disk{background:#eef2f6; border:1px dashed #b9c6d4; color:var(--ink-faint)}
 
+/* ============================================================
+   Chapter 3 additions
+   ============================================================ */
+
+/* identity cards */
+.ids{display:grid; grid-template-columns:repeat(auto-fit,minmax(158px,1fr)); gap:10px; font-family:var(--sans)}
+.idcard{
+  background:#fff; border:1.5px solid var(--line-strong); border-radius:11px; padding:10px 12px;
+  transition:border-color .18s, box-shadow .18s, background .18s;
+}
+.idcard .who{font-size:13px; font-weight:650; letter-spacing:-.005em}
+.idcard .ser{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); margin-top:2px}
+.idcard dl{margin:8px 0 0; display:grid; grid-template-columns:auto 1fr; gap:2px 8px}
+.idcard dt{font-size:11.5px; color:var(--ink-faint)}
+.idcard dd{margin:0; font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); text-align:right}
+.idcard.focus{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.13)}
+.idcard.twin{border-style:dashed; border-color:#c9a35b; background:#fdfaf3}
+.idcard.new{border-color:var(--amber); box-shadow:0 0 0 3px rgba(185,118,31,.16)}
+.idcard.dead{opacity:.55; border-color:var(--red); background:var(--red-soft)}
+.idcard .foot{
+  margin-top:8px; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint);
+  border-top:1px dashed var(--line); padding-top:6px;
+}
+.idcard.new .foot{color:#8a5a13}
+.idcard.dead .foot{color:#7c2733}
+
+/* dispatch chain + vtable */
+.chain{display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-family:var(--mono); font-size:11.5px; margin:12px 0}
+.chain .node{background:#fff; border:1.5px solid var(--line-strong); border-radius:8px; padding:6px 9px; color:var(--ink)}
+.chain .node b{font-family:var(--sans); font-weight:650}
+.chain .node.hot{border-color:var(--amber); box-shadow:0 0 0 3px rgba(185,118,31,.15); background:#fdf7ec}
+.chain .node.cold{color:var(--ink-faint); border-style:dashed}
+.chain .arw{color:var(--ink-faint)}
+.vtable{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:11.5px; margin-top:12px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden}
+.vtable th,.vtable td{border-bottom:1px solid var(--line); padding:6px 9px; text-align:left}
+.vtable th{background:#f2eee5; font-family:var(--sans); font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint); font-weight:650}
+.vtable tr:last-child td{border-bottom:0}
+.vtable tr.hot td{background:#fdf5e8}
+.vtable td.mono{color:var(--ink-soft)}
+
+/* quality meters */
+.meters{display:grid; gap:11px; margin:14px 0 4px}
+.meter{display:grid; grid-template-columns:132px minmax(0,1fr) 38px; gap:10px; align-items:center; font-family:var(--sans); font-size:12.5px}
+.meter label{color:var(--ink-soft); font-weight:600; white-space:nowrap}
+.meter input[type=range]{width:100%; accent-color:var(--teal)}
+.meter output{font-family:var(--mono); font-size:12px; color:var(--ink); text-align:right}
+@media (max-width:620px){ .meter{grid-template-columns:104px minmax(0,1fr) 32px} }
+.score{display:flex; align-items:baseline; gap:10px; font-family:var(--sans); margin:6px 0 0}
+.score .n{font-family:var(--mono); font-size:30px; font-weight:700; color:var(--ink); line-height:1}
+.score .of{font-size:12px; color:var(--ink-faint)}
+.quality-bars{display:grid; gap:7px; margin-top:12px}
+.qbar{display:grid; grid-template-columns:112px minmax(0,1fr); gap:10px; align-items:center; font-family:var(--sans); font-size:11.5px; color:var(--ink-faint)}
+
 </style>
 </head>
 <body>
 <div id="progress"></div>
 
 <div class="topbar">
-  <div class="brand"><span class="dot"></span>Booch · OOAD&nbsp;with&nbsp;Applications · Chapters&nbsp;1–2</div>
+  <div class="brand"><span class="dot"></span>Booch · OOAD&nbsp;with&nbsp;Applications · Chapters&nbsp;1–3</div>
   <div class="spacer"></div>
   <div class="jump">
     <a href="#s11">1.1</a><a href="#s12">1.2</a><a href="#s13">1.3</a><a href="#s14">1.4</a>
     <a href="#s15">1.5</a><a href="#s16">1.6</a><a href="#chapter2">Chapter 2</a>
     <a href="#s21">2.1</a><a href="#s22">2.2</a><a href="#s23">2.3</a><a href="#s24">2.4</a>
-    <a href="#code">Code</a><a href="#recap2">Recaps</a>
+    <a href="#chapter3">Chapter 3</a>
+    <a href="#s31">3.1</a><a href="#s32">3.2</a><a href="#s33">3.3</a><a href="#s34">3.4</a>
+    <a href="#s35">3.5</a><a href="#s36">3.6</a>
+    <a href="#code3">Code</a><a href="#recap3">Recaps</a>
   </div>
 </div>
 
 <header class="hero">
   <div class="hero-inner">
     <div>
-      <p class="eyebrow">Section I: Concepts · Chapters One and Two</p>
-      <h1>Complexity<span class="hero-alt">&amp; The Object Model</span></h1>
+      <p class="eyebrow">Section I: Concepts · Chapters One, Two and Three</p>
+      <h1>Complexity<span class="hero-alt">&amp; The Object Model, then Classes and Objects</span></h1>
       <p class="subtitle">
         A chapter-by-chapter summary of <b>Grady Booch, <i>Object-Oriented Analysis and Design
         with Applications</i></b>: first <em>why</em> software must be decomposed around objects,
-        then <em>what</em> the object model is. Every figure from both chapters is embedded here,
-        with two companion C++ programs and five demos you can run now.
+        then <em>what</em> the object model is, then <em>what objects and classes themselves are</em> —
+        state, behaviour, identity, and the relationships that hold them together. Every figure from
+        all three chapters is embedded here, with three companion C++ programs and eight demos you
+        can run now.
       </p>
       <div class="chips">
-        <span class="chip">72 pages summarized</span>
-        <span class="chip">17 book figures</span>
-        <span class="chip">2 C++ programs</span>
-        <span class="chip">5 live demos</span>
+        <span class="chip">118 pages summarized</span>
+        <span class="chip">29 book figures</span>
+        <span class="chip">3 C++ programs</span>
+        <span class="chip">8 live demos</span>
         <span class="chip">self-contained HTML</span>
       </div>
     </div>
@@ -608,6 +666,13 @@ footer a{color:#e2b978}
           “By themselves, none of these principles are new. What is important about the object model
           is that these elements are brought together in a synergistic way.”
           <cite>— Chapter 2, opening paragraph</cite>
+        </blockquote>
+      </div>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#c9a35b">
+          “An object is an entity that has state, behavior, and identity. The structure and behavior
+          of similar objects are defined in their common class.”
+          <cite>— Chapter 3, opening definition</cite>
         </blockquote>
       </div>
       <p class="joke">
@@ -642,13 +707,25 @@ footer a{color:#e2b978}
       <li><a href="#code2" data-nav="code2"><span class="num">▸</span>Companion code</a></li>
       <li><a href="#recap2" data-nav="recap2"><span class="num">▸</span>Recap &amp; glossary</a></li>
     </ol>
-    <p class="rail-note">Figures 1–1 to 1–4 and 2–1 to 2–13 are extracted from the book PDF in this
-      repository and embedded as images. Neither chapter contains code listings, so the two C++
-      programs here are companion code written to make each chapter's argument executable.</p>
+    <p class="rail-group">Chapter 3 · Classes and Objects</p>
+    <ol>
+      <li><a href="#s31" data-nav="s31"><span class="num">3.1</span>The Nature of an Object</a></li>
+      <li><a href="#s32" data-nav="s32"><span class="num">3.2</span>Relationships among Objects</a></li>
+      <li><a href="#s33" data-nav="s33"><span class="num">3.3</span>The Nature of a Class</a></li>
+      <li><a href="#s34" data-nav="s34"><span class="num">3.4</span>Relationships among Classes</a></li>
+      <li><a href="#s35" data-nav="s35"><span class="num">3.5</span>Interplay of Classes &amp; Objects</a></li>
+      <li><a href="#s36" data-nav="s36"><span class="num">3.6</span>Building Quality Classes</a></li>
+      <li><a href="#code3" data-nav="code3"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap3" data-nav="recap3"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-note">Figures 1–1 to 1–4, 2–1 to 2–13 and 3–1 to 3–12 are extracted from the book
+      PDF in this repository and embedded as images. None of the three chapters contains code
+      listings, so the C++ programs here are companion code written to make each chapter's argument
+      executable.</p>
   </nav>
 
   <main>
     <noscript>
-      <p class="note warn"><b>JavaScript is off.</b> The summary, the four book figures and the
-      C++ code are all still here; only the three interactive demos need JavaScript.</p>
+      <p class="note warn"><b>JavaScript is off.</b> The summary, all 29 book figures and the
+      C++ code are still here; only the eight interactive demos need JavaScript.</p>
     </noscript>

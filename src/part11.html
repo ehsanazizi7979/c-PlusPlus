@@ -1,0 +1,326 @@
+    <section id="s35">
+      <div class="sec-head"><span class="sec-num">§ 3.5</span><h2>The Interplay of Classes and Objects</h2></div>
+      <p class="lede">
+        Every object is the instance of some class, and every class has zero or more instances. For
+        practically all applications classes are <em>static</em> — their existence, semantics and
+        relationships are fixed before the program runs — and the class of most objects is static
+        too, fixed once the object is created. Objects, by contrast, are created and destroyed at a
+        furious rate.
+      </p>
+      <p>
+        An air traffic control system makes the asymmetry concrete. Planes, flight plans, runways and
+        airspaces are the important abstractions, and their meanings must be stable — otherwise one
+        could not encode such commonsense facts as that planes take off, fly and land, and that two
+        planes must not occupy the same space at once. Their <em>instances</em> are anything but
+        stable: runways are built and deactivated slowly, flight plans are filed and retired faster,
+        and planes enter and leave a sector constantly.
+      </p>
+      <div class="grid two">
+        <div class="card">
+          <h4>Analysis and early design</h4>
+          <p class="name">Two primary tasks</p>
+          <p>1. Identify the classes that form the vocabulary of the problem domain.<br>
+             2. Invent the structures whereby sets of objects work together to provide behaviour that
+             satisfies the requirements.<br>
+             Collectively these are the <strong>key abstractions</strong> and the
+             <strong>mechanisms</strong> of the implementation, and the developer works on their
+             <em>outside</em> view — the logical framework of class structure and object structure.</p>
+        </div>
+        <div class="card">
+          <h4>Late design and implementation</h4>
+          <p class="name">The view turns inward</p>
+          <p>The focus shifts to the <em>inside</em> view of the same key abstractions and
+             mechanisms: their physical representation, their placement in modules, the time and
+             space semantics of their operations. Same abstractions, different question — “what does
+             it promise?” becomes “how is the promise kept?”</p>
+        </div>
+      </div>
+      <p>
+        That is the best available summary of the whole book so far: classes give the design its
+        stable vocabulary, mechanisms give it behaviour, and the discipline is in keeping the two
+        views separate.
+      </p>
+    </section>
+
+    <section id="s36">
+      <div class="sec-head"><span class="sec-num">§ 3.6</span><h2>On Building Quality Classes and Objects</h2></div>
+      <p class="lede">
+        Ingalls's advice is the chapter's epigraph for design: “a system should be built with a
+        minimum set of unchangeable parts; those parts should be as general as possible; and all
+        parts of the system should be held in a uniform framework.” In object-oriented development
+        the parts are the classes and objects, and the framework is the mechanisms.
+      </p>
+      <p>
+        Design is incremental and iterative — Booch admits he has almost never defined a class
+        exactly right the first time — but iteration is expensive in recompilation, comprehension and
+        the integrity of the design, so one wants to be as close to right as possible on the first
+        attempt. Five measures help decide whether an abstraction is any good.
+      </p>
+
+      <div class="grid four">
+        <div class="card"><span class="idx">1</span><p class="name">Coupling</p><p>The strength of association established by a connection from one module, class or object to another. Weaker is better — except where inheritance is deliberately buying commonality.</p></div>
+        <div class="card"><span class="idx">2</span><p class="name">Cohesion</p><p>The degree of connectivity among the elements of one class. From coincidental (dogs and spacecraft) to functional (the whole dog and nothing but the dog).</p></div>
+        <div class="card"><span class="idx">3</span><p class="name">Sufficiency</p><p>The class captures enough of the abstraction to permit meaningful, efficient interaction. A <code>Set</code> with <code>remove</code> but no <code>add</code> is useless.</p></div>
+        <div class="card"><span class="idx">4</span><p class="name">Completeness</p><p>The interface covers all meaningful characteristics. Subjective, and easy to overdo: high-level operations can be composed from low-level ones.</p></div>
+        <div class="card"><span class="idx">5</span><p class="name">Primitiveness</p><p>Operations that can be implemented efficiently <em>only</em> with access to the representation. <code>Add</code> is primitive; <code>addFour</code> is not.</p></div>
+      </div>
+
+      <p>
+        Coupling and cohesion come from structured design. Stevens, Myers and Constantine define
+        coupling as the strength of association from one module to another, and note that strong
+        coupling makes a module harder to understand, change or correct on its own; Page-Jones's
+        counterexample is a stereo whose power supply lives in one of the speaker cabinets.
+        Cohesion measures connectivity <em>within</em> one module, class or object — coincidental
+        cohesion at the bad end, functional cohesion at the good end. Inheritance puts the two in
+        tension, because it deliberately couples superclasses to subclasses in exchange for
+        exploiting commonality.
+      </p>
+      <p>
+        Sufficient means usable; complete means broadly usable; primitive means implementable only
+        from the inside. An interface that is complete without being primitive overwhelms its
+        clients, and one that is primitive without being sufficient cannot be used at all. Efficiency
+        is subjective too: an operation that could be built on existing primitives, but only at
+        significant cost, is also a candidate for inclusion.
+      </p>
+
+      <div class="demo" id="demo-quality">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Quality meter — five measures, one verdict</span>
+          <span class="sub">Demo 8 of 8</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-split">
+            <div>
+              <div class="meters" id="qualityMeters">
+                <div class="meter"><label for="qCoupling">Coupling</label><input id="qCoupling" type="range" min="0" max="10" value="8" data-q="coupling"><output>3</output></div>
+                <div class="meter"><label for="qCohesion">Cohesion</label><input id="qCohesion" type="range" min="0" max="10" value="9" data-q="cohesion"><output>8</output></div>
+                <div class="meter"><label for="qSufficiency">Sufficiency</label><input id="qSufficiency" type="range" min="0" max="10" value="8" data-q="sufficiency"><output>7</output></div>
+                <div class="meter"><label for="qCompleteness">Completeness</label><input id="qCompleteness" type="range" min="0" max="10" value="7" data-q="completeness"><output>6</output></div>
+                <div class="meter"><label for="qPrimitiveness">Primitiveness</label><input id="qPrimitiveness" type="range" min="0" max="10" value="8" data-q="primitiveness"><output>7</output></div>
+              </div>
+              <div class="controls" style="margin:14px 0 0">
+                <button class="btn" type="button" data-preset="textbook">textbook class</button>
+                <button class="btn" type="button" data-preset="god">god class</button>
+                <button class="btn" type="button" data-preset="anemic">anemic data bag</button>
+              </div>
+            </div>
+            <div>
+              <div class="score">
+                <span class="n" id="qScore">0</span>
+                <span class="of">of 100 · abstraction quality</span>
+              </div>
+              <div class="quality-bars" id="qBars"></div>
+              <div class="verdict" id="qVerdict" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          Coupling is inverted (10 means fully decoupled) so that every slider reads “more is
+          better”. The score is a weighted geometric mean — coupling 30%, cohesion 25%,
+          sufficiency 20%, completeness 15%, primitiveness 10% — so one failing measure drags the
+          whole down, and each measure below 4 costs six more points. The weights are this page's
+          reading of Booch's emphasis, not a formula from the book: a class can be perfectly
+          cohesive and still useless if it is not sufficient.
+        </div>
+      </div>
+
+      <h3>Choosing operations</h3>
+      <p>
+        Crafting an interface is hard work: a first attempt, then refinement as clients appear, then
+        the discovery of patterns that suggest new classes or a reorganisation of the old ones. Two
+        stylistic commitments shape Booch's own classes. Keep operations
+        <strong>fine-grained</strong> — small, well-defined, primitive behaviour — because
+        subclasses can then meaningfully redefine their superclasses. And separate methods that do
+        not communicate with one another. There is a real trade-off: lumping behaviour into one
+        method simplifies the interface but complicates the method; spreading it simplifies the
+        methods but complicates the interface. Meyer's phrasing is the one to remember — a good
+        designer balances “too much contracting, which produces fragmentation” against too little,
+        “which yields unmanageably large modules”.
+      </p>
+      <p>
+        Given a behaviour, the question is <em>which class owns it</em>. Halbert and O'Brien's four
+        criteria:
+      </p>
+      <ul>
+        <li><strong>Reusability</strong> — would this behaviour be more useful in more than one context?</li>
+        <li><strong>Complexity</strong> — how difficult is it to implement?</li>
+        <li><strong>Applicability</strong> — how relevant is it to the type where it might be placed?</li>
+        <li><strong>Implementation knowledge</strong> — does it depend on the internal details of a type?</li>
+      </ul>
+      <p>
+        Functional semantics come first; then <strong>time and space semantics</strong> — how long an
+        operation takes and how much storage it needs, usually stated as best, average and worst
+        cases, with the worst case serving as the upper bound that must be acceptable. And in the
+        presence of several threads of control message passing is much more than a subprogram
+        dispatch, which is why the sequential, guarded and concurrent distinctions of §3.2 belong
+        here as well.
+      </p>
+
+      <h3>Choosing relationships</h3>
+      <p>
+        Relationships and operations are chosen together: if X sends message M to Y, then Y must be
+        accessible to X, directly or indirectly, or M could not be named in X's implementation.
+        Accessibility means the ability of one abstraction to see another and reference resources in
+        its outside view; scopes must overlap and access rights must be granted. Coupling is
+        precisely a measure of the degree of accessibility.
+      </p>
+      <div class="pull">
+        <p>The methods of a class should not depend in any way on the structure of any class, except
+           the immediate (top-level) structure of their own class. Further, each method should send
+           messages to objects belonging to a very limited set of classes only.</p>
+        <cite>— the Law of Demeter, quoted in § 3.6</cite>
+      </div>
+      <p>
+        Applying the Law of Demeter produces loosely coupled classes whose implementation secrets
+        stay encapsulated — “unencumbered” classes, in Booch's word: to understand one you need not
+        understand many. Class structures, similarly, may be wide and shallow (forests of
+        free-standing, mixable classes, more loosely coupled) or narrow and deep (trees sharing a
+        common ancestor, smaller classes but needing all ancestors understood). Neither is
+        universally right; the proper shape is problem-dependent.
+      </p>
+      <p>
+        Should a <code>Car</code> inherit, contain or use <code>Engine</code> and
+        <code>Wheel</code>? Aggregation, Booch suggests. Meyer's rule is the cleanest statement of
+        the boundary: inheritance is appropriate if every instance of B may also be viewed as an
+        instance of A; the client relationship is appropriate when every instance of B simply
+        possesses one or more attributes of A. Put differently: if the behaviour of an object is
+        more than the sum of its parts, aggregation is probably the superior relationship.
+      </p>
+
+      <h3>Mechanisms and visibility</h3>
+      <p>
+        Designing relationships is mostly a matter of designing the mechanisms in which objects
+        interact, and the question to ask is: <strong>where does certain knowledge go?</strong> In a
+        manufacturing plant, lots enter cells and the room's manager must be notified. Is the entry
+        of a lot an operation on the room, on the lot, or on both? If it is on the room, the room must
+        be visible to the lot; if on the lot, the lot must know which room it is in; if on both, the
+        two need mutual visibility. And someone must decide how the room and its manager see each
+        other — never the lot and the manager, who have no business knowing one another at all.
+      </p>
+
+      <h3>Choosing implementations</h3>
+      <p>
+        Only after the outside view stabilises does the inside view get designed: a choice of
+        <strong>representation</strong> and a placement in a <strong>module</strong>. The
+        representation should almost always be one of the abstraction's encapsulated secrets, so that
+        it can change — even its time and space semantics — without violating client assumptions.
+        Wirth's warning applies: the choice of representation is difficult and is “not uniquely
+        determined by the facilities available. It must always be taken in light of the operations
+        that are to be performed upon the data.” For flight-plan objects, do we optimise for fast
+        search or fast insertion and deletion? Not both. Sometimes the answer is a family of classes
+        whose interfaces are nearly identical and whose implementations differ radically.
+      </p>
+      <p>
+        The classic trade-off is <strong>computing versus storing</strong> state. A
+        <code>Cone</code> with <code>height</code> and <code>radius</code> fields can either store
+        <code>volume</code> in a third field (fast, more space) or compute it on every call (slow,
+        less space). Either is correct; the choice depends on the problem, and — crucially — it must
+        be changeable without a client noticing.
+      </p>
+      <p>
+        Packaging raises the same issues at a larger scale: visibility and information hiding decide
+        where classes and objects are declared, and the goal is functionally cohesive, loosely
+        coupled modules. Parnas, Clements and Weiss remind us that applying information hiding is not
+        easy: it minimises the expected cost of software over its lifetime, which requires the
+        designer to estimate the likelihood of change — an estimate built on experience, on knowledge
+        of the application area, and on an understanding of the hardware and software at hand.
+      </p>
+
+      <h3>Companion program</h3>
+      <p>
+        Chapter 3, like the two before it, contains no code listings. The program below was written
+        for this page: one section per chapter section, in the chapter's order, compiled with
+        <code>-std=c++17 -Wall -Wextra</code> and run to produce the output in the second tab. It
+        demonstrates identity versus state, the five kinds of operation, aggregation by value and by
+        reference, a guarded object, friendship, the <code>DisplayItem</code> vtable, single and
+        multiple inheritance with virtual bases, the static class versus dynamic objects, and the
+        five quality measures.
+      </p>
+
+      <div class="code-card" id="code3">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="c3-src" data-path="demo/classes_and_objects.cpp" data-lang="c++17 · pthread">classes_and_objects.cpp</button>
+          <button role="tab" aria-selected="false" data-tab="c3-out" data-path="demo/classes-objects-output.txt" data-lang="text">captured run output</button>
+          <button role="tab" aria-selected="false" data-tab="c3-build" data-path="shell" data-lang="bash">build &amp; run</button>
+        </div>
+        <div class="code-head">
+          <span class="path" data-path>demo/classes_and_objects.cpp</span>
+          <span class="lang" data-lang>c++17 · pthread</span>
+          <span class="spacer"></span>
+          <button data-copy type="button">Copy</button>
+          <button data-wrap type="button">Wrap</button>
+        </div>
+        <div class="code-scroll" data-scroll>
+          <div class="tab-panel" id="c3-src" role="tabpanel">
+            <pre><code id="ch3Code">{{CODE_OBJ3}}</code></pre>
+          </div>
+          <div class="tab-panel" id="c3-out" role="tabpanel" hidden>
+            <pre class="plain">{{CODE_OBJ3_OUT}}</pre>
+          </div>
+          <div class="tab-panel" id="c3-build" role="tabpanel" hidden>
+            <pre class="plain">$ g++ -std=c++17 -O2 -pthread -Wall -Wextra -o classes_and_objects classes_and_objects.cpp
+$ ./classes_and_objects
+# the output tab shows what this actually printed in the sandbox
+# (addresses differ between runs; the identities never do)</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recap3">
+      <div class="sec-head"><span class="sec-num">Recap</span><h2>Recap &amp; glossary</h2></div>
+      <h3>The chapter's own summary</h3>
+      <ul class="checklist">
+        <li>An object has <b>state</b>, <b>behavior</b>, and <b>identity</b>.</li>
+        <li>The structure and behavior of similar objects are defined in their common <b>class</b>.</li>
+        <li>The state of an object encompasses all of the (usually static) properties of the object plus the current (usually dynamic) values of each of these properties.</li>
+        <li><b>Behavior</b> is how an object acts and reacts in terms of its state changes and message passing.</li>
+        <li><b>Identity</b> is the property of an object that distinguishes it from all other objects.</li>
+        <li>A class is a set of objects that share a common structure and a common behavior.</li>
+        <li>The three kinds of relationships include <b>association</b>, <b>inheritance</b>, and <b>aggregation</b>.</li>
+        <li><b>Key abstractions</b> are the classes and objects that form the vocabulary of the problem domain.</li>
+        <li>A <b>mechanism</b> is a structure whereby a set of objects work together to provide a behavior that satisfies some requirement of the problem.</li>
+        <li>The quality of an abstraction may be measured by its <b>coupling</b>, <b>cohesion</b>, <b>sufficiency</b>, <b>completeness</b>, and <b>primitiveness</b>.</li>
+      </ul>
+
+      <h3>Key terms</h3>
+      <dl class="glossary">
+        <div><dt>State</dt><dd>The (usually static) properties of an object plus their current (usually dynamic) values; the reason the order of operations matters. The state of an object is the cumulative result of its behaviour.</dd></div>
+        <div><dt>Property</dt><dd>An inherent or distinctive characteristic that contributes to making an object uniquely that object. Usually static, but a learning object can gain properties.</dd></div>
+        <div><dt>Behavior</dt><dd>How an object acts and reacts, in terms of state changes and message passing — its outwardly visible activity.</dd></div>
+        <div><dt>Operation / message</dt><dd>An action one object performs on another to elicit a reaction. Method in Java, member function in C++, message in Smalltalk; interchangeable for analysis.</dd></div>
+        <div><dt>Modifier, selector, iterator</dt><dd>Operations that alter state, read state without altering it, and give ordered access to all parts of an object.</dd></div>
+        <div><dt>Constructor, destructor</dt><dd>Operations that create and initialise, and that free and destroy. C++ has both; Java has constructors only; Smalltalk puts them on the metaclass.</dd></div>
+        <div><dt>Protocol / role</dt><dd>All the methods of an object; the partition of that protocol into logical groupings — “a mask that an object wears”, a contract with one kind of client.</dd></div>
+        <div><dt>Responsibility</dt><dd>All the services an object provides for all the contracts it supports: its purpose and place in the system.</dd></div>
+        <div><dt>Active / passive object</dt><dd>An object that encompasses its own thread of control and can act unprompted, versus one that changes state only when acted on. Active objects are the roots of control.</dd></div>
+        <div><dt>Identity</dt><dd>That property which distinguishes an object from all other objects; preserved over the object's lifetime, even as its state changes. Not its name, and not its value.</dd></div>
+        <div><dt>Link</dt><dd>A physical or conceptual connection between objects along which messages may pass. Participants are controllers, servers, or proxies.</dd></div>
+        <div><dt>Visibility</dt><dd>The ability of one abstraction to see another; during analysis largely ignorable, during implementation the determinant of scope and access.</dd></div>
+        <div><dt>Sequential, guarded, concurrent</dt><dd>Three answers to “what happens to a passive object's semantics when several threads of control hold links to it?”</dd></div>
+        <div><dt>Aggregation</dt><dd>The whole/part relationship, navigable from whole to parts; containment by value couples lifetimes, composition by reference does not.</dd></div>
+        <div><dt>Interface / implementation</dt><dd>The outside view of a class — its contract with clients — and the inside view, the secrets of its behaviour.</dd></div>
+        <div><dt>Public, protected, private, package</dt><dd>The four parts of an interface: to all clients, to the class and its subclasses, to the class alone, to the package.</dd></div>
+        <div><dt>Friendship</dt><dd>The C++ mechanism granting named classes or functions access to protected and private parts. It breaks encapsulation, so it must be chosen carefully.</dd></div>
+        <div><dt>Association, multiplicity</dt><dd>A semantic dependency among otherwise unrelated classes, and its cardinality: one-to-one, one-to-many, many-to-many.</dd></div>
+        <div><dt>Superclass, subclass</dt><dd>The generalised class and the specialised one, related by “is a” — the litmus test for inheritance.</dd></div>
+        <div><dt>Inheritance for extension / restriction</dt><dd>Augmenting a superclass's behaviour (GuardedQueue) or constraining it (UnselectableDisplayItem); often both at once.</dd></div>
+        <div><dt>Abstract class</dt><dd>A class with no instances, written so that subclasses complete it.</dd></div>
+        <div><dt>Polymorphism / late binding</dt><dd>One message, behaviour chosen by the object's actual class at run time. A type switch is the warning sign that it was not applied.</dd></div>
+        <div><dt>vtable</dt><dd>The per-class table of pointers to virtual functions: dispatch becomes an indirect reference, with no runtime search.</dd></div>
+        <div><dt>Mixin / aggregate class</dt><dd>A class embodying one focused, orthogonal behaviour, never instantiated; and a class assembled mainly from mixins.</dd></div>
+        <div><dt>Name collision / repeated inheritance</dt><dd>The two problems of multiple inheritance: one name from two parents, and one ancestor reached by several paths.</dd></div>
+        <div><dt>Dependency</dt><dd>A weaker relationship than association: a change to one element may affect the other. Common in architectural and module models.</dd></div>
+        <div><dt>Key abstraction / mechanism</dt><dd>The classes and objects that form the vocabulary of the problem; the structures in which sets of objects collaborate to provide behaviour.</dd></div>
+        <div><dt>Law of Demeter</dt><dd>Do not depend on the structure of other classes; send messages to a very limited set of classes only.</dd></div>
+      </dl>
+
+      <h3>If you remember four things</h3>
+      <div class="grid four">
+        <div class="card"><h4>1</h4><p class="name">Identity is not state</p><p>Two objects with identical values are still two objects. Names are not identity, and aliases are how identity gets lost.</p></div>
+        <div class="card"><h4>2</h4><p class="name">A link is a promise about knowledge</p><p>Only across links may messages pass. Deciding where knowledge lives decides who may know whom — and how coupled the design is.</p></div>
+        <div class="card"><h4>3</h4><p class="name">Inheritance is “is a”, or it is wrong</p><p>If you cannot affirm it, use aggregation or a link. Multiple inheritance exists for orthogonal behaviour, and it charges for the privilege.</p></div>
+        <div class="card"><h4>4</h4><p class="name">Judge abstractions, not just code</p><p>Coupling, cohesion, sufficiency, completeness, primitiveness — five questions to ask of every class before it is too expensive to change.</p></div>
+      </div>
+    </section>
