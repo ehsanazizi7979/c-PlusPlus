@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the self-contained chapter page.
 
-Reads the template parts in src/, the figures in assets/ch1..ch3/ and the
+Reads the template parts in src/, the figures in assets/ch1..ch4/ and the
 companion programs in demo/, then writes a single HTML file with every image and
 every line of code embedded (no external requests).
 
-    python3 src/build.py            ->  booch-chapters-1-3.html
+    python3 src/build.py            ->  booch-chapters-1-4.html
 """
 import base64
 import html
@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "booch-chapters-1-3.html"
+OUT = ROOT / "booch-chapters-1-4.html"
 
 PARTS = [
     "chapter-01.template.html",   # head, styles, hero, rail
@@ -27,6 +27,9 @@ PARTS = [
     "part9.html",                 # chapter 3: divider, 3.1 - 3.2
     "part10.html",                # chapter 3: 3.3 - 3.4
     "part11.html",                # chapter 3: 3.5 - 3.6, code, recap
+    "part12.html",                # chapter 4: divider, 4.1
+    "part13.html",                # chapter 4: 4.2
+    "part14.html",                # chapter 4: 4.3, code, recap
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -60,6 +63,7 @@ FIGURES = {
     "{{FIG_3_10}}": "assets/ch3/fig3-10-displayitem.png",
     "{{FIG_3_11}}": "assets/ch3/fig3-11-multiple-inheritance.png",
     "{{FIG_3_12}}": "assets/ch3/fig3-12-aggregation-classes.png",
+    "{{FIG_4_1}}": "assets/ch4/fig4-1-problem-of-classification.png",
 }
 
 CPP_KEYWORDS = {
@@ -143,12 +147,16 @@ def main() -> int:
     obj_out = (ROOT / "demo/object-model-output.txt").read_text(encoding="utf-8")
     ch3_code = (ROOT / "demo/classes_and_objects.cpp").read_text(encoding="utf-8")
     ch3_out = (ROOT / "demo/classes-objects-output.txt").read_text(encoding="utf-8")
+    ch4_code = (ROOT / "demo/classification.cpp").read_text(encoding="utf-8")
+    ch4_out = (ROOT / "demo/classification-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_CPP}}", highlight_cpp(code))
     doc = doc.replace("{{CODE_OUT}}", html.escape(run_out, quote=False))
     doc = doc.replace("{{CODE_OBJ}}", highlight_cpp(obj_code))
     doc = doc.replace("{{CODE_OBJ_OUT}}", html.escape(obj_out, quote=False))
     doc = doc.replace("{{CODE_OBJ3}}", highlight_cpp(ch3_code))
     doc = doc.replace("{{CODE_OBJ3_OUT}}", html.escape(ch3_out, quote=False))
+    doc = doc.replace("{{CODE_OBJ4}}", highlight_cpp(ch4_code))
+    doc = doc.replace("{{CODE_OBJ4_OUT}}", html.escape(ch4_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:

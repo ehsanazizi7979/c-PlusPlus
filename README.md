@@ -5,27 +5,30 @@ Book PDFs that live in this repository:
 - *Object-Oriented Analysis and Design with Applications* — Booch
 - *Agile Software Development: Principles, Patterns, and Practices* — Martin
 
-## A study companion to Booch, Chapters 1–3
+## A study companion to Booch, Chapters 1–4
 
-`booch-chapters-1-3.html` is an illustrated, interactive summary of Chapter 1
-("Complexity"), Chapter 2 ("The Object Model") and Chapter 3 ("Classes and
-Objects") of Booch's *Object-Oriented Analysis and Design with Applications*.
+`booch-chapters-1-4.html` is an illustrated, interactive summary of Chapter 1
+("Complexity"), Chapter 2 ("The Object Model"), Chapter 3 ("Classes and
+Objects") and Chapter 4 ("Classification") of Booch's *Object-Oriented Analysis
+and Design with Applications*.
 
 It is one file with no external requests:
 
-- all **29 figures** from the three chapters (Figures 1–1 … 1–4, 2–1 … 2–13 and
-  3–1 … 3–12), extracted from the PDF and embedded as data URIs, with a
+- all **30 figures** from the four chapters (Figures 1–1 … 1–4, 2–1 … 2–13,
+  3–1 … 3–12 and 4–1), extracted from the PDF and embedded as data URIs, with a
   click-to-zoom lightbox;
 - section-by-section summaries, the chapters' sidebars, their own summary
-  bullets, and three glossaries;
-- **three companion C++ programs**, embedded with syntax highlighting together
+  bullets, and four glossaries;
+- **four companion C++ programs**, embedded with syntax highlighting together
   with their captured output (none of the chapters contains code listings of its
   own);
-- **eight live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4 switcher, a
-  stepping master-file update simulator, a language-topology explorer, an
+- **eleven live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4 switcher,
+  a stepping master-file update simulator, a language-topology explorer, an
   interactive lab for the seven elements of the object model, an identity lab
   (state versus identity), a dispatch lab (early versus late binding through a
-  vtable), and a five-measure class-quality meter.
+  vtable), a five-measure class-quality meter, the ten-train classification lab
+  of Figure 4–1, Abbott's noun-and-verb finder, and a mechanism chooser that
+  ranks three designs of one requirement.
 
 Open it directly in a browser, or serve the repository root:
 
@@ -37,17 +40,19 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 
 | Path | What it is |
 | --- | --- |
-| `booch-chapters-1-3.html` | the deliverable (generated — edit `src/` instead) |
-| `booch-chapters-1-2.html`, `chapter-01-complexity.html` | redirects to the file above (its earlier names) |
+| `booch-chapters-1-4.html` | the deliverable (generated — edit `src/` instead) |
+| `booch-chapters-1-3.html`, `booch-chapters-1-2.html`, `chapter-01-complexity.html` | redirects to the file above (its earlier names) |
 | `index.html` | redirect to the chapter page |
 | `demo/master_file_update.cpp` | companion program for Ch 1: the Figure 1–3 vs 1–4 decomposition of one task |
 | `demo/object_model.cpp` | companion program for Ch 2: the seven elements of the object model, executable |
 | `demo/classes_and_objects.cpp` | companion program for Ch 3: identity, aggregation, guarded objects, friendship, the `DisplayItem` vtable, multiple inheritance, class quality |
-| `demo/run-output.txt`, `demo/object-model-output.txt`, `demo/classes-objects-output.txt` | captured output of the three programs |
+| `demo/classification.cpp` | companion program for Ch 4: the ten trains and the Bell number, classical/conceptual/prototype classification, CRC cards, Abbott's nouns and verbs, naming rules, three accelerator mechanisms, factoring an abstraction |
+| `demo/*-output.txt` | captured output of all four programs |
 | `assets/ch1/*.png` | Figures 1–1 … 1–4 |
 | `assets/ch2/*.png` | Figures 2–1 … 2–13 |
 | `assets/ch3/*.png` | Figures 3–1 … 3–12 |
-| `src/chapter-01.template.html`, `src/part2…part11.html` | page source, in document order |
+| `assets/ch4/*.png` | Figure 4–1 |
+| `src/chapter-01.template.html`, `src/part2…part14.html` | page source, in document order |
 | `src/build.py` | inlines figures and highlighted code into the final HTML |
 
 ### Rebuilding
@@ -70,4 +75,7 @@ g++ -std=c++17 -O2 -pthread -o demo/object_model demo/object_model.cpp
 
 g++ -std=c++17 -O2 -pthread -Wall -Wextra -o demo/classes_and_objects demo/classes_and_objects.cpp
 ./demo/classes_and_objects
+
+g++ -std=c++17 -O2 -Wall -Wextra -o demo/classification demo/classification.cpp
+./demo/classification
 ```

@@ -1406,6 +1406,257 @@
     compute();
   })();
 
+
+  /* ============================================================
+     Chapter 4 · Demo 9: the train classification lab
+     ============================================================ */
+  (function initTrains() {
+    var host = document.getElementById("trainCards");
+    if (!host) return;
+    var out = document.getElementById("trainOut");
+    var TRAINS = [
+      { id: "A", cars: 4, wheels: "black", cargo: "COOR" },
+      { id: "B", cars: 3, wheels: "black", cargo: "CRO" },
+      { id: "C", cars: 3, wheels: "black", cargo: "OOC" },
+      { id: "D", cars: 4, wheels: "white", cargo: "ROOO" },
+      { id: "E", cars: 3, wheels: "black", cargo: "CRO" },
+      { id: "F", cars: 2, wheels: "black", cargo: "OC" },
+      { id: "G", cars: 3, wheels: "white", cargo: "OOC" },
+      { id: "H", cars: 2, wheels: "white", cargo: "CR" },
+      { id: "I", cars: 4, wheels: "white", cargo: "OROO" },
+      { id: "J", cars: 2, wheels: "white", cargo: "RR" }
+    ];
+    var STRAIGHT = "AEFHI";
+    var group = null;
+
+    function glyph(shape, x, y) {
+      if (shape === "C") return '<circle cx="' + (x + 15) + '" cy="' + (y + 9) + '" r="5"/>';
+      if (shape === "R") return '<rect x="' + (x + 9) + '" y="' + (y + 5) + '" width="12" height="9"/>';
+      return '<path d="M' + (x + 8) + ' ' + (y + 14) + ' L' + (x + 15) + ' ' + (y + 4) +
+             ' L' + (x + 22) + ' ' + (y + 14) + ' Z"/>';
+    }
+
+    function trainSvg(t) {
+      var cw = 30, gap = 3, wheelR = 2.6;
+      var startX = 4;
+      var bodyY = 10, bodyH = 18, wheelY = bodyY + bodyH + 1;
+      var parts = [];
+      var x = startX;
+      t.cargo.split("").forEach(function (shape) {
+        parts.push('<rect x="' + x + '" y="' + bodyY + '" width="' + cw + '" height="' + bodyH +
+                   '" rx="2" fill="#fff" stroke="#4a5666"/>');
+        parts.push(glyph(shape, x, bodyY));
+        parts.push('<circle cx="' + (x + 7) + '" cy="' + (wheelY + 1) + '" r="' + wheelR + '" fill="#fff" stroke="#4a5666"/>');
+        parts.push('<circle cx="' + (x + 23) + '" cy="' + (wheelY + 1) + '" r="' + wheelR + '" fill="#fff" stroke="#4a5666"/>');
+        x += cw + gap;
+      });
+      x -= gap;
+      parts.push('<line x1="' + (x - 2) + '" y1="' + (bodyY + bodyH / 2) + '" x2="' + (x + 3) + '" y2="' + (bodyY + bodyH / 2) + '" stroke="#4a5666"/>');
+      var engX = x + 3;
+      var wheelFill = t.wheels === "black" ? "#2c3541" : "#fff";
+      parts.push('<rect x="' + engX + '" y="' + (bodyY - 6) + '" width="9" height="7" fill="#fff" stroke="#4a5666"/>');
+      parts.push('<rect x="' + engX + '" y="' + bodyY + '" width="38" height="' + bodyH + '" rx="2" fill="#fff" stroke="#4a5666"/>');
+      parts.push('<circle cx="' + (engX + 12) + '" cy="' + (wheelY + 1) + '" r="4.4" fill="' + wheelFill + '" stroke="#4a5666"/>');
+      parts.push('<circle cx="' + (engX + 30) + '" cy="' + (wheelY + 1) + '" r="' + wheelR + '" fill="' + wheelFill + '" stroke="#4a5666"/>');
+      var w = engX + 40;
+      return '<svg viewBox="0 0 ' + w + ' 40" preserveAspectRatio="xMidYMid meet" aria-hidden="true"' +
+             ' fill="none" stroke-width="1.1">' + parts.join("") + '</svg>';
+    }
+
+    function kinds(t) {
+      var k = [];
+      if (t.cargo.indexOf("C") >= 0) k.push("toxic");
+      if (t.cargo.indexOf("R") >= 0) k.push("lumber");
+      if (t.cargo.indexOf("O") >= 0) k.push("passengers");
+      return k;
+    }
+
+    function keyFor(t, mode) {
+      if (mode === "length") return t.cars + " cars";
+      if (mode === "wheels") return t.wheels + " wheels";
+      if (mode === "letters") return STRAIGHT.indexOf(t.id) >= 0 ? "straight-lined label" : "curved-lined label";
+      return kinds(t).join(" + ");
+    }
+
+    function render() {
+      var keys = [];
+      TRAINS.forEach(function (t) {
+        var k = group ? keyFor(t, group) : null;
+        if (k && keys.indexOf(k) < 0) keys.push(k);
+      });
+      host.innerHTML = TRAINS.map(function (t) {
+        var k = group ? keyFor(t, group) : null;
+        var idx = k ? keys.indexOf(k) : -1;
+        var cls = "train" + (group ? " g" + ((idx % 5) + 1) : "");
+        return '<div class="' + cls + '">' +
+          '<div class="tid">' + t.id + '<span>' + t.cars + ' cars</span></div>' +
+          trainSvg(t) +
+          '<div class="tattrs">' + t.wheels + ' wheels<br>cargo ' + t.cargo + '</div>' +
+          '<div class="tgroup">' + (k || "ungrouped") + '</div>' +
+        '</div>';
+      }).join("");
+
+      if (!group) {
+        out.textContent = "ungrouped: ten trains, and every attribute is a possible classifier\n" +
+          "try one of the buttons above - none of them is more correct than another";
+        return;
+      }
+      var lines = [];
+      keys.forEach(function (k) {
+        var members = TRAINS.filter(function (t) { return keyFor(t, group) === k; }).map(function (t) { return t.id; });
+        var pad = k;
+        while (pad.length < 26) pad += " ";
+        lines.push("  " + pad + " -> " + members.join(",") + "  (" + members.length + ")");
+      });
+      var notes = {
+        length: "the most popular classification in Stepp and Michalski's study",
+        wheels: "the second most popular - also the one the book suggests first",
+        letters: "one subject's answer: creative, and in Booch's word, bizarre",
+        cargo: "after the domain knowledge arrived, most subjects grouped this way"
+      };
+      lines.push("  " + notes[group]);
+      out.textContent = lines.join("\n");
+    }
+
+    Array.prototype.slice.call(document.querySelectorAll("[data-group]")).forEach(function (b) {
+      b.addEventListener("click", function () {
+        group = b.dataset.group;
+        Array.prototype.slice.call(document.querySelectorAll("[data-group]")).forEach(function (x) {
+          x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        });
+        render();
+      });
+    });
+    document.getElementById("trainReset").addEventListener("click", function () {
+      group = null;
+      Array.prototype.slice.call(document.querySelectorAll("[data-group]")).forEach(function (x) {
+        x.setAttribute("aria-pressed", "false");
+      });
+      render();
+    });
+    render();
+  })();
+
+  /* ============================================================
+     Chapter 4 · Demo 10: Abbott's nouns and verbs
+     ============================================================ */
+  (function initAbbott() {
+    var box = document.getElementById("abbottText");
+    if (!box) return;
+    var TOKENS = [
+      ["The", " "], ["dispatcher", "n"], ["assigns", "v"], ["a", " "], ["train", "n"],
+      ["to", " "], ["a", " "], ["track", "n"], [".", " "],
+      ["The", " "], ["signal", " "], ["operator", "n"], ["locks", "v"], ["a", " "],
+      ["switch", "n"], ["before", " "], ["the", " "], ["train", "n"], ["enters", "v"],
+      ["the", " "], ["platform", "n"], [".", " "],
+      ["A", " "], ["sensor", "n"], ["reports", "v"], ["the", " "], ["speed", "n"], [".", " "]
+    ];
+    box.innerHTML = TOKENS.map(function (t) {
+      return '<span class="w" data-tag="' + t[1] + '">' + t[0] + '</span>';
+    }).join(" ").replace(/ <span class="w" data-tag=" ">([.,])<\/span>/g, '<span class="w" data-tag=" ">$1</span>');
+
+    function unique(list) {
+      return list.filter(function (v, i) { return list.indexOf(v) === i; });
+    }
+    var nouns = unique(TOKENS.filter(function (t) { return t[1] === "n"; }).map(function (t) { return t[0]; }));
+    var verbs = unique(TOKENS.filter(function (t) { return t[1] === "v"; }).map(function (t) { return t[0]; }));
+    document.getElementById("abbottNounList").textContent = nouns.join(", ");
+    document.getElementById("abbottVerbList").textContent = verbs.join(", ");
+
+    var nBtn = document.getElementById("abbottNouns");
+    var vBtn = document.getElementById("abbottVerbs");
+    function sync() {
+      box.classList.toggle("show-n", nBtn.getAttribute("aria-pressed") === "true");
+      box.classList.toggle("show-v", vBtn.getAttribute("aria-pressed") === "true");
+    }
+    nBtn.addEventListener("click", function () {
+      nBtn.setAttribute("aria-pressed", nBtn.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      sync();
+    });
+    vBtn.addEventListener("click", function () {
+      vBtn.setAttribute("aria-pressed", vBtn.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      sync();
+    });
+    document.getElementById("abbottClear").addEventListener("click", function () {
+      nBtn.setAttribute("aria-pressed", "false");
+      vBtn.setAttribute("aria-pressed", "false");
+      sync();
+    });
+    sync();
+  })();
+
+  /* ============================================================
+     Chapter 4 · Demo 11: the mechanism chooser
+     ============================================================ */
+  (function initMechanisms() {
+    var host = document.getElementById("mechCards");
+    if (!host) return;
+    var out = document.getElementById("mechOut");
+    var verdict = document.getElementById("mechVerdict");
+    var MECHS = [
+      { name: "mechanical linkage", why: "cable from pedal to fuel injectors",
+        cost: 1, reliability: 4, build: 5, safety: 2 },
+      { name: "drive-by-wire", why: "pressure sensor, computer, actuators",
+        cost: 4, reliability: 3, build: 3, safety: 5 },
+      { name: "gravity feed", why: "roof tank and a clip on the fuel line",
+        cost: 2, reliability: 2, build: 3, safety: 1 }
+    ];
+    var PRIORITIES = {
+      cheap: { w: { cost: 5, reliability: 2, build: 3, safety: 1 }, label: "cheapest first" },
+      safe: { w: { cost: 1, reliability: 4, build: 2, safety: 5 }, label: "safest first" },
+      build: { w: { cost: 2, reliability: 2, build: 5, safety: 1 }, label: "easiest to build" },
+      balanced: { w: { cost: 3, reliability: 3, build: 3, safety: 3 }, label: "balanced" }
+    };
+    var current = "cheap";
+
+    function score(m, w) {
+      return (6 - m.cost) * w.cost + m.reliability * w.reliability +
+             m.build * w.build + m.safety * w.safety;
+    }
+
+    function paint() {
+      var p = PRIORITIES[current];
+      var scored = MECHS.map(function (m) { return { m: m, s: score(m, p.w) }; });
+      var best = scored.reduce(function (a, b) { return b.s > a.s ? b : a; });
+      host.innerHTML = scored.map(function (r) {
+        var m = r.m;
+        function bar(label, v, inverted) {
+          var effective = inverted ? 6 - v : v;
+          var pct = effective * 20;
+          return '<div class="crit' + (effective <= 2 ? " bad" : "") + '"><span>' + label + '</span>' +
+                 '<span class="t"><span class="f" style="width:' + pct + '%"></span></span>' +
+                 '<span>' + v + '</span></div>';
+        }
+        return '<div class="mech' + (m === best.m ? " win" : "") + '">' +
+          '<div class="mname">' + m.name + '</div>' +
+          '<div class="mwhy">' + m.why + '</div>' +
+          bar("cost", m.cost, true) + bar("reliability", m.reliability, false) +
+          bar("to build", m.build, false) + bar("safety", m.safety, false) +
+          '<div class="mscore">weighted score ' + r.s + '</div>' +
+        '</div>';
+      }).join("");
+
+      verdict.className = "verdict ok";
+      verdict.textContent = p.label + ": " + best.m.name + " wins (score " + best.s + "). " +
+        "The requirement never changed — accelerator makes the engine faster — only the priorities did.";
+      out.textContent =
+        "same promise, three mechanisms, one interface:\n" +
+        "  pedal 0.5  ->  " + MECHS.map(function (m) { return m.name + ": 2.20 L/min"; }).join("   ") + "\n" +
+        "  the client asks for behaviour; the designer chooses the mechanism";
+    }
+
+    Array.prototype.slice.call(document.querySelectorAll("[data-priority]")).forEach(function (b) {
+      b.addEventListener("click", function () {
+        current = b.dataset.priority;
+        Array.prototype.slice.call(document.querySelectorAll("[data-priority]")).forEach(function (x) {
+          x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        });
+        paint();
+      });
+    });
+    paint();
+  })();
+
   rebuild();
 })();
 </script>
