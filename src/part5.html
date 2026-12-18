@@ -2365,6 +2365,461 @@
     paint();
   })();
 
+  /* ============================================================
+     Chapter 6 · demo 18 — the process continuum
+     ============================================================ */
+  (function () {
+    var host = document.getElementById("contQuestions");
+    if (!host) return;
+    var marker = document.getElementById("contMarker");
+    var scoreEl = document.getElementById("contScore");
+    var verdict = document.getElementById("contVerdict");
+    var traitsEl = document.getElementById("contTraits");
+    var resetBtn = document.getElementById("contReset");
+
+    var QS = [
+      { q: "Team and location", opts: [
+        { label: "small, co-located, in-house", v: 0, side: "left", note: "Co-located, self-directing team — Table 6–1's first agile row." },
+        { label: "two sites, shared ownership", v: 55, side: "right", note: "Geographic separation pulls the plan-driven way: written artifacts substitute for hallway talk." },
+        { label: "distributed and outsourced", v: 100, side: "right", note: "Outsourcing and legal distance are Table 6–1 plan-driven rows." }] },
+      { q: "Requirements", opts: [
+        { label: "must be discovered as we go", v: 0, side: "left", note: "Discovery-driven requirements with high change rates are the agile end of the axis." },
+        { label: "roughly known, likely to move", v: 50, side: "right", note: "Between the ends: a framework plus borrowing, which is exactly the two-phase method." },
+        { label: "stable and fixed in advance", v: 100, side: "right", note: "Determinable in advance: plan-driven, and probably contractual." }] },
+      { q: "The system", opts: [
+        { label: "new, lots of unknowns", v: 0, side: "left", note: "Unknowns reward iteration and early risk retirement." },
+        { label: "well understood, familiar scope", v: 50, side: "right", note: "Familiar scope can be planned with less ceremony, but there is no discovery to hurry." },
+        { label: "large, complex, safety-critical", v: 100, side: "right", note: "Critical safety or reliability requirements demand the rigour at the plan-driven end." }] },
+      { q: "Contract and liability", opts: [
+        { label: "in-house, informal", v: 0, side: "left", note: "No external legal constraint — one fewer reason for ceremony." },
+        { label: "fixed price with acceptance criteria", v: 65, side: "right", note: "A fixed-price contract needs explicit milestones and verification points." },
+        { label: "regulated, certified", v: 100, side: "right", note: "Certification against industry standards is as plan-driven as it gets." }] },
+      { q: "Customer access", opts: [
+        { label: "sits with the team", v: 0, side: "left", note: "Readily available, dedicated and co-located — the agile collaborative model." },
+        { label: "available weekly", v: 50, side: "right", note: "Partial access: plan the contract, iterate the detail." },
+        { label: "contract relationship only", v: 100, side: "right", note: "A weak stakeholder relationship pushes you to documented, reviewable artifacts." }] }
+    ];
+
+    var picks = [];
+
+    function paint() {
+      var rows = "";
+      QS.forEach(function (item, i) {
+        rows += '<div class="cont-q"><p>' + (i + 1) + ". " + item.q + "</p>" +
+          '<div class="seg" data-q="' + i + '" role="group" aria-label="' + item.q + '">' +
+          item.opts.map(function (o, j) {
+            return '<button type="button" data-opt="' + j + '" aria-pressed="' +
+              (picks[i] === j ? "true" : "false") + '">' + o.label + "</button>";
+          }).join("") + "</div></div>";
+      });
+      host.innerHTML = rows;
+
+      var total = 0;
+      picks.forEach(function (j, i) { total += QS[i].opts[j].v; });
+      var score = Math.round(total / QS.length);
+      scoreEl.textContent = String(score);
+      marker.style.left = score + "%";
+
+      var band, cls;
+      if (score < 25) { band = "Strongly agile. XP or SCRUM as the framework; add only the plan-driven techniques the risks demand."; cls = "ok"; }
+      else if (score < 45) { band = "Agile-leaning. Start from an agile framework and borrow explicit milestones where the contract needs them."; cls = "ok"; }
+      else if (score <= 55) { band = "Balanced. A lightweight iterative framework with plan-driven verification points; configure rather than choose."; cls = "ok"; }
+      else if (score <= 75) { band = "Plan-driven-leaning. RUP-style framework; keep room for prototyping so invention is not squeezed out."; cls = "bad"; }
+      else { band = "Strongly plan-driven. Predictable, repeatable process with documented artifacts — and still iterative and incremental."; cls = "bad"; }
+      verdict.className = "verdict " + cls;
+      verdict.textContent = score + "/100 · " + band;
+
+      var notes = picks.map(function (j, i) { return QS[i].opts[j]; })
+        .sort(function (a, b) { return b.v - a.v; });
+      traitsEl.innerHTML = notes.slice(0, 3).map(function (o) {
+        return '<li class="' + o.side + '"><b>' + o.v + "</b> · " + o.note + "</li>";
+      }).join("") +
+        '<li>Remember the caveat: an early lifecycle phase may sit further left than the project as a whole.</li>';
+    }
+
+    host.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-opt]");
+      if (!b) return;
+      var seg = b.closest("[data-q]");
+      picks[Number(seg.getAttribute("data-q"))] = Number(b.getAttribute("data-opt"));
+      paint();
+    });
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      picks = QS.map(function () { return 0; });
+      paint();
+    });
+    picks = QS.map(function () { return 0; });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 6 · demo 19 — run the macro process
+     ============================================================ */
+  (function () {
+    var board = document.getElementById("phaseBoard");
+    if (!board) return;
+    var bars = document.getElementById("macroBars");
+    var verdict = document.getElementById("macroVerdict");
+    var logEl = document.getElementById("macroLog");
+    var iterEl = document.getElementById("macroIter");
+    var nextBtn = document.getElementById("macroNext");
+    var resetBtn = document.getElementById("macroReset");
+
+    var PHASES = [
+      { key: "inception", name: "Inception", gate: "Scope is understood",
+        mix: [50, 20, 10, 5, 15] },
+      { key: "elaboration", name: "Elaboration", gate: "Architecture is stable",
+        mix: [10, 55, 20, 10, 5] },
+      { key: "construction", name: "Construction", gate: "System is ready for end-user testing",
+        mix: [5, 15, 50, 25, 5] },
+      { key: "transition", name: "Transition", gate: "System is ready to be deployed",
+        mix: [0, 5, 15, 25, 55] }
+    ];
+    var ITERS = [
+      { id: "Iter I1", phase: 0, change: 9 },
+      { id: "Iter E1", phase: 1, change: 44 },
+      { id: "Iter E2", phase: 1, change: 15 },
+      { id: "Iter C1", phase: 2, change: 7 },
+      { id: "Iter C2", phase: 2, change: 4 },
+      { id: "Iter C3", phase: 2, change: 2 },
+      { id: "Iter T1", phase: 3, change: 1 },
+      { id: "Iter T1+m", phase: 3, change: 0 }
+    ];
+    var DISC = ["requirements", "analysis & design", "implementation", "test", "deployment"];
+    var done = 0, n = 0;
+
+    function paintBoard() {
+      board.innerHTML = PHASES.map(function (p, pi) {
+        var chips = ITERS.map(function (it, ii) {
+          if (it.phase !== pi) return "";
+          var cls = ii < done ? " done" : (ii === done ? " current" : "");
+          return '<span class="iter-chip' + cls + '">' + it.id.replace("Iter ", "") + "</span>";
+        }).join("");
+        return '<div class="phase-col"><p class="phase-title">' + p.name + "</p>" + chips +
+          '<p class="phase-gate">gate: ' + p.gate + "</p></div>";
+      }).join("");
+    }
+
+    function paintBars() {
+      var mix = done === 0 ? PHASES[0].mix : PHASES[ITERS[done - 1].phase].mix;
+      var label = done === 0 ? "not started (shown: an Inception iteration)" :
+        "just finished " + ITERS[done - 1].id + " (" + PHASES[ITERS[done - 1].phase].name + ")";
+      bars.innerHTML = DISC.map(function (d, i) {
+        return '<div class="disc-row"><span>' + d + '</span><span class="disc-track"><span class="disc-fill" style="width:' +
+          mix[i] + '%"></span></span><span class="disc-val">' + mix[i] + "%</span></div>";
+      }).join("") + '<p class="small" style="margin:6px 0 0">' + label + "</p>";
+    }
+
+    function log(text, cls) {
+      n += 1;
+      var row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = '<span class="t">' + String(n).padStart(2, "0") + "</span>" +
+        '<span class="msg ' + (cls || "") + '">' + text + "</span>";
+      logEl.insertBefore(row, logEl.firstChild);
+      while (logEl.children.length > 10) logEl.removeChild(logEl.lastChild);
+    }
+
+    function gates() {
+      var met = [];
+      if (done >= 1) met.push("Scope is understood");
+      if (done >= 3) met.push("Architecture is stable");
+      if (done >= 6) met.push("System is ready for end-user testing");
+      if (done >= 8) met.push("System is ready to be deployed");
+      return met;
+    }
+
+    function paint() {
+      paintBoard(); paintBars();
+      iterEl.textContent = done + " of " + ITERS.length + " iterations run";
+      var met = gates();
+      if (done === 0) {
+        verdict.className = "verdict";
+        verdict.textContent = "Eight iterations, four gates. Press “run next iteration” — the milestone criteria do not move, but the mix of work does.";
+      } else if (done < 8) {
+        verdict.className = "verdict ok";
+        verdict.textContent = "Gate(s) met: " + met.join(" · ") + ". Next up: " + ITERS[done].id + " in " + PHASES[ITERS[done].phase].name + ".";
+      } else {
+        verdict.className = "verdict ok";
+        verdict.textContent = "All four gates met: scope understood, architecture stable, ready for end-user testing, ready to be deployed.";
+      }
+      if (nextBtn) nextBtn.disabled = done >= ITERS.length;
+    }
+
+    if (nextBtn) nextBtn.addEventListener("click", function () {
+      if (done >= ITERS.length) return;
+      var it = ITERS[done];
+      done += 1;
+      log("ran " + it.id + " (" + PHASES[it.phase].name + "); key interfaces changed " + it.change + "%",
+        it.phase === 1 ? "send" : "muted");
+      var gate = null;
+      if (done === 1) gate = "Scope is understood";
+      if (done === 3) gate = "Architecture is stable";
+      if (done === 6) gate = "System is ready for end-user testing";
+      if (done === 8) gate = "System is ready to be deployed";
+      if (gate) log("gate assessed: " + gate + " — met, project continues", "ok");
+      paint();
+    });
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      done = 0; n = 0; logEl.innerHTML = "";
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 6 · demo 20 — release planner
+     ============================================================ */
+  (function () {
+    var table = document.getElementById("relTable");
+    if (!table) return;
+    var weightSeg = document.getElementById("relWeight");
+    var verdict = document.getElementById("relPlanVerdict");
+
+    var REQS = [
+      { name: "Water crops on schedule",           b: 5, a: 2, r: 2 },
+      { name: "Sensor input from tank and soil",   b: 4, a: 5, r: 5 },
+      { name: "Persist the crop encyclopedia",     b: 3, a: 4, r: 4 },
+      { name: "Report garden status",              b: 4, a: 1, r: 1 },
+      { name: "Integrate the legacy greenhouse controller", b: 3, a: 5, r: 5 },
+      { name: "Temperature control loop",          b: 4, a: 4, r: 4 },
+      { name: "Nutrition schedule editor",         b: 3, a: 2, r: 1 },
+      { name: "Alerts when a tank runs low",       b: 4, a: 2, r: 2 },
+      { name: "Multi-site deployment",             b: 2, a: 5, r: 3 },
+      { name: "Printable seasonal plan",           b: 2, a: 1, r: 1 }
+    ];
+    var WEIGHTS = {
+      elaboration:   { b: 0.2, a: 0.5, r: 0.3 },
+      construction:  { b: 0.6, a: 0.15, r: 0.25 },
+      risk:          { b: 0.15, a: 0.15, r: 0.7 }
+    };
+    var MODE = "elaboration";
+    var RELEASES = ["R1 · Inception", "R2 · Elaboration", "R3 · Construction", "R4 · Transition"];
+
+    function paint() {
+      var w = WEIGHTS[MODE];
+      var scored = REQS.map(function (r) {
+        return { r: r, s: +(w.b * r.b + w.a * r.a + w.r * r.r).toFixed(2) };
+      }).sort(function (x, y) { return y.s - x.s; });
+
+      scored.forEach(function (item, i) {
+        item.release = Math.min(3, Math.floor(i / 3));
+      });
+
+      var rows = "<thead><tr><th>#</th><th>Requirement</th><th>benefit</th><th>arch</th><th>risk</th><th>score</th><th>allocated to</th></tr></thead><tbody>";
+      scored.forEach(function (item, i) {
+        var r = item.r;
+        var flags = "";
+        if (item.release > 1 && r.a >= 4) flags += ' <span class="rel-badge late">architectural, late</span>';
+        if (item.release > 1 && r.r >= 5) flags += ' <span class="rel-badge late">risky, late</span>';
+        var badge = r.a >= 4 ? '<span class="rel-badge arch">A</span> ' : "";
+        badge += r.r >= 4 ? '<span class="rel-badge risk">R</span>' : "";
+        rows += '<tr><td class="rel-rank">' + (i + 1) + "</td><td>" + r.name + " " + badge + flags +
+          "</td><td>" + r.b + "</td><td>" + r.a + "</td><td>" + r.r + "</td><td>" + item.s.toFixed(2) +
+          "</td><td>" + RELEASES[item.release] + "</td></tr>";
+      });
+      table.innerHTML = rows + "</tbody>";
+
+      var archLate = scored.filter(function (x) { return x.release > 1 && x.r.a >= 4; }).length;
+      var riskLate = scored.filter(function (x) { return x.release > 1 && x.r.r >= 5; }).length;
+      var firstReleaseRisk = scored.slice(0, 3).filter(function (x) { return x.r.r >= 4; }).length;
+
+      if (archLate === 0 && riskLate === 0) {
+        verdict.className = "verdict ok";
+        verdict.textContent = "Risk first and architecture early: every architecturally significant and every high-risk requirement lands in Inception or Elaboration. This is what §6.2 means by a risk-driven plan.";
+      } else if (archLate > 0 && riskLate > 0) {
+        verdict.className = "verdict bad";
+        verdict.textContent = archLate + " architecturally significant and " + riskLate +
+          " high-risk requirement(s) are deferred past Elaboration. The plan is optimised for visible features, and the two things that can still invalidate the architecture are scheduled for later.";
+      } else if (riskLate > 0) {
+        verdict.className = "verdict bad";
+        verdict.textContent = riskLate + " high-risk requirement(s) land after Elaboration. Risks deferred are risks multiplied — the whole point of sequencing by risk.";
+      } else {
+        verdict.className = "verdict bad";
+        verdict.textContent = archLate + " architecturally significant requirement(s) land after Elaboration: the architecture will still be moving during Construction.";
+      }
+      verdict.textContent += " First release carries " + firstReleaseRisk + " of the top three risk items.";
+    }
+
+    if (weightSeg) {
+      weightSeg.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-weight]");
+        if (!b) return;
+        MODE = b.getAttribute("data-weight");
+        Array.prototype.slice.call(weightSeg.querySelectorAll("[data-weight]")).forEach(function (x) {
+          x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        });
+        paint();
+      });
+    }
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 6 · demo 21 — the analysis/design matrix
+     ============================================================ */
+  (function () {
+    var matrix = document.getElementById("matrix");
+    if (!matrix) return;
+    var detail = document.getElementById("matrixDetail");
+    var levelEl = document.getElementById("matrixLevel");
+    var deeper = document.getElementById("matrixDeeper");
+
+    var LEVELS = ["system", "subsystem", "component"];
+    var level = 0;
+
+    var CELLS = {
+      aa: {
+        name: "Architectural analysis",
+        focus: "Establish the initial architectural framework of the system that will guide and provide context for architectural design.",
+        elements: "key abstractions · architectural partitions · analysis mechanisms",
+        products: "an initial version of the architecture, ideally leveraging reference architectures and existing assets",
+        check: "Are the domain's key concepts named once, in one vocabulary, before individual requirements start inventing their own?"
+      },
+      ad: {
+        name: "Architectural design",
+        focus: "Fine-tune the architecture articulated during architectural analysis by identifying the major design elements, including the common mechanisms that must be adhered to.",
+        elements: "architecturally significant design elements · refined partitions · design mechanisms",
+        products: "design elements that form the key building blocks, their relationships, and mechanisms bound to a technology",
+        check: "Do the mechanisms reflect the chosen technology, and do concurrency and distribution appear in the design rather than in a retrofit?"
+      },
+      ca: {
+        name: "Component analysis",
+        focus: "Understand the current set of requirements and produce an initial version of the solution by allocating the requirements to elements of the solution.",
+        elements: "analysis classes",
+        products: "an analysis perspective of the component: responsibilities, interactions, and the first approximation of its parts",
+        check: "Have you resisted designing the component here? Analysis explains the problem; it does not pick the representation."
+      },
+      cd: {
+        name: "Component design",
+        focus: "Refine the design elements to produce a specification that can be efficiently implemented using specific implementation technologies.",
+        elements: "design classes",
+        products: "design classes with operations, signatures and attributes — detailed enough to implement and test",
+        check: "Is the refinement deep enough for a competent implementer, and no deeper? Simplicity is the measure."
+      }
+    };
+
+    function show(key) {
+      var c = CELLS[key];
+      Array.prototype.slice.call(matrix.querySelectorAll("[data-cell]")).forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-cell") === key ? "true" : "false");
+      });
+      detail.innerHTML = "<h4>" + c.name + " <span class=\"small\">at the " + LEVELS[level] + " level</span></h4>" +
+        "<p>" + c.focus + "</p>" +
+        '<div class="kv"><b>elements</b><span>' + c.elements + "</span>" +
+        "<b>products</b><span>" + c.products + "</span>" +
+        "<b>checkpoint</b><span>" + c.check + "</span></div>";
+    }
+
+    matrix.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-cell]");
+      if (b) show(b.getAttribute("data-cell"));
+    });
+    if (deeper) deeper.addEventListener("click", function () {
+      level = (level + 1) % LEVELS.length;
+      levelEl.textContent = "level of abstraction " + (level + 1) + " of " + LEVELS.length + ": " + LEVELS[level];
+      var current = matrix.querySelector('[aria-pressed="true"]').getAttribute("data-cell");
+      show(current);
+    });
+    show("aa");
+  })();
+
+  /* ============================================================
+     Chapter 6 · demo 22 — responsibilities and relationships
+     ============================================================ */
+  (function () {
+    var host = document.getElementById("respElements");
+    if (!host) return;
+    var checks = document.getElementById("respChecks");
+    var verdict = document.getElementById("respVerdict");
+    var nextBtn = document.getElementById("respNext");
+    var scoreEl = document.getElementById("respScore");
+
+    var OPTIONS = [
+      { key: "unbalanced", label: "unbalanced — one element is doing it all" },
+      { key: "disjoint", label: "disjoint responsibilities — split this element" },
+      { key: "duplicate", label: "duplicate responsibilities — two elements, one job" },
+      { key: "missing", label: "collaboration with no relationship" }
+    ];
+
+    var SCENARIOS = [
+      {
+        title: "Scenario 1 — watering the garden",
+        elements: [
+          { name: "WateringController", resp: ["schedule watering", "open valve", "close valve", "check tank level", "log run"] },
+          { name: "Valve", resp: ["open"] },
+          { name: "TankSensor", resp: ["report level"] }
+        ],
+        answer: "unbalanced",
+        why: "The controller holds five responsibilities while Valve holds one. Balanced distribution is the checkpoint: no single element should be “doing it all.”"
+      },
+      {
+        title: "Scenario 2 — the plan analyst",
+        elements: [
+          { name: "PlanAnalyst", resp: ["compute crop rotation", "render printable seasonal report"] },
+          { name: "ReportPrinter", resp: ["render printable seasonal report"] }
+        ],
+        answer: "duplicate",
+        why: "Two elements with identical responsibilities. The chapter is explicit: there should not be two elements with identical or very similar responsibilities."
+      },
+      {
+        title: "Scenario 3 — the encyclopedia entry",
+        elements: [
+          { name: "CropEntry", resp: ["hold scientific name", "compute days to harvest", "format a mailing label"] }
+        ],
+        answer: "disjoint",
+        why: "Labelling is a mail-merge concern, not a property of a crop. When an element's responsibilities are disjoint it should be split into two or more elements."
+      },
+      {
+        title: "Scenario 4 — the greenhouse loop",
+        elements: [
+          { name: "TemperatureController", resp: ["read ambient temperature", "command the heater"] },
+          { name: "Heater", resp: ["heat on command", "report duty cycle"] }
+        ],
+        note: "Collaboration declared: TemperatureController → Heater. Relationships in the model: none.",
+        answer: "missing",
+        why: "“If there is collaboration, there must be a relationship.” The commands cannot travel along a line that was never drawn."
+      }
+    ];
+
+    var idx = 0, asked = 0, right = 0, answered = false;
+
+    function paint() {
+      var s = SCENARIOS[idx % SCENARIOS.length];
+      answered = false;
+      host.innerHTML = '<p class="small" style="margin:0 0 4px">' + s.title + "</p>" +
+        s.elements.map(function (e) {
+          var many = e.resp.length >= 3;
+          return '<div class="resp-el' + (many ? " warn" : "") + '"><p class="who">' + e.name +
+            "</p><ul>" + e.resp.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul></div>";
+        }).join("") + (s.note ? '<p class="small" style="margin:0">' + s.note + "</p>" : "");
+      checks.innerHTML = OPTIONS.map(function (o) {
+        return '<button class="btn" type="button" data-answer="' + o.key + '">' + o.label + "</button>";
+      }).join("");
+      verdict.className = "verdict";
+      verdict.textContent = "What defect does this model have?";
+      scoreEl.textContent = right + " of " + asked + " caught";
+    }
+
+    checks.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-answer]");
+      if (!b || answered) return;
+      answered = true;
+      asked += 1;
+      var s = SCENARIOS[idx % SCENARIOS.length];
+      var ok = b.getAttribute("data-answer") === s.answer;
+      if (ok) right += 1;
+      verdict.className = "verdict " + (ok ? "ok" : "bad");
+      verdict.innerHTML = (ok ? "<b>Correct.</b> " : "<b>It is “" + s.answer + "”.</b> ") + s.why;
+      scoreEl.textContent = right + " of " + asked + " caught";
+    });
+    if (nextBtn) nextBtn.addEventListener("click", function () {
+      idx += 1;
+      paint();
+    });
+    paint();
+  })();
+
   rebuild();
 })();
 </script>

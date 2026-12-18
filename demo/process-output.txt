@@ -1,0 +1,115 @@
+Chapter 6 — Process: the continuum, the macro process, the micro process
+
+1. Placing the project on the process continuum (Table 6-1)
+===========================================================
+  team size (5-10 people)   10   small, co-located, in-house
+  requirement stability     70   requirements fairly stable, determinable in advance
+  technical novelty         30   new system with unknowns, but a familiar domain
+  geography                 80   two sites, one outsourced component
+  contract and liability    60   fixed-price contract with acceptance criteria
+  safety and reliability    20   no safety-critical functions in this release
+  customer availability     15   customer representative sits with the team
+
+  continuum position : 40 / 100  (agile-leaning)
+  starting framework : XP or SCRUM as the guiding framework
+  next move          : borrow techniques from the other end until the balance
+                       matches the traits above, then let risk decide the rest
+
+2. Macro process: eight iterations, four gates
+==============================================
+  I1    Inception     interfaces changed 9  %
+      requirements    ############............ 50%
+      analysis/design #####................... 20%
+      implementation  ##...................... 10%
+      test            #....................... 5%
+      deployment      ####.................... 15%
+      >> gate assessed: Scope is understood
+  E1    Elaboration   interfaces changed 44 %
+      requirements    ##...................... 10%
+      analysis/design #############........... 55%
+      implementation  #####................... 20%
+      test            ##...................... 10%
+      deployment      #....................... 5%
+  E2    Elaboration   interfaces changed 15 %
+      requirements    ##...................... 10%
+      analysis/design #############........... 55%
+      implementation  #####................... 20%
+      test            ##...................... 10%
+      deployment      #....................... 5%
+      >> gate assessed: Architecture is stable
+         key interfaces changed 44% in E1 and 15% in E2: the rate is falling and the remaining
+         changes are local, which is what this gate actually measures
+  C1    Construction  interfaces changed 7  %
+      requirements    #....................... 5%
+      analysis/design ####.................... 15%
+      implementation  ############............ 50%
+      test            ######.................. 25%
+      deployment      #....................... 5%
+  C2    Construction  interfaces changed 4  %
+      requirements    #....................... 5%
+      analysis/design ####.................... 15%
+      implementation  ############............ 50%
+      test            ######.................. 25%
+      deployment      #....................... 5%
+  C3    Construction  interfaces changed 2  %
+      requirements    #....................... 5%
+      analysis/design ####.................... 15%
+      implementation  ############............ 50%
+      test            ######.................. 25%
+      deployment      #....................... 5%
+      >> gate assessed: System is ready for end-user testing
+  T1    Transition    interfaces changed 1  %
+      requirements    ........................ 0%
+      analysis/design #....................... 5%
+      implementation  ####.................... 15%
+      test            ######.................. 25%
+      deployment      #############........... 55%
+  T1+m  Transition    interfaces changed 0  %
+      requirements    ........................ 0%
+      analysis/design #....................... 5%
+      implementation  ####.................... 15%
+      test            ######.................. 25%
+      deployment      #############........... 55%
+      >> gate assessed: System is ready to be deployed
+
+  Holding the milestone criteria fixed and letting the date move is the
+  chapter's rule; a gate declared on the calendar is not a gate.
+
+3. Micro process: four activities at two levels of abstraction
+==============================================================
+  level: architectural level
+    identify elements       analysis/design model
+      4 key abstractions, 3 architectural partitions, 5 analysis mechanisms
+    define collaborations   realizations
+      6 realizations: 4 primary scenarios, 2 secondary
+    define relationships    relationships in the model
+      9 associations, 2 aggregations, 3 dependencies
+    detail semantics        refined model
+      14 responsibilities, 8 attributes, 5 design mechanisms
+  level: component level
+    identify elements       analysis/design model
+      7 analysis classes refined into 6 design classes
+    define collaborations   realizations
+      9 realizations of the component's responsibilities
+    define relationships    relationships in the model
+      11 associations, 3 compositions, 4 dependencies
+    detail semantics        refined model
+      23 operations with signatures, 19 attributes
+
+  checkpoints (responsibility balance and duplication)
+    WateringController  3 responsibilities
+    Valve               2 responsibilities
+    TankSensor          1 responsibility
+    duplicate responsibility: "open valve" in WateringController and Valve
+    duplicate responsibility: "close valve" in WateringController and Valve
+
+  collaboration/relationship consistency
+    WateringController    collaborates with Valve         relationship present
+    WateringController    collaborates with TankSensor    NO RELATIONSHIP - defect
+
+  verdict: the model has defects to fix before the next level
+  (both findings above are deliberate: they are the defects section 6.3 names,
+   and the point of the checkpoints is to catch them here rather than in code)
+
+A process is a recipe, not a religion: configure it, measure it, and improve it
+after every iteration.

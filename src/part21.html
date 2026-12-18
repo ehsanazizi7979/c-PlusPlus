@@ -1,0 +1,180 @@
+    <section id="s63">
+      <div class="sec-head"><span class="sec-num">§ 6.3</span><h2>The Micro Process: The Analysis and Design Process</h2></div>
+      <p class="lede">
+        The micro process is the part this book is actually about: how a team gets from requirements
+        to a design specification. Four activities, repeated at every level of abstraction, in a loop
+        that never quite runs in a straight line.
+      </p>
+
+      <h3>Overview: the micro process inside the macro process</h3>
+      <p>
+        The macro process drives the scope of the micro process, feeds it requirements (and the
+        specifications from previous micro iterations), and consumes its output: design
+        specifications — most notably the architecture — which the macro process then implements,
+        tests and deploys. The separation of concerns between the two is the chapter's key structural
+        claim: the choice of <em>lifecycle</em> (waterfall, iterative, agile, plan-driven) shapes the
+        macro process, and the choice of <em>analysis and design technique</em> (structured,
+        object-oriented) shapes the micro process. That is why the object-oriented guidance of §6.3
+        applies whether your macro process is agile or plan-driven.
+      </p>
+      <figure>
+        <img id="fig604" src="{{FIG_6_4}}" alt="Figure 6-4 the micro process within the macro process" width="697" height="240">
+        <figcaption><span class="fig-tag">Figure 6–4</span><b>The Micro Process within the Macro Process.</b>
+          Analysis &amp; Design is one discipline in the macro cycle — but inside it sits a whole looping
+          process of its own.</figcaption>
+      </figure>
+
+      <h3>Levels of abstraction: analysis and design are not phases</h3>
+      <p>
+        “In the micro process, the traditional phases of analysis and design are intentionally blurred
+        and instead are performed at different levels of abstraction along a continuum.” Analysis takes
+        requirements and produces an initial solution; design takes the results of analysis and
+        produces a specification that can be implemented efficiently. Analysis is complete when it
+        accurately represents the requirements, is consistent, and is a good basis for design; design
+        is complete when it is detailed enough to implement and test.
+      </p>
+      <p>
+        The purpose of analysis is to provide a <em>model of the system's behavior</em> — Mellor et
+        al.'s “complete, consistent, readable, and reviewable by diverse interested parties, [and]
+        testable against reality.” Analysis focuses on behaviour, not form: identify the vocabulary of
+        the problem domain and describe roles, responsibilities and collaborations, and do not pursue
+        representation or implementation. Saying “how” during analysis is useful only as a way of
+        exposing behaviour, never as a testable requirement of the design.
+      </p>
+      <p>
+        Design is where you invent the elements that provide the behaviour analysis asked for. Two
+        failure modes are named and both are common: <strong>premature design</strong>, starting before
+        analysis reaches closure, and <strong>delayed designing</strong> — “analysis paralysis”, the
+        team thrashing after a perfect and therefore unachievable model. Neither a complete analysis
+        before design nor a design without analysis is desirable; the act of building raises questions
+        no amount of analysis uncovers.
+      </p>
+      <div class="note">
+        <b>Two concerns, two levels.</b> <em>Architecture</em> is about the relationships between the
+        parts — their responsibilities, interfaces and collaborations — and is strategic.
+        <em>Component</em> analysis and design are about the internals of one part and how it satisfies
+        the requirements the architecture levies on it, and are tactical.
+      </div>
+      <figure>
+        <img id="fig605" src="{{FIG_6_5}}" alt="Figure 6-5 the varying focus of analysis and design depending on perspective" width="747" height="476">
+        <figcaption><span class="fig-tag">Figure 6–5</span><b>The Varying Focus of Analysis and Design.</b>
+          Four cells: architectural analysis establishes the initial framework; architectural design
+          fine-tunes it and fixes the common mechanisms; component analysis understands the
+          requirements and allocates them; component design refines to something implementable. The
+          stack of sheets behind the matrix is the point — the same four cells recur at every level of
+          abstraction.</figcaption>
+      </figure>
+
+      <div class="demo" id="demo-matrix">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">The 2×2 of analysis and design — click a cell, see the work and the elements</span>
+          <span class="sub">Demo 21 of 22</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-split">
+            <div>
+              <div class="matrix" id="matrix" role="group" aria-label="analysis and design matrix">
+                <button class="mx-cell" type="button" data-cell="aa" aria-pressed="true"><b>Architectural analysis</b><span>establish the framework</span></button>
+                <button class="mx-cell" type="button" data-cell="ad" aria-pressed="false"><b>Architectural design</b><span>fine-tune, fix mechanisms</span></button>
+                <button class="mx-cell" type="button" data-cell="ca" aria-pressed="false"><b>Component analysis</b><span>understand, allocate</span></button>
+                <button class="mx-cell" type="button" data-cell="cd" aria-pressed="false"><b>Component design</b><span>refine to implementable</span></button>
+              </div>
+              <div class="controls" style="margin:12px 0 0">
+                <span class="small" id="matrixLevel">level of abstraction 1 of 3</span>
+                <button class="btn" id="matrixDeeper" type="button">go one level deeper</button>
+              </div>
+            </div>
+            <div class="mx-detail" id="matrixDetail"></div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          Cells and their outputs come from Figure 6–5 and Table 6–2: key abstractions, architectural
+          partitions and analysis mechanisms at the architectural level; analysis classes at component
+          analysis; design classes and design mechanisms below that. Going deeper does not change the
+          matrix — it repeats it.
+        </div>
+      </div>
+
+      <h3>The four activities</h3>
+      <p>
+        The micro process consists of four activities, performed for a specific scope and at a specific
+        level of abstraction:
+      </p>
+      <div class="grid four">
+        <div class="card"><span class="idx">1</span><p class="name">Identify the elements</p><p>Discover or invent the elements to work with; define the object-oriented decomposition.</p></div>
+        <div class="card"><span class="idx">2</span><p class="name">Define element collaborations</p><p>Describe how those elements collaborate to provide the behavioural requirements.</p></div>
+        <div class="card"><span class="idx">3</span><p class="name">Define element relationships</p><p>Define the relationships that support the collaborations — the shape of the solution.</p></div>
+        <div class="card"><span class="idx">4</span><p class="name">Detail element semantics</p><p>Establish behaviour and attributes, and prepare the elements for the next level down.</p></div>
+      </div>
+      <div class="fig-row">
+        <figure>
+          <img id="fig606" src="{{FIG_6_6}}" alt="Figure 6-6 the micro process activities" width="379" height="195">
+          <figcaption><span class="fig-tag">Figure 6–6</span><b>The Micro Process Activities.</b> Identify, define collaborations, define relationships, detail semantics — drawn as a cycle because in practice that is what it is.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig607" src="{{FIG_6_7}}" alt="Figure 6-7 micro process iterations" width="762" height="219">
+          <figcaption><span class="fig-tag">Figure 6–7</span><b>Micro Process Iterations.</b> Requirements in from the macro process, design specifications out to it, and a stack of activity cycles in between — one cycle per level of abstraction.</figcaption>
+        </figure>
+      </div>
+      <p>
+        The four are shown sequentially and executed in parallel. You may identify elements and their
+        collaborations at the same moment, and assign attributes while defining collaborations; the
+        skill is in minimising the number of passes, not in forbidding them. And the descent is not
+        clean: the choice of what to take to a lower level is <em>opportunistic and risk-based</em>.
+        Booch's example: during architectural design you “go deep” into a component design for
+        elements you understand poorly, then pop back up to continue the architecture.
+      </p>
+
+      <h3>Products of the micro process</h3>
+      <p>
+        Two products, mirroring the two concerns. The <strong>architecture description</strong> covers
+        the architecturally significant aspects of the model, including the common mechanisms. The
+        <strong>analysis/design model</strong> holds the elements and their organization, plus the
+        <em>realizations</em> that show how behavioural requirements are realised by those elements.
+      </p>
+      <p>
+        Maintaining that model pays for itself four ways: it establishes a common, consistent
+        vocabulary; it becomes the central repository for elements, semantics and relationships as they
+        are added, discarded and consolidated; it lets newcomers orient themselves quickly; and it
+        gives architects a global view in which commonalities become visible. Representing it in UML
+        amplifies all four — and drawing it exposes inconsistencies that prose hides.
+      </p>
+      <p>
+        Whether to keep <em>separate</em> analysis and design models is a judgement call. A separate
+        analysis model earns its keep if the system will live for decades, have multiple variants, or
+        target several environments — which is exactly the foundation principle of Model Driven
+        Architecture. Otherwise keeping two models in step is expensive, and the analysis model is
+        better treated as an initial design model that evolves into the real one.
+      </p>
+
+      <h3>Documenting the software architecture</h3>
+      <p>
+        Architecture documentation is read by more than the development team — deployment designers,
+        network designers, operations, help desk, even project managers — and almost none of them will
+        read the detailed design notes. Following IEEE 1471, an architect defines <em>viewpoints</em>
+        (each naming the models and views, the stakeholders interested, and the concerns addressed) and
+        the views they produce. Kruchten's <strong>4+1</strong> set is the book's example:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>View</th><th>What it holds</th></tr></thead>
+          <tbody>
+            <tr><td><b>Requirements</b> (use case)</td><td>The architecturally significant requirements, functional and nonfunctional. The nonfunctional ones — usability, resilience, performance, size, scalability, security, privacy, comprehensibility, plus economic, technological and regulatory constraints — are usually the most architecturally significant, and they drive the mechanisms.</td></tr>
+            <tr><td><b>Logical</b></td><td>The architecturally significant analysis and design elements, their relationships, their organization into components, packages and layers, selected realizations, and the key mechanisms and patterns.</td></tr>
+            <tr><td><b>Implementation</b></td><td>Executables, directories and their relationships — important because implementation structure drives concurrent development, configuration management, integration and testing.</td></tr>
+            <tr><td><b>Process</b></td><td>The independent threads of control and which logical elements participate in each.</td></tr>
+            <tr><td><b>Deployment</b></td><td>Nodes — computers, routers, containers — and the allocation of significant elements to them.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The “+1” is the requirements view, included to settle the argument about whether requirements
+        count as architecture: the ones that shape the architecture do, and they should be traced to
+        the other views. Each view can stand alone for its own stakeholders, and the views interact —
+        deployment nodes hold implementation elements that realise logical and process elements. An
+        architect may add views (data, user experience) and drop ones that do not apply. Where a
+        project needs one, the views are collected into a <strong>software architecture document</strong>
+        that becomes the place to start understanding the system.
+      </p>
+    </section>

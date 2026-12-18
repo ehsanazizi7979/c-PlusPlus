@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the self-contained chapter page.
 
-Reads the template parts in src/, the figures in assets/ch1..ch5/ and the
+Reads the template parts in src/, the figures in assets/ch1..ch6/ and the
 companion programs in demo/, then writes a single HTML file with every image and
 every line of code embedded (no external requests).
 
-    python3 src/build.py            ->  booch-chapters-1-5.html
+    python3 src/build.py            ->  booch-chapters-1-6.html
 """
 import base64
 import html
@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "booch-chapters-1-5.html"
+OUT = ROOT / "booch-chapters-1-6.html"
 
 PARTS = [
     "chapter-01.template.html",   # head, styles, hero, rail
@@ -34,6 +34,10 @@ PARTS = [
     "part16.html",                # chapter 5: 5.2 - 5.6
     "part17.html",                # chapter 5: 5.7 - 5.10
     "part18.html",                # chapter 5: 5.11 - 5.14, code, recap
+    "part19.html",                # chapter 6: divider, 6.1
+    "part20.html",                # chapter 6: 6.2
+    "part21.html",                # chapter 6: 6.3 overview, levels, products
+    "part22.html",                # chapter 6: activities, code, recap
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -148,6 +152,13 @@ FIGURES = {
     "{{FIG_5_78}}": "assets/ch5/fig5-78.png",
     "{{FIG_5_79}}": "assets/ch5/fig5-79.png",
     "{{FIG_5_80}}": "assets/ch5/fig5-80.png",
+    "{{FIG_6_1}}": "assets/ch6/fig6-1.png",
+    "{{FIG_6_2}}": "assets/ch6/fig6-2.png",
+    "{{FIG_6_3}}": "assets/ch6/fig6-3.png",
+    "{{FIG_6_4}}": "assets/ch6/fig6-4.png",
+    "{{FIG_6_5}}": "assets/ch6/fig6-5.png",
+    "{{FIG_6_6}}": "assets/ch6/fig6-6.png",
+    "{{FIG_6_7}}": "assets/ch6/fig6-7.png",
 }
 
 CPP_KEYWORDS = {
@@ -235,6 +246,8 @@ def main() -> int:
     ch4_out = (ROOT / "demo/classification-output.txt").read_text(encoding="utf-8")
     ch5_code = (ROOT / "demo/notation.cpp").read_text(encoding="utf-8")
     ch5_out = (ROOT / "demo/notation-output.txt").read_text(encoding="utf-8")
+    ch6_code = (ROOT / "demo/process.cpp").read_text(encoding="utf-8")
+    ch6_out = (ROOT / "demo/process-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_CPP}}", highlight_cpp(code))
     doc = doc.replace("{{CODE_OUT}}", html.escape(run_out, quote=False))
     doc = doc.replace("{{CODE_OBJ}}", highlight_cpp(obj_code))
@@ -245,6 +258,8 @@ def main() -> int:
     doc = doc.replace("{{CODE_OBJ4_OUT}}", html.escape(ch4_out, quote=False))
     doc = doc.replace("{{CODE_OBJ5}}", highlight_cpp(ch5_code))
     doc = doc.replace("{{CODE_OBJ5_OUT}}", html.escape(ch5_out, quote=False))
+    doc = doc.replace("{{CODE_OBJ6}}", highlight_cpp(ch6_code))
+    doc = doc.replace("{{CODE_OBJ6_OUT}}", html.escape(ch6_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:

@@ -1,0 +1,365 @@
+    <section id="s631">
+      <div class="sec-head"><span class="sec-num">§ 6.3.1</span><h2>Identifying Elements</h2></div>
+      <p class="lede">
+        “The identification of elements is a key activity when devising an object-oriented
+        decomposition.” The word <em>identify</em> is used loosely: the activity is really an evolution
+        of elements from one level of abstraction to the next.
+      </p>
+      <p>
+        The element-identification activity should focus on identifying elements and describing them at
+        a high level only; the activities that follow progressively refine their semantics. Balance
+        matters: identify, but resist the urge to perfect the definition.
+      </p>
+
+      <h3>The product: elements at each level</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Focus</th><th>Identified elements</th><th>Purpose and comments</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>Architectural analysis</b></td>
+              <td>Key abstractions</td>
+              <td>Form the vocabulary of the problem domain. Identifying them up front reduces the chance that key concepts get defined in conflicting ways later, when elements are found requirement by requirement.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td>Architectural partitions</td>
+              <td>Represent separate areas of concern and cluster analysis elements; express the high-level logical organization, often from an existing architectural framework. In a layered architecture, the partitions are the layers.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td>Analysis mechanisms</td>
+              <td>The key services, infrastructure and common policies: foundational ones (memory management, error handling, persistence, interprocess communication, transactions, security) and domain-specific ones (control policies in real-time systems, transaction and database management in information systems). Described in broad, non-implementation-specific terms; they keep analysts consistent with each other.</td>
+            </tr>
+            <tr>
+              <td><b>Architectural design</b></td>
+              <td>Architecturally significant design elements</td>
+              <td>Encapsulate business behaviour and/or provide access to system data; represent specifications implementable with the chosen technologies.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td>Architectural partitions</td>
+              <td>Refine the logical partitions from analysis; cluster design elements.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td>Design mechanisms</td>
+              <td>Refine analysis mechanisms to specific technologies.</td>
+            </tr>
+            <tr>
+              <td><b>Component analysis</b></td>
+              <td>Analysis classes</td>
+              <td>The initial object-oriented composition of the solution that provides the desired behaviour — separate elements with cohesive responsibilities. (Booch footnotes that some readers dislike the word “classes” here; what matters is what they represent.)</td>
+            </tr>
+            <tr>
+              <td><b>Component design</b></td>
+              <td>Design classes</td>
+              <td>Same purposes as architectural design at a lower level of abstraction, refined and specified to a level of detail that enables implementation.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Steps: discovery in analysis, invention in design</h3>
+      <p>
+        Chapter 4's classification techniques are the toolbox — classical object-oriented analysis,
+        behaviour analysis, domain analysis, use case analysis, CRC cards, informal English description,
+        structured analysis — and identification is always some mix of <strong>discovery</strong> and
+        <strong>invention</strong>. During analysis, discovery dominates, and designers work with domain
+        experts to find the meaningful analysis elements. During design, invention dominates: architects
+        craft new design elements from the solution domain.
+      </p>
+      <p>
+        Some analysis elements turn out to be real classes; others become attributes or synonyms of
+        other abstractions. Some early elements are simply wrong, which is not a disaster — analysis
+        elements are “often quite fluid and changeable, and they can evolve greatly before they solidify
+        during design.” Many of the tangible things and roles you meet early carry all the way through
+        because they are fundamental to your conceptual model of the problem; the rest get their
+        boundaries renegotiated, their responsibilities moved, and are split into collaborating groups
+        that become the mechanisms of the solution.
+      </p>
+      <p>
+        The approach is the same at every level; what differs is the starting point (what abstractions
+        you already have), the focus (architecturally significant or not) and how far you go (whether
+        you look inside an element). Identification is then repeated recursively to invent finer
+        abstractions and to discover commonality that simplifies the architecture. Large design elements
+        tend to be identified first, because they form the core logical structure — though in practice
+        different granularities appear together, with obvious sequential dependencies (you cannot
+        identify the classes inside a component before the component exists).
+      </p>
+      <p>Four kinds of analysis class are excellent candidates for refinement into design elements:</p>
+      <ul class="checklist">
+        <li>Classes with a <b>nontrivial set of responsibilities</b>.</li>
+        <li>Groups of classes whose <b>information should be managed together</b> — those belong in one design element, along with the responsibilities that manipulate the information.</li>
+        <li>Groups that <b>collaborate to provide one behavioural requirement</b> or a set of related ones (the same realization); collaborators belong together.</li>
+        <li>Groups that <b>have the same responsibilities</b>; similar responsibilities belong together.</li>
+      </ul>
+      <p>
+        Refinement is also driven by architectural and design patterns reflecting the chosen style, and
+        by general design principles. And when identifying elements it is “always wise to investigate
+        similar systems at similar levels of abstraction”, checking that the intended context of a
+        reusable asset matches yours. Partitions are refined with guidelines: cluster elements that
+        support the same function; functions that build on one another belong in <em>different</em>
+        partitions; functions that collaborate at the same level of abstraction belong in peer
+        partitions. Partitioning can run top-down (major services, likely to change independently) or
+        bottom-up (clusters that are semantically close), and partitions get split when they bloat —
+        refactoring, a key agile practice.
+      </p>
+      <p>
+        Mechanisms start as placeholders for common policies and infrastructure, characterised in broad
+        terms; during design they are refined into design mechanisms described in terms of the specific
+        abilities of the chosen technology. If analysis and design elements are maintained separately,
+        keep <strong>traceability</strong> between the levels — it is what makes impact assessment
+        possible.
+      </p>
+      <div class="note">
+        <b>Milestone for this activity.</b> You are done when you have an ample set of abstractions,
+        consistently named and described, and a reasonably stable model at that level. A model that
+        changes wildly on every pass means either the team has not found its focus or the architecture
+        is flawed — and discovering architecturally significant design elements late in the lifecycle is
+        evidence of a requirements, analysis or design problem.
+      </div>
+
+      <h3>Defining element collaborations</h3>
+      <p>
+        The second activity describes how the identified elements work together to provide the
+        behavioural requirements, through “an intelligent and measurable distribution of
+        responsibilities.” Its product is the set of <strong>realizations</strong>: explicit statements
+        of how a set of behavioural requirements is realised by elements at one level of abstraction
+        collaborating with each other. Realizations are described first with analysis elements, later
+        with design elements, and they are the link between the requirements and the solution.
+      </p>
+      <p>
+        The level of detail follows the level of abstraction: during analysis a phrase or single
+        sentence per responsibility is enough — “anything more suggests that a given responsibility is
+        overly complex and ought to be divided into smaller parts”; during design you name operations
+        that form each element's protocol; during detailed design those become interfaces with complete
+        signatures in the implementation language. Collaborations are best documented with UML
+        interaction diagrams, and elements whose state drives their collaboration get state machine
+        diagrams.
+      </p>
+      <p>The two steps are behaviour analysis and pattern scavenging.</p>
+      <h4>Behaviour analysis</h4>
+      <ol class="checklist">
+        <li><b>Select</b> a scenario or set of scenarios from the behavioural requirements.</li>
+        <li><b>Identify the elements</b> relevant to the scenario (often already found in the previous activity).</li>
+        <li><b>Walk through the scenario</b>, assigning responsibilities to each element to accomplish the behaviour, adding attributes only where structurally essential. Focus on behaviour, not structure: attributes are structure, and demanding them too early binds implementation decisions.</li>
+        <li><b>Reallocate responsibilities</b> until the distribution of behaviour is reasonably balanced; reuse or adapt existing responsibilities; split large ones (common) or merge trivial ones (rarer); if one element collected disparate responsibilities, split it.</li>
+        <li><b>During design</b>, consider concurrency and distribution in the realizations: name the actors, agents and servers and the synchronization between them, and add or retire paths between objects as the design clarifies.</li>
+      </ol>
+      <p>
+        Where the <em>state</em> of an element drives the flow of a scenario, take the time to model the
+        externally visible state changes — with a state machine diagram, which is the accurate way to
+        capture key states and transitions and to check that the scenario can accommodate them.
+      </p>
+      <h4>Pattern scavenging</h4>
+      <p>
+        The second step recognises the importance of commonality. Given all the realizations at one
+        level, look for <strong>patterns of interaction</strong>; where they represent implicit idioms
+        or mechanisms, check for gratuitous differences and document the non-trivial ones as strategic
+        decisions so they are reused rather than reinvented. Then look for <strong>patterns of
+        behaviour</strong> in the responsibilities: common roles and responsibilities should be unified
+        into common elements. At the lowest levels, look for patterns in <em>operation signatures</em> —
+        remove gratuitous differences and introduce common classes where signatures repeat.
+      </p>
+      <div class="note">
+        <b>Checkpoints from the chapter.</b> Elements should have balanced responsibilities — no
+        element “doing it all”; responsibilities should be consistent, and an element with disjoint
+        responsibilities should be split; there should not be two elements with identical or very
+        similar responsibilities; each element's responsibilities must support the flows it takes part
+        in; and responsibilities that are neither simple nor clear mean the abstraction is not yet
+        defined.
+      </div>
+
+      <h3>Defining element relationships</h3>
+      <p>
+        The third activity establishes the shape of the solution: the relationships between elements
+        that <em>support</em> the collaborations. At architectural levels these relationships define the
+        overall structure and become the basis for everything below; the activity formalises the
+        separation of concerns that the collaborations only sketched.
+      </p>
+      <p>
+        Relationships will eventually be expressed in code, but they should first be represented
+        visually — UML or freeform — because diagrams show relationships that programming languages do
+        not enforce, across entities that are conceptually and physically distant, and because drawing
+        them reveals hidden patterns of interaction. Not every view is worth drawing: draw the
+        <em>interesting</em> ones, meaning those expressing a fundamental architectural decision or a
+        detail needed to complete the blueprint.
+      </p>
+      <p><strong>Step 1 — identify associations.</strong> An association is a semantic connection, the weakest and most honest relationship available early on.</p>
+      <ol class="checklist">
+        <li>Collect the elements at this level, or the elements of a particular realization.</li>
+        <li>For each pair, ask whether a semantic relationship exists — the need to navigate from one to the other, or to elicit behaviour from one, is cause enough. If two elements must collaborate, there must be a relationship between them.</li>
+        <li>Name the roles and record multiplicity or constraints where they are obvious; refining them is the next step's job.</li>
+        <li>Validate by walking the scenarios: the associations in place must be necessary and sufficient for the navigation and behaviour each scenario needs.</li>
+      </ol>
+      <p><strong>Step 2 — refine associations</strong> into semantically richer relationships. Is it a simple usage? Then it is a <em>dependency</em>. Does it represent a structural relationship? Then it becomes <em>aggregation</em> or <em>composition</em>. Then:</p>
+      <ul class="checklist">
+        <li>Look for <b>patterns of structure</b>; if found, capture them — place classes in an existing inheritance lattice, fabricate one, or use aggregation.</li>
+        <li>Look for <b>patterns of behaviour</b>; if found, consider parameterized elements that perform the common behaviour.</li>
+        <li><b>Constrain navigability</b>: prefer unidirectional relationships unless bidirectional navigation is genuinely wanted.</li>
+        <li><b>Add detail</b> — role names, multiplicity — only where it expresses an important position or is needed for implementation.</li>
+      </ul>
+      <p>
+        The consistency rule is the memorable one: “if there is collaboration, there must be a
+        relationship.” Measures of goodness are cohesion, coupling and completeness — logically cohesive
+        elements, loosely coupled, with all the important relationships present at this level so that
+        the next level does not need to invent significant ones. If the elements and relationships are
+        awkward to specify, you have not yet found a meaningful set.
+      </p>
+
+      <h3>Detailing element semantics</h3>
+      <p>
+        The fourth activity goes bottom-up over the individual elements: clarify behaviour and
+        attributes, make the semantics consistent across every scenario the element participates in, and
+        provide enough information to take the element to the next level of abstraction. Its position
+        last is deliberate — the micro process defers detailed semantics as long as possible, which
+        avoids premature decisions that would foreclose smaller, simpler architectures and preserves
+        freedom to change internal representations without disturbing clients.
+      </p>
+      <ol class="checklist">
+        <li><b>Enumerate roles and responsibilities</b>, consolidating from all the realizations. An element's responsibilities are “all the things that other elements can ask it to do” — the incoming collaborations.</li>
+        <li><b>Describe each responsibility in more detail</b>: activity or sequence diagrams for flow, state machines for state behaviour, and a suitable algorithm where one is known. During design, introduce helper operations to break complex algorithms into reusable parts, and weigh storing versus calculating state.</li>
+        <li><b>Consider inheritance</b> (during design): select or create abstract classes, adjust the lattice, and consider delegation. If the semantics cannot come from inheritance, instantiation or delegation, represent them at the next level down. Optimise for expected patterns of use, not for every use.</li>
+        <li><b>Derive the attributes</b> each element needs to fulfil its responsibilities.</li>
+        <li><b>Devise a sufficient set of operations</b>: ensure each is primitive, isolate and expose composite operations, decide a common policy for construction, copying and destruction, and round out the element for future clients — leaning toward simplicity over completeness.</li>
+      </ol>
+      <p>
+        A warning that echoes Chapter 3: do not reach for inheritance too soon. Commonality during
+        analysis is tempting to encode as a hierarchy, and doing so prematurely “often leads to loss of
+        type integrity.” Inheritance is generally a design activity, because by then you understand the
+        semantics well enough to place them; the lattice should be neither too tall nor too short,
+        neither too wide nor too skinny. Once a lattice exists, deciding <em>where</em> an operation
+        goes in it becomes part of documenting semantics: operations used by peer classes belong in a
+        common superclass, possibly a new intermediate one.
+      </p>
+      <div class="note">
+        <b>Milestone for this activity.</b> Done means the elements at this level are crisp, tightly
+        cohesive and loosely coupled, with a sufficient, primitive and complete set of semantics —
+        enough for a competent implementer to do their job, and no more. The primary measure is
+        simplicity: semantics that are complex, awkward or inefficient mean the element is lacking or
+        the representation is poor.
+      </div>
+
+      <div class="demo" id="demo-responsibilities">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Responsibilities and relationships — the two consistency checks that matter</span>
+          <span class="sub">Demo 22 of 22</span>
+        </div>
+        <div class="demo-body">
+          <div class="resp-lab">
+            <div class="resp-elements" id="respElements"></div>
+            <div class="resp-side">
+              <div class="resp-checks" id="respChecks"></div>
+              <p class="verdict" id="respVerdict">—</p>
+              <div class="controls" style="margin:0">
+                <button class="btn primary" id="respNext" type="button">next scenario</button>
+                <span class="small" id="respScore">0 of 0 caught</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          Each scenario hides one of the defects §6.3 names: responsibilities that are unbalanced or
+          disjoint, two elements doing the same job, or a collaboration with no relationship to carry it.
+          Pick the defect, and the tool tells you which checkpoint you just applied.
+        </div>
+      </div>
+    </section>
+
+    <div class="code-card" id="code6">
+      <div class="code-head">
+        <span class="path">demo/process.cpp — a companion program, not a book listing</span>
+        <span class="lang">C++17</span>
+        <span class="spacer"></span>
+        <button type="button" data-copy="c6src">copy</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="c6-src">source</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="c6-out">output</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="c6-build">build</button>
+      </div>
+      <div class="code-scroll tab-panel" id="c6-src" role="tabpanel">
+        <pre><code id="c6src">{{CODE_OBJ6}}</code></pre>
+      </div>
+      <div class="code-scroll tab-panel" id="c6-out" role="tabpanel" hidden>
+        <pre><code class="tok-out">{{CODE_OBJ6_OUT}}</code></pre>
+      </div>
+      <div class="code-scroll tab-panel" id="c6-build" role="tabpanel" hidden>
+        <pre><code>g++ -std=c++17 -Wall -Wextra -O2 demo/process.cpp -o demo/process
+./demo/process | tee demo/process-output.txt</code></pre>
+      </div>
+    </div>
+    <p class="small" style="margin-top:-8px">
+      Chapter 6 contains no code listings, so this program is companion code written for this summary.
+      It does three things the chapter describes in prose: it places a project on the agile/plan-driven
+      continuum from Table 6–1, it runs a macro process of eight iterations across four phases and
+      reports each milestone with the architectural rate-of-change measure used in Elaboration, and it
+      executes the four micro process activities for two levels of abstraction, printing the elements
+      and products each level produces.
+    </p>
+
+    <section id="recap6">
+      <div class="sec-head"><span class="sec-num">Recap</span><h2>Chapter 6 in one page</h2></div>
+      <div class="grid two">
+        <div class="card"><h4>01</h4><p class="name">No panacea</p><p>No method makes development trivial. Cookbook steps produce inept designs and a trail of rationalisations; documentation-driven process substitutes appearance for substance.</p></div>
+        <div class="card"><h4>02</h4><p class="name">Two traits of success</p><p>A strong architectural vision, and a well-managed iterative and incremental lifecycle. Everything else in the chapter elaborates these two.</p></div>
+        <div class="card"><h4>03</h4><p class="name">Conceptual integrity</p><p>Brooks' phrase, and the reason architecture matters: layers, separation of interface from implementation, and simplicity through common abstractions and mechanisms.</p></div>
+        <div class="card"><h4>04</h4><p class="name">A continuum, not a menu</p><p>Agile and plan-driven are two ends of one axis. Locate the project, adopt the nearer framework, then configure techniques from the other end until the balance matches.</p></div>
+        <div class="card"><h4>05</h4><p class="name">Macro: content and time</p><p>Disciplines with three running underneath; phases separated by maturity gates; iterations whose discipline mix shifts as the project matures.</p></div>
+        <div class="card"><h4>06</h4><p class="name">Micro: four activities, every level</p><p>Identify elements, define collaborations, define relationships, detail semantics — repeated at each level of abstraction, opportunistically and risk-first.</p></div>
+      </div>
+
+      <h3>The two processes side by side</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Macro process</th><th>Micro process</th></tr></thead>
+          <tbody>
+            <tr><td><b>Scope</b></td><td>The whole development lifecycle, whole team</td><td>Analysis and design techniques, from requirements to design specifications</td></tr>
+            <tr><td><b>Choices</b></td><td>Lifecycle style: waterfall, iterative, agile, plan-driven</td><td>Technique: structured or object-oriented</td></tr>
+            <tr><td><b>Dimensions</b></td><td>Content (disciplines) and time (milestones, phases, iterations)</td><td>Levels of abstraction and content (activities and products)</td></tr>
+            <tr><td><b>Key artifacts</b></td><td>Executable releases, vision, risk list, prototypes, packaged product</td><td>Architecture description, analysis/design model, realizations</td></tr>
+            <tr><td><b>Milestones</b></td><td>Scope understood · architecture stable · ready for end-user testing · ready to deploy</td><td>Ample stable abstractions · balanced responsibilities · consistent relationships · crisp, sufficient semantics</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Glossary</h3>
+      <dl class="glossary">
+        <div><dt>Macro process</dt><dd>The overall software development lifecycle: disciplines, phases, milestones and iterations for the whole team.</dd></div>
+        <div><dt>Micro process</dt><dd>The analysis and design process: four activities performed repeatedly at increasing levels of detail.</dd></div>
+        <div><dt>Discipline</dt><dd>An area of concern grouping roles, tasks and work products — requirements, analysis and design, implementation, test, deployment, plus the three that run throughout.</dd></div>
+        <div><dt>Phase</dt><dd>Inception, Elaboration, Construction, Transition — the spans between maturity gateways.</dd></div>
+        <div><dt>Milestone</dt><dd>A quality or maturity gateway, not a date. If the date arrives without the maturity, the date moves.</dd></div>
+        <div><dt>Iteration</dt><dd>One pass through the disciplines producing an executable release; its content is chosen by risk. XP: 1–2 weeks; SCRUM: 30 days; RUP: 2–6 weeks.</dd></div>
+        <div><dt>Increment</dt><dd>The increase in completeness delivered by an iteration.</dd></div>
+        <div><dt>Release</dt><dd>The deliverable of an iteration — internal (QA, the team) or external (alpha/beta customers, production).</dd></div>
+        <div><dt>Architectural release</dt><dd>An executable vertical slice through the architecture, used in Elaboration to validate it against the significant scenarios.</dd></div>
+        <div><dt>Behavioural prototype</dt><dd>An isolated exploration — algorithm, UI model, schema — built to resolve risk early, marginal by nature, and thrown away.</dd></div>
+        <div><dt>Defect-discovery rate</dt><dd>The rate at which new errors are found; the Construction phase's quality instrument. Stagnant means undiscovered bugs, off-scale means instability.</dd></div>
+        <div><dt>Rate of change of interfaces</dt><dd>The primary measure of architectural stability: when key interfaces and mechanisms stop changing, Elaboration is done.</dd></div>
+        <div><dt>Realization</dt><dd>A statement of how a behavioural requirement is provided by a set of collaborating elements at one level of abstraction.</dd></div>
+        <div><dt>Element</dt><dd>Whatever you are working with at the current level: an analysis class, a component, a design class.</dd></div>
+        <div><dt>Key abstraction</dt><dd>A domain concept that forms the vocabulary of the problem; identified early so it is not defined three conflicting ways later.</dd></div>
+        <div><dt>Architectural partition</dt><dd>A separate area of concern — a layer in a layered architecture — used to cluster elements.</dd></div>
+        <div><dt>Analysis mechanism</dt><dd>Broad, non-implementation-specific description of a common policy or service; refined into a design mechanism bound to a technology.</dd></div>
+        <div><dt>Pattern scavenging</dt><dd>Looking across realizations, responsibilities and operation signatures for commonality worth unifying.</dd></div>
+        <div><dt>Analysis paralysis</dt><dd>Delayed designing: thrashing for a perfect, unachievable analysis model.</dd></div>
+        <div><dt>Premature design</dt><dd>Beginning design before analysis reaches closure — the mirror-image failure.</dd></div>
+        <div><dt>4+1 views</dt><dd>Kruchten's architecture description: requirements, logical, implementation, process, deployment.</dd></div>
+        <div><dt>Change request list</dt><dd>The artifact that distinguishes post-transition lifecycles: defects and enhancements queued for future releases.</dd></div>
+      </dl>
+
+      <h3>The chapter's checklist, in its own terms</h3>
+      <ul class="checklist">
+        <li>Does the project have an architectural vision somebody can state in two minutes — or is “the architecture” whatever the code did?</li>
+        <li>Is every iteration delivering something demonstrable, and is the riskiest work early?</li>
+        <li>Are the milestones treated as maturity gates, or has the team quietly turned them into dates that get met by declaring victory?</li>
+        <li>Was the process chosen by looking at the project's characteristics, or by fashion?</li>
+        <li>Does every collaboration in the model have a relationship that can carry it?</li>
+        <li>Is any element “doing it all”, or are two elements doing the same job?</li>
+        <li>Have you reached for inheritance before you understood the semantics well enough to place it?</li>
+        <li>Is the model stable at this level of abstraction — or does every pass rearrange the same elements?</li>
+      </ul>
+    </section>
