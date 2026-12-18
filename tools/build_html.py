@@ -46,6 +46,7 @@ import ch27_content  # noqa: E402
 import ch28_content  # noqa: E402
 import ch29_content  # noqa: E402
 import ch30_content  # noqa: E402
+import ch31_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
@@ -108,6 +109,8 @@ CHAPTERS = [
      "Book pages 1117\u20131143", "Ch 29 \u00b7 Writing Efficient C++", "work/ch29", ch29_content),
     ("ch30", "30", "Becoming Adept at Testing",
      "Book pages 1145\u20131167", "Ch 30 \u00b7 Becoming Adept at Testing", "work/ch30", ch30_content),
+    ("ch31", "31", "Conquering Debugging",
+     "Book pages 1169\u20131205", "Ch 31 \u00b7 Conquering Debugging", "work/ch31", ch31_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -170,6 +173,11 @@ OUTPUT_PATTERNS = [
     # Chapter 29 program outputs
     re.compile(r"^Starting loop using"),
     re.compile(r"^index\s+%time"),
+    re.compile(r"^> "),
+    re.compile(r"^Assertion failed"),
+    re.compile(r"^Enter a file name"),
+    re.compile(r"^\(gdb\)"),
+    re.compile(r"^Reading symbols from"),
 ]
 
 def is_output_block(text):
@@ -392,6 +400,10 @@ def load_demos():
         ("37_testing", "Ch30 \u00b7 Becoming Adept at Testing",
          "A runnable unit test suite for ObjectPool \u2014 the chapter's six tests plus a "
          "regression test and factorial property tests (p. 1145-1167)."),
+        ("38_debugging", "Ch31 \u00b7 Conquering Debugging",
+         "The chapter's debugging story: the RingBuffer trace, the fixed "
+         "ArticleCitations::readFile on both test files, and the m_numCitations = -1 root "
+         "cause (p. 1169-1205)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -505,7 +517,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–30 Summary: from Crash Course to Becoming Adept at Testing</title>
+<title>Professional C++ (6e) — Chapters 1–31 Summary: from Crash Course to Conquering Debugging</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -670,7 +682,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <h2>Summary &amp; annotated code</h2>
     __TOC__
     <h2>Enjoy!</h2>
-    <a href="#live-demo" class="lv4">Run 37 examples with real g++</a>
+    <a href="#live-demo" class="lv4">Run 38 examples with real g++</a>
     <a href="#ch8-summary" class="lv4">Final summary (Ch8)</a>
     <a href="#ch9-summary" class="lv4">Final summary (Ch9)</a>
     <a href="#ch10-summary" class="lv4">Final summary (Ch10)</a>
@@ -692,7 +704,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch26-summary" class="lv4">Final summary (Ch26)</a>
     <a href="#ch27-summary" class="lv4">Final summary (Ch27)</a>
     <a href="#ch28-summary" class="lv4">Final summary (Ch28)</a>
-    <a href="#ch29-summary" class="lv4">Final summary (Ch30)</a>
+    <a href="#ch29-summary" class="lv4">Final summary (Ch31)</a>
     <a href="#ch1-exercises" class="lv4">Ch1 exercises</a>
     <a href="#ch2-exercises" class="lv4">Ch2 exercises</a>
     <a href="#ch3-exercises" class="lv4">Ch3 exercises</a>
@@ -721,13 +733,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
     <a href="#ch26-exercises" class="lv4">Ch26 exercises</a>
     <a href="#ch27-exercises" class="lv4">Ch27 exercises</a>
     <a href="#ch28-exercises" class="lv4">Ch28 exercises</a>
-    <a href="#ch29-exercises" class="lv4">Ch30 exercises</a>
+    <a href="#ch29-exercises" class="lv4">Ch31 exercises</a>
     </div>
   </nav>
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1&ndash;30</h1>
+      <h1>Professional C++ &mdash; Chapters 1&ndash;31</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
         <code style="color:#cfe3ff">std::string</code>, the formatting library,
         professional program design, designing with classes, designing for reuse,
@@ -738,11 +750,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;1167</span>
+        <span class="chip">&#128196; Book pages 55&ndash;1205</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
-        <span class="chip">&#128444;&#65039; 87 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 37 runnable demo examples</span>
+        <span class="chip">&#128444;&#65039; 91 book figures embedded</span>
+        <span class="chip">&#9654;&#65039; 38 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -792,7 +804,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;30 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;31 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
