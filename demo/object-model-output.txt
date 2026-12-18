@@ -1,0 +1,49 @@
+
+=== 1. Abstraction ============================================
+  client asks for reading() -> 24.5 C
+  the client cannot reach celsius_; it is part of the inside view
+
+=== 2. Encapsulation ==========================================
+  same client code, first implementation:
+    (secret) send relay command\x01 for heater 7 over serial line
+  Heater reports: running
+    (secret) send relay command\x00 for heater 7 over serial line
+  Heater reports: idle
+  same client code, second implementation:
+    (secret) store 0x01 to memory-mapped register 0xFF20
+  Heater reports: running
+    (secret) store 0x00 to memory-mapped register 0xFF20
+  Heater reports: idle
+  the client code did not change: that is the benefit
+
+=== 3. Modularity =============================================
+  ui::render(plan) -> [ tomato plan, 90 days ]
+  module ui exposes 1 function; GrowingPlan's fields stay private
+
+=== 4. Hierarchy ==============================================
+  is a   : Rose is a Plant and a FlowerMixin -> flowers after 12 weeks
+  is a   : CherryTree -> flowers after 12 weeks, harvest after 16 weeks
+  part of: garden holds 2 plants and owns tomato plan, 90 days
+  repeated inheritance, shared base : sizeof(D) = 40 bytes (one A)
+  repeated inheritance, duplicated  : sizeof(D) = 20 bytes (two copies of A)
+  d.a is unambiguous with a virtual base: 7
+
+=== 5. Typing =================================================
+  water(plant)
+  water(Heater) does not compile: = delete, so the mistake is caught early
+  dynamic_cast<TemperatureSensor*> succeeds -> greenhouse-north
+  dynamic_cast<Heater*> yields nullptr: this sensor is not a heater
+
+=== 6. Concurrency ============================================
+  unsynchronised counter : 20198 of 40000 expected, 19802 updates lost
+  synchronised counter   : 40000 of 40000 expected, the invariant holds
+
+=== 7. Persistence ============================================
+  program A saved: tomato, 90 days, setpoint 24.500000 C
+  program B restored: tomato, 90 days, setpoint 24.500000 C
+  the object outlived its creator: persistence in time
+
+=== The object model ==========================================
+  four major elements (abstraction, encapsulation, modularity, hierarchy)
+  plus three minor ones (typing, concurrency, persistence) — none of them new,
+  all of them working together in one design.

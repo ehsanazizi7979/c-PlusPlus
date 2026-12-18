@@ -59,55 +59,64 @@
   });
 
   /* ============================================================
-     Code viewer: tabs, copy, wrap
+     Code viewer: tabs, copy, wrap (works for every .code-card)
      ============================================================ */
-  var tabs = document.querySelectorAll(".tabs [data-tab]");
-  tabs.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var id = btn.getAttribute("data-tab");
-      tabs.forEach(function (b) {
-        var sel = b === btn;
-        b.setAttribute("aria-selected", sel ? "true" : "false");
-        var panel = document.getElementById(b.getAttribute("data-tab"));
-        if (panel) panel.hidden = !sel;
+  document.querySelectorAll(".code-card").forEach(function (card) {
+    var tabs = card.querySelectorAll("[data-tab]");
+    var pathEl = card.querySelector("[data-path]");
+    var langEl = card.querySelector("[data-lang]");
+    var scroll = card.querySelector("[data-scroll]");
+    var copyBtn = card.querySelector("[data-copy]");
+    var wrapBtn = card.querySelector("[data-wrap]");
+
+    function panelFor(id) { return card.querySelector("#" + id); }
+
+    tabs.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-tab");
+        tabs.forEach(function (b) {
+          var sel = b === btn;
+          b.setAttribute("aria-selected", sel ? "true" : "false");
+          var panel = panelFor(b.getAttribute("data-tab"));
+          if (panel) panel.hidden = !sel;
+        });
+        if (btn.dataset.path && pathEl) pathEl.textContent = btn.dataset.path;
+        if (btn.dataset.lang && langEl) langEl.textContent = btn.dataset.lang;
+        if (scroll) scroll.scrollTop = 0;
       });
-      var meta = {
-        "tab-cpp": ["demo/master_file_update.cpp", "c++17"],
-        "tab-out": ["demo/run-output.txt", "text"],
-        "tab-build": ["shell", "bash"]
-      }[id];
-      if (meta) {
-        document.getElementById("codePath").textContent = meta[0];
-        document.getElementById("codeLang").textContent = meta[1];
-      }
-      document.getElementById("codeScroll").scrollTop = 0;
     });
-  });
 
-  var copyBtn = document.getElementById("copyBtn");
-  copyBtn.addEventListener("click", function () {
-    var panel = document.querySelector(".tab-panel:not([hidden])");
-    if (!panel) return;
-    var text = panel.innerText;
-    var done = function () { copyBtn.textContent = "Copied"; setTimeout(function () { copyBtn.textContent = "Copy"; }, 1400); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, done);
-    } else {
-      var ta = document.createElement("textarea");
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); } catch (err) {}
-      document.body.removeChild(ta); done();
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        var panel = card.querySelector(".tab-panel:not([hidden])");
+        if (!panel) return;
+        var text = panel.innerText;
+        var done = function () {
+          copyBtn.textContent = "Copied";
+          setTimeout(function () { copyBtn.textContent = "Copy"; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, done);
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch (err) {}
+          document.body.removeChild(ta); done();
+        }
+      });
     }
-  });
 
-  var wrapOn = false;
-  document.getElementById("wrapBtn").addEventListener("click", function () {
-    wrapOn = !wrapOn;
-    document.querySelectorAll("#codeScroll pre, #codeScroll code").forEach(function (el) {
-      el.style.whiteSpace = wrapOn ? "pre-wrap" : "pre";
-      el.style.overflowWrap = wrapOn ? "anywhere" : "normal";
-    });
-    this.textContent = wrapOn ? "No wrap" : "Wrap";
+    if (wrapBtn) {
+      var wrapOn = false;
+      wrapBtn.addEventListener("click", function () {
+        wrapOn = !wrapOn;
+        card.querySelectorAll("pre, code").forEach(function (el) {
+          el.style.whiteSpace = wrapOn ? "pre-wrap" : "pre";
+          el.style.overflowWrap = wrapOn ? "anywhere" : "normal";
+        });
+        wrapBtn.textContent = wrapOn ? "No wrap" : "Wrap";
+      });
+    }
   });
 
   /* ============================================================
@@ -661,6 +670,471 @@
   corrupt3.addEventListener("change", rebuild);
   verboseBox.addEventListener("change", rebuild);
 
+
+
+  /* ============================================================
+     Chapter 2 · Demo 4: topology explorer
+     ============================================================ */
+  var TOPO = {
+    t1: {
+      fig: "fig21",
+      alt: "Figure 2-1 topology of first- and early second-generation languages",
+      lead: "Building block: the <b>subprogram</b> (or the paragraph, in COBOL). Global data is visible to every subprogram.",
+      facts: [
+        ["where data lives", "one global pool, exposed to all"],
+        ["what the language enforces", "almost nothing — separating data is a matter of discipline"],
+        ["the consequence", "an error in one part ripples across the system; entropy sets in quickly"],
+        ["examples", "FORTRAN I, COBOL"]
+      ],
+      foot: "Figure 2–1. The ellipse is global data; each box is a subprogram. Design can <em>intend</em> separation, but nothing in the language enforces it."
+    },
+    t2: {
+      fig: "fig22",
+      alt: "Figure 2-2 topology of late second- and early third-generation languages",
+      lead: "Nested subprograms, richer parameter passing, and the beginnings of structured programming.",
+      facts: [
+        ["where data lives", "still global; now with better scope and visibility rules"],
+        ["what the language enforces", "algorithmic abstractions: control structures, nesting, parameter passing"],
+        ["the consequence", "finer control over algorithms, but data design and programming-in-the-large are untouched"],
+        ["examples", "ALGOL 60, Pascal"]
+      ],
+      foot: "Figure 2–2. A variation on the previous theme: subprograms nested inside subprograms, arrows still reaching into shared data."
+    },
+    t3: {
+      fig: "fig23",
+      alt: "Figure 2-3 topology of late third-generation languages",
+      lead: "The separately compiled <b>module</b> appears — at first little more than an arbitrary container for data and subprograms.",
+      facts: [
+        ["where data lives", "in modules; often still shared through common blocks"],
+        ["what the language enforces", "compilation boundaries — but few rules of semantic consistency across interfaces"],
+        ["the consequence", "wrong parameter types and violated data assumptions are caught only during execution"],
+        ["examples", "FORTRAN II onwards, C, Modula"]
+      ],
+      foot: "Figure 2–3. Modules were rarely recognised as an abstraction mechanism; in practice they grouped subprograms likely to change together."
+    },
+    t4: {
+      fig: "fig24",
+      alt: "Figure 2-4 topology of small to moderate-sized object-oriented applications",
+      lead: "The building block becomes the module as a <b>collection of classes and objects</b>. There is little or no global data.",
+      facts: [
+        ["where data lives", "inside objects; data and operations are united"],
+        ["what the language enforces", "encapsulation, typing, inheritance"],
+        ["the consequence", "the structure is a graph, not a tree — organised around nouns, not verbs"],
+        ["examples", "Smalltalk, C++, Eiffel, Java"]
+      ],
+      foot: "Figure 2–4. “If procedures and functions are verbs and pieces of data are nouns, a procedure-oriented program is organized around verbs while an object-oriented program is organized around nouns.”"
+    },
+    t5: {
+      fig: "fig25",
+      alt: "Figure 2-5 topology of large object-based and object-oriented applications",
+      lead: "Programming-in-the-colossal: classes, objects and modules are <b>essential yet insufficient</b>, so we find clusters of abstractions layered on one another.",
+      facts: [
+        ["where data lives", "in collaborating clusters; each level hides its implementation"],
+        ["what the language enforces", "boundaries within a cluster; clusters are held together by design"],
+        ["the consequence", "the object model scales up — this is Chapter 1's organisation of complexity again"],
+        ["examples", "frameworks: J2EE, .NET"]
+      ],
+      foot: "Figure 2–5. At any level of abstraction, meaningful collections of objects collaborate to achieve higher-level behaviour; inside any cluster there is another set of cooperative abstractions."
+    }
+  };
+
+  (function initTopology() {
+    var img = document.getElementById("topoImg");
+    if (!img) return;
+    var lead = document.getElementById("topoLead");
+    var facts = document.getElementById("topoFacts");
+    var foot = document.getElementById("topoFoot");
+    var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-topo]"));
+
+    function show(key) {
+      var t = TOPO[key];
+      var source = document.getElementById(t.fig);
+      img.src = source ? source.src : "";
+      img.alt = t.alt;
+      lead.innerHTML = t.lead;
+      facts.innerHTML = t.facts.map(function (row) {
+        return '<tr><th style="width:38%; background:none; text-transform:none; letter-spacing:0; font-size:12.5px; padding-left:0">' +
+          row[0] + '</th><td style="padding-left:0">' + row[1] + "</td></tr>";
+      }).join("");
+      foot.innerHTML = t.foot;
+      buttons.forEach(function (b) {
+        b.setAttribute("aria-selected", b.dataset.topo === key ? "true" : "false");
+      });
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () { show(b.dataset.topo); });
+    });
+    show("t1");
+  })();
+
+  /* ============================================================
+     Chapter 2 · Demo 5: the seven principles lab
+     ============================================================ */
+  function hl(code) {
+    function esc(t) {
+      return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    return code.split("\n").map(function (line) {
+      var i = line.indexOf("//");
+      var body = i >= 0 ? line.slice(0, i) : line;
+      var note = i >= 0 ? line.slice(i) : "";
+      var painted = esc(body).replace(
+        /\b(class|public|private|protected|virtual|struct|void|int|double|bool|return|const|constexpr|override|delete|new|nullptr|if|else|using|namespace|while|for)\b/g,
+        '<span class="tok-key">$1</span>');
+      if (note) painted += '<span class="tok-com">' + esc(note) + "</span>";
+      return painted;
+    }).join("\n");
+  }
+
+  (function initLab() {
+    var navButtons = Array.prototype.slice.call(document.querySelectorAll("[data-principle]"));
+    if (!navButtons.length) return;
+    var views = Array.prototype.slice.call(document.querySelectorAll(".lab-view"));
+
+    navButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.dataset.principle;
+        navButtons.forEach(function (b) {
+          b.setAttribute("aria-selected", b === btn ? "true" : "false");
+        });
+        views.forEach(function (v) { v.hidden = v.id !== id; });
+      });
+    });
+
+    /* ---- abstraction ---- */
+    var ABS = {
+      outside: {
+        label: "Client view",
+        code:
+          "class Sensor {                        // everything a client may depend on\n" +
+          "public:\n" +
+          "  virtual ~Sensor() = default;\n" +
+          "  virtual double reading() const = 0; // responsibility\n" +
+          "  virtual void calibrate() = 0;       // responsibility\n" +
+          "};\n\n" +
+          "void printReading(const Sensor& s) { std::cout << s.reading(); }",
+        note: "The client depends on responsibilities only: <code>reading()</code> and <code>calibrate()</code>. Everything about how the temperature is obtained stays behind the abstraction barrier — the principle of least commitment."
+      },
+      inside: {
+        label: "Implementer view",
+        code:
+          "class TemperatureSensor : public Sensor {\n" +
+          "public:\n" +
+          "  double reading() const override { return celsius_; }\n" +
+          "  void calibrate() override { celsius_ += 0.5; }  // a secret\n" +
+          "private:\n" +
+          "  std::string location_;   // secret: where the sensor sits\n" +
+          "  double celsius_;         // secret: how the value is obtained\n" +
+          "};",
+        note: "The implementer may change every private detail — how the reading is stored, calibrated or cached — and no client can tell. That is what makes the abstraction safe to depend on."
+      }
+    };
+    var absCode = document.getElementById("absCode");
+    var absNote = document.getElementById("absNote");
+    function showAbs(which) {
+      var view = ABS[which];
+      absCode.innerHTML = hl(view.code);
+      absNote.innerHTML = view.note;
+      document.getElementById("absOutside").setAttribute("aria-pressed", which === "outside" ? "true" : "false");
+      document.getElementById("absInside").setAttribute("aria-pressed", which === "inside" ? "true" : "false");
+    }
+    if (absCode) {
+      document.getElementById("absOutside").addEventListener("click", function () { showAbs("outside"); });
+      document.getElementById("absInside").addEventListener("click", function () { showAbs("inside"); });
+      showAbs("outside");
+    }
+
+    /* ---- encapsulation ---- */
+    var ENC = {
+      serial:
+        "// implementation A: a relay commanded over a serial line\n" +
+        "class SerialRelayHeater : public Heater {\n" +
+        "public:\n" +
+        "  void turnOn() override  { send(\"\\\\x01\", 7); on_ = true; }\n" +
+        "  void turnOff() override { send(\"\\\\x00\", 7); on_ = false; }\n" +
+        "  bool running() const override { return on_; }\n" +
+        "private:\n" +
+        "  bool on_ = false;\n" +
+        "};",
+      mapped:
+        "// implementation B: memory-mapped I/O, entirely different machinery\n" +
+        "class MemoryMappedHeater : public Heater {\n" +
+        "public:\n" +
+        "  void turnOn() override  { *reg_ = 0x01; on_ = true; }\n" +
+        "  void turnOff() override { *reg_ = 0x00; on_ = false; }\n" +
+        "  bool running() const override { return on_; }\n" +
+        "private:\n" +
+        "  volatile unsigned char* reg_ = reinterpret_cast<unsigned char*>(0xFF20);\n" +
+        "  bool on_ = false;\n" +
+        "};"
+    };
+    var encCode = document.getElementById("encCode");
+    function showEnc(which) {
+      encCode.innerHTML = hl(ENC[which]);
+      document.getElementById("encSerial").setAttribute("aria-pressed", which === "serial" ? "true" : "false");
+      document.getElementById("encMapped").setAttribute("aria-pressed", which === "mapped" ? "true" : "false");
+    }
+    if (encCode) {
+      document.getElementById("encSerial").addEventListener("click", function () { showEnc("serial"); });
+      document.getElementById("encMapped").addEventListener("click", function () { showEnc("mapped"); });
+      showEnc("serial");
+    }
+
+    /* ---- modularity ---- */
+    var MOD = {
+      a: { modules: 1, surface: 14, blast: 100,
+           note: "Everything in one header: simplest to start, fastest to compile the first time, and every change recompiles the whole system. There is no documented boundary for anyone to reason about." },
+      b: { modules: 4, surface: 6, blast: 25,
+           note: "Classes that change together live together — growing plans, greenhouse control, user interface, storage. Interfaces stay narrow, so a change recompiles one module and its clients. This is the packaging the book recommends." },
+      c: { modules: 14, surface: 14, blast: 7,
+           note: "One module per class: the recompile radius looks wonderful, but this is the book's warning about one module per message class — a documentation nightmare, impossible to find anything, and hundreds of files touched by a single decision." }
+    };
+    var modBars = document.getElementById("modBars");
+    var modNote = document.getElementById("modNote");
+    function showMod(key) {
+      var m = MOD[key];
+      var rows = [
+        ["modules", m.modules, 14, "#b9761f"],
+        ["public names", m.surface, 14, "#0e6b70"],
+        ["recompile blast radius", m.blast + "%", m.blast, "#a8384a"]
+      ];
+      modBars.innerHTML = rows.map(function (r) {
+        var width = typeof r[1] === "number" ? Math.round((r[1] / r[2]) * 100) : r[1];
+        var value = typeof r[1] === "number" ? r[1] : r[1];
+        return '<div class="bar-row" style="grid-template-columns:150px 1fr 64px">' +
+          "<span>" + r[0] + "</span>" +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + Math.max(4, Math.min(100, width)) + '%; background:' + r[3] + '"></div></div>' +
+          '<span class="bar-val">' + value + "</span></div>";
+      }).join("");
+      modNote.textContent = m.note;
+      ["a", "b", "c"].forEach(function (k) {
+        var name = "mod" + k.toUpperCase();
+        document.getElementById(name).setAttribute("aria-pressed", k === key ? "true" : "false");
+      });
+    }
+    if (modBars) {
+      ["a", "b", "c"].forEach(function (k) {
+        document.getElementById("mod" + k.toUpperCase()).addEventListener("click", function () { showMod(k); });
+      });
+      showMod("b");
+    }
+
+    /* ---- hierarchy ---- */
+    var HIER = {
+      virtual: {
+        html:
+          '<div class="lv"><div class="box shared"><b>A</b><span>one copy</span></div></div>' +
+          '<div class="lv"><div class="box"><b>B</b><span>shares A</span></div>' +
+          '<div class="box"><b>C</b><span>shares A</span></div></div>' +
+          '<div class="lv"><div class="box leaf"><b>D</b><span>d.a is unambiguous</span></div></div>' +
+          '<div class="note">one A subobject — shared through a virtual base</div>',
+        code:
+          "struct A { int a; };\n" +
+          "struct B : virtual A { int b; };   // shares A\n" +
+          "struct C : virtual A { int c; };   // shares A\n" +
+          "struct D : B, C { int d; };\n\n" +
+          "D d; d.a = 7;   // fine: exactly one A",
+        note: "C++ lets the programmer decide. With a virtual base the shared superclass exists once, so d.a is unambiguous — at the cost of an extra indirection that the compiler manages."
+      },
+      dup: {
+        html:
+          '<div class="lv"><div class="box dup"><b>A</b><span>copy 1</span></div>' +
+          '<div class="box dup"><b>A</b><span>copy 2</span></div></div>' +
+          '<div class="lv"><div class="box"><b>B</b><span>holds A #1</span></div>' +
+          '<div class="box"><b>C</b><span>holds A #2</span></div></div>' +
+          '<div class="lv"><div class="box leaf"><b>D</b><span>d.a is ambiguous</span></div></div>' +
+          '<div class="note">two A subobjects — the diamond ambiguity</div>',
+        code:
+          "struct A { int a; };\n" +
+          "struct B : A { int b; };           // its own A\n" +
+          "struct C : A { int c; };           // its own A\n" +
+          "struct D : B, C { int d; };\n\n" +
+          "D d; d.a = 7;          // error: ambiguous\n" +
+          "d.B::a = 7; d.C::a = 9; // two separate As",
+        note: "Without virtual inheritance the leaf class carries two copies of the shared superclass. Assignment to d.a is rejected as ambiguous; you must name which copy you mean. This is exactly the question Figure 2–13 asks."
+      }
+    };
+    var diamond = document.getElementById("diamond");
+    function showHier(which) {
+      var h = HIER[which];
+      diamond.innerHTML = h.html;
+      document.getElementById("hierCode").innerHTML = hl(h.code);
+      document.getElementById("hierNote").textContent = h.note;
+      document.getElementById("hierVirtual").setAttribute("aria-pressed", which === "virtual" ? "true" : "false");
+      document.getElementById("hierDup").setAttribute("aria-pressed", which === "dup" ? "true" : "false");
+    }
+    if (diamond) {
+      document.getElementById("hierVirtual").addEventListener("click", function () { showHier("virtual"); });
+      document.getElementById("hierDup").addEventListener("click", function () { showHier("dup"); });
+      showHier("virtual");
+    }
+
+    /* ---- typing ---- */
+    var TYPE = {
+      Rose: {
+        ok: true,
+        verdict: "compiles — and behaves. Rose is a Plant, so the argument conforms to the parameter's type.",
+        staticCode:
+          "void water(const Plant& plant);\n\n" +
+          "Rose rose;\n" +
+          "water(rose);      // OK: Rose is a Plant",
+        dynamicCode:
+          "void water(const Plant& plant);\n\n" +
+          "Plant* p = new Rose();\n" +
+          "water(*p);        // OK: the dynamic type is a Plant too"
+      },
+      Heater: {
+        ok: false,
+        verdict: "compile error — a Heater is not a Plant, and the language says so before the program ever runs.",
+        staticCode:
+          "void water(const Plant& plant);\n" +
+          "void water(const Heater&) = delete;\n\n" +
+          "Heater heater;\n" +
+          "water(heater);    // error: use of deleted function",
+        dynamicCode:
+          "void water(const Plant& plant);\n\n" +
+          "Base* x = &heater; // an untyped language would accept this\n" +
+          "if (dynamic_cast<Plant*>(x) == nullptr)\n" +
+          "  // ... the failure surfaces only now, at run time\n"
+      },
+      GrowingPlan: {
+        ok: false,
+        verdict: "compile error — the plan is not a plant. In a weakly typed language this would be a runtime surprise instead.",
+        staticCode:
+          "void water(const Plant& plant);\n\n" +
+          "GrowingPlan plan{\"tomato\", 90};\n" +
+          "water(plan);      // error: no conversion to Plant",
+        dynamicCode:
+          "void water(const Plant& plant);\n\n" +
+          "Base* x = &plan;\n" +
+          "if (dynamic_cast<Plant*>(x) == nullptr)\n" +
+          "  // ... discovered only when this line executes\n"
+      }
+    };
+    var typeVerdict = document.getElementById("typeVerdict");
+    var typeCode = document.getElementById("typeCode");
+    function showType() {
+      var obj = document.getElementById("typeObj").value;
+      var dynamic = document.getElementById("typeDynamic").getAttribute("aria-pressed") === "true";
+      var t = TYPE[obj];
+      typeCode.innerHTML = hl(dynamic ? t.dynamicCode : t.staticCode);
+      typeVerdict.textContent = (t.ok ? "✓ " : "✕ ") + t.verdict;
+      typeVerdict.className = "verdict " + (t.ok ? "ok" : "bad");
+    }
+    if (typeVerdict) {
+      document.getElementById("typeObj").addEventListener("change", showType);
+      document.getElementById("typeStatic").addEventListener("click", function () {
+        this.setAttribute("aria-pressed", "true");
+        document.getElementById("typeDynamic").setAttribute("aria-pressed", "false");
+        showType();
+      });
+      document.getElementById("typeDynamic").addEventListener("click", function () {
+        this.setAttribute("aria-pressed", "true");
+        document.getElementById("typeStatic").setAttribute("aria-pressed", "false");
+        showType();
+      });
+      showType();
+    }
+
+    /* ---- concurrency ---- */
+    var conc = { a: 0, b: 0, counter: 0, timer: null, target: 100 };
+    var threadA = document.getElementById("threadA");
+    var threadB = document.getElementById("threadB");
+    var concOut = document.getElementById("concOut");
+    function concReset() {
+      if (conc.timer) { clearInterval(conc.timer); conc.timer = null; }
+      conc.a = conc.b = conc.counter = 0;
+      if (threadA) { threadA.style.width = "0%"; threadB.style.width = "0%"; }
+      if (concOut) concOut.textContent = "counter = 0 · expected 200";
+    }
+    function concTick() {
+      var locked = document.getElementById("concLock").checked;
+      if (conc.a < conc.target) conc.a += 1;
+      if (conc.b < conc.target) conc.b += 1;
+      if (locked) {
+        conc.counter += 2;                       // mutual exclusion: both land
+      } else {
+        conc.counter += Math.random() < 0.45 ? 1 : 2;  // one read-modify-write clobbered
+      }
+      threadA.style.width = (conc.a / conc.target * 100) + "%";
+      threadB.style.width = (conc.b / conc.target * 100) + "%";
+      var expected = conc.a + conc.b;
+      var lost = expected - conc.counter;
+      concOut.textContent = "counter = " + conc.counter + " · expected " + expected +
+        " · lost updates " + lost + (locked ? " (mutex held)" : " (no mutex)");
+      if (conc.a >= conc.target && conc.b >= conc.target) {
+        clearInterval(conc.timer); conc.timer = null;
+      }
+    }
+    var concRun = document.getElementById("concRun");
+    if (concRun) {
+      concRun.addEventListener("click", function () {
+        concReset();
+        conc.timer = setInterval(concTick, 36);
+      });
+      document.getElementById("concLock").addEventListener("change", concReset);
+      concReset();
+    }
+
+    /* ---- persistence ---- */
+    var PERSIST_KEY = "booch.objectmodel.plan";
+    var persistFallback = null;
+    var persistState = document.getElementById("persistState");
+    var persistDisk = document.getElementById("persistDisk");
+    var persistNote = document.getElementById("persistNote");
+    var livePlan = { crop: "tomato", days: 90, setpoint: 24.5, alive: true };
+
+    function serialize(p) { return p.crop + "|" + p.days + "|" + p.setpoint; }
+    function parse(text) {
+      var parts = String(text).split("|");
+      return { crop: parts[0], days: +parts[1], setpoint: +parts[2], alive: true };
+    }
+    function storeGet() {
+      try { return window.localStorage.getItem(PERSIST_KEY); } catch (e) { return persistFallback; }
+    }
+    function storeSet(value) {
+      persistFallback = value;
+      try { window.localStorage.setItem(PERSIST_KEY, value); } catch (e) { /* file:// or private mode */ }
+    }
+    function storeClear() {
+      persistFallback = null;
+      try { window.localStorage.removeItem(PERSIST_KEY); } catch (e) {}
+    }
+    function renderPersist(note) {
+      if (!persistState) return;
+      persistState.textContent = livePlan.alive
+        ? livePlan.crop + " · " + livePlan.days + " days · " + livePlan.setpoint + " °C"
+        : "— program ended —";
+      var saved = storeGet();
+      persistDisk.textContent = saved ? "storage: " + saved : "no saved state";
+      if (note) persistNote.textContent = note;
+    }
+    if (persistState) {
+      document.getElementById("persistSave").addEventListener("click", function () {
+        storeSet(serialize(livePlan));
+        renderPersist("The object's state was written outside the program. Note that the class must be recoverable too, or the next program cannot interpret these bytes the same way.");
+      });
+      document.getElementById("persistRestart").addEventListener("click", function () {
+        livePlan.alive = false;
+        renderPersist("The program that created the object has ended. Without persistence the object is gone; with it, only the name is missing.");
+      });
+      document.getElementById("persistLoad").addEventListener("click", function () {
+        var saved = storeGet();
+        if (!saved) {
+          renderPersist("Nothing is stored, so a new program can only start from scratch.");
+          livePlan = { crop: "cucumber", days: 60, setpoint: 22, alive: true };
+          return;
+        }
+        livePlan = parse(saved);
+        renderPersist("A brand-new program restored the object from storage: persistence in time. Persistence in space would move it to another machine instead.");
+      });
+      document.getElementById("persistClear").addEventListener("click", function () {
+        storeClear();
+        renderPersist("Storage cleared; the object exists only while a program holds it.");
+      });
+      renderPersist("Save the object, end the program, then start a new one — the state survives, because it lives outside the program.");
+    }
+  })();
 
   rebuild();
 })();

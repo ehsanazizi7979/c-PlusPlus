@@ -15,14 +15,36 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "chapter-01-complexity.html"
+OUT = ROOT / "booch-chapters-1-2.html"
 
-PARTS = ["chapter-01.template.html", "part2.html", "part3.html", "part4.html", "part5.html"]
+PARTS = [
+    "chapter-01.template.html",   # head, styles, hero, rail
+    "part2.html",                 # chapter 1: 1.1 - 1.3
+    "part3.html",                 # chapter 1: 1.4 - 1.6
+    "part4.html",                 # chapter 1: update-file demo, code, recap
+    "part6.html",                 # chapter 2: divider, 2.1 - 2.2
+    "part7.html",                 # chapter 2: 2.3 - 2.4, code, recap
+    "part8.html",                 # footer, lightbox
+    "part5.html",                 # all scripts
+]
 FIGURES = {
     "{{FIG_1_1}}": "assets/ch1/fig1-1-key-hierarchies.png",
     "{{FIG_1_2}}": "assets/ch1/fig1-2-canonical-form.png",
     "{{FIG_1_3}}": "assets/ch1/fig1-3-algorithmic-decomposition.png",
     "{{FIG_1_4}}": "assets/ch1/fig1-4-object-oriented-decomposition.png",
+    "{{FIG_2_1}}": "assets/ch2/fig2-1-topology-gen1-2.png",
+    "{{FIG_2_2}}": "assets/ch2/fig2-2-topology-gen2-3.png",
+    "{{FIG_2_3}}": "assets/ch2/fig2-3-topology-gen3.png",
+    "{{FIG_2_4}}": "assets/ch2/fig2-4-topology-oo-small.png",
+    "{{FIG_2_5}}": "assets/ch2/fig2-5-topology-oo-large.png",
+    "{{FIG_2_6}}": "assets/ch2/fig2-6-temperature-sensor.png",
+    "{{FIG_2_7}}": "assets/ch2/fig2-7-active-temperature-sensor.png",
+    "{{FIG_2_8}}": "assets/ch2/fig2-8-growing-plan.png",
+    "{{FIG_2_9}}": "assets/ch2/fig2-9-heater.png",
+    "{{FIG_2_10}}": "assets/ch2/fig2-10-rose.png",
+    "{{FIG_2_11}}": "assets/ch2/fig2-11-carrot.png",
+    "{{FIG_2_12}}": "assets/ch2/fig2-12-cherrytree.png",
+    "{{FIG_2_13}}": "assets/ch2/fig2-13-repeated-inheritance.png",
 }
 
 CPP_KEYWORDS = {
@@ -102,8 +124,12 @@ def main() -> int:
 
     code = (ROOT / "demo/master_file_update.cpp").read_text(encoding="utf-8")
     run_out = (ROOT / "demo/run-output.txt").read_text(encoding="utf-8")
+    obj_code = (ROOT / "demo/object_model.cpp").read_text(encoding="utf-8")
+    obj_out = (ROOT / "demo/object-model-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_CPP}}", highlight_cpp(code))
     doc = doc.replace("{{CODE_OUT}}", html.escape(run_out, quote=False))
+    doc = doc.replace("{{CODE_OBJ}}", highlight_cpp(obj_code))
+    doc = doc.replace("{{CODE_OBJ_OUT}}", html.escape(obj_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:
