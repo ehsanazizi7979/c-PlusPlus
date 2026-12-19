@@ -1,0 +1,318 @@
+    <section id="s92">
+      <div class="sec-head"><span class="sec-num">§ 9.2</span><h2>Elaboration</h2></div>
+      <p class="lede">
+        Requirements say what is needed at the boundary. Elaboration asks how the system's own parts
+        produce it — first as a white-box analysis of the scenarios, then as a block diagram of hardware
+        elements, then as an allocation of every requirement to hardware, software or a human being.
+      </p>
+
+      <h3>Analyzing System Functionality</h3>
+      <p>
+        The white-box view “sees the internal functioning of the system” and is reached with activity
+        diagrams. Figure 9–2 analyses the primary scenario of Route Train and follows the use case
+        almost step for step, showing the interaction of the Dispatcher actor with the
+        <code>RailOperationsControlSystem</code> — “the primary command and control centre for the TTMS”
+        — as the dispatcher creates a new <code>TrainPlan</code> object.
+      </p>
+
+      <figure>
+        <img id="fig902" src="{{FIG_9_2}}" alt="Figure 9-2 the Route Train primary scenario as an activity diagram" width="414" height="708">
+        <figcaption><span class="fig-tag">Figure 9–2</span><b>The Route Train Primary
+          Scenario.</b> The dispatcher and the <code>RailOperationsControlSystem</code> exchange the
+          steps of the use case specification, and the scenario ends with a <code>TrainPlan</code>
+          object in existence. Note how the object, not the data flow, is the outcome.</figcaption>
+      </figure>
+
+      <p>
+        Determining the system's elements then means weighing the requirements — functional,
+        nonfunctional and the two constraints — against two competing technical concerns: “the desire to
+        encapsulate abstractions and the need to make certain abstractions visible to other elements.”
+        From that tension comes the chapter's definition of a familiar word:
+      </p>
+
+      <div class="pull">
+        <p>“We define modularity as the property of a system that has been decomposed into a set of
+          cohesive and loosely coupled elements.”</p>
+        <cite>— Chapter 9, on what modularity actually measures</cite>
+      </div>
+
+      <p>
+        Figure 9–3 makes the point by contrast. It is “a bit more complicated” than Figure 9–2 because
+        it illustrates the <em>first alternate</em> scenario of Monitor Train Systems: the engineer asks
+        for detailed monitoring of the <code>LocomotiveAnalysisandReporting</code> system, which has a
+        yellow condition. Four system elements have to collaborate to answer it — the
+        <code>OnboardDisplay</code>, the <code>LocomotiveAnalysisandReporting</code> system, the
+        <code>EnergyManagement</code> system and the <code>DataManagement</code> unit.
+      </p>
+
+      <figure>
+        <img id="fig903" src="{{FIG_9_3}}" alt="Figure 9-3 a Monitor Train Systems alternate scenario as an activity diagram" width="779" height="828">
+        <figcaption><span class="fig-tag">Figure 9–3</span><b>A Monitor Train Systems Alternate
+          Scenario.</b> The yellow-condition path from the use case specification, now allocated to four
+          named elements. The extra complexity over Figure 9–2 is the point: alternates are where the
+          real collaboration lives.</figcaption>
+      </figure>
+
+      <h3 id="s921">Interaction Overview</h3>
+      <p>
+        Figure 9–4 shows the same use case a third way. An <b>interaction overview diagram</b> flows
+        between <em>interaction occurrences</em> — the three frames marked <code>ref</code>, standing for
+        <em>Perform Overview System Status Monitoring</em>, <em>Perform Detailed System Status
+        Monitoring</em> and <em>Perform Failure Prediction Analysis</em>. In place of each reference the
+        actual interaction could be shown; the diagram can use “any type of interaction — sequence,
+        communication, timing, or another interaction overview.”
+      </p>
+
+      <figure>
+        <img id="fig904" src="{{FIG_9_4}}" alt="Figure 9-4 an interaction overview diagram for Monitor Train Systems" width="590" height="604">
+        <figcaption><span class="fig-tag">Figure 9–4</span><b>An Interaction Overview Diagram for Monitor
+          Train Systems.</b> Primary, alternate and extension-point scenarios collapsed into three
+          referenced interactions. “This diagram can be used to map the flow from one interaction to
+          another, which can be useful if you have long, complicated interactions.”</figcaption>
+      </figure>
+
+      <p>
+        Three views of one use case, and none of them is redundant: the specification for the customer,
+        the activity diagram for the domain expert, the interaction overview for the architect who needs
+        to see the flow without drowning in it.
+      </p>
+
+      <h3 id="s922">Defining the TTMS Architecture</h3>
+      <p>
+        A thorough analysis of <em>all</em> the scenarios, plus the impact of the nonfunctional
+        requirements and constraints, leads to the block diagram of the system's major elements in
+        Figure 9–5. This is still systems engineering — the boxes are physical things: locomotives,
+        transponders, dispatch centres, satellites.
+      </p>
+
+      <figure>
+        <img id="fig905" src="{{FIG_9_5}}" alt="Figure 9-5 the Train Traffic Management System block diagram" width="753" height="700">
+        <figcaption><span class="fig-tag">Figure 9–5</span><b>The Train Traffic Management System.</b>
+          Onboard systems talk through the data management unit; the track is instrumented with
+          transponders and wayside interface units; ground terminal controllers gather everything into a
+          network control system, which feeds the rail operations control system and other users.
+          Navstar GPS supplies the second, independent source of location.</figcaption>
+      </figure>
+
+      <p>
+        The elements are worth reading in the book's own terms, because each one later becomes a
+        subsystem or disappears into one:
+      </p>
+
+      <div class="grid four">
+        <div class="card"><h4>Onboard</h4><p class="name">Locomotive Analysis and Reporting</p>
+          <p>Several digital and analog sensors monitor locomotive conditions — oil temperature, oil
+            pressure, fuel quantity, alternator volts and amperes, throttle setting, engine RPM, water
+            temperature, drawbar force. Values go to the engineer's display and to dispatchers and
+            maintainers; warning or alarm conditions register whenever a value leaves its normal range,
+            and a log supports maintenance and fuel management.</p></div>
+        <div class="card"><h4>Onboard</h4><p class="name">Energy Management</p>
+          <p>Advises the engineer in real time on the most efficient throttle and brake settings, from
+            track profile and grade, speed limits, schedules, train load and power available — “consistent
+            with the desired schedule and safety concerns.”</p></div>
+        <div class="card"><h4>Onboard</h4><p class="name">Onboard Display</p>
+          <p>The human/machine interface for the engineer. Information from the analysis system, the
+            energy management system and the data management unit is made available for display; soft
+            keys let the engineer select different displays.</p></div>
+        <div class="card"><h4>Onboard</h4><p class="name">Data Management Unit</p>
+          <p>“The communications gateway between all onboard systems and the rest of the network, to
+            which all trains, dispatchers, and other users are connected.”</p></div>
+
+        <div class="card"><h4>Track</h4><p class="name">Location Transponders</p>
+          <p>Placed every mile along a track and at critical junctions, each relays its identity to
+            passing trains through their data management units. Supplementing dead reckoning (“simply by
+            counting wheel revolutions”) they give an exact position.</p></div>
+        <div class="card"><h4>External</h4><p class="name">Navstar GPS</p>
+          <p>Trains may carry GPS receivers, “from which train location may be determined to within 10
+            yards” — the nonfunctional requirement made concrete, and the reason Monitor Traffic can
+            include Track Train Location with two independent methods.</p></div>
+        <div class="card"><h4>Wayside</h4><p class="name">Wayside Interface Unit</p>
+          <p>Placed wherever there is a controllable device (a switch) or a sensor (an infrared detector
+            for overheated wheel bearings). Receives commands from a local ground terminal controller,
+            can be overridden by local manual control, and reports its current setting.</p></div>
+        <div class="card"><h4>Wayside</h4><p class="name">Ground Terminal Controller</p>
+          <p>Relays information to and from passing trains and to and from wayside interface units.
+            Placed along the track “spaced close enough so that every train is always within range of at
+            least one terminal.”</p></div>
+
+        <div class="card"><h4>Network</h4><p class="name">Network Control System</p>
+          <p>Every ground terminal controller reports to it, over microwave link, landlines or fibre
+            optics depending on remoteness. It monitors the health of the entire network and can route
+            information in alternate ways after an equipment failure.</p></div>
+        <div class="card"><h4>Dispatch</h4><p class="name">Rail Operations Control System</p>
+          <p>Where dispatchers establish routes and track trains. Routes carry instructions for
+            automatic track switching, speed restrictions, setting out or picking up cars, and granting
+            or denying clearance. Trains may be stopped from here, manually or automatically, when a
+            runaway, a track failure or a potential collision is detected.</p></div>
+        <div class="card"><h4>Dispatch</h4><p class="name">Other Users</p>
+          <p>Everyone else on the dispatch-centre network — the reason the architecture is layered rather
+            than a pipeline, and the reason a new application (payroll, an expert system) can be added
+            later without touching the mechanisms.</p></div>
+        <div class="card"><h4>Why it must evolve</h4><p class="name">Change is the requirement</p>
+          <p>Track layouts and wayside equipment change, and “the numbers of trains and their routes may
+            change daily.” Hence the designed-in capability to maintain and evolve the TTMS, and the
+            demand for standards plus COTS.</p></div>
+      </div>
+
+      <p>
+        Figure 9–6 then drops a level: a sequence diagram of one simple scenario, automated processing
+        of a daily train order, “which provides more detail into the inner workings of the TTMS than does
+        the activity diagram presented earlier.” It begins where Figure 9–2 ended — with a train plan
+        created — and shows “just the major events that transpire and the interactions of the system
+        elements.”
+      </p>
+
+      <figure>
+        <img id="fig906" src="{{FIG_9_6}}" alt="Figure 9-6 a sequence diagram for processing daily train orders" width="694" height="332">
+        <figcaption><span class="fig-tag">Figure 9–6</span><b>A Scenario for Processing Daily Train
+          Orders.</b> Activity diagrams are for domain experts; sequence diagrams, class diagrams and
+          prototypes take over as the architecture descends. “Later in our development, we must begin to
+          document element details such as attribute definitions, operation signatures, and association
+          specifications.”</figcaption>
+      </figure>
+
+      <h3 id="s92a">From Systems Engineering to Hardware and Software Engineering</h3>
+      <p>
+        Up to here the work has been systems engineering. The next step decides which portions of the
+        functionality are fulfilled by <b>hardware</b>, which by <b>software</b>, and which by
+        <b>manual operations</b> — after which “development becomes even more of a collaborative effort
+        among the systems, hardware, software, and operational engineering teams.”
+      </p>
+      <p>
+        The book is careful about the third option. We say “even operational” because “all too often we
+        think that everything can and should be automated… but we must understand that some
+        functionality, especially in safety-critical areas, should employ (and must by law in some cases)
+        a human-in-the-loop design.” Some allocations are obvious: software is the right vehicle for
+        describing train schedules, while off-the-shelf terminals or workstations serve both the onboard
+        display and the dispatch-centre displays. Sensors are allocated away entirely — “we have
+        allocated those element design decisions to the engineers at the vendor companies.” The rule of
+        thumb: “we will lean toward software where we need the most flexibility and will choose hardware
+        where performance is vital.”
+      </p>
+
+      <div class="demo" id="demo-hwsw">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Allocate eight functions to hardware, software or a human</span>
+          <span class="sub">Demo 36 of 40</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Each row is a function the TTMS must perform. Choose its vehicle, then compare with the
+            allocation the chapter implies. The third option is not a cop-out — in a control system it is
+            sometimes the requirement.
+          </p>
+          <div id="a3Rows"></div>
+          <div class="counters">
+            <div class="counter"><p class="k">software</p><p class="v" id="a3Sw">0</p></div>
+            <div class="counter"><p class="k">hardware</p><p class="v" id="a3Hw">0</p></div>
+            <div class="counter"><p class="k">human</p><p class="v" id="a3Hu">0</p></div>
+            <div class="counter"><p class="k">matching</p><p class="v" id="a3Score">0/8</p></div>
+          </div>
+          <p class="verdict" id="a3Verdict">—</p>
+          <div class="controls" style="margin-top:10px">
+            <button class="btn" id="a3Book" type="button">the chapter's allocation</button>
+            <button class="btn ghost" id="a3All" type="button">automate everything</button>
+          </div>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            Automating everything scores badly for one reason: emergency stop. Nobody signs a safety case
+            that hands a stopping decision exclusively to software that might be the thing that failed.
+          </p>
+        </div>
+      </div>
+
+      <p>
+        An initial hardware architecture is then assumed — “this choice need not be considered
+        irreversible, but at least it gives us a starting point” — and Figure 9–7 draws the target
+        deployment: one computer per train (analysis, energy management, display and data management
+        unit all inside it), <b>no computer at all</b> on a location transponder, a wayside computer for
+        each collection of wayside devices, and at each dispatch centre <b>two</b> computers, a primary
+        and a backup.
+      </p>
+
+      <figure>
+        <img id="fig907" src="{{FIG_9_7}}" alt="Figure 9-7 the deployment diagram for the Train Traffic Management System" width="697" height="531">
+        <figcaption><span class="fig-tag">Figure 9–7</span><b>The Deployment Diagram for the Train Traffic
+          Management System.</b> One computer per train, none per transponder, one per wayside device
+          group, and a primary plus backup at each dispatch centre. The backup “can be used to service
+          the computational needs of other, lower-priority users” while the primary is healthy — which is
+          how 99.99% availability is paid for without wasting the spare.</figcaption>
+      </figure>
+
+      <p>
+        The diagram shows only a few computers because the configurations of similar ones are “completely
+        redundant”: in operation the system “may involve hundreds of computers, including one for each
+        train, one for each wayside interface unit, and two at each dispatch centre.” And the reason to
+        care about all this at design time is stated plainly — “the key to maintaining sanity during the
+        development of any complex project is to engineer sound and explicit interfaces among the key
+        elements of the system.”
+      </p>
+      <div class="note">
+        <b>Interfaces, early and formal.</b> “At the start, interfaces can be loosely defined, but they
+        must quickly be formalized so that different parts of the system can be developed, tested, and
+        released in parallel.” Two further reasons: formal interfaces make hardware/software trade-offs
+        cheap, and no distributed team can hold the whole system in its head — so “we must therefore
+        leave the specification of these key abstractions and mechanisms to our best architects.”
+      </div>
+
+      <h3 id="s923">Key Abstractions and Mechanisms</h3>
+      <p>
+        A study of the requirements yields “four different subproblems to solve,” and the book is explicit
+        that these are the ones with the greatest development risk, not merely the largest:
+      </p>
+      <div class="grid four">
+        <div class="card"><h4>Subproblem 1</h4><p class="name">Networking</p><p>“The thread that ties this
+          system together is a distributed communications network.” Messages pass by radio between
+          transponders and trains, trains and ground terminal controllers, trains and wayside units,
+          and between dispatch centres and controllers. “The safe operation of this entire system depends
+          on the timely and reliable transmission and reception of messages.”</p></div>
+        <div class="card"><h4>Subproblem 2</h4><p class="name">Database</p><p>Locations and planned routes
+          for many trains at once, kept “current and self-consistent, even in the presence of concurrent
+          updates and queries from around the network.”</p></div>
+        <div class="card"><h4>Subproblem 3</h4><p class="name">Human/machine interface</p><p>The users are
+          train engineers and dispatchers, “none of whom are necessarily skilled in using computers.” A
+          UNIX or Windows interface may suit a software engineer and be “regarded as user-hostile” by
+          everyone else.</p></div>
+        <div class="card"><h4>Subproblem 4</h4><p class="name">Real-time device control</p><p>Sensors and
+          actuators of every kind. “No matter what the device, the problems of sensing and controlling
+          the environment are similar and so should be dealt with in a consistent manner.”</p></div>
+      </div>
+
+      <p>
+        A brief domain analysis across those four areas finds <b>three key abstractions</b>:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Abstraction</th><th>Covers</th><th>What the relationships say</th></tr></thead>
+          <tbody>
+            <tr><td><b>Trains</b></td><td>including locomotives and cars</td>
+              <td rowspan="3">Every train has a current location on the tracks, and each train has
+                <b>exactly one active plan</b>. The number of trains at each point on the tracks may be
+                zero or one; for each plan there is exactly one train, involving many points on the
+                tracks.</td></tr>
+            <tr><td><b>Tracks</b></td><td>encompassing profile, grade, and wayside devices</td></tr>
+            <tr><td><b>Plans</b></td><td>including schedules, orders, clearances, authority, and crew
+              assignments</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        And one key mechanism for each of the four subproblems — message passing, train schedule
+        planning, displaying information, sensor data acquisition. Then the sentence that organises the
+        rest of the chapter:
+      </p>
+      <div class="pull">
+        <p>“These four mechanisms form the soul of our system. They represent approaches to what we have
+          identified as the areas of highest development risk.”</p>
+        <cite>— Chapter 9, on where to put the best architects</cite>
+      </div>
+      <p>
+        Note the management instruction buried in that: “it is therefore essential that we deploy our
+        best system architects here to experiment with alternative approaches and eventually settle on a
+        framework from which more junior developers may compose the rest of the system.” Risk-driven
+        staffing, not seniority by org chart.
+      </p>
+    </section>

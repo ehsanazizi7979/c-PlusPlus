@@ -5,7 +5,7 @@ Reads the template parts in src/, the figures in assets/ch1..ch6/ and the
 companion programs in demo/, then writes a single HTML file with every image and
 every line of code embedded (no external requests).
 
-    python3 src/build.py            ->  booch-chapters-1-8.html
+    python3 src/build.py            ->  booch-chapters-1-9.html
 """
 import base64
 import html
@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "booch-chapters-1-8.html"
+OUT = ROOT / "booch-chapters-1-9.html"
 
 PARTS = [
     "chapter-01.template.html",   # head, styles, hero, rail
@@ -48,6 +48,12 @@ PARTS = [
     "part30.html",                # chapter 8: 8.1 use cases, 8.2 opening
     "part31.html",                # chapter 8: interfaces, deployment, decomposition
     "part32.html",                # chapter 8: 8.3, 8.4, code, recap
+    "part33.html",                # chapter 9: divider, 9.1 requirements and actors
+    "part34.html",                # chapter 9: use case specifications, demo 35
+    "part35.html",                # chapter 9: 9.2 elaboration, demos 36
+    "part36.html",                # chapter 9: 9.3 messages and plans, demos 37-38
+    "part37.html",                # chapter 9: display, sensors, releases, subsystems
+    "part38.html",                # chapter 9: 9.4, code, recap, glossary
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -183,6 +189,19 @@ FIGURES = {
     "{{FIG_8_12}}": "assets/ch8/fig8-12-launch-segment-architecture.png",
     "{{FIG_8_13}}": "assets/ch8/fig8-13-satellite-segment-architecture.png",
     "{{FIG_8_14}}": "assets/ch8/fig8-14-user-segment-architecture.png",
+    "{{FIG_9_1}}": "assets/ch9/fig9-01-use-case-diagram.png",
+    "{{FIG_9_2}}": "assets/ch9/fig9-02-route-train-scenario.png",
+    "{{FIG_9_3}}": "assets/ch9/fig9-03-monitor-train-alternate.png",
+    "{{FIG_9_4}}": "assets/ch9/fig9-04-interaction-overview.png",
+    "{{FIG_9_5}}": "assets/ch9/fig9-05-ttms-in-the-field.png",
+    "{{FIG_9_6}}": "assets/ch9/fig9-06-process-daily-train-orders.png",
+    "{{FIG_9_7}}": "assets/ch9/fig9-07-deployment-diagram.png",
+    "{{FIG_9_8}}": "assets/ch9/fig9-08-message-class-diagram.png",
+    "{{FIG_9_9}}": "assets/ch9/fig9-09-message-passing.png",
+    "{{FIG_9_10}}": "assets/ch9/fig9-10-trainplan-class-diagram.png",
+    "{{FIG_9_11}}": "assets/ch9/fig9-11-train-schedule-planning.png",
+    "{{FIG_9_12}}": "assets/ch9/fig9-12-display-utilities.png",
+    "{{FIG_9_13}}": "assets/ch9/fig9-13-component-diagram.png",
 }
 
 CPP_KEYWORDS = {
@@ -276,6 +295,8 @@ def main() -> int:
     ch7_out = (ROOT / "demo/pragmatics-output.txt").read_text(encoding="utf-8")
     ch8_code = (ROOT / "demo/architecture.cpp").read_text(encoding="utf-8")
     ch8_out = (ROOT / "demo/architecture-output.txt").read_text(encoding="utf-8")
+    ch9_code = (ROOT / "demo/control_system.cpp").read_text(encoding="utf-8")
+    ch9_out = (ROOT / "demo/control_system-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_CPP}}", highlight_cpp(code))
     doc = doc.replace("{{CODE_OUT}}", html.escape(run_out, quote=False))
     doc = doc.replace("{{CODE_OBJ}}", highlight_cpp(obj_code))
@@ -292,6 +313,8 @@ def main() -> int:
     doc = doc.replace("{{CODE_OBJ7_OUT}}", html.escape(ch7_out, quote=False))
     doc = doc.replace("{{CODE_OBJ8}}", highlight_cpp(ch8_code))
     doc = doc.replace("{{CODE_OBJ8_OUT}}", html.escape(ch8_out, quote=False))
+    doc = doc.replace("{{CODE_OBJ9}}", highlight_cpp(ch9_code))
+    doc = doc.replace("{{CODE_OBJ9_OUT}}", html.escape(ch9_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:

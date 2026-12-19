@@ -1,0 +1,207 @@
+    <section id="s912">
+      <div class="sec-head"><span class="sec-num">§ 9.1.1</span><h2>Two Use Case Specifications</h2></div>
+      <p class="lede">
+        A use case diagram says which behaviours exist. A use case specification says what one of them
+        actually does — step by step, with the alternates written down instead of guessed at.
+      </p>
+      <p>
+        The format used here is the book's general one: setup information, a primary scenario, and one
+        or more alternate scenarios, each preceded by the condition that triggers it. Its perspective is
+        <b>black box</b> — “the internal functioning of the system is not seen externally.” This is the
+        view “used when we are concerned with what the system does, not how the system does it,” and it
+        is why the scenarios can be validated with dispatchers and engineers who will never read a class
+        diagram.
+      </p>
+
+      <div class="spec">
+        <h4>Use case name: Route Train</h4>
+        <dl>
+          <dt>Purpose</dt><dd>Establish a train plan that acts as a repository for all the pertinent
+            information associated with the route of one particular train and the actions that take
+            place along the way.</dd>
+          <dt>Contact</dt><dd>Katarina Bach</dd>
+          <dt>Modified</dt><dd>9/5/06</dd>
+          <dt>Preconditions</dt><dd>A traffic plan exists for the time frame and geographic region
+            (territory) relevant to the train plan being developed.</dd>
+          <dt>Postconditions</dt><dd>A train plan has been developed for a particular train to detail
+            its travel route.</dd>
+          <dt>Limitations</dt><dd>Each train plan will have a unique ID within the system. Resources may
+            not be committed for utilization by more than one train plan for a particular time
+            frame.</dd>
+          <dt>Assumptions</dt><dd>A train plan is accessible by dispatchers for inquiry and modification
+            and accessible by train engineers for inquiry.</dd>
+        </dl>
+        <p class="small" style="margin:0 0 2px"><b>Primary scenario</b></p>
+        <ol class="steps">
+          <li><b>A</b><span>The Train Traffic Management System (TTMS) presents the dispatcher with a
+            list of options.</span></li>
+          <li><b>B</b><span>The dispatcher chooses to develop a new train plan.</span></li>
+          <li><b>C</b><span>The TTMS presents the template for a train plan to the dispatcher.</span></li>
+          <li><b>D</b><span>The dispatcher completes the train plan template, providing information about
+            locomotive ID(s), train engineer(s), and waypoints with times.</span></li>
+          <li><b>E</b><span>The dispatcher submits the completed train plan to the TTMS.</span></li>
+          <li><b>F</b><span>The TTMS assigns a unique ID to the train plan and stores it. The TTMS makes
+            the train plan accessible for inquiry and modification.</span></li>
+          <li><b>G</b><span>This use case ends.</span></li>
+        </ol>
+        <p class="small" style="margin:12px 0 2px"><b>Condition 1</b> — develop a new train plan, based on
+          an existing one</p>
+        <ol class="steps alt">
+          <li><b>B1</b><span>The dispatcher chooses to develop a new train plan, based on an existing
+            one.</span></li>
+          <li><b>B2</b><span>The dispatcher provides search criteria for existing train plans.</span></li>
+          <li><b>B3</b><span>The TTMS provides the search results to the dispatcher.</span></li>
+          <li><b>B4</b><span>The dispatcher chooses an existing train plan.</span></li>
+          <li><b>B5</b><span>The dispatcher completes the train plan.</span></li>
+          <li><b>B6</b><span>The primary scenario is resumed at step E.</span></li>
+        </ol>
+        <p class="small" style="margin:12px 0 2px"><b>Condition 2</b> — modify an existing train plan</p>
+        <ol class="steps alt">
+          <li><b>B1</b><span>The dispatcher chooses to modify an existing train plan.</span></li>
+          <li><b>B2</b><span>The dispatcher provides search criteria for existing train plans.</span></li>
+          <li><b>B3</b><span>The TTMS provides the search results to the dispatcher.</span></li>
+          <li><b>B4</b><span>The dispatcher chooses an existing train plan.</span></li>
+          <li><b>B5</b><span>The dispatcher modifies the train plan.</span></li>
+          <li><b>B6</b><span>The dispatcher submits the modified train plan to the TTMS.</span></li>
+          <li><b>B7</b><span>The TTMS stores the modified train plan and makes it accessible for inquiry
+            and modification.</span></li>
+          <li><b>B8</b><span>This use case ends.</span></li>
+        </ol>
+      </div>
+
+      <p>
+        Notice what the two alternates buy. Both start with the same search for an existing plan, and
+        both rejoin or end deliberately — condition 1 resumes the primary scenario at step E, condition 2
+        never returns to it because it has its own ending. Getting that bookkeeping right is most of the
+        work of writing a specification, and it is exactly the detail an implementation will need when
+        the plan becomes an object with a <code>UniqueID</code>.
+      </p>
+
+      <div class="spec">
+        <h4>Use case name: Monitor Train Systems</h4>
+        <dl>
+          <dt>Purpose</dt><dd>Monitor the onboard train systems for proper functioning.</dd>
+          <dt>Contact</dt><dd>Katarina Bach</dd>
+          <dt>Modified</dt><dd>9/5/06</dd>
+          <dt>Preconditions</dt><dd>The locomotive is operating.</dd>
+          <dt>Postconditions</dt><dd>Information concerning the functioning of onboard train systems has
+            been provided.</dd>
+          <dt>Limitations</dt><dd>None identified.</dd>
+          <dt>Assumptions</dt><dd>Monitoring of onboard train systems is provided when the locomotive is
+            operating. Audible and visible indications of system problems, in addition to those via
+            video display, are provided.</dd>
+        </dl>
+        <p class="small" style="margin:0 0 2px"><b>Primary scenario</b></p>
+        <ol class="steps">
+          <li><b>A</b><span>The TTMS presents the train engineer with a list of options.</span></li>
+          <li><b>B</b><span>The train engineer chooses to monitor the onboard train systems.</span></li>
+          <li><b>C</b><span>The TTMS presents the train engineer with the overview status information for
+            the train systems.</span></li>
+          <li><b>D</b><span>The train engineer reviews the overview system status information.</span></li>
+          <li><b>E</b><span>This use case ends.</span></li>
+        </ol>
+        <p class="small" style="margin:12px 0 2px"><b>Condition 1</b> — request detailed monitoring of a
+          system</p>
+        <ol class="steps alt">
+          <li><b>E1</b><span>The train engineer chooses to perform detailed monitoring of a system that
+            has a yellow condition.</span></li>
+          <li><b>E2</b><span>The TTMS presents the train engineer with the detailed system status
+            information for the selected system.</span></li>
+          <li><b>E3</b><span>The train engineer reviews the detailed system status information.</span></li>
+          <li><b>E4</b><span>The primary scenario is resumed at step B.</span></li>
+        </ol>
+        <p class="small" style="margin:12px 0 2px"><b>Extension point — Potential Failure.</b>
+          <b>Condition 2</b> — request a failure prediction analysis for a system</p>
+        <ol class="steps alt">
+          <li><b>E3-1</b><span>The train engineer requests a failure prediction analysis for a
+            system.</span></li>
+          <li><b>E3-2</b><span>The TTMS performs a failure prediction analysis for the selected
+            system.</span></li>
+          <li><b>E3-3</b><span>The TTMS presents the train engineer with the failure prediction analysis
+            for the system.</span></li>
+          <li><b>E3-4</b><span>The train engineer reviews the failure prediction analysis.</span></li>
+          <li><b>E3-5</b><span>The train engineer requests that the TTMS alert the maintainer of the
+            system that might fail.</span></li>
+          <li><b>E3-6</b><span>The TTMS alerts the maintainer of that system.</span></li>
+          <li><b>E3-7</b><span>The maintainer requests the failure prediction analysis for
+            review.</span></li>
+          <li><b>E3-8</b><span>The TTMS presents the maintainer with the failure prediction
+            analysis.</span></li>
+          <li><b>E3-9</b><span>The maintainer reviews the analysis and determines that the yellow
+            condition is not severe enough to warrant immediate action.</span></li>
+          <li><b>E3-10</b><span>The maintainer requests that the TTMS inform the train engineer of this
+            determination.</span></li>
+          <li><b>E3-11</b><span>The TTMS provides the train engineer with the determination of the
+            maintainer.</span></li>
+          <li><b>E3-12</b><span>The train engineer chooses to perform detailed monitoring of the selected
+            system.</span></li>
+          <li><b>E3-13</b><span>The alternate scenario is resumed at step E3.</span></li>
+        </ol>
+      </div>
+
+      <p>
+        This second specification is where the «extend» relationship stops being a diagramming habit and
+        becomes a routing instruction: the failure-prediction behaviour attaches <em>at</em> E3, the
+        step where the engineer is reviewing detailed status, and it ends by resuming at E3. Thirteen
+        steps, two actors, one re-entry point. The «include» of Track Train Location inside Monitor
+        Traffic plays the same role from the other direction — a step the base use case can never skip.
+      </p>
+
+      <div class="demo" id="demo-scenario">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Walk the scenarios — and see where the alternates rejoin</span>
+          <span class="sub">Demo 35 of 40</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Both specifications, all five paths, step by step. The track under the step shows the whole
+            path; the segments that jump sideways are the ones that leave the primary scenario.
+          </p>
+          <div class="walk">
+            <div class="walk-top">
+              <div class="walk-scn" id="scnPick" role="group" aria-label="scenario"></div>
+            </div>
+            <div class="walk-step" id="scnStep">
+              <p class="id" id="scnId">—</p>
+              <p id="scnText">—</p>
+              <span class="ep" id="scnEp" hidden></span>
+            </div>
+            <div class="walk-track" id="scnTrack"></div>
+            <div class="walk-foot">
+              <button class="btn ghost" id="scnPrev" type="button">← back</button>
+              <button class="btn" id="scnNext" type="button">next →</button>
+              <span class="pos" id="scnPos">—</span>
+            </div>
+          </div>
+          <p class="verdict" id="scnVerdict">—</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The rejoin points are the interesting part. Condition 1 of Route Train returns to step E;
+            condition 2 never returns, because it ends the use case itself. A specification that leaves
+            that ambiguous produces an implementation that invents an ending.
+          </p>
+        </div>
+      </div>
+
+      <h3>On requirements that will not sit still</h3>
+      <p>
+        Even after all this, the book concedes that the requirements are “somewhat vague” — and insists
+        that is normal: “we still have not completely specified them… This is not unlike what we've
+        encountered while developing large, complex systems in the real world.” The goal is not to stop
+        requirements changing.
+      </p>
+      <div class="pull">
+        <p>“But don't think that our goal is to stop requirements from changing; we can't and we
+          shouldn't want to do this.”</p>
+        <cite>— Chapter 9, on managing ever-changing requirements</cite>
+      </div>
+      <p>
+        Three things are offered as the answer instead: an <b>iterative and incremental</b> process,
+        an <b>architecture that remains flexible</b> throughout development, and <b>maximal use of COTS
+        hardware and software</b> — the constraint the customer already imposed. “As we proceed through
+        this chapter, our prime focus will be on developing an architecture that can accommodate
+        change.” Everything from §9.2 onward is that architecture being built.
+      </p>
+    </section>

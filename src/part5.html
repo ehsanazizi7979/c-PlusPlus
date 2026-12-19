@@ -3903,6 +3903,678 @@
     paint();
   })();
 
+  /* ============================================================
+     Chapter 9 · Demo 35: scenario walker
+     ============================================================ */
+  (function () {
+    var pick = document.getElementById("scnPick");
+    if (!pick) return;
+    var stepId = document.getElementById("scnId");
+    var stepTx = document.getElementById("scnText");
+    var stepEp = document.getElementById("scnEp");
+    var track = document.getElementById("scnTrack");
+    var posEl = document.getElementById("scnPos");
+    var verdict = document.getElementById("scnVerdict");
+
+    var PATHS = [
+      { key: "rt-p", label: "Route Train · primary", short: "RT primary",
+        note: "Seven steps, one object. The plan does not exist at A and is stored, identified and shared at F.",
+        ep: "",
+        steps: [
+          ["A", "The Train Traffic Management System (TTMS) presents the dispatcher with a list of options."],
+          ["B", "The dispatcher chooses to develop a new train plan."],
+          ["C", "The TTMS presents the template for a train plan to the dispatcher."],
+          ["D", "The dispatcher completes the train plan template, providing information about locomotive ID(s), train engineer(s), and waypoints with times."],
+          ["E", "The dispatcher submits the completed train plan to the TTMS."],
+          ["F", "The TTMS assigns a unique ID to the train plan and stores it. The TTMS makes the train plan accessible for inquiry and modification."],
+          ["G", "This use case ends."]
+        ] },
+      { key: "rt-a1", label: "Route Train · condition 1", short: "RT alt 1",
+        note: "Clones the shape of an existing plan, then hands back to the primary at E — so F still runs and the new plan still gets its own unique ID.",
+        ep: "Condition 1 — develop a new train plan, based on an existing one",
+        steps: [
+          ["B1", "The dispatcher chooses to develop a new train plan, based on an existing one."],
+          ["B2", "The dispatcher provides search criteria for existing train plans."],
+          ["B3", "The TTMS provides the search results to the dispatcher."],
+          ["B4", "The dispatcher chooses an existing train plan."],
+          ["B5", "The dispatcher completes the train plan."],
+          ["B6", "The primary scenario is resumed at step E."]
+        ] },
+      { key: "rt-a2", label: "Route Train · condition 2", short: "RT alt 2",
+        note: "Never rejoins: it has its own submit, its own store and its own ending at B8. A specification that leaves this ambiguous produces an implementation that invents an ending.",
+        ep: "Condition 2 — modify an existing train plan",
+        steps: [
+          ["B1", "The dispatcher chooses to modify an existing train plan."],
+          ["B2", "The dispatcher provides search criteria for existing train plans."],
+          ["B3", "The TTMS provides the search results to the dispatcher."],
+          ["B4", "The dispatcher chooses an existing train plan."],
+          ["B5", "The dispatcher modifies the train plan."],
+          ["B6", "The dispatcher submits the modified train plan to the TTMS."],
+          ["B7", "The TTMS stores the modified train plan and makes it accessible for inquiry and modification."],
+          ["B8", "This use case ends."]
+        ] },
+      { key: "ms-p", label: "Monitor Train Systems · primary", short: "MTS primary",
+        note: "The shortest primary scenario in the book — four steps to an overview. Everything interesting happens in what extends it.",
+        ep: "",
+        steps: [
+          ["A", "The TTMS presents the train engineer with a list of options."],
+          ["B", "The train engineer chooses to monitor the onboard train systems."],
+          ["C", "The TTMS presents the train engineer with the overview status information for the train systems."],
+          ["D", "The train engineer reviews the overview system status information."],
+          ["E", "This use case ends."]
+        ] },
+      { key: "ms-a1", label: "Monitor Train Systems · condition 1", short: "MTS alt 1",
+        note: "The yellow-condition path, and the one Figure 9–3 draws as an activity diagram. It rejoins at B, so monitoring can continue.",
+        ep: "Condition 1 — request detailed monitoring of a system",
+        steps: [
+          ["E1", "The train engineer chooses to perform detailed monitoring of a system that has a yellow condition."],
+          ["E2", "The TTMS presents the train engineer with the detailed system status information for the selected system."],
+          ["E3", "The train engineer reviews the detailed system status information."],
+          ["E4", "The primary scenario is resumed at step B."]
+        ] },
+      { key: "ms-a2", label: "Monitor Train Systems · Potential Failure", short: "MTS ext.",
+        note: "Thirteen steps, two actors, one re-entry point at E3. This is what «extend» at Potential Failure actually buys.",
+        ep: "Extension point — Potential Failure · condition 2: request a failure prediction analysis",
+        steps: [
+          ["E3-1", "The train engineer requests a failure prediction analysis for a system."],
+          ["E3-2", "The TTMS performs a failure prediction analysis for the selected system."],
+          ["E3-3", "The TTMS presents the train engineer with the failure prediction analysis for the system."],
+          ["E3-4", "The train engineer reviews the failure prediction analysis."],
+          ["E3-5", "The train engineer requests that the TTMS alert the maintainer of the system that might fail."],
+          ["E3-6", "The TTMS alerts the maintainer of that system."],
+          ["E3-7", "The maintainer requests the failure prediction analysis for review."],
+          ["E3-8", "The TTMS presents the maintainer with the failure prediction analysis."],
+          ["E3-9", "The maintainer reviews the analysis and determines that the yellow condition is not severe enough to warrant immediate action."],
+          ["E3-10", "The maintainer requests that the TTMS inform the train engineer of this determination."],
+          ["E3-11", "The TTMS provides the train engineer with the determination of the maintainer."],
+          ["E3-12", "The train engineer chooses to perform detailed monitoring of the selected system."],
+          ["E3-13", "The alternate scenario is resumed at step E3."]
+        ] }
+    ];
+
+    var path = 0, at = 0;
+
+    function paint() {
+      pick.innerHTML = PATHS.map(function (p, i) {
+        return '<button type="button" data-path="' + i + '" aria-pressed="' +
+          (i === path ? "true" : "false") + '">' + p.label + "</button>";
+      }).join("");
+
+      var p = PATHS[path];
+      var step = p.steps[at];
+      stepId.textContent = "step " + step[0];
+      stepTx.textContent = step[1];
+      if (p.ep) {
+        stepEp.hidden = false;
+        stepEp.textContent = p.ep;
+      } else {
+        stepEp.hidden = true;
+      }
+
+      track.innerHTML = p.steps.map(function (s, i) {
+        var cls = i === at ? "on" : (i < at ? "done" : "");
+        return '<i class="' + cls + '" data-at="' + i + '" title="' + s[0] + '"></i>';
+      }).join("");
+
+      posEl.textContent = (at + 1) + " / " + p.steps.length;
+      verdict.className = "verdict " + (at === p.steps.length - 1 ? "ok" : "");
+      verdict.textContent = at === p.steps.length - 1 ? p.note :
+        "Step " + step[0] + " of " + p.steps.length + " · " + p.short + " — press next, or click a segment to jump.";
+    }
+
+    pick.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-path]");
+      if (!b) return;
+      path = +b.getAttribute("data-path");
+      at = 0;
+      paint();
+    });
+    document.getElementById("scnNext").addEventListener("click", function () {
+      at = Math.min(at + 1, PATHS[path].steps.length - 1);
+      paint();
+    });
+    document.getElementById("scnPrev").addEventListener("click", function () {
+      at = Math.max(at - 1, 0);
+      paint();
+    });
+    track.addEventListener("click", function (e) {
+      var i = e.target.closest("[data-at]");
+      if (!i) return;
+      at = +i.getAttribute("data-at");
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 9 · Demo 36: allocation to hardware / software / human
+     ============================================================ */
+  (function () {
+    var box = document.getElementById("a3Rows");
+    if (!box) return;
+    var sw = document.getElementById("a3Sw"), hw = document.getElementById("a3Hw");
+    var hu = document.getElementById("a3Hu"), score = document.getElementById("a3Score");
+    var verdict = document.getElementById("a3Verdict");
+
+    var ITEMS = [
+      { fn: "Describe and store train schedules", book: "sw",
+        why: "schedule logic changes with the business; software is the right vehicle" },
+      { fn: "Sample an oil-temperature sensor", book: "hw",
+        why: "performance is vital; the sensor itself is the sampling device" },
+      { fn: "Evaluate a sensor value against its limits", book: "sw",
+        why: "thresholds, hysteresis and client notification will change" },
+      { fn: "Render the onboard display", book: "sw",
+        why: "off-the-shelf workstations and graphics libraries, wrapped in utilities" },
+      { fn: "Stop a train in an emergency", book: "hu",
+        why: "some safety-critical actions must keep a human in the loop — by law in some cases" },
+      { fn: "Detect an overheated wheel bearing", book: "hw",
+        why: "the infrared sensor is a COTS device; its design belongs to the vendor" },
+      { fn: "Assign a unique ID to a train plan", book: "sw",
+        why: "regulation-driven attributes and operations, but no physics" },
+      { fn: "Set a wayside switch", book: "hw",
+        why: "the actuator is real; software commands it and manual control can override" }
+    ];
+    var picks = ITEMS.map(function () { return "sw"; });
+    var LABEL = { sw: "software", hw: "hardware", hu: "human" };
+
+    function paint() {
+      box.innerHTML = ITEMS.map(function (it, i) {
+        var ok = picks[i] === it.book;
+        return '<div class="a3-row">' +
+          '<div class="fn">' + it.fn + "<em>" + it.why + "</em></div>" +
+          '<div class="a3-btns">' + ["sw", "hw", "hu"].map(function (k) {
+            return '<button type="button" data-i="' + i + '" data-k="' + k + '" aria-pressed="' +
+              (picks[i] === k ? "true" : "false") + '">' + LABEL[k] + "</button>";
+          }).join("") + "</div>" +
+          '<div class="a3-mark ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓" : "✗") + "</div></div>";
+      }).join("");
+
+      var n = { sw: 0, hw: 0, hu: 0 }, good = 0;
+      picks.forEach(function (k, i) {
+        n[k]++;
+        if (k === ITEMS[i].book) good++;
+      });
+      sw.textContent = n.sw;
+      hw.textContent = n.hw;
+      hu.textContent = n.hu;
+      score.textContent = good + "/8";
+
+      var humans = picks.filter(function (k) { return k === "hu"; }).length;
+      if (good === 8) {
+        verdict.className = "verdict ok";
+        verdict.textContent = "All eight match the chapter's logic: flexibility to software, performance to hardware, and exactly one human — the emergency stop, where the safety case lives.";
+      } else if (humans === 0) {
+        verdict.className = "verdict bad";
+        verdict.textContent = "You have automated everything. The chapter's warning: some functionality “especially in safety-critical areas, should employ (and must by law in some cases) a human-in-the-loop design.”";
+      } else {
+        verdict.className = "verdict";
+        verdict.textContent = good + " of 8 match. The rule of thumb is “lean toward software where we need the most flexibility and choose hardware where performance is vital” — and keep at least one manual path in a safety-critical system.";
+      }
+    }
+
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-i]");
+      if (!b) return;
+      picks[+b.getAttribute("data-i")] = b.getAttribute("data-k");
+      paint();
+    });
+    document.getElementById("a3Book").addEventListener("click", function () {
+      picks = ITEMS.map(function (it) { return it.book; });
+      paint();
+    });
+    document.getElementById("a3All").addEventListener("click", function () {
+      picks = ITEMS.map(function () { return "sw"; });
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 9 · Demo 37: the message-passing mechanism
+     ============================================================ */
+  (function () {
+    var flow = document.getElementById("msgFlow");
+    if (!flow) return;
+    var log = document.getElementById("msgLog");
+    var sentEl = document.getElementById("msgSent"), doneEl = document.getElementById("msgDone");
+    var retryEl = document.getElementById("msgRetry"), waitEl = document.getElementById("msgWait");
+    var verdict = document.getElementById("msgVerdict");
+    var noiseBtn = document.getElementById("msgNoise");
+    var sendBtn = document.getElementById("msgSend");
+
+    var NODES = [
+      ["client", "Client", "active object"],
+      ["q1", "messageMgr : Queue", "queue"],
+      ["tx", "Transporter", "canonical form"],
+      ["link", "radio link", "noise / loss"],
+      ["rx", "Listener", "canonical form"],
+      ["q2", "messageMgr' : Queue", "queue"],
+      ["recv", "Receiver", "active object"]
+    ];
+    flow.innerHTML = NODES.map(function (n, i) {
+      var el = '<div class="mnode' + (n[0] === "q1" || n[0] === "q2" ? " q" : "") +
+        '" data-n="' + n[0] + '">' + n[1] + "<small>" + n[2] + "</small></div>";
+      if (i < NODES.length - 1) {
+        el += '<span class="arw">' + (i === 2 || i === 3 ? "⇢" : "→") +
+          (i === 2 ? "<b>async</b>" : (i === 5 ? "<b>sync</b>" : "")) + "</span>";
+      }
+      return el;
+    }).join("");
+
+    var sent = 0, done = 0, retries = 0, timer = null;
+    var noise = true;
+
+    function light(id) {
+      Array.prototype.forEach.call(flow.querySelectorAll(".mnode"), function (m) {
+        m.classList.toggle("active", m.getAttribute("data-n") === id);
+      });
+    }
+    function say(kind, text) {
+      var row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = '<span class="t">' + sent + '</span><span class="msg ' + kind + '">' + text + "</span>";
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
+    }
+    function clearLight() {
+      Array.prototype.forEach.call(flow.querySelectorAll(".mnode"), function (m) {
+        m.classList.remove("active");
+      });
+    }
+
+    function send() {
+      if (timer) return;
+      sendBtn.disabled = true;
+      sent++;
+      sentEl.textContent = sent;
+      waitEl.textContent = "0 ms";
+      verdict.className = "verdict";
+      verdict.textContent = "Sending…";
+
+      var attempt = 0, frames = [];
+      frames.push(function () {
+        light("client");
+        say("info", "client: TrainStatusMessage m = new TrainStatusMessage(loco 4012, mile 168.3, 42 mph)");
+      });
+      frames.push(function () {
+        light("q1");
+        say("send", "client → messageMgr :Queue   broadcast(m)      [asynchronous: client returns here]");
+      });
+      frames.push(function () {
+        light("tx");
+        say("muted", "messageMgr queues m; Transporter reduces it to canonical form");
+        attempt++;
+      });
+      frames.push(function () {
+        light("link");
+        var lost = noise && attempt < 4 && Math.random() < 0.28;
+        if (lost) {
+          retries++;
+          retryEl.textContent = retries;
+          say("bad", "radio link: frame corrupted by noise — no acknowledgement");
+          say("muted", "retransmitting (attempt " + (attempt + 1) + ")… the client is not waiting");
+          attempt++;
+          return true;
+        }
+        say("ok", "radio link: frame received intact after attempt " + attempt);
+        return false;
+      });
+      frames.push(function () { light("rx"); say("muted", "Listener restores the message from canonical form"); });
+      frames.push(function () { light("q2"); say("send", "Listener → messageMgr' :Queue   (parallel message created and queued)"); });
+      frames.push(function () {
+        light("recv");
+        say("ok", "Receiver: m = messageMgr.nextMessage()               [synchronous: blocks at the head]");
+        done++;
+        doneEl.textContent = done;
+      });
+
+      var i = 0;
+      function step() {
+        if (i >= frames.length) {
+          clearLight();
+          sendBtn.disabled = false;
+          timer = null;
+          verdict.className = "verdict ok";
+          verdict.textContent = "Delivered in " + attempt + " attempt" + (attempt === 1 ? "" : "s") +
+            " at the application layer of the OSI model — the client never saw a frame, and never waited.";
+          return;
+        }
+        var again = frames[i]();
+        i++;
+        if (again) i--;                        // retransmit: replay this frame once more
+        timer = setTimeout(step, 420);
+      }
+      step();
+    }
+
+    sendBtn.addEventListener("click", send);
+    noiseBtn.addEventListener("click", function () {
+      noise = !noise;
+      noiseBtn.setAttribute("aria-pressed", noise ? "true" : "false");
+      noiseBtn.textContent = noise ? "radio noise: on" : "radio noise: off";
+    });
+    document.getElementById("msgReset").addEventListener("click", function () {
+      if (timer) { clearTimeout(timer); timer = null; }
+      sendBtn.disabled = false;
+      sent = done = retries = 0;
+      sentEl.textContent = "0"; doneEl.textContent = "0"; retryEl.textContent = "0";
+      waitEl.textContent = "0 ms";
+      log.innerHTML = "";
+      clearLight();
+      verdict.className = "verdict";
+      verdict.textContent = "Idle. Press send.";
+    });
+    verdict.textContent = "Idle. Press send.";
+  })();
+
+  /* ============================================================
+     Chapter 9 · Demo 38: one plan, many copies
+     ============================================================ */
+  (function () {
+    var box = document.getElementById("pmSites");
+    if (!box) return;
+    var log = document.getElementById("pmLog");
+    var verdict = document.getElementById("pmVerdict");
+    var lockBtn = document.getElementById("pmLock");
+
+    var BASE = [
+      { site: "dispatch centre", role: "primary version", v: 3, lock: false, stale: false },
+      { site: "train 4012", role: "copy from get()", v: 3, lock: false, stale: false },
+      { site: "train 4027", role: "copy from get()", v: 3, lock: false, stale: false },
+      { site: "wayside computer 12", role: "copy from get()", v: 3, lock: false, stale: false }
+    ];
+    var sites = JSON.parse(JSON.stringify(BASE));
+    var locking = true;
+
+    function paint() {
+      box.innerHTML = sites.map(function (s, i) {
+        var cls = i === 0 ? " primary" : (s.stale ? " stale" : "");
+        return '<div class="pm-site' + cls + '"><b>' + s.site + "</b><small>" + s.role +
+          "</small><div class=\"v\">v" + s.v + "</div>" +
+          (s.lock ? '<div class="lk">locked</div>' : "<div class=\"lk\"> </div>") + "</div>";
+      }).join("");
+      var v0 = sites[0].v;
+      var agree = sites.every(function (s) { return s.v === v0; });
+      if (!agree) {
+        verdict.className = "verdict bad";
+        verdict.textContent = "The copies disagree. One client's update was overwritten — this is the plan nobody can trust, and it is exactly what the record lock exists to prevent.";
+      } else if (v0 === 3) {
+        verdict.className = "verdict";
+        verdict.textContent = "All four sites agree at version 3. Clients read a local clone with negligible delay while the primary stays authoritative.";
+      } else {
+        verdict.className = "verdict ok";
+        verdict.textContent = "All four sites agree at version " + v0 + ". The change was applied locally, sent to the primary, and broadcast to every recorded copy before commit.";
+      }
+    }
+    function say(cls, text) {
+      var row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = '<span class="t">·</span><span class="msg ' + cls + '">' + text + "</span>";
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
+    }
+    function lockAll(on) {
+      sites = sites.map(function (s) { return { site: s.site, role: s.role, v: s.v, lock: on, stale: s.stale }; });
+    }
+    function broadcast() {
+      var v = sites[0].v;
+      sites = sites.map(function (s) { return { site: s.site, role: s.role, v: v, lock: false, stale: false }; });
+      say("ok", "broadcast to every recorded copy → all commit at v" + v + ", locks released");
+    }
+
+    document.getElementById("pmTrain").addEventListener("click", function () {
+      if (locking) {
+        lockAll(true);
+        say("send", "engineer on train 4012 invokes modify() on its copy; record lock taken");
+        sites[1].v = sites[1].v + 1;
+        sites[0].v = sites[1].v;
+        say("muted", "the same operation is sent to the primary version as a TrainPlanMessage");
+        broadcast();
+      } else {
+        sites[1].v++;
+        sites[0].v = sites[1].v;
+        say("send", "engineer on train 4012 modifies its copy; primary updated directly");
+        say("ok", "broadcast to the remaining copies → v" + sites[0].v);
+        sites.forEach(function (s) { s.v = sites[0].v; });
+      }
+      paint();
+    });
+
+    document.getElementById("pmDispatch").addEventListener("click", function () {
+      lockAll(locking);
+      sites[0].v++;
+      say("send", "dispatcher modifies the primary version; lock taken");
+      broadcast();
+      paint();
+    });
+
+    document.getElementById("pmRace").addEventListener("click", function () {
+      var a = sites[1].v + 1, b = sites[2].v + 1;
+      say("info", "two clients modify the same plan at the same instant: train 4012 and train 4027");
+      if (locking) {
+        say("muted", "the first update takes the lock; the second waits at the head of its queue");
+        sites.forEach(function (s) { s.lock = true; });
+        sites[0].v = Math.max(a, b);
+        broadcast();
+        say("ok", "serialised: two commits, one after the other, every site at the same version");
+      } else {
+        sites[1].v = a;
+        sites[2].v = b;
+        sites[0].v = a;
+        sites.slice(1).forEach(function (s) { s.stale = s.v !== sites[0].v; });
+        say("bad", "no lock: train 4027 committed v" + b + " over train 4012's v" + a + " — silently");
+      }
+      paint();
+    });
+
+    document.getElementById("pmReset").addEventListener("click", function () {
+      sites = JSON.parse(JSON.stringify(BASE));
+      log.innerHTML = "";
+      paint();
+    });
+
+    if (lockBtn) {
+      lockBtn.addEventListener("click", function () {
+        locking = !locking;
+        lockBtn.setAttribute("aria-pressed", locking ? "true" : "false");
+        lockBtn.textContent = locking ? "record locking: on" : "record locking: off";
+      });
+    }
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 9 · Demo 39: sensor data acquisition
+     ============================================================ */
+  (function () {
+    var box = document.getElementById("sensRows");
+    if (!box) return;
+    var log = document.getElementById("sensLog");
+    var verdict = document.getElementById("sensVerdict");
+
+    var SENSORS = [
+      { name: "oil pressure", unit: "psi", min: 0, max: 100, la: 20, lw: 30, hw: 70, ha: 90, v: 38 },
+      { name: "oil temperature", unit: "°C", min: 0, max: 160, la: 0, lw: 40, hw: 110, ha: 130, v: 132 },
+      { name: "fuel quantity", unit: "gal", min: 0, max: 400, la: 40, lw: 120, hw: 400, ha: 400, v: 96 },
+      { name: "drawbar force", unit: "klb", min: 0, max: 400, la: 0, lw: 0, hw: 300, ha: 360, v: 327 }
+    ];
+    var last = SENSORS.map(function () { return ""; });
+
+    function band(s) {
+      if (s.v <= s.la || s.v >= s.ha) return "alarm";
+      if (s.v <= s.lw || s.v >= s.hw) return "warn";
+      return "normal";
+    }
+    function clients(b) {
+      if (b === "alarm") return "engineer, dispatcher, maintainer";
+      if (b === "warn") return "engineer, maintainer";
+      return "engineer (display only)";
+    }
+    function width(s, a, b) {
+      return Math.max(0, ((Math.min(b, s.max) - Math.max(a, s.min)) / (s.max - s.min)) * 100);
+    }
+
+    box.innerHTML = SENSORS.map(function (s, i) {
+      return '<div class="sens-row" data-row="' + i + '">' +
+        '<div class="lab">' + s.name + "</div>" +
+        '<div class="sens-track">' +
+          '<div class="sens-seg a" style="width:' + width(s, s.min, s.la) + '%"></div>' +
+          '<div class="sens-seg w" style="width:' + width(s, s.la, s.lw) + '%"></div>' +
+          '<div class="sens-seg n" style="width:' + width(s, s.lw, s.hw) + '%"></div>' +
+          '<div class="sens-seg w" style="width:' + width(s, s.hw, s.ha) + '%"></div>' +
+          '<div class="sens-seg a" style="width:' + width(s, s.ha, s.max) + '%"></div>' +
+        "</div>" +
+        '<div class="sens-val">' + s.v + " " + s.unit + "</div>" +
+        '<input type="range" min="' + s.min + '" max="' + s.max + '" value="' + s.v +
+          '" data-s="' + i + '" aria-label="' + s.name + '">' +
+        '<div class="sens-band"></div>' +
+        "</div>";
+    }).join("");
+
+    function refresh(i) {
+      var s = SENSORS[i];
+      var b = band(s);
+      var row = box.querySelector('[data-row="' + i + '"]');
+      if (!row) return;
+      row.querySelector(".sens-val").textContent = s.v + " " + s.unit;
+      var el = row.querySelector(".sens-band");
+      el.textContent = b;
+      el.className = "sens-band " + (b === "alarm" ? "alarm" : b === "warn" ? "warn" : "ok");
+      last[i] = b;
+    }
+
+    function totals() {
+      var n = { normal: 0, warn: 0, alarm: 0 };
+      SENSORS.forEach(function (s) { n[band(s)]++; });
+      verdict.className = "verdict " + (n.alarm ? "bad" : n.warn ? "" : "ok");
+      verdict.textContent = n.normal + " normal · " + n.warn + " warning · " + n.alarm +
+        " alarm — the mechanism is identical for all four; only the limits and the client list differ.";
+    }
+
+    box.addEventListener("input", function (e) {
+      var i = e.target.getAttribute && e.target.getAttribute("data-s");
+      if (!i) return;
+      var s = SENSORS[+i];
+      s.v = +e.target.value;
+      var b = band(s), was = last[+i];
+      refresh(+i);
+      totals();
+      if (b !== was) {
+        var row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = '<span class="t">·</span><span class="msg ' +
+          (b === "alarm" ? "bad" : b === "warn" ? "send" : "ok") + '">' + s.name + " " + s.v + " " +
+          s.unit + " → " + b + " · notifying " + clients(b) + "</span>";
+        log.appendChild(row);
+        log.scrollTop = log.scrollHeight;
+      }
+    });
+
+    SENSORS.forEach(function (s, i) { refresh(i); });
+    totals();
+  })();
+
+  /* ============================================================
+     Chapter 9 · Demo 40: release planning
+     ============================================================ */
+  (function () {
+    var slots = document.getElementById("relSlots");
+    if (!slots) return;
+    var pool = document.getElementById("relPool");
+    var placedEl = document.getElementById("relPlaced");
+    var orderEl = document.getElementById("relOrder");
+    var covEl = document.getElementById("relCov");
+    var verdict = document.getElementById("rel9Verdict");
+    var why = document.getElementById("relWhy");
+
+    var ALL = ["Devices", "Messages", "TrainPlanDatabase", "TrackDatabase", "Displays",
+      "EngineerApplications", "DispatcherApplications"];
+    var SLICE = ["Displays", "TrainPlanDatabase", "Messages", "DispatcherApplications", "EngineerApplications", "TrackDatabase"];
+
+    var GROUPS = [
+      { id: "g1", risk: 1, label: "create a plan from an existing one; modify a plan",
+        ifaces: ["TrainPlanDatabase", "Displays", "DispatcherApplications"],
+        why: "The plan mechanism underlies every other mechanism — message passing broadcasts it, devices read it, applications edit it. Highest risk, first release." },
+      { id: "g2", risk: 2, label: "detailed monitoring; failure prediction; maintainer review",
+        ifaces: ["EngineerApplications", "Displays", "Messages"],
+        why: "The «extend» paths of Monitor Train Systems: more scenarios than mechanism, so the risk is analysis risk rather than architecture risk." },
+      { id: "g3", risk: 3, label: "manual and automatic collision avoidance; track via TTMS or GPS",
+        ifaces: ["Devices", "Messages", "TrackDatabase", "DispatcherApplications"],
+        why: "The safety-critical path, but the one where a human stays in the loop — so the architecture risk is lowest, even though the stakes are highest." }
+    ];
+    var order = [null, null, null];
+
+    function paint() {
+      slots.innerHTML = order.map(function (id, i) {
+        var g = GROUPS.filter(function (x) { return x.id === id; })[0];
+        return '<div class="rel-slot"><h5>Release ' + (i + 1) + "</h5>" +
+          (g ? '<span class="pick" data-un="' + i + '">' + g.label + "</span>"
+             : '<span class="empty">empty — pick a group below</span>') + "</div>";
+      }).join("");
+
+      var placedIds = order.filter(function (x) { return x; });
+      pool.innerHTML = GROUPS.filter(function (g) { return placedIds.indexOf(g.id) < 0; })
+        .map(function (g) {
+          return '<button class="btn" type="button" data-add="' + g.id + '">+ ' + g.label + "</button>";
+        }).join("") || '<span class="small">all three groups placed</span>';
+
+      placedEl.textContent = placedIds.length + "/3";
+
+      var ranks = order.filter(function (x) { return x; }).map(function (id) {
+        return GROUPS.filter(function (g) { return g.id === id; })[0].risk;
+      });
+      var ascending = ranks.every(function (r, i) { return i === 0 || r > ranks[i - 1]; });
+      orderEl.textContent = ranks.length ? ranks.join(" → ") : "—";
+
+      var covered = {};
+      SLICE.concat([].concat.apply([], order.filter(function (x) { return x; }).map(function (id) {
+        return GROUPS.filter(function (g) { return g.id === id; })[0].ifaces;
+      }))).forEach(function (f) { covered[f] = true; });
+      var cov = Object.keys(covered).length;
+      covEl.textContent = cov + "/" + ALL.length;
+
+      if (placedIds.length < 3) {
+        verdict.className = "verdict";
+        verdict.textContent = (3 - placedIds.length) + " group" + (placedIds.length === 2 ? "" : "s") +
+          " still unplaced. “When we are done, we will have covered every scenario in the system.”";
+        why.textContent = "";
+      } else if (ascending) {
+        verdict.className = "verdict ok";
+        verdict.textContent = "Highest risk first, and every scenario group placed. Three releases over roughly nine months of a 12–18 month cycle, plus the slice before them.";
+        why.textContent = "Why this order: " + GROUPS.map(function (g) { return g.why; }).join(" ");
+      } else {
+        verdict.className = "verdict bad";
+        verdict.textContent = "All three placed, but not in risk order (" + ranks.join(" → ") +
+          "). The strategy is not coverage — it is “identify the highest development risks and attack them directly.”";
+        why.textContent = "The ordering that follows from the chapter: plan integrity first, then monitoring and failure prediction, then collision avoidance.";
+      }
+    }
+
+    pool.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-add]");
+      if (!b) return;
+      var id = b.getAttribute("data-add");
+      var free = order.indexOf(null);
+      if (free >= 0) order[free] = id;
+      paint();
+    });
+    slots.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-un]");
+      if (!b) return;
+      order[+b.getAttribute("data-un")] = null;
+      paint();
+    });
+    document.getElementById("relBook").addEventListener("click", function () {
+      order = ["g1", "g2", "g3"];
+      paint();
+    });
+    document.getElementById("relReset").addEventListener("click", function () {
+      order = [null, null, null];
+      paint();
+    });
+    paint();
+  })();
+
   rebuild();
 })();
 </script>

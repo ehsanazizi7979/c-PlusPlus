@@ -1,0 +1,164 @@
+<div class="part-divider" id="chapter9">
+  <div class="pnum">Chapter Nine · pages 375–412</div>
+  <h2>Control System: Traffic Management</h2>
+  <p>
+    A rail network carries tens of thousands of kilometres of track, hundreds of trains and a
+    timetable that changes daily. Chapter 9 automates the control of it — routing trains, monitoring
+    their systems, predicting failures, keeping them apart — and in doing so gives the book its
+    cleanest example of the transition from <em>systems</em> engineering to <em>software</em>
+    engineering: a block diagram of hardware elements becomes a component diagram of software
+    subsystems, and four mechanisms carry the weight of the whole architecture.
+  </p>
+  <div class="pmeta">
+    <span>13 book figures</span><span>1 table reproduced</span><span>38 pages</span>
+    <span>6 live demos</span><span>ninth C++ program</span>
+  </div>
+</div>
+
+    <p class="note" style="margin-top:-4px">
+      <b>A note on the subject.</b> The Train Traffic Management System (TTMS) here is fictitious, but
+      the systems it stands for are not: the book points at automated and semiautomated train control
+      already running in Sweden, Great Britain, West Germany, France, Japan, Canada and the United
+      States, and calls the motivation “largely economic and social: lower operating costs and more
+      efficient use of resources are the goals, with improved safety as an integral by-product.”
+    </p>
+
+    <section id="s91">
+      <div class="sec-head"><span class="sec-num">§ 9.1</span><h2>Inception</h2></div>
+      <p class="lede">
+        Chapter 8 was large. This one is <em>massive</em>: “certain large problems demand large
+        implementations,” and the ones that follow are the ones where it would be folly not to try.
+      </p>
+      <p>
+        The chapter opens on the economics. Embedded controllers, animation pipelines, video
+        distribution — what they share is not size of code but <b>complexity</b>, and the shape of the
+        organisations that build them: several hundred programmers, millions of lines, requirements
+        “guaranteed to be unstable during development,” and rarely a single program — rather “multiple,
+        cooperative programs that must execute across a distributed target system consisting of many
+        computers connected to one another in a variety of ways.” To reduce risk such projects keep a
+        central group responsible for architecture and integration and subcontract the rest, so
+        “the development team as a whole never assembles as one; it is typically distributed over space
+        and — because of the personnel turnover common in large projects — over time.”
+      </p>
+      <p>
+        Everything in this chapter follows from that last sentence. A team that never meets cannot
+        negotiate interfaces over lunch, so the interfaces have to be engineered, written down and
+        defended. That is what the rest of the chapter does.
+      </p>
+
+      <h3>Requirements for the Train Traffic Management System</h3>
+      <p>
+        The book is blunt about the starting position: “an initial statement of requirements is never
+        complete, often vague, and always self-contradictory.” Hence the deliberate choice to let the
+        system evolve, and the warning that follows from it — it is “undeniably futile to craft an
+        elegant software architecture targeted to a hardware technology that is guaranteed to be
+        obsolete by the time the system is fielded.” Whatever mechanisms get built should therefore
+        lean on existing standards for communications, graphics, networking and sensors.
+      </p>
+      <p>
+        The system has two primary functions — <b>train routing</b> and <b>train systems monitoring</b>
+        — and related functions in traffic planning, failure prediction, location tracking, traffic
+        monitoring, collision avoidance and maintenance logging. From those come eight use cases:
+      </p>
+
+      <div class="uclist">
+        <div class="ucref"><b>Route Train</b><span>Establish a train plan that defines the travel route
+          for a particular train.</span></div>
+        <div class="ucref"><b>Plan Traffic</b><span>Establish a traffic plan that provides guidance in
+          the development of train plans for a time frame and geographic region.</span></div>
+        <div class="ucref"><b>Monitor Train Systems</b><span>Monitor the onboard train systems for proper
+          functioning.</span></div>
+        <div class="ucref"><b>Predict Failure</b><span>Perform an analysis of train systems' condition to
+          predict probabilities of failure relative to the train plan.</span></div>
+        <div class="ucref"><b>Track Train Location</b><span>Monitor the location of trains using TTMS
+          resources and the Navstar Global Positioning System.</span></div>
+        <div class="ucref"><b>Monitor Traffic</b><span>Monitor all train traffic within a geographic
+          region.</span></div>
+        <div class="ucref"><b>Avoid Collision</b><span>Provide the means, both automatic and manual, to
+          avoid train collisions.</span></div>
+        <div class="ucref"><b>Log Maintenance</b><span>Provide the means to log maintenance performed on
+          trains.</span></div>
+      </div>
+
+      <p>
+        These are the functional requirements: they say what the system must do. Alongside them sit ten
+        nonfunctional requirements and two constraints, and it is worth noticing how many of the
+        nonfunctional ones later decide the architecture. <b>99.99% availability</b> is why a dispatch
+        centre gets two computers. <b>Complete functional redundancy</b> is why the mechanisms are
+        layered. <b>Reuse of existing equipment</b> and <b>maximise COTS</b> are why the database and
+        the graphics are bought rather than built.
+      </p>
+
+      <div class="nfr">
+        <div class="n"><b>Safety</b>Safely transport passengers and cargo</div>
+        <div class="n"><b>Speed</b>Support train speeds up to 250 miles per hour</div>
+        <div class="n"><b>Boundary</b>Interoperate with the traffic management systems of operators at
+          the TTMS boundary</div>
+        <div class="n"><b>Reuse</b>Ensure maximum reuse of and compatibility with existing equipment</div>
+        <div class="n"><b>Availability</b>Provide a system availability level of 99.99%</div>
+        <div class="n"><b>Redundancy</b>Provide complete functional redundancy of TTMS capabilities</div>
+        <div class="n"><b>Position</b>Accuracy of train position within 10.0 yards</div>
+        <div class="n"><b>Speed sense</b>Accuracy of train speed within 1.5 miles per hour</div>
+        <div class="n"><b>Response</b>Respond to operator inputs within 1.0 seconds</div>
+        <div class="n"><b>Evolution</b>Have a designed-in capability to maintain and evolve the TTMS</div>
+      </div>
+      <p class="small" style="margin-top:-2px">
+        Constraints: meet national standards, both government and industry · maximise use of
+        commercial-off-the-shelf (COTS) hardware and software.
+      </p>
+
+      <h3>Actors</h3>
+      <p>
+        Three kinds of people interact with the system, and one external system does. The roles are
+        narrow on purpose — each names one job, which is what keeps the use cases testable.
+      </p>
+      <div class="grid four">
+        <div class="card"><h4>Actor</h4><p class="name">Dispatcher</p><p>Establishes train routes and
+          tracks the progress of individual trains.</p></div>
+        <div class="card"><h4>Actor</h4><p class="name">TrainEngineer</p><p>Monitors the condition of and
+          operates the train.</p></div>
+        <div class="card"><h4>Actor</h4><p class="name">Maintainer</p><p>Monitors the condition of and
+          maintains train systems.</p></div>
+        <div class="card"><h4>External system</h4><p class="name">Navstar GPS</p><p>Provides geolocation
+          services used to track trains.</p></div>
+      </div>
+
+      <h3 id="s911">Determining System Use Cases</h3>
+      <p>
+        Figure 9–1 arranges the eight use cases around those four actors and then does something the
+        earlier chapters only illustrated: it uses <b>«include»</b> and <b>«extend»</b> to keep the
+        diagram from becoming a flat list.
+      </p>
+
+      <figure>
+        <img id="fig901" src="{{FIG_9_1}}" alt="Figure 9-1 the use case diagram for the Train Traffic Management System" width="723" height="953">
+        <figcaption><span class="fig-tag">Figure 9–1</span><b>The Use Case Diagram for the Train Traffic
+          Management System.</b> Eight use cases, four actors, one «include» and two «extend»
+          relationships. Each extension names the point in the base use case where the extra behaviour
+          may be inserted: <em>Potential Failure</em> and <em>Potential Collision</em>.</figcaption>
+      </figure>
+
+      <p>
+        <b>Monitor Train Systems</b> is extended by <b>Predict Failure</b>. During monitoring, a failure
+        prediction analysis can be requested for a system that is “operating abnormally or may have been
+        flagged with a yellow condition indicating a problem requiring investigation,” and that happens
+        at the <em>Potential Failure</em> extension point. <b>Monitor Traffic</b> is extended by
+        <b>Avoid Collision</b> at <em>Potential Collision</em>, offering “optional system capability to
+        assist in the avoidance of a collision” — for both manual and automatic intervention. And
+        Monitor Traffic always <em>includes</em> <b>Track Train Location</b>, because “to have a precise
+        picture of the location of all train traffic” you need both TTMS resources and Navstar GPS.
+      </p>
+
+      <div class="pull">
+        <p>An extension is a promise about where new behaviour will be allowed to appear; an inclusion
+          is a statement that the behaviour is never optional. The diagram is not decoration — it is the
+          first contract the architecture has to keep.</p>
+        <cite>Why the two arrows matter later</cite>
+      </div>
+
+      <p>
+        The two primary use cases, <b>Route Train</b> and <b>Monitor Train Systems</b>, are then written
+        out in full as use case specifications — purpose, contacts, pre- and postconditions,
+        limitations, assumptions, a primary scenario and its alternates. That is the next section.
+      </p>
+    </section>

@@ -1,0 +1,145 @@
+Chapter 9 — Control system: companion program
+Booch, Object-Oriented Analysis and Design with Applications, 3rd ed., pp. 375-412
+
+============================================================================
+9.2  Allocating functionality: hardware, software, or human
+============================================================================
+function                                    vehicle   
+----------------------------------------------------------------------------
+Describe and store train schedules          software  
+Sampling an oil-temperature sensor          hardware  
+Evaluating a sensor value against limits    software  
+Rendering the onboard display               software  
+Emergency stop of a train                   human     
+Detecting overheated wheel bearings         hardware  
+Assigning a unique ID to a train plan       software  
+Setting a wayside switch                    hardware  
+----------------------------------------------------------------------------
+software 4   hardware 3   human 1
+
+Why each one:
+  software schedule logic changes with the business; software is the right vehicle
+  hardware performance is vital; the sensor itself is the sampling device
+  software thresholds, hysteresis and client notification will change
+  software off-the-shelf workstations and graphics libraries, wrapped in utilities
+  human    dispatchers or the engineer must retain direct authority over a safety action
+  hardware the infrared sensor is a COTS device; its design decision belongs to the vendor
+  software regulation-driven attributes and operations, but no physics
+  hardware the actuator is real; software commands it and manual control can override
+
+We lean toward software where we need flexibility and choose hardware
+where performance is vital. The human allocations are not a failure of
+ambition: in a control system, a human-in-the-loop is sometimes the only
+requirement that satisfies the safety case.
+
+============================================================================
+9.3  Message passing — queues, canonical form, retransmission
+============================================================================
+Client -> messageMgr :Queue -> Transporter -> (radio) -> Listener
+       -> messageMgr' :Queue -> Receiver
+
+[M-01] TrainStatusMessage      queued (asynchronous)
+        frame corrupted in the radio link — retransmitting
+        delivered after 2 attempt(s); listener -> queue -> Receiver
+[M-02] WaysideDeviceMessage    queued (asynchronous)
+        delivered after 1 attempt(s); listener -> queue -> Receiver
+[M-03] TrainPlanMessage        queued (asynchronous)
+        delivered after 1 attempt(s); listener -> queue -> Receiver
+[M-04] TrainStatusMessage      queued (asynchronous)
+        delivered after 1 attempt(s); listener -> queue -> Receiver
+----------------------------------------------------------------------------
+4 of 4 messages delivered in 5 attempts (1 retransmission).
+
+The send is asynchronous (open-headed arrow): the client does not wait for
+encoding, transmission and possible retransmission across a radio link.
+The receive is synchronous: a receiver blocks at the head of its queue
+until nextMessage() hands it the next message.
+The manager sits at the application layer of the OSI model, so every
+client works in application messages, not frames.
+
+============================================================================
+9.3  Train schedule planning — one plan, many copies
+============================================================================
+Initial state (get() hands out a clone and records its location):
+  dispatch centre (primary)   version 3
+  train 4012                  version 3
+  train 4027                  version 3
+  wayside computer 12         version 3
+
+The engineer on train 4012 modifies its copy (modify()):
+  copies locked so no one commits half an update
+  dispatch centre (primary)   version 3  [locked]
+  train 4012                  version 4  [locked]
+  train 4027                  version 3  [locked]
+  wayside computer 12         version 3  [locked]
+
+broadcast to the primary and the remaining copies:
+  dispatch centre (primary)   version 4
+  train 4012                  version 4
+  train 4027                  version 4
+  wayside computer 12         version 4
+
+all copies agree: yes
+
+Without the lock, two clients could commit different updates:
+  dispatch centre (primary)   version 4
+  train 4012                  version 5
+  -> the primary and the copy disagree: a plan nobody can trust
+
+Onboard queries read the local copy with negligible delay, which is the
+only way to meet the real-time requirement; the central database is
+where backup, recovery, audit trails and security come from COTS.
+
+============================================================================
+9.3  Sensor data acquisition — one mechanism, many sensors
+============================================================================
+sensor                     value   band          notified
+----------------------------------------------------------------------------
+oil pressure (psi)            38   normal        engineer (display only)
+oil temperature (C)          132   ALARM         engineer, dispatcher, maintainer
+fuel quantity (gal)           96   warning       engineer, maintainer
+drawbar force (klb)          327   warning       engineer, maintainer
+----------------------------------------------------------------------------
+
+Four different devices, one mechanism: sample periodically, compare with
+preset limits, notify the client that owns that band. Without a common
+mechanism every developer invents a slightly different one, and the
+system becomes more difficult to maintain.
+
+============================================================================
+9.3  Release management — a vertical slice, then risk first
+============================================================================
+The vertical slice — the primary scenarios of three use cases:
+  - Route Train (primary)
+  - Monitor Train Systems (primary)
+  - Monitor Traffic (primary)
+  interfaces touched: 6 of 7 — not yet: Devices
+  only the device layer waits; that is the point of a slice, not an accident
+
+If that executable product runs the three scenarios, the strategic
+assumptions hold. Then a stream of releases, highest risk first:
+
+release 1 (about 3 months later)
+  - create a plan from an existing one; modify a plan
+  highest risk in this release: 1 (1 = highest)
+
+release 2 (about 3 months later)
+  - detailed monitoring; failure prediction; maintainer review
+  highest risk in this release: 2 (1 = highest)
+
+release 3 (about 3 months later)
+  - manual and automatic collision avoidance; track via TTMS or GPS
+  highest risk in this release: 3 (1 = highest)
+
+After three releases, 7 of 7 interfaces have been exercised by scenario tests.
+For a 12- to 18-month cycle that is a stable release every three months,
+each one attacking the highest remaining risk. For a control system this
+means testing positive control early, so control holes surface while they
+are still cheap.
+
+============================================================================
+Three key abstractions — trains, tracks, plans.
+Four mechanisms — message passing, train schedule planning, displaying
+information, sensor data acquisition. "These four mechanisms form the
+soul of our system."
+============================================================================
