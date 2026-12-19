@@ -1,0 +1,249 @@
+    <section id="s1132">
+      <h3>The sensor mechanism</h3>
+      <p>
+        Release two finishes the hierarchy. The framework is unchanged from Figure 11–4 — “the class
+        hierarchy we first presented in Figure 11–4 remains stable” — but the operations move: “we had to
+        adjust the location of certain polymorphic operations in order to extract greater commonality.”
+        <code>currentValue</code>, which analysis put on <code>Calibrating Sensor</code>, rises to the
+        abstract root.
+      </p>
+
+      <figure>
+        <img id="fig1120" src="{{FIG_11_20}}" alt="Figure 11-20 the design of the Sensor class" width="288" height="136">
+        <figcaption><span class="fig-tag">Figure 11–20</span><b>The Design of the Sensor Class.</b>
+          <code>currentValue</code>, <code>rawValue</code>, <code>name</code>, <code>id</code>, and a
+          constructor taking a name and an identifier. The book calls the name-and-id pair “essentially a
+          kind of runtime type identification” and defends it: “providing this information is unavoidable
+          here because, per the requirements, each sensor instance must have a mapping to a particular
+          interface.”</figcaption>
+      </figure>
+
+      <p>
+        That one addition has a consequence the chapter is keen to point out, because it is the kind of
+        change that is easy to postpone and expensive to postpone:
+      </p>
+
+      <blockquote>
+        “Now that we have added this new responsibility, we can go back and simplify the signature of
+        <code>DisplayManager::display</code> to take only a single argument, namely, a reference to a
+        <code>Sensor</code> object… Making this change is advisable because it simplifies certain
+        cross-class interfaces. Indeed, if we fail to keep up with small, rippling changes such as this
+        one, our architecture will eventually suffer as the protocols among collaborating classes become
+        inconsistently applied.”
+        <cite>— §11.3, on chasing a ripple to its end</cite>
+      </blockquote>
+
+      <div class="grid two">
+        <div class="card">
+          <h4>Before</h4>
+          <p class="name"><code>display(value, name, id)</code></p>
+          <p>Three arguments, of which two are just the identity of an object the display manager could
+            have asked. Every caller must remember to pass them consistently.</p>
+        </div>
+        <div class="card">
+          <h4>After</h4>
+          <p class="name"><code>display(sensor)</code></p>
+          <p>One argument. The sensor answers <code>name()</code> and <code>id()</code> itself, and
+            <code>currentValue()</code> polymorphically.</p>
+        </div>
+      </div>
+
+      <figure>
+        <img id="fig1121" src="{{FIG_11_21}}" alt="Figure 11-21 the design of the Calibrating Sensor class" width="566" height="162">
+        <figcaption><span class="fig-tag">Figure 11–21</span><b>The Design of the Calibrating Sensor
+          Class.</b> A subclass of <code>Sensor</code> that introduces <code>setHighValue</code> and
+          <code>setLowValue</code> and implements the inherited <code>currentValue</code> as the
+          interpolation of Figure 11–3. It leaves <code>rawValue</code> abstract — the concrete sensor
+          knows what its hardware returns.</figcaption>
+      </figure>
+
+      <figure>
+        <img id="fig1122" src="{{FIG_11_22}}" alt="Figure 11-22 the design of the Historical Sensor class" width="563" height="135">
+        <figcaption><span class="fig-tag">Figure 11–22</span><b>The Design of the Historical Sensor
+          Class.</b> <code>highValue</code>, <code>lowValue</code>, <code>timeOfHighValue</code>,
+          <code>timeOfLowValue</code> — “four operations whose implementation requires collaboration with
+          the <code>TimeDate</code> class.” Still abstract, because <code>rawValue</code> is still
+          deferred “to be a concrete subclass responsibility.”</figcaption>
+      </figure>
+
+      <figure>
+        <img id="fig1123" src="{{FIG_11_23}}" alt="Figure 11-23 the design of the Trend Sensor class" width="493" height="137">
+        <figcaption><span class="fig-tag">Figure 11–23</span><b>The Design of the Trend Sensor Class.</b>
+          One new operation, <code>trend</code>, declared concrete “because we do not desire that
+          subclasses change their behavior.” An intermediate class that adds a service and seals it is a
+          perfectly ordinary thing to write, and this is what one looks like.</figcaption>
+      </figure>
+
+      <figure>
+        <img id="fig1124" src="{{FIG_11_24}}" alt="Figure 11-24 the design of the Temperature Sensor class" width="489" height="118">
+        <figcaption><span class="fig-tag">Figure 11–24</span><b>The Design of the Temperature Sensor
+          Class.</b> A concrete leaf: <code>sample</code>, a constructor that no longer needs to be told
+          its own name, <code>rawValue</code>, and <code>currentTemperature</code> — “semantically the same
+          as the polymorphic function <code>currentValue</code>, but we choose to include both of them
+          because the operation <code>currentTemperature</code> is slightly more type-safe.”</figcaption>
+      </figure>
+
+      <h3>The display mechanism</h3>
+      <p>
+        Release three is nearly free. “Implementing the next release, which completes the functionality of
+        the classes <code>DisplayManager</code> and <code>LCD Device</code>, requires virtually no new
+        design work, just some tactical decisions about the signature and semantics of certain functions.”
+        The interface that comes out of it has one property worth noticing.
+      </p>
+
+      <figure>
+        <img id="fig1125" src="{{FIG_11_25}}" alt="Figure 11-25 the design of the Display Manager interface" width="512" height="331">
+        <figcaption><span class="fig-tag">Figure 11–25</span><b>The Design of the Display Manager
+          Interface.</b> “None of these operations are abstract because we neither expect nor desire any
+          subclasses.” Primitives — <code>displayTime</code>, <code>refresh</code>,
+          <code>flashLabel</code>, <code>displayMode</code> — plus one composite,
+          <code>display(sensor)</code>, “whose presence greatly simplifies the action of clients that must
+          interact with instances of <code>Display Manager</code>.”</figcaption>
+      </figure>
+
+      <p>
+        The class is a concrete class with no subclasses, and it still has a stable interface, which is
+        the point: interface stability is not a property of abstractness. Underneath it,
+        <code>Display Manager</code> “ultimately uses the resources of the <code>LCD Device</code> class,
+        which… serves as a skin over the underlying hardware. In this manner, <code>Display Manager</code>
+        raises our level of abstraction by providing a protocol that speaks more directly to the nature of
+        the problem space.”
+      </p>
+
+      <h3>The user interface mechanism</h3>
+      <p>
+        Release four is the biggest pile of code and the smallest pile of design risk, exactly as the
+        release plan predicted. It starts, as the chapter says, “with a declaration that names the physical
+        keys in the vocabulary of our problem space.”
+      </p>
+
+      <figure>
+        <img id="fig1126" src="{{FIG_11_26}}" alt="Figure 11-26 the design of the Key enumeration class" width="130" height="316">
+        <figcaption><span class="fig-tag">Figure 11–26</span><b>The Design of the Key Enumeration Class.</b>
+          Fourteen literals. “We use the <code>k</code> prefix to avoid name clashes with literals defined
+          in <code>SensorName</code>” — <code>kWind</code> the key, <code>WindChill</code> the sensor;
+          without the prefix, <code>Temperature</code> and <code>kTemperature</code> would collide.</figcaption>
+      </figure>
+
+      <figure>
+        <img id="fig1127" src="{{FIG_11_27}}" alt="Figure 11-27 the design of the Keypad class" width="401" height="316">
+        <figcaption><span class="fig-tag">Figure 11–27</span><b>The Design of the Keypad Class.</b> The
+          analysis gave it <code>lastKeyPress</code>; design adds <code>inputPending</code> “so that
+          clients can query if user input exists that has not yet been processed” — the difference between
+          a class you can poll and one you must call and hope.</figcaption>
+      </figure>
+
+      <figure>
+        <img id="fig1128" src="{{FIG_11_28}}" alt="Figure 11-28 the design of the InputManager interface" width="194" height="83">
+        <figcaption><span class="fig-tag">Figure 11–28</span><b>The Design of the InputManager
+          Interface.</b> One operation and two associations: a <code>Keypad</code> and its own state. “As
+          we will see, most of the interesting work of this class is carried out in the implementation of
+          its finite state machine.”</figcaption>
+      </figure>
+
+      <p>
+        Integrating the three input abstractions means changing the sampler a second time. “To integrate
+        these three abstractions, we must subtly modify the interface of the <code>Sampler</code> class to
+        include a new object, <code>repInputManager</code>,” which also “establish[es] an association among
+        instances of the <code>Sensors</code>, <code>Display Manager</code>, and
+        <code>InputManager</code> classes at the time we construct an instance of <code>Sampler</code>.”
+      </p>
+
+      <figure>
+        <img id="fig1129" src="{{FIG_11_29}}" alt="Figure 11-29 the revised design of the Sampler interface" width="399" height="211">
+        <figcaption><span class="fig-tag">Figure 11–29</span><b>The Revised Design of the Sampler
+          Interface.</b> Same operations as Figure 11–18, one more association:
+          <code>repInputManager</code>. The frame mechanism absorbs the user interface without changing
+          shape — the strongest evidence yet that the architecture was right.</figcaption>
+      </figure>
+
+      <div class="code-card listing" style="margin:14px 0">
+        <div class="code-head">
+          <span class="path">Sampler::sample, revised — a book listing</span>
+          <span class="lang">C++</span>
+        </div>
+        <div class="code-scroll">
+          <pre><code><span class="tok-key">void</span> <span class="tok-key">Sampler</span>::<span class="tok-fn">sample</span>(<span class="tok-key">Tick</span> t)
+{
+  repInputManager.<span class="tok-fn">processKeyPress</span>();
+  <span class="tok-key">for</span> (<span class="tok-key">SensorName</span> name = Direction; name &lt;= Pressure; name++)
+    <span class="tok-key">for</span> (<span class="tok-key">unsigned</span> <span class="tok-key">int</span> id = 0; id &lt;
+       repSensors.<span class="tok-fn">numberOfSensors</span>(name); id++)
+      <span class="tok-key">if</span> (!(t % <span class="tok-fn">samplingRate</span>(name)))
+        repDisplayManager.<span class="tok-fn">display</span>(repSensors.<span class="tok-fn">sensor</span>(name,
+        id));
+}</code></pre>
+        </div>
+      </div>
+
+      <p>
+        One line added at the top, and one argument removed from the call at the bottom: “Here we have
+        added an invocation to <code>processKeyPress</code> at the beginning of every time frame.” The
+        keypad is polled sixty times a second, which is far faster than any finger, so a press can never be
+        missed — and no interrupt, queue or callback is needed for input at all.
+      </p>
+
+      <p>
+        The state machine itself comes last. “Ultimately, there are two approaches we can take to implement
+        this or any other finite state machine: We can explicitly represent states as objects (and thereby
+        depend on their polymorphic behavior), or we can use enumeration literals to denote each distinct
+        state. For modest-sized finite state machines such as the one embodied by the
+        <code>InputManager</code> class, it is sufficient for us to use the latter approach.”
+      </p>
+
+      <figure>
+        <img id="fig1130" src="{{FIG_11_30}}" alt="Figure 11-30 the design of the InputState enumeration class" width="130" height="121">
+        <figcaption><span class="fig-tag">Figure 11–30</span><b>The Design of the InputState Enumeration
+          Class.</b> Four literals: <em>Running</em>, <em>Selecting</em>, <em>Calibrating</em>,
+          <em>Mode</em>. That is the entire state of the user interface — four values and no data.</figcaption>
+      </figure>
+
+      <figure>
+        <img id="fig1131" src="{{FIG_11_31}}" alt="Figure 11-31 InputManager with the InputState class design" width="376" height="141">
+        <figcaption><span class="fig-tag">Figure 11–31</span><b>InputManager with the InputState Class
+          Design.</b> The enumeration beside the class that owns it, plus four protected helpers —
+          <code>enterSelecting</code>, <code>enterCalibrating</code>, <code>enterMode</code> and
+          <code>processKeyPress</code> — each one the action half of a transition in Figure 11–12.</figcaption>
+      </figure>
+
+      <div class="code-card listing" style="margin:14px 0">
+        <div class="code-head">
+          <span class="path">InputManager::processKeyPress — a book listing, abbreviated by the book itself</span>
+          <span class="lang">C++</span>
+        </div>
+        <div class="code-scroll">
+          <pre><code><span class="tok-key">void</span> <span class="tok-key">InputManager</span>::<span class="tok-fn">processKeyPress</span>()
+{
+  <span class="tok-key">if</span> (repKeypad.<span class="tok-fn">inputPending</span>()) {
+    <span class="tok-key">Key</span> key = repKeypad.<span class="tok-fn">lastKeyPress</span>();
+    <span class="tok-key">switch</span> (repState) {
+      <span class="tok-key">case</span> Running:
+        <span class="tok-key">if</span> (key == kSelect)
+          <span class="tok-fn">enterSelecting</span>();
+        <span class="tok-key">else</span> <span class="tok-key">if</span> (key == kCalibrate)
+          <span class="tok-fn">enterCalibrating</span>();
+        <span class="tok-key">else</span> <span class="tok-key">if</span> (key == kMode)
+          <span class="tok-fn">enterMode</span>();
+        <span class="tok-key">break</span>;
+      <span class="tok-key">case</span> Selecting:
+        ...
+        <span class="tok-key">break</span>;
+      <span class="tok-key">case</span> Calibrating:
+         ...
+        <span class="tok-key">break</span>;
+      <span class="tok-key">case</span> Mode:
+          ...
+          <span class="tok-key">break</span>;
+      }
+  }
+}</code></pre>
+        </div>
+      </div>
+
+      <p>
+        “The implementation of this function and its associated helper functions thus parallels the state
+        transition diagram shown in Figure 11–12.” The diagram came first, in analysis, and the code is a
+        transcription of it — which is the entire argument for drawing the diagram. Where the book writes
+        <code>...</code> in the three remaining cases, Demo 50 above fills them in.
+      </p>
+    </section>

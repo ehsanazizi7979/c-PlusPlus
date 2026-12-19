@@ -5,7 +5,7 @@ Reads the template parts in src/, the figures in assets/ch1..ch6/ and the
 companion programs in demo/, then writes a single HTML file with every image and
 every line of code embedded (no external requests).
 
-    python3 src/build.py            ->  booch-chapters-1-10.html
+    python3 src/build.py            ->  booch-chapters-1-11.html
 """
 import base64
 import html
@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "booch-chapters-1-10.html"
+OUT = ROOT / "booch-chapters-1-11.html"
 
 PARTS = [
     "chapter-01.template.html",   # head, styles, hero, rail
@@ -61,6 +61,13 @@ PARTS = [
     "part43.html",                # chapter 10: integration, assumption mechanism, demo 45
     "part44.html",                # chapter 10: 10.4, demo 46, code
     "part45.html",                # chapter 10: recap, glossary
+    "part46.html",                # chapter 11: divider, 11.1 requirements, demo 47
+    "part47.html",                # chapter 11: boundary classes, sensor hierarchy, demo 48
+    "part48.html",                # chapter 11: use cases, 11.2, demo 49
+    "part49.html",                # chapter 11: derived measurements, keypad, demo 50
+    "part50.html",                # chapter 11: 11.3 architecture, frame mechanism, demo 51
+    "part51.html",                # chapter 11: 11.3 sensor, display and UI mechanisms
+    "part52.html",                # chapter 11: 11.4, demo 52, code, recap
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -225,6 +232,37 @@ FIGURES = {
     "{{FIG_10_14}}": "assets/ch10/fig10-14-decipher-sequence.png",
     "{{FIG_10_15}}": "assets/ch10/fig10-15-assumption-mechanism.png",
     "{{FIG_10_16}}": "assets/ch10/fig10-16-action-class.png",
+    "{{FIG_11_1}}": "assets/ch11/fig11-01-deployment-diagram.png",
+    "{{FIG_11_2}}": "assets/ch11/fig11-02-timedate-lifecycle.png",
+    "{{FIG_11_3}}": "assets/ch11/fig11-03-temperature-sensor-calibration.png",
+    "{{FIG_11_4}}": "assets/ch11/fig11-04-sensor-hierarchy.png",
+    "{{FIG_11_5}}": "assets/ch11/fig11-05-display-panel.png",
+    "{{FIG_11_6}}": "assets/ch11/fig11-06-timer-interaction.png",
+    "{{FIG_11_7}}": "assets/ch11/fig11-07-primary-use-cases.png",
+    "{{FIG_11_8}}": "assets/ch11/fig11-08-monitoring-scenario.png",
+    "{{FIG_11_9}}": "assets/ch11/fig11-09-sampler-display-manager.png",
+    "{{FIG_11_10}}": "assets/ch11/fig11-10-derived-measurements.png",
+    "{{FIG_11_11}}": "assets/ch11/fig11-11-user-keypad.png",
+    "{{FIG_11_12}}": "assets/ch11/fig11-12-input-manager-state-machine.png",
+    "{{FIG_11_13}}": "assets/ch11/fig11-13-time-frame-processing.png",
+    "{{FIG_11_14}}": "assets/ch11/fig11-14-architecture.png",
+    "{{FIG_11_15}}": "assets/ch11/fig11-15-timer-design.png",
+    "{{FIG_11_16}}": "assets/ch11/fig11-16-sampler-interface.png",
+    "{{FIG_11_17}}": "assets/ch11/fig11-17-sensors-interface.png",
+    "{{FIG_11_18}}": "assets/ch11/fig11-18-sampler-design.png",
+    "{{FIG_11_19}}": "assets/ch11/fig11-19-frame-mechanism.png",
+    "{{FIG_11_20}}": "assets/ch11/fig11-20-sensor-design.png",
+    "{{FIG_11_21}}": "assets/ch11/fig11-21-calibrating-sensor-design.png",
+    "{{FIG_11_22}}": "assets/ch11/fig11-22-historical-sensor-design.png",
+    "{{FIG_11_23}}": "assets/ch11/fig11-23-trend-sensor-design.png",
+    "{{FIG_11_24}}": "assets/ch11/fig11-24-temperature-sensor-design.png",
+    "{{FIG_11_25}}": "assets/ch11/fig11-25-display-manager-interface.png",
+    "{{FIG_11_26}}": "assets/ch11/fig11-26-key-enumeration.png",
+    "{{FIG_11_27}}": "assets/ch11/fig11-27-keypad-design.png",
+    "{{FIG_11_28}}": "assets/ch11/fig11-28-input-manager-interface.png",
+    "{{FIG_11_29}}": "assets/ch11/fig11-29-sampler-revised-interface.png",
+    "{{FIG_11_30}}": "assets/ch11/fig11-30-input-state-enumeration.png",
+    "{{FIG_11_31}}": "assets/ch11/fig11-31-input-manager-with-input-state.png",
 }
 
 CPP_KEYWORDS = {
@@ -342,6 +380,10 @@ def main() -> int:
     doc = doc.replace("{{CODE_OBJ9_OUT}}", html.escape(ch9_out, quote=False))
     doc = doc.replace("{{CODE_OBJ10}}", highlight_cpp(ch10_code))
     doc = doc.replace("{{CODE_OBJ10_OUT}}", html.escape(ch10_out, quote=False))
+    ch11_code = (ROOT / "demo/weather_station.cpp").read_text(encoding="utf-8")
+    ch11_out = (ROOT / "demo/weather_station-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_OBJ11}}", highlight_cpp(ch11_code))
+    doc = doc.replace("{{CODE_OBJ11_OUT}}", html.escape(ch11_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:

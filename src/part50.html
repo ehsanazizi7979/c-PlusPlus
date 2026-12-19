@@ -1,0 +1,288 @@
+    <section id="s113">
+      <div class="sec-head"><span class="sec-num">§ 11.3</span><h2>Construction</h2></div>
+      <p class="lede">
+        Two architectural patterns are on the table. One of them is more modern, more scalable and
+        wrong for this system. Choosing the other produces a single integer — the frame number — that
+        every timing decision in the program is derived from.
+      </p>
+
+      <h3>The architecture framework</h3>
+      <p>
+        “In data acquisition and process control domains, we might follow many possible architectural
+        patterns, but the two most common alternatives involve either the synchronization of autonomous
+        actors or time-frame-based processing.” The first gives every sensor its own thread of control,
+        each sampling itself and reporting to a central agent.
+      </p>
+
+      <div class="grid two">
+        <div class="card">
+          <h4>Autonomous actors</h4>
+          <p class="name">Each sensor is its own thread</p>
+          <p><b>For:</b> “it may be the only meaningful framework if we have a distributed system in which
+            we must collect samples from many remote locations,” and it allows local optimization — each
+            actor can raise or lower its own rate.</p>
+          <p><b>Against:</b> “this architectural pattern is generally not well suited to hard real-time
+            systems, wherein we must have complete predictability over when events take place.”</p>
+        </div>
+        <div class="card">
+          <h4>Time-frame processing</h4>
+          <p class="name">Time is cut into frames, and each frame into subframes</p>
+          <p><b>For:</b> “we can more rigorously control the order of events.” One thread of control, one
+            clock, one place where the schedule is visible.</p>
+          <p><b>Against:</b> the schedule is fixed at design time; adapting rates at runtime means editing
+            the table, not the actor.</p>
+        </div>
+      </div>
+
+      <p>
+        The book's verdict is carefully hedged: “Although the Weather Monitoring System is not hard
+        real-time, it does require some modicum of predictable, ordered behavior. For this reason, we turn
+        to an alternative pattern, that of time-frame-based processing.” Not because threads are wrong,
+        but because nothing here needs them and predictability is free if you never give it up.
+      </p>
+
+      <figure>
+        <img id="fig1113" src="{{FIG_11_13}}" alt="Figure 11-13 time-frame processing" width="485" height="128">
+        <figcaption><span class="fig-tag">Figure 11–13</span><b>Time-Frame Processing.</b> A frame is a
+          fixed slice of time, subdivided into subframes, each with some functional behaviour. “The
+          activity from one frame to another may be different” — sample the wind direction every tenth
+          frame, the wind speed only every thirtieth.</figcaption>
+      </figure>
+
+      <figure>
+        <img id="fig1114" src="{{FIG_11_14}}" alt="Figure 11-14 the architecture of the weather monitoring system" width="658" height="579">
+        <figcaption><span class="fig-tag">Figure 11–14</span><b>The Architecture of the Weather Monitoring
+          System.</b> Every class from the analysis, wired together, and one new one:
+          <code>Sensors</code>, the collection of all physical sensors. The sensor class hierarchy is
+          deliberately omitted — “as is typical in class diagrams for production systems, we do not (and
+          cannot) show every class and every relationship.”</figcaption>
+      </figure>
+
+      <p>
+        Why a collection class? Because “at least two other agents in the system
+        (<code>Sampler</code> and <code>InputManager</code>) must associate with the entire collection of
+        sensors,” and bundling them “allows us to treat our system's sensors as a logical whole.” One
+        association instead of seven, and a place to put the lookup by name and identifier.
+      </p>
+
+      <h3>The frame mechanism</h3>
+      <p>
+        “The central behavior of this architecture is carried out by a collaboration of the
+        <code>Sampler</code> and <code>Timer</code> classes. We would be wise during architectural design
+        to concretely prototype these classes so that we can validate our assumptions.” So the chapter
+        stops analysing and writes the two classes it is least sure of.
+      </p>
+
+      <figure>
+        <img id="fig1115" src="{{FIG_11_15}}" alt="Figure 11-15 the design of the Timer class" width="342" height="164">
+        <figcaption><span class="fig-tag">Figure 11–15</span><b>The Design of the Timer Class.</b>
+          <code>setCallback</code> attaches the function, <code>startTiming</code> launches the behaviour,
+          <code>numberOfTicks</code> reports the count. “Notice that we introduce an explicit starting
+          operation because we cannot rely on any particular implementation-dependent ordering in the
+          elaboration of declarations” — a constructor cannot start a timer that other objects still need
+          to be wired into.</figcaption>
+      </figure>
+
+      <p>
+        Before the sampler, one piece of vocabulary: an enumeration class, <code>SensorName</code>, with a
+        literal for every sensor in the system. It is worth pausing on how much that single declaration
+        does. It names the sensors for the display, for the keypad's interpretation, and for the sampling
+        loop; and because the literals are ordered from <code>Direction</code> to <code>Pressure</code>,
+        the enumeration is also a <em>loop bound</em> — <code>for (name = Direction; name &lt;= Pressure;
+        name++)</code> walks every kind of sensor exactly once.
+      </p>
+
+      <figure>
+        <img id="fig1116" src="{{FIG_11_16}}" alt="Figure 11-16 the interface of the Sampler class" width="482" height="174">
+        <figcaption><span class="fig-tag">Figure 11–16</span><b>The Interface of the Sampler Class.</b>
+          <code>setSamplingRate</code> and <code>samplingRate</code> exist “so that clients can
+          dynamically alter the behavior of the sampling objects”; <code>sample(Tick)</code> is the one
+          operation the timer will call. To its right, the <code>SensorName</code> enumeration.</figcaption>
+      </figure>
+
+      <p>
+        Tying the two classes together takes nine lines, and the book shows all of them:
+      </p>
+
+      <div class="code-card listing" style="margin:14px 0">
+        <div class="code-head">
+          <span class="path">the glue between Timer and Sampler — a book listing</span>
+          <span class="lang">C++</span>
+        </div>
+        <div class="code-scroll">
+          <pre><code><span class="tok-key">Sampler</span> sampler;
+
+<span class="tok-key">void</span> <span class="tok-fn">acquire</span>(<span class="tok-key">Tick</span> t)
+{
+  sampler.<span class="tok-fn">sample</span>(t);
+}
+
+<span class="tok-key">main</span>() {
+  <span class="tok-fn">Timer::setCallback</span>(acquire);
+  <span class="tok-fn">Timer::startTiming</span>();
+  <span class="tok-key">while</span>(<span class="tok-num">1</span>) {
+    ;
+  }
+  <span class="tok-key">return</span> <span class="tok-num">0</span>;
+}</code></pre>
+        </div>
+      </div>
+
+      <p>
+        “This is a fairly typical main program for object-oriented systems: It is short (because the real
+        work is delegated to key objects in the system), and it involves a dispatch loop (which in this
+        case does nothing because we have no background processing to complete).” The book notes the
+        pattern by name: dispatch loops “serve to intercept external or internal events and then dispatch
+        them to the appropriate agents.” Everything this program will ever do happens inside
+        <code>acquire</code>.
+      </p>
+
+      <figure>
+        <img id="fig1117" src="{{FIG_11_17}}" alt="Figure 11-17 the interface of the Sensors class" width="628" height="263">
+        <figcaption><span class="fig-tag">Figure 11–17</span><b>The Interface of the <code>Sensors</code>
+          Class.</b> A subclass of <code>Collection</code>, with the inheritance protected so most of the
+          base class stays hidden. Four operations only: <code>addSensor</code>,
+          <code>numberOfSensors</code>, <code>sensor</code>, <code>currentValue</code> — “our problem is
+          sufficiently constrained that we know sensors are only added and never removed.”</figcaption>
+      </figure>
+
+      <p>
+        The collection is generalised in a way the requirements did not demand but the future will:
+        “We have invented a generalized sensor collection class that can hold multiple instances of the
+        same kind of sensor, with each instance within its class distinguished by a unique ID, numbered
+        starting at zero.” Seven names, any number of each.
+      </p>
+
+      <figure>
+        <img id="fig1118" src="{{FIG_11_18}}" alt="Figure 11-18 the design of the Sampler class" width="720" height="335">
+        <figcaption><span class="fig-tag">Figure 11–18</span><b>The Design of the Sampler Class.</b> Three
+          associations, fixed at construction: a <code>Sensors</code> collection, a
+          <code>Display Manager</code>, and — visible on the right — the operations that will let it ask
+          about sampling rates. “The construction of the <code>Sampler</code> object connects this agent
+          with the specific collection of sensors and the particular display manager used in the
+          system.”</figcaption>
+      </figure>
+
+      <p>
+        Then the operation the whole architecture exists to support. Read it slowly; there are four ideas
+        in seven lines:
+      </p>
+
+      <div class="code-card listing" style="margin:14px 0">
+        <div class="code-head">
+          <span class="path">Sampler::sample — the frame mechanism, a book listing</span>
+          <span class="lang">C++</span>
+        </div>
+        <div class="code-scroll">
+          <pre><code><span class="tok-key">void</span> <span class="tok-key">Sampler</span>::<span class="tok-fn">sample</span>(<span class="tok-key">Tick</span> t)
+{
+  <span class="tok-key">for</span> (<span class="tok-key">SensorName</span> name = Direction; name &lt;= Pressure; name++)
+    <span class="tok-key">for</span> (<span class="tok-key">unsigned</span> <span class="tok-key">int</span> id = 0; id &lt;
+       repSensors.<span class="tok-fn">numberOfSensors</span>(name); id++)
+      <span class="tok-key">if</span> (!(t % <span class="tok-fn">samplingRate</span>(name)))
+        repDisplayManager.<span class="tok-fn">display</span>(repSensors.<span class="tok-fn">sensor</span>(name,
+         id).<span class="tok-fn">currentValue</span>(), name, id);
+}</code></pre>
+        </div>
+      </div>
+
+      <p>
+        The outer loop walks the enumeration, so a new sensor kind is added in one place. The inner loop
+        walks every instance of that kind, so a second temperature sensor needs no new code. The
+        <code>if</code> is the entire schedule: “sample checks to see whether it is time to sample its
+        value and, if so, references the sensor from the collection, takes its current value, and delivers
+        this value to the display manager.” And the call to <code>currentValue</code> is polymorphic, “so
+        the semantics of this operation relies on the polymorphic behavior of the operation
+        <code>currentValue</code> defined for the base class <code>Sensor</code>.”
+      </p>
+
+      <p>
+        A footnote admits the other design: “An alternate approach would be to have each sensor provide a
+        member function that returns its sampling rate and another member function that draws the sensor
+        on the LCD. This design would make the implementation of the <code>Sampler</code> class simpler and
+        more extensible, although it would shift more responsibilities to the sensor classes.” The book
+        keeps the schedule in the sampler, which is the choice that keeps the sensors ignorant of time.
+      </p>
+
+      <figure>
+        <img id="fig1119" src="{{FIG_11_19}}" alt="Figure 11-19 the frame mechanism" width="475" height="375">
+        <figcaption><span class="fig-tag">Figure 11–19</span><b>The Frame Mechanism.</b> The same
+          collaborations as Figure 11–18, redrawn to highlight the loop: <code>Timer</code> calls
+          <code>acquire</code>, <code>acquire</code> calls <code>Sampler::sample</code>, and the sampler
+          walks <code>Sensors</code> and <code>DisplayManager</code>. One thread, one schedule, no
+          queues.</figcaption>
+      </figure>
+
+      <div class="demo" id="demo-deadline">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Sixteen milliseconds and change</span>
+          <span class="sub">Demo 51 of 52</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            The timer will call <code>acquire</code> every 1/60 second, and the callback “must always take
+            less than 1/60 of a second; otherwise, the timer will miss an event.” Here is that budget, as
+            arithmetic. Set what a sample costs and how long the display takes, and see how many of a
+            second's sixty frames overrun.
+          </p>
+          <div class="ws-cal">
+            <label for="dSample">a sensor reading costs <b id="dSampleV">40</b> µs<input type="range" id="dSample" min="1" max="800" value="40"></label>
+            <label for="dDraw">a display update costs <b id="dDrawV">120</b> µs<input type="range" id="dDraw" min="10" max="3000" value="120"></label>
+            <label for="dCount">sensors due in the busiest frame <b id="dCountV">3</b><input type="range" id="dCount" min="1" max="7" value="3"></label>
+          </div>
+          <div class="ws-budget">
+            <div class="ws-budget-bar"><span id="dBar"></span></div>
+            <p class="small" id="dCalc" style="margin:6px 0 0">3 × (40 + 120) µs = 480 µs of a 16,667 µs budget.</p>
+          </div>
+          <div class="counters">
+            <div class="counter"><p class="k">callback</p><p class="v" id="dCost">480 µs</p></div>
+            <div class="counter"><p class="k">budget used</p><p class="v" id="dPct">2.9 %</p></div>
+            <div class="counter"><p class="k">missed frames / s</p><p class="v" id="dMiss">0</p></div>
+          </div>
+          <p class="verdict" id="dVerdict">Well inside the budget: the timer never misses an event.</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            Miss the deadline and the timer does not queue the event — it simply never fires, which is why
+            the analysis gave the sensors no threads and the callback no waiting. The whole schedule is one
+            modulo test precisely so that its worst case can be counted like this.
+          </p>
+        </div>
+      </div>
+
+      <h3>Release planning</h3>
+      <p>
+        With the architecture validated by a prototype, the chapter sequences the work into four releases
+        and names them in risk order:
+      </p>
+
+      <div class="ws-rel">
+        <div class="ws-rel-row"><b>1</b><span class="r">Minimal functionality</span>
+          <span class="d">Monitors just one sensor. A vertical slice through every key abstraction, so the
+          highest risk — “whether we have the right abstractions with the right roles and
+          responsibilities” — is attacked first, and the hardware is bolted to the software early enough
+          to expose impedance mismatches.</span></div>
+        <div class="ws-rel-row"><b>2</b><span class="r">The sensor hierarchy</span>
+          <span class="d">Complete the class hierarchy of Figure 11–4, adjusting where polymorphic
+          operations live as commonality appears.</span></div>
+        <div class="ws-rel-row"><b>3</b><span class="r">The display</span>
+          <span class="d"><code>Display Manager</code> and <code>LCD Device</code>: “virtually no new
+          design work, just some tactical decisions about the signature and semantics of certain
+          functions.”</span></div>
+        <div class="ws-rel-row"><b>4</b><span class="r">The user interface</span>
+          <span class="d"><code>Keypad</code> and <code>InputManager</code>, the last major release, and
+          the one with the most code and the least design risk.</span></div>
+      </div>
+
+      <p>
+        The ordering is not the obvious one. The user interface is the part users can see, so a project
+        under pressure would build it first; the book builds it last, on the argument that “we choose this
+        one, which progresses from highest to lowest risk, thereby forcing our development process to
+        directly attack the hard problems first.” And the first release buys something beyond risk
+        reduction: “Forcing early closure like this has a number of technical and social benefits. On the
+        technical side, it forces us to begin to bolt the hardware and software parts of our system
+        together… On the social side, it allows us to get early feedback about the look and feel of the
+        system, from the perspectives of real users.”
+      </p>
+    </section>

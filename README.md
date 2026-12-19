@@ -5,29 +5,31 @@ Book PDFs that live in this repository:
 - *Object-Oriented Analysis and Design with Applications* — Booch
 - *Agile Software Development: Principles, Patterns, and Practices* — Martin
 
-## A study companion to Booch, Chapters 1–10
+## A study companion to Booch, Chapters 1–11
 
-`booch-chapters-1-10.html` is an illustrated, interactive summary of Chapter 1
+`booch-chapters-1-11.html` is an illustrated, interactive summary of Chapter 1
 ("Complexity"), Chapter 2 ("The Object Model"), Chapter 3 ("Classes and
 Objects"), Chapter 4 ("Classification"), Chapter 5 ("Notation"), Chapter 6
 ("Process"), Chapter 7 ("Pragmatics"), Chapter 8 ("System Architecture:
-Satellite-Based Navigation"), Chapter 9 ("Control System: Traffic Management")
-and Chapter 10 ("Artificial Intelligence: Cryptanalysis") of Booch's
+Satellite-Based Navigation"), Chapter 9 ("Control System: Traffic Management"),
+Chapter 10 ("Artificial Intelligence: Cryptanalysis") and Chapter 11 ("Data
+Acquisition: A Weather Monitoring Station") of Booch's
 *Object-Oriented Analysis and Design with Applications*.
 
 It is one file with no external requests:
 
-- all **160 figures** from the chapters that have them (1–1 … 1–4, 2–1 … 2–13,
-  3–1 … 3–12, 4–1, 5–1 … 5–80, 6–1 … 6–7, 8–1 … 8–14, 9–1 … 9–13 and
-  10–1 … 10–16), extracted from the PDF and embedded as data URIs, with a
+- all **191 figures** from the chapters that have them (1–1 … 1–4, 2–1 … 2–13,
+  3–1 … 3–12, 4–1, 5–1 … 5–80, 6–1 … 6–7, 8–1 … 8–14, 9–1 … 9–13,
+  10–1 … 10–16 and 11–1 … 11–31), extracted from the PDF and embedded as data URIs, with a
   click-to-zoom lightbox — Chapter 7 has no figures in the book, so its diagrams
   are drawn in HTML/SVG and marked as sketches;
 - section-by-section summaries, the chapters' sidebars, their own summary
-  bullets, and ten glossaries;
-- **ten companion C++ programs**, embedded with syntax highlighting together
-  with their captured output (none of the chapters contains code listings of its
-  own);
-- **forty-six live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
+  bullets, and eleven glossaries;
+- **eleven companion C++ programs**, embedded with syntax highlighting together
+  with their captured output — Chapter 11 is the only chapter with code listings
+  of its own, and those fragments are quoted verbatim while the companion
+  program completes them;
+- **fifty-two live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
   switcher, a stepping master-file update simulator, a language-topology
   explorer, an interactive lab for the seven elements of the object model, an
   identity lab (state versus identity), a dispatch lab (early versus late binding
@@ -51,7 +53,11 @@ It is one file with no external requests:
   risk-ordered release planner, a step-by-step cryptogram solver, a knowledge
   source explorer, a blackboard whose dependents get notified, a controller
   priority queue with switchable rules, naive versus dependency-aware retraction,
-  and an Action-log reader that answers why/when/what questions.
+  an Action-log reader that answers why/when/what questions, a two-point
+  calibration and trend lab, a sensor-hierarchy explorer, a frame-scheduler
+  runner, a keypad driven by the book's four-state machine, a 1/60-second
+  budget meter, and a change-impact map for the chapter's two post-transition
+  enhancements.
 
 Open it directly in a browser, or serve the repository root:
 
@@ -63,8 +69,8 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 
 | Path | What it is |
 | --- | --- |
-| `booch-chapters-1-10.html` | the deliverable (generated — edit `src/` instead) |
-| `booch-chapters-1-9.html`, `booch-chapters-1-8.html`, `booch-chapters-1-7.html`, `booch-chapters-1-6.html`, `booch-chapters-1-5.html`, `booch-chapters-1-4.html`, `booch-chapters-1-3.html`, `booch-chapters-1-2.html`, `chapter-01-complexity.html` | redirects to the file above (its earlier names) |
+| `booch-chapters-1-11.html` | the deliverable (generated — edit `src/` instead) |
+| `booch-chapters-1-10.html`, `booch-chapters-1-9.html`, `booch-chapters-1-8.html`, `booch-chapters-1-7.html`, `booch-chapters-1-6.html`, `booch-chapters-1-5.html`, `booch-chapters-1-4.html`, `booch-chapters-1-3.html`, `booch-chapters-1-2.html`, `chapter-01-complexity.html` | redirects to the file above (its earlier names) |
 | `index.html` | redirect to the chapter page |
 | `demo/master_file_update.cpp` | companion program for Ch 1: the Figure 1–3 vs 1–4 decomposition of one task |
 | `demo/object_model.cpp` | companion program for Ch 2: the seven elements of the object model, executable |
@@ -75,8 +81,9 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `demo/pragmatics.cpp` | companion program for Ch 7: schedule calibration, defect-discovery curve with density by class, CK metric outliers, and the concept-to-risk mapping |
 | `demo/architecture.cpp` | companion program for Ch 8: context boundary check, use-case allocation with cohesion checks, the 168-hour schedule and its critical path, redundancy strategies, and change impact |
 | `demo/control_system.cpp` | companion program for Ch 9: allocation to hardware/software/human, message passing over a lossy link, distributed train plans with and without locking, sensor bands, and the release sequence |
+| `demo/weather_station.cpp` | companion program for Ch 11: the sensor hierarchy with two-point calibration, the trend arithmetic, a day of sampling at the chapter's rates through the frame mechanism, the full InputManager state machine, the high/low display with times, and both post-transition changes |
 | `demo/cryptanalysis.cpp` | companion program for Ch 10: substitution cipher and 26!, the book's nine recorded solving steps, the blackboard inventory, the thirteen knowledge sources, controller priority rules, and an Action log |
-| `demo/*-output.txt` | captured output of all ten programs |
+| `demo/*-output.txt` | captured output of all eleven programs |
 | `assets/ch1/*.png` | Figures 1–1 … 1–4 |
 | `assets/ch2/*.png` | Figures 2–1 … 2–13 |
 | `assets/ch3/*.png` | Figures 3–1 … 3–12 |
@@ -86,7 +93,8 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `assets/ch8/*.png` | Figures 8–1 … 8–14 |
 | `assets/ch9/*.png` | Figures 9–1 … 9–13 |
 | `assets/ch10/*.png` | Figures 10–1 … 10–16 |
-| `src/chapter-01.template.html`, `src/part2…part45.html` | page source, in document order |
+| `assets/ch11/*.png` | Figures 11–1 … 11–31 |
+| `src/chapter-01.template.html`, `src/part2…part52.html` | page source, in document order |
 | `src/build.py` | inlines figures and highlighted code into the final HTML |
 
 ### Rebuilding

@@ -5049,6 +5049,443 @@
     paint();
   })();
 
+  /* ============================================================
+     Chapter 11 · Demo 47: calibration and trend
+     ============================================================ */
+  (function () {
+    var raw = document.getElementById("cRaw");
+    if (!raw) return;
+    var low = document.getElementById("cLowV");
+    var high = document.getElementById("cHighV");
+    var out = document.getElementById("cOut");
+    var formula = document.getElementById("cFormula");
+    var trendOut = document.getElementById("cTrendOut");
+    var verdict = document.getElementById("cVerdict");
+    var LOWRAW = 0, HIGHRAW = 255;
+
+    function paint() {
+      var r = +raw.value, lo = +low.value, hi = +high.value;
+      var value = lo + (r - LOWRAW) * (hi - lo) / (HIGHRAW - LOWRAW);
+      document.getElementById("cRawV").textContent = r;
+      document.getElementById("cLowVv").textContent = lo.toFixed(1);
+      document.getElementById("cHighVv").textContent = hi.toFixed(1);
+      out.textContent = value.toFixed(1) + " °C";
+      formula.textContent = lo.toFixed(1) + " + (" + r + " − " + LOWRAW + ") × (" + hi.toFixed(1) +
+        " − (" + lo.toFixed(1) + ")) / " + HIGHRAW + " = " + value.toFixed(1) + " °C";
+    }
+
+    function setTrend(slopePerHour, label) {
+      // twelve samples, ten minutes apart: two hours of history
+      var n = 12, dt = 1 / 6, base = 14.0;
+      var first = base, last = base + slopePerHour * (n - 1) * dt;
+      var slope = (last - first) / ((n - 1) * dt);
+      var trend = Math.max(-1, Math.min(1, slope / 10));
+      trendOut.textContent = (trend >= 0 ? "+" : "") + trend.toFixed(2);
+      verdict.className = "verdict" + (Math.abs(trend) < 0.02 ? "" : " ok");
+      verdict.textContent = "Trend " + (trend >= 0 ? "+" : "") + trend.toFixed(2) + ": " + label +
+        " — a slope of " + slope.toFixed(2) + " °C per hour, scaled so that 10 °C per hour would read 1.0.";
+    }
+
+    raw.addEventListener("input", paint);
+    low.addEventListener("input", paint);
+    high.addEventListener("input", paint);
+    document.getElementById("cSteady").addEventListener("click", function () { setTrend(0, "stable"); });
+    document.getElementById("cRise").addEventListener("click", function () { setTrend(1, "a modest rise"); });
+    document.getElementById("cFall").addEventListener("click", function () { setTrend(-3, "a rapid decline"); });
+    paint();
+    setTrend(0, "stable");
+  })();
+
+  /* ============================================================
+     Chapter 11 · Demo 48: the sensor hierarchy
+     ============================================================ */
+  (function () {
+    var box = document.getElementById("hTree");
+    if (!box) return;
+    var CLASSES = [
+      { id: "Sensor", d: 0, kind: "abstract", sup: "—", adds: "currentValue, rawValue, name, id",
+        chain: "Sensor",
+        why: "The abstract root: every sensor can be asked for its current value, its raw value, its name and its identifier. The constructor hands the instance its name and ID, which the chapter calls a kind of runtime type identification." },
+      { id: "Calibrating Sensor", d: 1, kind: "abstract", sup: "Sensor", adds: "setHighValue, setLowValue, currentValue",
+        chain: "Sensor → Calibrating Sensor",
+        why: "Owns the interpolation of Figure 11–3, because four concrete sensors all need it. Still abstract: rawValue is left to the concrete class." },
+      { id: "Historical Sensor", d: 2, kind: "abstract", sup: "Calibrating Sensor", adds: "highValue, lowValue, timeOfHighValue, timeOfLowValue",
+        chain: "Sensor → Calibrating Sensor → Historical Sensor",
+        why: "Owns the 24-hour window, and collaborates with TimeDate for the time at which a high or low occurred. Abstract because rawValue is still undefined." },
+      { id: "Trend Sensor", d: 3, kind: "abstract", sup: "Historical Sensor", adds: "trend",
+        chain: "Sensor → Calibrating Sensor → Historical Sensor → Trend Sensor",
+        why: "Adds the slope of a fitted line, clamped to −1 … +1. trend is concrete on purpose: subclasses are not meant to change it." },
+      { id: "Temperature Sensor", d: 4, kind: "concrete", sup: "Trend Sensor", adds: "sample, rawValue, currentTemperature",
+        chain: "… → Trend Sensor → Temperature Sensor",
+        why: "A leaf. Its calibration points are −10 °C at raw 0 and +40 °C at raw 255; currentTemperature is a type-safe alias for currentValue." },
+      { id: "Pressure Sensor", d: 4, kind: "concrete", sup: "Trend Sensor", adds: "sample, rawValue, currentPressure",
+        chain: "… → Trend Sensor → Pressure Sensor",
+        why: "A leaf, with the same shape as temperature and its own calibration range — 28 to 31 inches of mercury." },
+      { id: "Humidity Sensor", d: 3, kind: "concrete", sup: "Historical Sensor", adds: "sample, rawValue, currentHumidity",
+        chain: "… → Historical Sensor → Humidity Sensor",
+        why: "History but no trend: “The Humidity Sensor has no responsibility for calculating its trend and is therefore not a subclass of Trend Sensor.”" },
+      { id: "WindSpeed Sensor", d: 3, kind: "concrete", sup: "Historical Sensor", adds: "sample, rawValue, currentSpeed",
+        chain: "… → Historical Sensor → WindSpeed Sensor",
+        why: "Its value is computed, not read: revolutions of the cups divided by the interval, scaled for the boom. That arithmetic is one of the class's secrets." },
+      { id: "RainFall Sensor", d: 3, kind: "concrete", sup: "Historical Sensor", adds: "sample, rawValue, totalRainfall",
+        chain: "… → Historical Sensor → RainFall Sensor",
+        why: "The post-transition addition. It is a kind of Historical Sensor, which is why adding it needed five small edits and no architectural change." },
+      { id: "WindDirection Sensor", d: 1, kind: "concrete", sup: "Sensor", adds: "currentDirection, sample, rawValue",
+        chain: "Sensor → WindDirection Sensor",
+        why: "The exception: neither calibration nor history, so it hangs directly off Sensor. A vane reports one of sixteen compass points." },
+      { id: "WindChill", d: 0, kind: "agent", sup: "Sensor", adds: "currentValue (from temperature and wind speed)",
+        chain: "Sensor → WindChill (not a sensor: no device)",
+        why: "Behaviour, state and identity: it computes a value, holds two associations, and each sensor pair needs its own instance. That is the litmus test, and it passes." },
+      { id: "DewPoint", d: 0, kind: "agent", sup: "Sensor", adds: "currentValue (from temperature and humidity)",
+        chain: "Sensor → DewPoint (not a sensor: no device)",
+        why: "The same shape as WindChill with a different pair of collaborators — which is exactly what “a clear contract to its clients” buys you." }
+    ];
+
+    function render() {
+      box.innerHTML = CLASSES.map(function (c, i) {
+        return '<button type="button" class="ws-node d' + c.d + '" data-i="' + i + '" aria-pressed="' +
+          (i === 0 ? "true" : "false") + '">' +
+          '<b>' + c.id + '</b><span class="depth">' + (c.d ? "↳" : "root") + "</span>" +
+          '<span class="kind">' + c.kind + "</span></button>";
+      }).join("");
+    }
+
+    function show(i) {
+      var c = CLASSES[i];
+      document.getElementById("hName").textContent = c.id;
+      document.getElementById("hSuper").textContent = c.sup;
+      document.getElementById("hAdds").textContent = c.adds;
+      document.getElementById("hChain").textContent = c.chain;
+      var why = document.getElementById("hWhy");
+      why.textContent = c.why;
+      why.className = "prose";
+      Array.prototype.forEach.call(box.querySelectorAll("[data-i]"), function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-i") === String(i) ? "true" : "false");
+      });
+      document.getElementById("hVerdict").textContent = c.id + ": " + c.chain;
+    }
+
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-i]");
+      if (b) show(+b.getAttribute("data-i"));
+    });
+    render();
+    show(0);
+  })();
+
+  /* ============================================================
+     Chapter 11 · Demo 49: five rates, one clock
+     ============================================================ */
+  (function () {
+    var strip = document.getElementById("fStrip");
+    if (!strip) return;
+    var dirRange = document.getElementById("fDir");
+    var spdRange = document.getElementById("fSpd");
+    var tickEl = document.getElementById("fTick");
+    var dirEl = document.getElementById("fDirN");
+    var spdEl = document.getElementById("fSpdN");
+    var envEl = document.getElementById("fEnvN");
+    var verdict = document.getElementById("fVerdict");
+    var ENV = 18000;
+    var state = { tick: 0, dir: 0, spd: 0, env: 0, last: "" };
+
+    function dueAt(t, rate) { return t > 0 && t % rate === 0; }
+
+    function paint() {
+      var dr = +dirRange.value, sr = +spdRange.value;
+      document.getElementById("fDirV").textContent = dr;
+      document.getElementById("fSpdV").textContent = sr;
+      var html = "";
+      for (var t = 1; t <= 60; t++) {
+        var d = dueAt(t, dr), sp = dueAt(t, sr);
+        var cls = "ws-cell" + (d && sp ? " both" : d ? " dir" : sp ? " spd" : "") +
+          (t === state.tick ? " cur" : "");
+        html += '<span class="' + cls + '">' + t + "</span>";
+      }
+      strip.innerHTML = html;
+      tickEl.textContent = state.tick;
+      dirEl.textContent = state.dir;
+      spdEl.textContent = state.spd;
+      envEl.textContent = state.env;
+    }
+
+    function sampleUpTo(t) {
+      var dr = +dirRange.value, sr = +spdRange.value;
+      if (dueAt(t, dr)) state.dir++;
+      if (dueAt(t, sr)) state.spd++;
+      if (dueAt(t, ENV)) state.env++;
+    }
+
+    function step() {
+      if (state.tick >= 60) { state.tick = 0; state.dir = 0; state.spd = 0; state.env = 0; }
+      state.tick++;
+      sampleUpTo(state.tick);
+      var dr = +dirRange.value, sr = +spdRange.value;
+      var parts = [];
+      if (dueAt(state.tick, dr)) parts.push("wind direction");
+      if (dueAt(state.tick, sr)) parts.push("wind speed");
+      if (dueAt(state.tick, ENV)) parts.push("the five-minute set");
+      verdict.className = "verdict";
+      verdict.textContent = "Tick " + state.tick + ": " +
+        (parts.length ? parts.join(" and ") + " sampled." : "nothing is due — the sampler walks the collection and finds every modulo test false.");
+      paint();
+    }
+
+    document.getElementById("fStep").addEventListener("click", step);
+    document.getElementById("fSecond").addEventListener("click", function () {
+      state.tick = 0; state.dir = 0; state.spd = 0; state.env = 0;
+      for (var t = 1; t <= 60; t++) sampleUpTo(t);
+      state.tick = 60;
+      var dr = +dirRange.value, sr = +spdRange.value;
+      verdict.className = "verdict ok";
+      verdict.textContent = "One second gone: " + (60 / dr | 0) + " direction samples, " +
+        (60 / sr | 0) + " speed samples, and the five-minute set never woke up at all.";
+      paint();
+    });
+    document.getElementById("fReset").addEventListener("click", function () {
+      state = { tick: 0, dir: 0, spd: 0, env: 0 };
+      verdict.className = "verdict";
+      verdict.textContent = "Tick 0: nothing is due until tick 1.";
+      paint();
+    });
+    dirRange.addEventListener("input", function () { state = { tick: 0, dir: 0, spd: 0, env: 0 }; paint(); });
+    spdRange.addEventListener("input", function () { state = { tick: 0, dir: 0, spd: 0, env: 0 }; paint(); });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 11 · Demo 50: the keypad and its state machine
+     ============================================================ */
+  (function () {
+    var keys = document.getElementById("kKeys");
+    if (!keys) return;
+    var KEYS = [
+      { id: "kTemp", label: "TEMP" }, { id: "kUp", label: "▲ UP" }, { id: "kPressure", label: "PRESSURE" },
+      { id: "kLeft", label: "◀ LEFT" }, { id: "kRun", label: "RUN", accent: true }, { id: "kRight", label: "RIGHT ▶" },
+      { id: "kHumidity", label: "HUMIDITY" }, { id: "kDown", label: "▼ DOWN" }, { id: "kWind", label: "WIND" },
+      { id: "kTime", label: "TIME" }, { id: "kDate", label: "DATE" }, { id: "kPad", label: "", pad: true },
+      { id: "kSelect", label: "SELECT" }, { id: "kCalibrate", label: "CALIBRATE" }, { id: "kMode", label: "MODE" }
+    ];
+    var SENSORS = { kTemp: "TEMP", kPressure: "PRESSURE", kHumidity: "HUMIDITY", kWind: "WIND" };
+    var ROW = { TEMP: "kDispTemp", PRESSURE: "kDispPres", HUMIDITY: "kDispHum", WIND: "kDispWind",
+      TIME: "kDispTime", DATE: "kDispDate" };
+    var VALUES = {
+      TEMP: { unit: ["14.0 °C", "57.2 °F"], high: 20.4, low: 8.1 },
+      PRESSURE: { unit: ["29.96 inHg", "29.96 inHg"], high: 29.98, low: 29.71 },
+      HUMIDITY: { unit: ["38 %", "38 %"], high: 47, low: 29 },
+      WIND: { unit: ["7 kph · NW", "4 mph · NW"], high: 9.5, low: 4.5 }
+    };
+    var original = { TEMP: "14.0 °C", PRESSURE: "29.96 inHg", HUMIDITY: "38 %", WIND: "7 kph · NW" };
+    var state = { name: "Running", selected: null, sub: null, count: 0, unit: { TEMP: 0, WIND: 0 } };
+
+    keys.innerHTML = KEYS.map(function (k) {
+      if (k.pad) return '<span class="ws-key" style="visibility:hidden"></span>';
+      return '<button type="button" class="ws-key' + (k.accent ? " accent" : "") + '" id="' + k.id + '">' +
+        k.label + "</button>";
+    }).join("");
+
+    function flash(name) {
+      Object.keys(ROW).forEach(function (n) {
+        document.getElementById(ROW[n]).parentNode.classList.remove("flash");
+      });
+      if (name && ROW[name]) document.getElementById(ROW[name]).parentNode.classList.add("flash");
+    }
+
+    function show(name, text) {
+      if (ROW[name]) document.getElementById(ROW[name]).textContent = text;
+    }
+
+    function paint(note) {
+      document.getElementById("kState").textContent = state.name;
+      document.getElementById("kSel").textContent = state.selected || state.sub || "—";
+      document.getElementById("kCount").textContent = state.count;
+      var v = document.getElementById("kVerdict");
+      v.className = "verdict";
+      if (note) v.textContent = note;
+    }
+
+    function press(key) {
+      state.count++;
+      flash(null);
+      if (key === "kRun") {
+        state.name = "Running"; state.selected = null; state.sub = null;
+        show("TEMP", original.TEMP); show("PRESSURE", original.PRESSURE);
+        show("HUMIDITY", original.HUMIDITY); show("WIND", original.WIND);
+        document.getElementById("kDispMode").textContent = "RUNNING";
+        paint("RUN: commit or abandon. The flashing stops, the message clears, the state is Running again.");
+        return;
+      }
+      if (state.name === "Running") {
+        if (key === "kSelect") {
+          state.name = "Selecting"; document.getElementById("kDispMode").textContent = "SELECTING";
+          paint("SELECT: now the sensor keys choose what to inspect; RUN gets you out.");
+        } else if (key === "kCalibrate") {
+          state.name = "Calibrating"; document.getElementById("kDispMode").textContent = "CALIBRATING";
+          paint("CALIBRATE: the sampler will be told to inhibit the sensor being calibrated.");
+        } else if (key === "kMode") {
+          state.name = "Mode"; document.getElementById("kDispMode").textContent = "MODE";
+          paint("MODE: WIND or TEMP choose a unit to toggle; UP or DOWN flips it.");
+
+        } else {
+          paint("Ignored. In Running only SELECT, CALIBRATE and MODE mean anything.");
+        }
+      } else if (state.name === "Selecting") {
+        if (SENSORS[key]) {
+          state.selected = SENSORS[key]; flash(state.selected);
+          paint("The label flashes; UP or DOWN now selects the 24-hour high or low.");
+        } else if (key === "kTime" || key === "kDate") {
+          var which = key === "kTime" ? "TIME" : "DATE";
+          flash(which);
+          document.getElementById("kDispMode").textContent = "SET " + which;
+          paint("Field by field: LEFT and RIGHT move between fields, UP and DOWN change the value.");
+        } else if (key === "kUp" || key === "kDown") {
+          if (!state.selected) { paint("Ignored: choose a measurement first."); return; }
+          var n = state.selected, vals = VALUES[n];
+          show(n, (key === "kUp" ? "high " : "low ") + (key === "kUp" ? vals.high : vals.low) + " @ 15:01");
+          paint("The 24-hour " + (key === "kUp" ? "high" : "low") + " of " + n + ", with the time it occurred.");
+        } else if (key === "kLeft" || key === "kRight") {
+          paint("LEFT/RIGHT only mean something while setting a field.");
+        } else {
+          paint("Ignored in Selecting.");
+        }
+      } else if (state.name === "Calibrating") {
+        if (SENSORS[key]) {
+          state.selected = SENSORS[key]; flash(state.selected);
+          show(state.selected, "cal " + VALUES[state.selected].unit[state.unit[state.selected] || 0]);
+          paint("UP or DOWN picks the high or low calibration point, then adjusts it.");
+        } else if (key === "kUp" || key === "kDown") {
+          paint(state.selected
+            ? "Adjusting " + state.selected + "; the sampler is inhibited for this sensor, so nothing overwrites the value."
+            : "Ignored: choose a sensor first.");
+        } else {
+          paint("Ignored in Calibrating.");
+        }
+      } else if (state.name === "Mode") {
+        if (key === "kWind" || key === "kTemp") {
+          state.sub = key === "kWind" ? "WIND" : "TEMP"; flash(state.sub);
+          paint("Flashing " + state.sub + " — UP or DOWN toggles its unit of measurement.");
+        } else if (key === "kUp" || key === "kDown") {
+          if (!state.sub) { paint("Ignored: choose WIND or TEMP first."); return; }
+          state.unit[state.sub] = 1 - (state.unit[state.sub] || 0);
+          show(state.sub, VALUES[state.sub].unit[state.unit[state.sub]]);
+          paint(state.sub + " now reads " + VALUES[state.sub].unit[state.unit[state.sub]] +
+            " — the panel is redrawn because drawStaticItems changed, not because a class did.");
+        } else {
+          paint("Ignored in Mode.");
+        }
+      }
+    }
+
+    keys.addEventListener("click", function (e) {
+      var b = e.target.closest("button.ws-key");
+      if (!b) return;
+      b.classList.add("hit");
+      setTimeout(function () { b.classList.remove("hit"); }, 160);
+      press(b.id);
+    });
+    document.getElementById("kReset").addEventListener("click", function () {
+      state = { name: "Running", selected: null, sub: null, count: 0, unit: { TEMP: 0, WIND: 0 } };
+      flash(null);
+      show("TEMP", original.TEMP); show("PRESSURE", original.PRESSURE);
+      show("HUMIDITY", original.HUMIDITY); show("WIND", original.WIND);
+      document.getElementById("kDispMode").textContent = "RUNNING";
+      paint("Power on: the InputManager is in the Running state and the message is clear.");
+    });
+    paint("Power on: the InputManager is in the Running state and the message is clear.");
+  })();
+
+  /* ============================================================
+     Chapter 11 · Demo 51: the 1/60 second budget
+     ============================================================ */
+  (function () {
+    var sample = document.getElementById("dSample");
+    if (!sample) return;
+    var draw = document.getElementById("dDraw");
+    var count = document.getElementById("dCount");
+    var BUDGET = 1000000 / 60;
+
+    function paint() {
+      var s = +sample.value, d = +draw.value, n = +count.value;
+      document.getElementById("dSampleV").textContent = s;
+      document.getElementById("dDrawV").textContent = d;
+      document.getElementById("dCountV").textContent = n;
+      var cost = n * (s + d);
+      var pct = cost / BUDGET * 100;
+      document.getElementById("dCost").textContent = cost.toLocaleString("en-US") + " µs";
+      document.getElementById("dPct").textContent = pct.toFixed(pct < 10 ? 1 : 0) + " %";
+      var over = cost > BUDGET;
+      document.getElementById("dMiss").textContent = over ? "60" : "0";
+      document.getElementById("dCalc").textContent = n + " × (" + s + " + " + d + ") µs = " +
+        cost.toLocaleString("en-US") + " µs of a " + Math.round(BUDGET).toLocaleString("en-US") + " µs budget.";
+      var bar = document.getElementById("dBar");
+      bar.style.width = Math.min(100, pct).toFixed(1) + "%";
+      bar.parentNode.classList.toggle("over", over);
+      var v = document.getElementById("dVerdict");
+      if (over) {
+        v.className = "verdict bad";
+        v.textContent = "Over budget by " + (cost - BUDGET).toFixed(0) +
+          " µs. The timer does not queue a late event — it drops it, so the frame is simply lost.";
+      } else {
+        v.className = "verdict ok";
+        v.textContent = "Inside the budget with " + (BUDGET - cost).toFixed(0) +
+          " µs to spare; the timer never misses an event.";
+      }
+    }
+
+    [sample, draw, count].forEach(function (el) { el.addEventListener("input", paint); });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 11 · Demo 52: what a change touches
+     ============================================================ */
+  (function () {
+    var map = document.getElementById("chMap");
+    if (!map) return;
+    var CLASSES = [
+      "TimeDate", "Keypad", "LCD Device", "Timer", "Sensor",
+      "Calibrating Sensor", "Historical Sensor", "Trend Sensor", "Temperature Sensor", "Pressure Sensor",
+      "Humidity Sensor", "WindSpeed Sensor", "WindDirection Sensor", "Wind Chill", "Dew Point",
+      "Sensors", "Sampler", "Display Manager", "InputManager", "SensorName"
+    ];
+    var RAIN = {
+      hit: ["InputManager", "Display Manager", "Sensors", "SensorName"],
+      added: ["RainFall Sensor"],
+      sampler: "unchanged",
+      verdict: "Five small edits and a new leaf: the run loop is untouched because it walks SensorName, and the new literal is a new case. “We need not disrupt the system's architecture or its key mechanisms.”"
+    };
+    var SERIAL = {
+      hit: ["Sampler", "Sensors"],
+      added: ["SerialPort", "Report Manager"],
+      sampler: "modified",
+      verdict: "Two new classes and one modified operation. The frame mechanism grants the port a few microseconds per frame — which it can, because the worst case was counted in Demo 51 rather than guessed."
+    };
+
+    map.innerHTML = CLASSES.map(function (c) {
+      return '<span class="ws-chip" data-c="' + c + '">' + c + "</span>";
+    }).join("") + '<span class="ws-chip core" data-c="RainFall Sensor">RainFall Sensor</span>' +
+      '<span class="ws-chip" data-c="SerialPort">SerialPort</span>' +
+      '<span class="ws-chip" data-c="Report Manager">Report Manager</span>';
+
+    function apply(scenario) {
+      Array.prototype.forEach.call(map.querySelectorAll("[data-c]"), function (chip) {
+        var name = chip.getAttribute("data-c");
+        chip.classList.remove("hit", "added");
+        if (scenario.added.indexOf(name) >= 0) chip.classList.add("added");
+        else if (scenario.hit.indexOf(name) >= 0) chip.classList.add("hit");
+      });
+      document.getElementById("chTouched").textContent = scenario.hit.length;
+      document.getElementById("chAdded").textContent = scenario.added.length;
+      document.getElementById("chSampler").textContent = scenario.sampler;
+      var v = document.getElementById("chVerdict");
+      v.className = "verdict " + (scenario === RAIN ? "ok" : "bad");
+      v.textContent = scenario.verdict;
+    }
+
+    document.getElementById("chRain").addEventListener("click", function () { apply(RAIN); });
+    document.getElementById("chSerial").addEventListener("click", function () { apply(SERIAL); });
+  })();
+
   rebuild();
 })();
 </script>

@@ -1,0 +1,186 @@
+<div class="part-divider" id="chapter11">
+  <div class="pnum">Chapter Eleven · pages 449–488</div>
+  <h2>Data Acquisition: A Weather Monitoring Station</h2>
+  <p>
+    Chapter 11 is the smallest application in the book and the most ordinary: a box on a wall that
+    measures the weather and shows you the numbers. Nothing about it is hard in the way a satellite
+    constellation or a rail network is hard. Its interest is elsewhere. Because the system is small,
+    you can watch every decision arrive — a class here, a superclass there, an enumeration, a state
+    machine — and see that the object-oriented path was not longer than the shortcut. And because it
+    is small, you can also see what happens afterwards: two changes arrive at the end of the chapter,
+    and one of them costs five small edits while the other reaches back into the frame mechanism.
+  </p>
+  <div class="pmeta">
+    <span>31 book figures</span><span>40 pages</span>
+    <span>6 live demos</span><span>eleventh C++ program</span>
+  </div>
+</div>
+
+    <p class="note" style="margin-top:-4px">
+      <b>Why this chapter is in an object-oriented book.</b> The temptation here is to write a data
+      flow: read the sensor, scale the value, put it on the display, repeat. The chapter says so
+      itself — “at first glance, the object-oriented novice might be tempted to tackle this problem in
+      an inherently non-object-oriented manner by considering the flow of data and the various
+      input/output mappings involved.” What follows is the demonstration that even a system this small
+      is better described by the things in it than by the sequence of steps it performs. It is also the
+      chapter where the book is most explicit that <em>analysis</em> and <em>design</em> blur: several
+      times it makes a decision and then argues about which phase the decision belongs to, and
+      concludes that if the decision advances your understanding and leads to an elegant architecture,
+      the label does not matter.
+    </p>
+
+    <section id="s111">
+      <div class="sec-head"><span class="sec-num">§ 11.1</span><h2>Inception</h2></div>
+      <p class="lede">
+        Four measurements are taken, four more are calculated, and one panel shows all eight. The
+        requirements fit on a page; the interesting part is what they force you to invent.
+      </p>
+
+      <blockquote>
+        “This system shall provide automatic monitoring of various weather conditions.”
+        <cite>— the whole of the functional requirement, before it is broken into pieces</cite>
+      </blockquote>
+
+      <p>
+        The requirement then lists what must be measured — <b>wind speed and direction</b>,
+        <b>temperature</b>, <b>barometric pressure</b>, <b>humidity</b> — and, separately, four
+        <em>derived</em> measurements: <b>wind chill</b>, <b>dew point temperature</b>,
+        <b>temperature trend</b> and <b>barometric pressure trend</b>. It adds that the system must know
+        the current time and date, so that it can report the highest and lowest value of any primary
+        measurement “during the previous 24-hour period”; that a display must continuously show all
+        eight measurements plus the time and date; that the user, through a keypad, may ask for a
+        24-hour high or low together with the time it occurred; and that the user may calibrate the
+        sensors against known values and set the clock.
+      </p>
+
+      <div class="grid four">
+        <div class="card"><h4>4</h4><p class="name">Primary measurements</p><p>Wind speed, wind
+          direction, temperature, barometric pressure — plus humidity, which the list of sensors
+          treats as a fifth.</p></div>
+        <div class="card"><h4>4</h4><p class="name">Derived measurements</p><p>Wind chill, dew point,
+          temperature trend, pressure trend. Calculated, never measured.</p></div>
+        <div class="card"><h4>24 h</h4><p class="name">The window</p><p>Every high and low is reported
+          over the previous day, with the time at which it occurred.</p></div>
+        <div class="card"><h4>1/60 s</h4><p class="name">The clock tick</p><p>A hardware timer
+          interrupts the processor sixty times a second. No sample can be taken faster.</p></div>
+      </div>
+
+      <h3>Defining the boundaries of the problem</h3>
+      <p>
+        Analysis begins with the hardware, because the hardware decides where the software's
+        boundary classes sit. The book is explicit that this is systems analysis — “involving
+        manufacturability and cost issues that are far beyond the scope of this text” — and so it
+        simply asserts a platform. The processor may be a PC or a handheld. Time and date come from a
+        clock. Temperature, pressure and humidity are remote sensors. Wind direction and speed come
+        from a boom carrying a wind vane “capable of sensing wind from any of 16 directions” and cups
+        “which advance a counter for each revolution.” Input is a keypad; output is an off-the-shelf
+        LCD graphic device; and a timer interrupts the computer every 1/60 second.
+      </p>
+
+      <figure>
+        <img id="fig1101" src="{{FIG_11_1}}" alt="Figure 11-1 the deployment diagram for the weather monitoring system" width="609" height="343">
+        <figcaption><span class="fig-tag">Figure 11–1</span><b>The Deployment Diagram for the Weather
+          Monitoring System.</b> Eight devices and one processor. The dashed arcs are the interesting
+          part: each sensor reaches the CPU through a different interface, and the software will have
+          to wrap a class around every one of them.</figcaption>
+      </figure>
+
+      <p>
+        Those assumptions are a deliberate choice, and the chapter defends it: “we have chosen to throw
+        some hardware at this problem so that we might better focus on the system's software.” Swapping
+        work between hardware and software would change the details of the lower layers and nothing
+        above them, because “one of the characteristics of an object-oriented system is that it tends to
+        speak in the vocabulary of its problem space and so represents a virtual machine that parallels
+        our abstraction of the problem's key entities.” The mechanism for keeping it that way is
+        uniform: <em>wrap a class around each hardware interface</em>, build its outside view as though
+        you controlled the platform, and let the implementation be a bridge to the real one. With the
+        usual warning attached — the gap between outside and inside “must not be so wide as to require
+        a thick and inefficient implementation to glue the two views together.”
+      </p>
+
+      <h3>One class at a time, starting at the edge</h3>
+      <p>
+        The first such wrapper is small enough to hold in your head. A class responsible for the clock
+        keeps track of hours, minutes and seconds, and of month, day and year; its analysis turns those
+        responsibilities into <code>currentTime</code> (returning <code>13:56:42</code>) and
+        <code>currentDate</code> (returning <code>6-10-93</code>). A moment's further thought adds
+        <code>setFormat</code>, so a client may choose a 12- or a 24-hour clock, and then a whole family
+        of setters, because a clock you cannot set is useless: <code>setHour</code>,
+        <code>setMinute</code>, <code>setSecond</code>, <code>setMonth</code>, <code>setDay</code>,
+        <code>setYear</code>. The class is called <code>TimeDate</code>.
+      </p>
+
+      <figure>
+        <img id="fig1102" src="{{FIG_11_2}}" alt="Figure 11-2 the TimeDate lifecycle" width="781" height="267">
+        <figcaption><span class="fig-tag">Figure 11–2</span><b>The TimeDate Lifecycle.</b> Initializing
+          resets the attributes and enters <em>Running</em> unconditionally, in 24-hour mode.
+          <code>setFormat</code> toggles between the nested 12- and 24-hour modes; setting the time or
+          date renormalizes the attributes from any state; asking for the time or date recomputes the
+          string.</figcaption>
+      </figure>
+
+      <p>
+        The lifecycle diagram is worth a second look, because it is the book's smallest complete state
+        machine: one top-level state, two nested ones, and transitions that are triggered by exactly the
+        operations the class already offers. Nothing in it was invented for the diagram. This is the
+        pattern the chapter follows for the rest of the system — the behaviour is discovered while
+        specifying the interface, and the diagram is a by-product.
+      </p>
+
+      <p>
+        Then come the sensors, and with them the first real design question. A temperature sensor's
+        responsibility is to keep track of the current temperature. But the requirements also oblige the
+        system to <em>calibrate</em> each sensor against known values, which gives two more operations:
+        <code>setLowTemperature</code> and <code>setHighTemperature</code>. Under the simplifying
+        assumption that a sensor's value is a fixed-point number, calibration is exactly two points and a
+        straight line between them.
+      </p>
+
+      <figure>
+        <img id="fig1103" src="{{FIG_11_3}}" alt="Figure 11-3 temperature sensor calibration" width="456" height="293">
+        <figcaption><span class="fig-tag">Figure 11–3</span><b>Temperature Sensor Calibration.</b> Two
+          known points — a low value at −10° and a high value at +40° — fix the line; every intermediate
+          sensor value is read off it by linear interpolation. The same two-point scheme calibrates
+          pressure, humidity and wind speed.</figcaption>
+      </figure>
+
+      <div class="demo" id="demo-wscal">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Two points and a straight line</span>
+          <span class="sub">Demo 47 of 52</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            The whole of Figure 11–3, as arithmetic. Drag the raw reading and the two calibration
+            values; the interpolated temperature is what <code>currentValue()</code> returns. Below it,
+            the trend: the slope of a line fitted to recent samples, scaled into the book's
+            −1 … +1 range, where 0 is stable, 0.1 a modest rise and −0.3 a rapid decline.
+          </p>
+          <div class="ws-cal">
+            <label for="cRaw">raw reading <b id="cRawV">128</b><input type="range" id="cRaw" min="0" max="255" value="128"></label>
+            <label for="cLowV">low value (°C) <b id="cLowVv">−10.0</b><input type="range" id="cLowV" min="-30" max="20" value="-10"></label>
+            <label for="cHighV">high value (°C) <b id="cHighVv">40.0</b><input type="range" id="cHighV" min="10" max="60" value="40"></label>
+          </div>
+          <div class="counters">
+            <div class="counter"><p class="k">raw range</p><p class="v">0 … 255</p></div>
+            <div class="counter"><p class="k">interpolated</p><p class="v" id="cOut">15.1 °C</p></div>
+            <div class="counter"><p class="k">trend</p><p class="v" id="cTrendOut">0.00</p></div>
+          </div>
+          <p class="small" id="cFormula" style="margin:6px 0 10px">−10.0 + (128 − 0) × (40.0 − (−10.0)) / 255 = 15.1 °C</p>
+          <div class="controls" style="margin:0">
+            <button class="btn" id="cSteady" type="button">steady</button>
+            <button class="btn" id="cRise" type="button">modest rise</button>
+            <button class="btn" id="cFall" type="button">rapid decline</button>
+          </div>
+          <p class="verdict" id="cVerdict">Trend: 0.00, stable.</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            Nothing here is a sensor. The class knows two calibration points and the arithmetic between
+            them, which is why the same code serves temperature, pressure, humidity and wind speed — and
+            why <code>CalibratingSensor</code> will turn out to be a superclass in §11.3.
+          </p>
+        </div>
+      </div>
+    </section>
