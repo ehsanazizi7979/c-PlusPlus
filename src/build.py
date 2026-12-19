@@ -5,7 +5,7 @@ Reads the template parts in src/, the figures in assets/ch1..ch6/ and the
 companion programs in demo/, then writes a single HTML file with every image and
 every line of code embedded (no external requests).
 
-    python3 src/build.py            ->  booch-chapters-1-6.html
+    python3 src/build.py            ->  booch-chapters-1-7.html
 """
 import base64
 import html
@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "booch-chapters-1-6.html"
+OUT = ROOT / "booch-chapters-1-7.html"
 
 PARTS = [
     "chapter-01.template.html",   # head, styles, hero, rail
@@ -38,6 +38,12 @@ PARTS = [
     "part20.html",                # chapter 6: 6.2
     "part21.html",                # chapter 6: 6.3 overview, levels, products
     "part22.html",                # chapter 6: activities, code, recap
+    "part23.html",                # chapter 7: divider, 7.1
+    "part24.html",                # chapter 7: 7.2
+    "part25.html",                # chapter 7: 7.3, 7.4
+    "part26.html",                # chapter 7: 7.5
+    "part27.html",                # chapter 7: 7.6, 7.7, 7.8
+    "part28.html",                # chapter 7: 7.9, code, recap
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -248,6 +254,8 @@ def main() -> int:
     ch5_out = (ROOT / "demo/notation-output.txt").read_text(encoding="utf-8")
     ch6_code = (ROOT / "demo/process.cpp").read_text(encoding="utf-8")
     ch6_out = (ROOT / "demo/process-output.txt").read_text(encoding="utf-8")
+    ch7_code = (ROOT / "demo/pragmatics.cpp").read_text(encoding="utf-8")
+    ch7_out = (ROOT / "demo/pragmatics-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_CPP}}", highlight_cpp(code))
     doc = doc.replace("{{CODE_OUT}}", html.escape(run_out, quote=False))
     doc = doc.replace("{{CODE_OBJ}}", highlight_cpp(obj_code))
@@ -260,6 +268,8 @@ def main() -> int:
     doc = doc.replace("{{CODE_OBJ5_OUT}}", html.escape(ch5_out, quote=False))
     doc = doc.replace("{{CODE_OBJ6}}", highlight_cpp(ch6_code))
     doc = doc.replace("{{CODE_OBJ6_OUT}}", html.escape(ch6_out, quote=False))
+    doc = doc.replace("{{CODE_OBJ7}}", highlight_cpp(ch7_code))
+    doc = doc.replace("{{CODE_OBJ7_OUT}}", html.escape(ch7_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:

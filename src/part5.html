@@ -2820,6 +2820,539 @@
     paint();
   })();
 
+  /* ============================================================
+     Chapter 7 · demo 23 — calibrating a schedule
+     ============================================================ */
+  (function () {
+    var lab = document.getElementById("calLab");
+    if (!lab) return;
+    var naiveEl = document.getElementById("calNaive");
+    var realEl = document.getElementById("calReal");
+    var slipEl = document.getElementById("calSlip");
+    var spreadEl = document.getElementById("calSpread");
+    var verdict = document.getElementById("calVerdict");
+    var resetBtn = document.getElementById("calReset");
+    var honestBtn = document.getElementById("calHonest");
+
+    var DEVS = [
+      { name: "Okonkwo", role: "senior · new domain", quote: 2.0, observed: 1.90 },
+      { name: "Fischer", role: "senior · known domain", quote: 2.0, observed: 1.10 },
+      { name: "Adeyemi", role: "mid · new tooling", quote: 3.0, observed: 1.60 },
+      { name: "Marchetti", role: "mid · steady", quote: 3.0, observed: 1.20 },
+      { name: "Novak", role: "junior · mentored", quote: 5.0, observed: 1.50 },
+      { name: "Sato", role: "junior · first project", quote: 4.0, observed: 2.40 }
+    ];
+    var naive = DEVS.reduce(function (a, d) { return a + d.quote; }, 0);
+    var factors = DEVS.map(function () { return 1.0; });
+
+    function paint() {
+      lab.innerHTML = DEVS.map(function (d, i) {
+        var real = d.quote * factors[i];
+        return '<div class="cal-row"><span class="nm">' + d.name + " <em>· " + d.role + "</em></span>" +
+          '<input type="range" min="1" max="2.5" step="0.05" value="' + factors[i] + '" data-i="' + i +
+          '" aria-label="calibration factor for ' + d.name + '">' +
+          '<span class="val">' + factors[i].toFixed(2) + "× → " + real.toFixed(1) + "w</span></div>";
+      }).join("");
+
+      var real2 = DEVS.reduce(function (a, d, i) { return a + d.quote * factors[i]; }, 0);
+      var slip = real2 - naive;
+      var lo = Math.min.apply(null, factors), hi = Math.max.apply(null, factors);
+      naiveEl.textContent = naive.toFixed(0) + "w";
+      realEl.textContent = real2.toFixed(1) + "w";
+      slipEl.textContent = (slip <= 0.05 ? "0w" : "+" + slip.toFixed(1) + "w");
+      spreadEl.textContent = lo.toFixed(2) + "–" + hi.toFixed(2) + "×";
+
+      if (slip < 0.3) {
+        verdict.className = "verdict bad";
+        verdict.textContent = "Every developer has quoted best case, so the plan is the sum of best cases — the one schedule that cannot happen. " +
+          "Notice the spread: even here, one quotation and another differ by " + ((hi / lo)).toFixed(1) + "× for the same work.";
+      } else if (slip < 4) {
+        verdict.className = "verdict ok";
+        verdict.textContent = "A small correction (" + slip.toFixed(1) + " weeks) on top of " + naive.toFixed(0) +
+          " quoted. That is what calibration looks like when the team already estimates honestly.";
+      } else {
+        verdict.className = "verdict ok";
+        verdict.textContent = "The calibrated plan is " + real2.toFixed(1) + " weeks, " + slip.toFixed(1) +
+          " weeks longer than the quotations — and it is the only one with a chance of being met. The factors are not distrust; they are the difference between work time and calendar time.";
+      }
+    }
+
+    lab.addEventListener("input", function (e) {
+      var el = e.target;
+      if (el.type !== "range") return;
+      factors[Number(el.getAttribute("data-i"))] = Number(el.value);
+      paint();
+    });
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      factors = DEVS.map(function () { return 1.0; });
+      paint();
+    });
+    if (honestBtn) honestBtn.addEventListener("click", function () {
+      factors = DEVS.map(function (d) { return d.observed; });
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 7 · demo 24 — staffing the three central roles
+     ============================================================ */
+  (function () {
+    var rows = document.getElementById("rosterRows");
+    if (!rows) return;
+    var bar = document.getElementById("rosterBar");
+    var totalEl = document.getElementById("rosTotal");
+    var leadsEl = document.getElementById("rosLeads");
+    var engEl = document.getElementById("rosEng");
+    var archEl = document.getElementById("rosArch");
+    var verdict = document.getElementById("rosVerdict");
+    var bookBtn = document.getElementById("rosBook");
+    var topBtn = document.getElementById("rosTop");
+
+    var ROLES = [
+      { key: "arch", name: "Project architect", note: "owns the architecture; strategic decisions", max: 8, b1: true },
+      { key: "lead", name: "Component lead", note: "a third to a half of the team", max: 40, b2: true },
+      { key: "eng", name: "Application engineer", note: "half or more of the team", max: 60, b3: true }
+    ];
+    var count = { arch: 1, lead: 4, eng: 5 };
+
+    function paint() {
+      rows.innerHTML = ROLES.map(function (r) {
+        return '<div class="role-row"><span class="rname">' + r.name + "<em>" + r.note + "</em></span>" +
+          '<span class="stepper"><button type="button" data-role="' + r.key + '" data-d="-1" aria-label="one fewer ' +
+          r.name + '">−</button><b>' + count[r.key] + "</b>" +
+          '<button type="button" data-role="' + r.key + '" data-d="1" aria-label="one more ' + r.name + '">+</button></span>' +
+          '<span class="rshot">' + (count[r.key] ? "" : "vacant") + "</span></div>";
+      }).join("");
+
+      var total = count.arch + count.lead + count.eng;
+      var pctLead = total ? Math.round(100 * count.lead / total) : 0;
+      var pctEng = total ? Math.round(100 * count.eng / total) : 0;
+
+      bar.innerHTML = total === 0 ? "" :
+        '<span class="b1" style="width:' + (100 * count.arch / total) + '%"></span>' +
+        '<span class="b2" style="width:' + (100 * count.lead / total) + '%"></span>' +
+        '<span class="b3" style="width:' + (100 * count.eng / total) + '%"></span>';
+
+      totalEl.textContent = String(total);
+      leadsEl.textContent = pctLead + "%";
+      engEl.textContent = pctEng + "%";
+      archEl.textContent = String(count.arch);
+
+      var problems = [];
+      if (count.arch === 0) problems.push("no architect: nobody is responsible for evolving the architecture");
+      if (total === 0) { problems.push("an empty team ships nothing"); }
+      else {
+        if (pctLead < 33) problems.push("component leads are " + pctLead + "% of the team, below the book's third");
+        if (pctLead > 50) problems.push("component leads are " + pctLead + "% of the team, above the book's half");
+        if (pctEng < 50) problems.push("application engineers are " + pctEng + "%, below the book's half");
+      }
+
+      if (total > 0 && count.arch > 2) problems.push("more than two architects on a team of " + total + " is strategy without enough hands");
+
+      if (problems.length === 0) {
+        verdict.className = "verdict ok";
+        verdict.textContent = total <= 6
+          ? "Small team: at " + total + " people the ratios barely apply, and one person will wear several of the §7.2 roles at once."
+          : "Consistent with §7.2: " + count.arch + " architect(s), leads at " + pctLead + "%, engineers at " + pctEng + "% — a pyramid with a mentor/apprentice path through it.";
+      } else {
+        verdict.className = "verdict bad";
+        verdict.textContent = problems.join("; ") + ".";
+      }
+    }
+
+    rows.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-role]");
+      if (!b) return;
+      var key = b.getAttribute("data-role");
+      var role = ROLES.filter(function (r) { return r.key === key; })[0];
+      var next = count[key] + Number(b.getAttribute("data-d"));
+      count[key] = Math.max(0, Math.min(role.max, next));
+      paint();
+    });
+    if (bookBtn) bookBtn.addEventListener("click", function () {
+      count = { arch: 2, lead: 9, eng: 13 };
+      paint();
+    });
+    if (topBtn) topBtn.addEventListener("click", function () {
+      count = { arch: 4, lead: 6, eng: 4 };
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 7 · demo 25 — the release train
+     ============================================================ */
+  (function () {
+    var host = document.getElementById("train7");
+    if (!host) return;
+    var bars = document.getElementById("trBars");
+    var verdict = document.getElementById("trVerdict");
+    var stepEl = document.getElementById("trStep");
+    var nextBtn = document.getElementById("trNext");
+    var resetBtn = document.getElementById("trReset");
+
+    var COMPS = ["RuleEngine", "SensorBus", "UI", "Reporter"];
+    var EVENTS = [
+      { comp: 0, ver: "0.3", to: 1, note: "RuleEngine 0.3 handed to integration", unit: 74 },
+      { comp: 1, ver: "0.2", to: 1, note: "SensorBus 0.2 handed to integration", unit: 82 },
+      { comp: 0, ver: "0.4", to: 2, note: "RuleEngine 0.4 frozen — internal release R1", unit: 88, comp_t: 91 },
+      { comp: 2, ver: "0.1", to: 1, note: "UI 0.1 handed to integration", unit: 84 },
+      { comp: 1, ver: "0.3", to: 2, note: "SensorBus 0.3 frozen into R1", unit: 90, comp_t: 93 },
+      { comp: 2, ver: "0.2", to: 2, note: "UI 0.2 baselined; first system test", unit: 92, sys: 41 },
+      { comp: 3, ver: "0.1", to: 1, note: "Reporter 0.1 handed to integration", unit: 95 },
+      { comp: 3, ver: "0.2", to: 2, note: "Reporter 0.2 frozen; second system test", unit: 96, sys: 12 },
+      { comp: 0, ver: "0.5", to: 2, note: "RuleEngine 0.5 frozen; third system test", unit: 97, comp_t: 96, sys: 2 }
+    ];
+    var state = [0, 0, 0, 0];       // 0 working, 1 integration, 2 frozen
+    var version = ["0.1", "0.1", "0.0", "0.0"];
+    var done = 0, unitPct = 61, compPct = 0, sysDefects = null, sysCount = 0;
+
+    function chips(st) {
+      return COMPS.map(function (c, i) {
+        if (state[i] !== st) return "";
+        var cls = st === 2 ? "vchip frozen" : (st === 1 ? "vchip cur" : "vchip");
+        return '<span class="' + cls + '">' + c + " " + version[i] + "</span>";
+      }).join("") || '<span class="small">—</span>';
+    }
+
+    function paint() {
+      host.innerHTML =
+        '<div class="v-lane"><span class="ln">working version</span><span class="vchips">' + chips(0) + "</span></div>" +
+        '<div class="v-lane"><span class="ln">in integration</span><span class="vchips">' + chips(1) + "</span></div>" +
+        '<div class="v-lane"><span class="ln">frozen · baselined</span><span class="vchips">' + chips(2) + "</span></div>";
+
+      stepEl.textContent = "event " + done + " of " + EVENTS.length;
+
+      var rowsHtml = '<div class="bar-row"><span>unit tests</span><span class="bar-track"><span class="bar-fill a" style="width:' +
+        unitPct + '%"></span></span><span class="bar-val">' + unitPct + "%</span></div>";
+      rowsHtml += '<div class="bar-row"><span>component tests</span><span class="bar-track"><span class="bar-fill a" style="width:' +
+        compPct + '%"></span></span><span class="bar-val">' + (compPct ? compPct + "%" : "—") + "</span></div>";
+      rowsHtml += '<div class="bar-row"><span>system test</span><span class="bar-track"><span class="bar-fill b" style="width:' +
+        (sysDefects === null ? 0 : Math.min(100, 100 - sysDefects * 2)) + '%"></span></span><span class="bar-val">' +
+        (sysDefects === null ? "not run" : sysDefects + " defects") + "</span></div>";
+      bars.innerHTML = rowsHtml;
+
+      if (done === 0) {
+        verdict.className = "verdict";
+        verdict.textContent = "Four components, nine integration events. Nothing is baselined yet — every version is a working version.";
+      } else if (done < EVENTS.length) {
+        verdict.className = "verdict ok";
+        var frozen = state.filter(function (s) { return s === 2; }).length;
+        verdict.textContent = "Event " + done + ": " + EVENTS[done - 1].note + ". " + frozen +
+          " of 4 components frozen" + (sysCount ? "; " + sysCount + " system test(s) run, latest finding " + sysDefects + " defects" : "") + ".";
+      } else {
+        verdict.className = "verdict ok";
+        verdict.textContent = "Every component frozen and baselined in nine small events, never one big bang. The system test curve closes — 41, then 12, then 2 defects — which is the §7.5 signature of a project under control.";
+      }
+      if (nextBtn) nextBtn.disabled = done >= EVENTS.length;
+      nextBtn.textContent = done === 0 ? "run the first integration event" : (done >= EVENTS.length ? "release complete" : "next integration event");
+    }
+
+    if (nextBtn) nextBtn.addEventListener("click", function () {
+      if (done >= EVENTS.length) return;
+      var ev = EVENTS[done];
+      done += 1;
+      state[ev.comp] = ev.to;
+      version[ev.comp] = ev.ver;
+      unitPct = ev.unit;
+      if (ev.comp_t !== undefined) compPct = ev.comp_t;
+      if (ev.sys !== undefined) { sysDefects = ev.sys; sysCount += 1; }
+      paint();
+    });
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      state = [0, 0, 0, 0]; version = ["0.1", "0.1", "0.0", "0.0"];
+      done = 0; unitPct = 61; compPct = 0; sysDefects = null; sysCount = 0;
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 7 · demo 26 — the defect-discovery curve
+     ============================================================ */
+  (function () {
+    var svg = document.getElementById("qCurve");
+    if (!svg) return;
+    var seg = document.getElementById("qCurveSeg");
+    var peakEl = document.getElementById("qPeak");
+    var tailEl = document.getElementById("qTail");
+    var eightEl = document.getElementById("q8020");
+    var density = document.getElementById("qDensity");
+    var verdict = document.getElementById("qdVerdict");
+
+    var CURVES = {
+      healthy: { label: "project under control", data: [2, 9, 21, 34, 46, 52, 49, 38, 24, 13, 6, 2] },
+      wild: { label: "project out of control", data: [3, 10, 19, 27, 31, 29, 27, 24, 22, 19, 17, 15] }
+    };
+    var RELEASES = [2, 5, 8];
+    var mode = "healthy";
+
+    var CLASSES = [
+      ["ScheduleTimer", 20], ["WateringController", 16], ["ValveDriver", 12], ["PlanParser", 9],
+      ["Crop", 3], ["TankSensor", 2], ["CropEntry", 2], ["Zone", 1], ["ReportPrinter", 1],
+      ["Report", 1], ["Season", 1], ["SensorBus", 1], ["Alert", 0], ["AlertQueue", 0],
+      ["Heater", 0], ["TemperatureSetpoint", 0], ["NutritionPlan", 0], ["Valve", 0],
+      ["Clock", 0], ["Logger", 0]
+    ];
+
+    function draw(data) {
+      var W = 640, H = 200, padL = 34, padR = 12, padT = 12, padB = 26;
+      var maxV = 56;
+      var n = data.length;
+      var x = function (i) { return padL + (W - padL - padR) * i / (n - 1); };
+      var y = function (v) { return H - padB - (H - padT - padB) * v / maxV; };
+      var out = "";
+      [0, 14, 28, 42, 56].forEach(function (v) {
+        out += '<line class="gl" x1="' + padL + '" y1="' + y(v) + '" x2="' + (W - padR) + '" y2="' + y(v) + '"/>';
+        out += '<text class="axl" x="' + (padL - 6) + '" y="' + (y(v) + 3) + '" text-anchor="end">' + v + "</text>";
+      });
+      data.forEach(function (_, i) {
+        if (i % 2 === 1) out += '<text class="axl" x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + (i + 1) + "</text>";
+      });
+      out += '<text class="axl" x="' + (W - padR) + '" y="' + (H - 8) + '" text-anchor="end">week</text>';
+      RELEASES.forEach(function (i) {
+        out += '<line x1="' + x(i) + '" y1="' + padT + '" x2="' + x(i) + '" y2="' + (H - padB) +
+          '" stroke="#b9761f" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>';
+      });
+      var pts = data.map(function (v, i) { return x(i).toFixed(1) + "," + y(v).toFixed(1); }).join(" ");
+      out += '<polyline points="' + pts + '" fill="none" stroke="#0e6b70" stroke-width="2.2" stroke-linejoin="round"/>';
+      if (mode === "wild") {
+        var tail = data.slice(-4).map(function (v, i) {
+          return x(n - 4 + i).toFixed(1) + "," + y(v).toFixed(1);
+        }).join(" ");
+        out += '<polyline points="' + tail + '" fill="none" stroke="#a8384a" stroke-width="3" stroke-linecap="round"/>';
+      }
+      data.forEach(function (v, i) {
+        out += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="2.6" fill="#0e6b70"/>';
+      });
+      svg.innerHTML = out;
+    }
+
+    function paintDensity() {
+      var total = CLASSES.reduce(function (a, c) { return a + c[1]; }, 0);
+      var running = 0, to80 = 0;
+      CLASSES.forEach(function (c, i) {
+        running += c[1];
+        if (to80 === 0 && running * 100 >= total * 80) to80 = i + 1;
+      });
+      var maxv = CLASSES[0][1];
+      density.innerHTML = CLASSES.map(function (c) {
+        var w = Math.round(100 * c[1] / maxv);
+        return '<div class="bar-row" style="grid-template-columns:150px 1fr 44px"><span class="small">' + c[0] +
+          '</span><span class="bar-track"><span class="bar-fill ' + (c[1] >= 9 ? "b" : "a") + '" style="width:' + w +
+          '%"></span></span><span class="bar-val">' + c[1] + "</span></div>";
+      }).join("");
+      eightEl.textContent = to80 + " of " + CLASSES.length;
+      return { total: total, to80: to80 };
+    }
+
+    function paint() {
+      var data = CURVES[mode].data;
+      draw(data);
+      Array.prototype.slice.call(seg.querySelectorAll("[data-q]")).forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-q") === mode ? "true" : "false");
+      });
+      var peak = Math.max.apply(null, data);
+      var peakWeek = data.indexOf(peak) + 1;
+      var lastThree = (data[data.length - 1] + data[data.length - 2] + data[data.length - 3]) / 3;
+      peakEl.textContent = "w" + peakWeek;
+      tailEl.textContent = (lastThree / peak).toFixed(2);
+      var d = paintDensity();
+
+      if (mode === "healthy") {
+        verdict.className = "verdict ok";
+        verdict.textContent = "Bell-shaped: discovery peaks at " + peak + " defects in week " + peakWeek +
+          " and falls to " + data[data.length - 1] + " by week " + data.length + " — a tail at " +
+          (100 * lastThree / peak).toFixed(0) + "% of peak. Every release got its own system test, so the slope is visible early. Meanwhile " +
+          d.to80 + " of " + d.total + " defects sit in " + d.to80 + " classes: that is the 80/20 rule, and the list above is the work queue.";
+      } else {
+        verdict.className = "verdict bad";
+        verdict.textContent = "The curve never closes: it peaks at " + peak + " in week " + peakWeek +
+          " and is still at " + data[data.length - 1] + " by week " + data.length + " — a tail at " +
+          (100 * lastThree / peak).toFixed(0) + "% of peak. As Dobbins put it, the number of errors matters less than the slope of the line, and this line is flat. The same " +
+          d.to80 + " of " + d.total + " classes are still generating them.";
+      }
+    }
+
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-q]");
+      if (!b) return;
+      mode = b.getAttribute("data-q");
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 7 · demo 27 — the CK metric set
+     ============================================================ */
+  (function () {
+    var table = document.getElementById("ckTable");
+    if (!table) return;
+    var seg = document.getElementById("ckSeg");
+    var verdict = document.getElementById("ckVerdict");
+    var detail = document.getElementById("ckDetail");
+
+    var KEYS = ["wmc", "dit", "noc", "cbo", "rfc", "lcom"];
+    var LIMIT = { wmc: 20, dit: 4, noc: 6, cbo: 8, rfc: 40, lcom: 0.8 };
+    var MODEL = [
+      { name: "Controller", wmc: 26, dit: 1, noc: 3, cbo: 9, rfc: 48, lcom: 0.62,
+        note: "An abstract coordinator that also grew concrete policy. WMC and RFC are high for a class that is supposed to only route; the coupling is the architectural symptom." },
+      { name: "WateringController", wmc: 31, dit: 2, noc: 0, cbo: 12, rfc: 57, lcom: 0.81,
+        note: "The worst class in the model: biggest interface, most coupling, and low cohesion. Scheduling, valve control, tank checking and logging live in one place — the classic candidate for delegation." },
+      { name: "TemperatureController", wmc: 19, dit: 2, noc: 0, cbo: 8, rfc: 34, lcom: 0.44,
+        note: "Just under every threshold. Worth watching rather than acting on — it is one feature away from the same shape as WateringController." },
+      { name: "Valve", wmc: 5, dit: 3, noc: 0, cbo: 2, rfc: 7, lcom: 0.12,
+        note: "A leaf with a tiny interface and almost no coupling: the kind of class that gets reused without anyone deciding to reuse it." },
+      { name: "ValveDriver", wmc: 17, dit: 4, noc: 0, cbo: 7, rfc: 29, lcom: 0.73,
+        note: "Device-specific behaviour pushed down a deep branch. DIT is at the limit, and the cohesion is poor — this is a mechanism pretending to be a class." },
+      { name: "TankSensor", wmc: 11, dit: 3, noc: 1, cbo: 6, rfc: 21, lcom: 0.35,
+        note: "Comfortable. One child (LevelSensor) that specialises the unit conversion and nothing else." },
+      { name: "SensorBus", wmc: 9, dit: 5, noc: 3, cbo: 5, rfc: 18, lcom: 0.28,
+        note: "Five levels down the inheritance tree with three children: the tree is deeper than the domain warrants. Worth flattening rather than redesigning." },
+      { name: "Heater", wmc: 6, dit: 3, noc: 0, cbo: 3, rfc: 10, lcom: 0.19,
+        note: "Small and cohesive. If the system has a model class, this is one." },
+      { name: "Crop", wmc: 8, dit: 1, noc: 4, cbo: 3, rfc: 16, lcom: 0.31,
+        note: "Four children — the base of a genuine little forest. NOC is high relative to its size, which is the reuse the metric is meant to reward." },
+      { name: "CropEntry", wmc: 6, dit: 5, noc: 0, cbo: 4, rfc: 13, lcom: 0.22,
+        note: "A leaf hanging off a five-deep branch: cheap now, and the first thing to break when Crop's protocol changes." },
+      { name: "ScheduleTimer", wmc: 23, dit: 2, noc: 0, cbo: 10, rfc: 44, lcom: 0.77,
+        note: "Over WMC, CBO and RFC and nearly over LCOM. A timer that knows about crops, tanks and valves. Split it: one class that computes the next instant, one that asks the plan." },
+      { name: "Zone", wmc: 7, dit: 1, noc: 2, cbo: 4, rfc: 14, lcom: 0.26,
+        note: "Fine. Two children, small interface, low coupling." },
+      { name: "ReportPrinter", wmc: 13, dit: 3, noc: 0, cbo: 8, rfc: 26, lcom: 0.68,
+        note: "At the coupling limit, with mediocre cohesion: the printing concerns and the formatting concerns have quietly merged." }
+    ];
+    var sortKey = "wmc";
+    var selected = "WateringController";
+
+    function flagsFor(k) {
+      return KEYS.filter(function (key) { return k[key] > LIMIT[key]; });
+    }
+
+    function paint() {
+      Array.prototype.slice.call(seg.querySelectorAll("[data-ck]")).forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-ck") === sortKey ? "true" : "false");
+      });
+      var sorted = MODEL.slice().sort(function (a, b) { return b[sortKey] - a[sortKey]; });
+      var head = "<thead><tr><th>class</th>" + KEYS.map(function (k) {
+        return "<th>" + k.toUpperCase() + "</th>";
+      }).join("") + "<th>flags</th></tr></thead>";
+      var body = "<tbody>" + sorted.map(function (k) {
+        var flags = flagsFor(k).map(function (f) { return f.toUpperCase(); });
+        var cells = KEYS.map(function (key) {
+          var over = k[key] > LIMIT[key];
+          var v = key === "lcom" ? k[key].toFixed(2) : k[key];
+          return "<td" + (over ? ' class="hot"' : "") + ">" + v + "</td>";
+        }).join("");
+        return '<tr data-class="' + k.name + '"' + (k.name === selected ? ' class="hot"' : "") + "><td>" + k.name +
+          "</td>" + cells + "<td>" + (flags.length ? flags.join(",") : "—") + "</td></tr>";
+      }).join("") + "</tbody>";
+      table.innerHTML = head + body;
+
+      var flagged = MODEL.filter(function (k) { return flagsFor(k).length > 0; });
+      verdict.className = "verdict " + (flagged.length ? "bad" : "ok");
+      verdict.textContent = flagged.length + " of " + MODEL.length + " classes trip at least one threshold" +
+        (sortKey === "lcom" ? " — sorted by cohesion, the worst class comes first" : " — sorted by " + sortKey.toUpperCase()) +
+        ". Thresholds are site-specific; Chidamber and Kemerer said so, and Kan's practical advice is to flag outliers for attention rather than to enforce a number.";
+
+      var k = MODEL.filter(function (x) { return x.name === selected; })[0];
+      var f = flagsFor(k);
+      detail.innerHTML = "<b>" + k.name + "</b> — " + k.note + (f.length ?
+        " <span class=\"small\">(" + f.map(function (x) { return x.toUpperCase() + " " + (x === "lcom" ? k[x].toFixed(2) : k[x]) + " &gt; " + LIMIT[x]; }).join(", ") + ")</span>" : " <span class=\"small\">(within every threshold)</span>");
+    }
+
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-ck]");
+      if (!b) return;
+      sortKey = b.getAttribute("data-ck");
+      paint();
+    });
+    table.addEventListener("click", function (e) {
+      var tr = e.target.closest("tr[data-class]");
+      if (!tr) return;
+      selected = tr.getAttribute("data-class");
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 7 · demo 28 — Hantos's risk mapping
+     ============================================================ */
+  (function () {
+    var grid = document.getElementById("rmGrid");
+    if (!grid) return;
+    var detail = document.getElementById("rmDetail");
+
+    var RISKS = [
+      "Personnel shortfalls",
+      "Unrealistic schedules, budgets or processes",
+      "COTS, external component or legacy shortfalls",
+      "Requirements or user-interface mismatches",
+      "Architecture, performance or quality shortfalls",
+      "Continuing stream of requirements changes",
+      "Shortfalls in externally performed tasks",
+      "Straining computer science"
+    ];
+    var CONCEPTS = [
+      { name: "architecture and instances", cells: "......MM",
+        why: "Compartmentalises structure and behaviour, so a requirements change or a subcontractor shortfall stays inside one part of the system rather than rippling across it." },
+      { name: "abstraction and encapsulation", cells: "......M.",
+        why: "Hides the part that changes behind a stable interface — the chapter's cited mitigation for a continuing stream of requirements changes." },
+      { name: "inheritance", cells: "....X...",
+        why: "Exposure against architecture and performance: inheritance is the wrong tool for many changes, and a deep or misused tree imports behaviour and complexity you did not design." },
+      { name: "polymorphism", cells: "....X...",
+        why: "Dynamic dispatch can make performance budgeting hard to predict and hard to locate; the mechanism that buys flexibility is also the one that hides cost." },
+      { name: "specialized analysis and design methods", cells: "X.......",
+        why: "Exposure against personnel shortfalls: the method is a skill the team may not yet have, and it takes months to acquire — see the Training Trap." },
+      { name: "object-oriented languages", cells: "X.......",
+        why: "Likewise a skills exposure: knowing the language is not knowing the design, and organisations routinely staff as though it were." },
+      { name: "design by contract", cells: "....M...",
+        why: "Preconditions, postconditions and invariants make module boundaries explicit, which is exactly the risk of architecture and quality shortfalls." },
+      { name: "distributed objects", cells: "..X.X..X",
+        why: "Exposes COTS and legacy integration, performance, and anything beyond today's computer science: distribution adds failure modes, latency and coordination the design did not have." }
+    ];
+
+    var current = { c: 0, r: 5 };
+
+    function paint() {
+      var html = '<div class="rm-h row">concept ↓ · risk →</div>';
+      RISKS.forEach(function (_, i) { html += '<div class="rm-h">R' + (i + 1) + "</div>"; });
+      CONCEPTS.forEach(function (c, ci) {
+        html += '<div class="rm-side">' + c.name + "</div>";
+        RISKS.forEach(function (_, ri) {
+          var ch = c.cells[ri];
+          var cls = ch === "M" ? " mit" : (ch === "X" ? " agg" : "");
+          var pressed = (ci === current.c && ri === current.r) ? "true" : "false";
+          html += '<button type="button" class="rm-cell' + cls + '" data-c="' + ci + '" data-r="' + ri +
+            '" aria-pressed="' + pressed + '" aria-label="' + c.name + " · " + RISKS[ri] + '">' +
+            (ch === "M" ? "+" : (ch === "X" ? "−" : "·")) + "</button>";
+        });
+      });
+      grid.innerHTML = html;
+
+      var c = CONCEPTS[current.c];
+      var ch = c.cells[current.r];
+      var kind = ch === "M" ? "Mitigates" : (ch === "X" ? "Exposes" : "Neutral here");
+      detail.innerHTML = "<h4>" + c.name + " · R" + (current.r + 1) + " — " + RISKS[current.r] + "</h4>" +
+        "<p><b>" + kind + ".</b> " + c.why + "</p>" +
+        '<div class="kv"><b>concept</b><span>' + c.name + "</span>" +
+        "<b>risk</b><span>" + RISKS[current.r] + "</span>" +
+        "<b>reading</b><span>" + (ch === "M" ? "the concept reduces this risk" : (ch === "X" ? "the concept increases this risk" : "no direct relationship claimed")) + "</span></div>";
+    }
+
+    grid.addEventListener("click", function (e) {
+      var b = e.target.closest(".rm-cell");
+      if (!b) return;
+      current = { c: Number(b.getAttribute("data-c")), r: Number(b.getAttribute("data-r")) };
+      paint();
+    });
+    paint();
+  })();
+
   rebuild();
 })();
 </script>

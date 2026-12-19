@@ -1,0 +1,149 @@
+    <section id="s73">
+      <div class="sec-head"><span class="sec-num">§ 7.3</span><h2>Release Management</h2></div>
+      <p class="lede">
+        Release management provides “a foundation to support the development process”: the team must
+        manage the configuration of the system while integrating and testing pieces that grow from
+        classes to components to the whole system.
+      </p>
+
+      <h3>Configuration management and version control</h3>
+      <p>
+        The chapter builds the model from the individual developer outward, and it is worth following
+        exactly, because each step is a distinct state a component can be in.
+      </p>
+      <div class="chain">
+        <span class="node"><b>working</b><em>a version under development; at minimum the interfaces
+          of everything it imports must be available</em></span>
+        <span class="arw">→</span>
+        <span class="node"><b>released to integration</b><em>the integration team collects a
+          compatible set for the whole system</em></span>
+        <span class="arw">→</span>
+        <span class="node hot"><b>frozen and baselined</b><em>part of an internal release, the current
+          operational release visible to all active developers</em></span>
+      </div>
+      <p>
+        Meanwhile the individual developer moves on to a newer version. Development therefore proceeds
+        in parallel, and stability is possible only because component interfaces are well defined and
+        well guarded. Implicit in all of this is a decision: <strong>the cluster of classes, not the
+        individual class, is the primary unit of version control.</strong> Managing versions of
+        classes is too fine a granularity, since no class stands alone; we version components, and at
+        higher levels, subsystems composed of components. Source code is not the only product under
+        configuration control — use case specifications, visual models and architecture documents get
+        the same treatment.
+      </p>
+      <p>
+        At any moment several versions of a component may exist at once: one for the release under
+        development, one for the current internal release, one for the latest customer release. That
+        multiplication is what makes reasonably powerful tooling a requirement rather than a luxury.
+      </p>
+
+      <h3>Integration</h3>
+      <p>
+        Because the process is iterative and incremental, there should be <strong>no single “big bang”
+        integration event</strong> — although there often is, in projects that are in trouble. Instead
+        there are many smaller integration events, each producing another prototype or architectural
+        release, each incremental on an earlier stable release. Davis et al.'s formulation is quoted:
+        incremental development deliberately satisfies fewer requirements initially, but is
+        constructed so that new requirements can be incorporated.
+      </p>
+      <p>
+        Seen from outside, the macro process emits a stream of executable releases of increasing
+        functionality, converging on production. Seen from inside, many more releases are built, and
+        only some are frozen and baselined to stabilise important interfaces. The strategy reduces
+        risk by accelerating discovery of architectural and performance problems. A modest project
+        might produce an internal release every two to three months; a complex one every six months or
+        so, as the project needs.
+      </p>
+
+      <h3>Testing</h3>
+      <p>
+        Continuous integration applies to testing too. Three dimensions, each with an owner:
+      </p>
+      <div class="grid three">
+        <div class="card">
+          <span class="idx">1</span><p class="name">Unit testing</p>
+          <p>Individual classes and mechanisms. Owned by the application engineer who implemented the
+            structure.</p>
+        </div>
+        <div class="card">
+          <span class="idx">2</span><p class="name">Component testing</p>
+          <p>Integration testing a complete component. Owned by the component lead, and reusable as
+            the regression suite for each new version of that component.</p>
+        </div>
+        <div class="card">
+          <span class="idx">3</span><p class="name">System testing</p>
+          <p>Integration testing the whole system. Owned by quality assurance, and typically reused by
+            the integration team as regression tests when assembling new releases.</p>
+        </div>
+      </div>
+      <p>
+        Every level tests the <em>external behaviour</em> of the thing being tested, and every level
+        has a secondary purpose: pushing the system to its limits to learn how it fails.
+      </p>
+
+      <div class="demo" id="demo-train">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Drive the release train — three lanes, three test levels</span>
+          <span class="sub">Demo 25 of 28</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Advance the project one integration event at a time. Each component moves from a working
+            version, to an integration candidate, to a frozen and baselined internal release; the
+            three test levels report as they pass.
+          </p>
+          <div class="train7" id="train7"></div>
+          <div class="controls" style="margin-top:12px">
+            <button class="btn primary" id="trNext" type="button">next integration event</button>
+            <button class="btn ghost" id="trReset" type="button">start over</button>
+            <span class="small" id="trStep" style="align-self:center">event 0 of 9</span>
+          </div>
+          <div class="bars" id="trBars" style="margin-top:12px"></div>
+          <p class="verdict" id="trVerdict">—</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            No single big-bang integration: nine smaller events, three frozen baselines, and a test
+            discipline that never lets the system level be the first place a defect is seen.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s74">
+      <div class="sec-head"><span class="sec-num">§ 7.4</span><h2>Reuse</h2></div>
+      <p class="lede">
+        “One of the most acclaimed benefits of object-oriented development is reuse, but it is one
+        that requires management commitment.”
+      </p>
+      <p>
+        Any artifact can be reused — use case scenarios for both requirements and testing, design,
+        code, documentation. Classes are the primary linguistic vehicle (§3), patterns of classes and
+        objects add leverage (§4), and components typically offer the most benefit. Framework and
+        pattern reuse sit at a higher level of abstraction than individual classes and give greater
+        leverage, at greater difficulty.
+      </p>
+      <div class="note warn">
+        <b>Do not quote reuse quotas.</b> Successful projects the authors have seen range from 70%
+        reuse (nearly three quarters of the software taken intact from elsewhere) to 0%. The degree of
+        reuse varies wildly by domain and is affected by nontechnical factors — schedule pressure,
+        subcontractor relationships, security. “Any amount of reuse is better than none,” because
+        reuse is a saving of resources that would otherwise go into reinventing a solved problem.
+      </div>
+      <p>
+        Reuse does not happen by itself; it must be <strong>institutionalized</strong>, which is why
+        pattern scavenging appears as an explicit activity in the micro process (Chapter 6). The
+        effective structure is: specific individuals lead the reuse activity, everyone participates.
+        That means identifying commonality — usually in architectural reviews — exploiting it by
+        producing new components or adapting existing ones, and championing their reuse. And it means
+        rewarding it: even peer recognition of the author or the reuser works better than most
+        managers expect. Commercial class and component libraries help, but they do not remove the
+        need to design; it is “not simply a matter of plugging together the classes or components.”
+      </p>
+      <p>
+        The economics are the reason management must be involved: reuse costs resources in the short
+        term and pays off in the long term. It succeeds only in an organisation that optimises for
+        more than the current project.
+      </p>
+    </section>

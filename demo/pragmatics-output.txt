@@ -1,0 +1,176 @@
+Chapter 7 — Pragmatics: companion program
+Booch, Object-Oriented Analysis and Design with Applications, 3rd ed., pp. 303-329
+
+==============================================================================
+7.1  Task planning — calibrating a schedule
+==============================================================================
+The naive plan adds up the quotations.
+The calibrated plan multiplies each by the developer's observed factor.
+
+developer                           quoted  factor    real
+------------------------------------------------------------------------------
+Okonkwo (senior, new domain)            2w   1.90x      4w
+Fischer (senior, known domain)          2w   1.10x      2w
+Adeyemi (mid, new tooling)              3w   1.60x      5w
+Marchetti (mid, steady)                 3w   1.20x      4w
+Novak (junior, mentored)                5w   1.50x      8w
+Sato (junior, first project)            4w   2.40x     10w
+------------------------------------------------------------------------------
+naive plan (sum of quotations)         19w
+calibrated plan                        32w
+slip if nothing is calibrated          13w
+spread of factors                 1.10-2.40x
+
+Nothing about the work changed; only the assumption did.
+One developer quotes one week and another one month for the same task, and
+both may take three weeks — the first underestimated, the second already
+knew the difference between work time and calendar time.
+
+Mean calibrated load per developer: 5.2 weeks.
+A schedule built on 19 weeks is one nobody on the team believes.
+
+==============================================================================
+7.5  Software quality — the defect-discovery rate
+==============================================================================
+
+A project under control (bell-shaped, tail closes)
+------------------------------------------------------------------------------
+week  1    2  #
+week  2    9  #######
+week  3   21  ###############
+week  4 * 34  #########################
+week  5   46  ##################################
+week  6   52  ######################################
+week  7 * 49  ####################################
+week  8   38  ############################
+week  9   24  ##################
+week 10 * 13  ##########
+week 11    6  ####
+week 12    2  #
+------------------------------------------------------------------------------
+peak: 52 defects in week 6 of 12
+mean of last three weeks / peak: 0.13
+
+A project out of control (the tail never closes)
+------------------------------------------------------------------------------
+week  1    3  ####
+week  2   10  ############
+week  3   19  #######################
+week  4 * 27  #################################
+week  5   31  ######################################
+week  6   29  ####################################
+week  7 * 27  #################################
+week  8   24  #############################
+week  9   22  ###########################
+week 10 * 19  #######################
+week 11   17  #####################
+week 12   15  ##################
+------------------------------------------------------------------------------
+peak: 31 defects in week 5 of 12
+mean of last three weeks / peak: 0.55
+
+* marks a release boundary: each incremental release gets its own
+  system test, so even a thin early release should show a bell.
+"The actual number of errors is less important than the slope of the line."
+
+Defect density by class (20 classes, 69 defects)
+------------------------------------------------------------------------------
+ScheduleTimer          20  ============================
+WateringController     16  ======================
+ValveDriver            12  =================
+PlanParser              9  =============
+Crop                    3  ====
+TankSensor              2  ===
+CropEntry               2  ===
+Season                  1  =
+SensorBus               1  =
+Report                  1  =
+ReportPrinter           1  =
+Zone                    1  =
+Alert                   0  
+AlertQueue              0  
+Heater                  0  
+TemperatureSetpoint     0  
+NutritionPlan           0  
+Valve                   0  
+Clock                   0  
+Logger                  0  
+------------------------------------------------------------------------------
+4 of 20 classes (20%) hold 80% of the defects.
+Density itself stabilises after roughly 10,000 inspected lines; the
+per-class view is what tells you where to look.
+
+==============================================================================
+7.5  Product metrics — flagging out-lying classes
+==============================================================================
+class                     WMC  DIT  NOC  CBO  RFC   LCOM  flags
+------------------------------------------------------------------------------
+Controller                 26    1    3    9   48   0.62  WMC,CBO,RFC
+WateringController         31    2    0   12   57   0.81  WMC,CBO,RFC,LCOM
+TemperatureController      19    2    0    8   34   0.44  
+Valve                       5    3    0    2    7   0.12  
+ValveDriver                17    4    0    7   29   0.73  
+TankSensor                 11    3    1    6   21   0.35  
+SensorBus                   9    5    3    5   18   0.28  DIT
+Heater                      6    3    0    3   10   0.19  
+Crop                        8    1    4    3   16   0.31  
+CropEntry                   6    5    0    4   13   0.22  DIT
+ScheduleTimer              23    2    0   10   44   0.77  WMC,CBO,RFC
+Zone                        7    1    2    4   14   0.26  
+ReportPrinter              13    3    0    8   26   0.68  
+------------------------------------------------------------------------------
+5 of 13 classes trip at least one threshold.
+by metric:  CBO=3  DIT=2  LCOM=1  RFC=3  WMC=3
+
+Readings the chapter gives:
+  WMC  a class with far more methods than its peers is more complex, more
+       application-specific, and often hosts more defects.
+  DIT  deeper trees import more inherited functionality, hence more
+       complexity; well-structured systems are forests, not one tall tree.
+  NOC  more children means greater impact on the design, through reuse.
+  CBO  loosely coupled classes have greater reuse potential.
+  RFC  a class whose instances answer far more messages is more complex.
+  LCOM low cohesion suggests an accidental abstraction: reabstract, or
+       delegate the responsibilities.
+
+Chidamber and Kemerer said thresholds should be derived per development
+site; Kan found the practical use is to flag outliers for attention.
+
+==============================================================================
+7.9  Risks — mapping concepts to Boehm's top risks
+==============================================================================
+legend: M = mitigates, X = exposure, . = neutral
+
+concept                          R1 R2 R3 R4 R5 R6 R7 R8
+------------------------------------------------------------------------------
+architecture and instances        .  .  .  .  .  M  M  .
+abstraction and encapsulation     .  .  .  .  .  M  .  .
+inheritance                       .  .  .  .  X  .  .  .
+polymorphism                      .  .  .  .  X  .  .  .
+specialized analysis and design   X  .  .  .  .  .  .  .
+object-oriented languages         X  .  .  .  .  .  .  .
+design by contract                .  .  .  .  M  .  .  .
+distributed objects               .  .  X  .  X  .  .  X
+------------------------------------------------------------------------------
+ R1  shortfalls: personnel
+ R2  shortfalls: schedule/budget/process
+ R3  shortfalls: COTS/external/legacy
+ R4  mismatches: requirements/UI
+ R5  shortfalls: architecture/performance
+ R6  stream of requirements changes
+ R7  shortfalls: externally performed tasks
+ R8  straining computer science
+
+4 mitigations, 7 exposures, 53 neutral cells.
+Boehm's classical risks apply to object-oriented development as they do
+to any other approach. The mitigations cluster where structure and
+encapsulation compartmentalise the ripple of a change.
+
+==============================================================================
+The chapter's own summary, in its own order: development is more than code;
+many management practices are unchanged; the steady state needs fewer, differently
+deployed people; never integrate in one big bang; reuse must be institutionalized;
+measure defects; documentation must not drive the process; tools differ; the
+transition is a change of mindset; and risk management is how you collect on the
+benefits.
+==============================================================================

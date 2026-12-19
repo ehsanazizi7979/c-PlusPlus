@@ -1,0 +1,171 @@
+<div class="part-divider" id="chapter7">
+  <div class="pnum">Chapter Seven · pages 303–329</div>
+  <h2>Pragmatics</h2>
+  <p>
+    Six chapters of concepts, notation and process still leave the question every working engineer
+    eventually asks: <em>what does it take to actually finish, on time, with people who are not
+    interchangeable?</em> Chapter 7 is the book's least glamorous and most practical chapter — risk,
+    schedules, staffing, version control, reuse, metrics, documentation, tools, and the honest
+    accounting of what object orientation can and cannot buy you. Booch opens it with a $170 million
+    failure, which sets the tone.
+  </p>
+  <div class="pmeta">
+    <span>no figures in the book text</span><span>27 pages</span>
+    <span>6 live demos</span><span>seventh C++ program</span>
+  </div>
+</div>
+
+    <p class="note warn" style="margin-top:-4px">
+      <b>A note on the pictures.</b> Chapters 1–6 were argued with figures; Chapter 7 is argued in
+      prose and has none. Everything visual on this page is therefore drawn for this companion, in
+      HTML and SVG, and is labelled as a <em>sketch</em> so it is never mistaken for book artwork.
+      The chapter itself is quoted and paraphrased throughout.
+    </p>
+
+    <section id="s71">
+      <div class="sec-head"><span class="sec-num">§ 7.1</span><h2>Management and Planning</h2></div>
+      <p class="lede">
+        “No matter how sophisticated the development method, no matter how well-founded its
+        theoretical basis, we cannot ignore the practical aspects of designing systems for the real
+        world.” To the technologist these topics are “intensely dull”; to the professional they are
+        the realities that decide whether the system ships.
+      </p>
+      <p>
+        The chapter opens with the FBI's Virtual Case File: after more than three years of
+        development, in April 2005 the bureau scrapped a US $170 million project, “including $105
+        million worth of unusable code,” then awarded $305 million to build its replacement. That is
+        the backdrop for everything that follows. And because software design is not an exact
+        science — two designers given the same enterprise can produce two different models of it —
+        process discipline is not bureaucracy, it is the only lever available.
+      </p>
+      <p>
+        In an iterative and incremental lifecycle, the first requirement is <strong>strong project
+        leadership</strong> that actively manages and directs activity. Too many projects go astray
+        from a simple lack of focus. The division of labour that follows is the chapter's organising
+        idea: <em>nontechnical risk belongs to the manager, technical risk to the architect.</em>
+      </p>
+
+      <h3>Risk management</h3>
+      <p>
+        Technical risks in object-oriented systems look like this: choosing an inheritance structure
+        that offers the best compromise between usability and flexibility, or choosing mechanisms
+        that yield acceptable performance while simplifying the architecture. Nontechnical risks look
+        like this: supervising timely delivery from a third-party vendor, or managing the customer
+        relationship so that the system's real requirements can still be discovered during analysis.
+      </p>
+      <p>
+        The micro process is <em>inherently unstable</em> and requires active planning to force
+        closure — which is precisely why the macro process of Chapter 6 exists. It leads to closure
+        by producing tangible products management can study to judge the health of a project, and
+        controls that let management redirect resources. Its evolutionary shape means problems surface
+        early enough to respond to them meaningfully. Gilb's line, quoted in a footnote, is the whole
+        argument in nine words: <em>“if you do not actively attack the risks, they will actively
+        attack you.”</em>
+      </p>
+
+      <h3>Task planning</h3>
+      <p>
+        Periodic team meetings fine-tune the schedule and expose risks on the horizon, but too many
+        meetings destroy productivity and are themselves “a sign that the project has lost its way.”
+        Object-oriented development needs something the calendar rarely grants: <strong>unscheduled
+        critical masses of time</strong> in which individuals can think, innovate, develop, and confer
+        informally. Management must plan that unstructured time — and must keep anyone from sitting
+        idle while a colleague stabilises their part of the architecture, because when class and
+        mechanism design pervades the architecture, “development can come to a standstill if certain
+        key classes are in flux.”
+      </p>
+      <p>
+        At the macro scale, task planning schedules the deliverables between evolutionary releases.
+        It most often fails for one reason: <em>overly optimistic schedules</em>. What was thought a
+        “simple matter of programming” expands into weeks or months; a team assumes a protocol from a
+        neighbouring part of the system and is blindsided by incompletely fabricated classes; a
+        performance problem appears and must be worked around, usually by corrupting a few tactical
+        design decisions.
+      </p>
+      <p>
+        The remedy is not exhortation but <strong>calibration</strong>, and it is continuous. One
+        developer quotes a week for a task, another quotes a month for the same task; both take three
+        weeks. The first underestimated, as most developers do; the second had already learned the
+        difference between <em>actual work time</em> and <em>calendar time</em>. Management's job is
+        to derive a multiplicative factor per developer — “not an indication of management not
+        trusting its developers” but an acknowledgement that developers are focused on technical
+        issues, not planning. Iterative development helps directly here: early intermediate
+        milestones are data points on each developer's track record, and early architectural releases
+        expose the limitations of the tooling before it is too late to change course.
+      </p>
+
+      <div class="demo" id="demo-calibrate">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Calibrating a schedule — the multiplicative factor</span>
+          <span class="sub">Demo 23 of 28</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Six developers quote the task. Drag each quotation to what they actually deliver against
+            it, and watch the schedule move from the number management believes to the number it
+            should plan with.
+          </p>
+          <div class="cal-lab" id="calLab"></div>
+          <div class="cal-sum">
+            <div class="counter"><p class="k">naive plan</p><p class="v" id="calNaive">—</p></div>
+            <div class="counter"><p class="k">calibrated</p><p class="v" id="calReal">—</p></div>
+            <div class="counter"><p class="k">slip</p><p class="v" id="calSlip">—</p></div>
+            <div class="counter"><p class="k">spread</p><p class="v" id="calSpread">—</p></div>
+          </div>
+          <p class="verdict" id="calVerdict">—</p>
+          <div class="controls" style="margin-top:10px">
+            <button class="btn" id="calReset" type="button">reset to best-case quotes</button>
+            <button class="btn ghost" id="calHonest" type="button">let everyone quote honestly</button>
+          </div>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The naive plan adds up the quotations; the calibrated plan multiplies each by the
+            developer's observed factor. Nothing about the work changed — only the assumption.
+          </p>
+        </div>
+      </div>
+
+      <h3>Development reviews</h3>
+      <p>
+        Reviews are unaffected by object-oriented technology in <em>how</em> they are conducted and
+        profoundly affected in <em>what</em> is reviewed. Since reviewing every aspect of a design is
+        uneconomical outside safety-critical work, management must aim scarce review capacity at
+        <strong>strategic</strong> issues: formal reviews of use case scenarios and of the
+        architecture, with many more informal reviews on tactical detail. The scenarios chosen should
+        be the primary ones plus those alternates where system response is critical.
+      </p>
+      <div class="grid three">
+        <div class="card">
+          <p class="name">Formal scenario reviews</p>
+          <p>Led by analysts with use case expertise, with domain experts or end users, witnessed by
+            other developers and QA. Held <em>throughout</em> analysis, not as one massive review at
+            the end, when it is too late to steer.</p>
+        </div>
+        <div class="card">
+          <p class="name">Architectural reviews</p>
+          <p>Led by the architect or designers, focused on the overall structure, class structure and
+            mechanisms. Early ones take sweeping issues; later ones a component or a pervasive
+            mechanism. Purpose: validate designs early and communicate the vision.</p>
+        </div>
+        <div class="card">
+          <p class="name">Informal peer reviews</p>
+          <p>Periodic, on components and lower-level mechanisms, validating tactical decisions — and
+            doubling as the channel through which senior developers instruct juniors.</p>
+        </div>
+      </div>
+      <p>
+        Two secondary effects are worth more than they look. Scenario reviews are readable by
+        nondevelopers — the authors report using the notation in reviews with astronomers,
+        biologists, meteorologists, physicists and bankers — so they build a common vocabulary
+        between developers and users. And letting the rest of the team <em>witness</em> them exposes
+        everyone to the real requirements early. Architectural reviews, similarly, raise the
+        visibility of the architecture and create the chance to spot patterns of classes or
+        collaborations worth exploiting later.
+      </p>
+      <div class="pull">
+        <p>“A common vocabulary among a system's developers and its users” is not a soft outcome. It
+        is the mechanism by which a requirements change stops being a surprise.</p>
+      </div>
+    </section>

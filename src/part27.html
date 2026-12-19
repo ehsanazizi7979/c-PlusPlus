@@ -1,0 +1,178 @@
+    <section id="s76">
+      <div class="sec-head"><span class="sec-num">§ 7.6</span><h2>Documentation</h2></div>
+      <p class="lede">
+        “The documentation of a system's architecture and implementation is important, but the
+        production of such documents should never drive the development process: documentation is an
+        essential, albeit secondary, product.”
+      </p>
+
+      <h3>Development legacy</h3>
+      <p>
+        Development leaves behind more than source code. Some products give management and users
+        insight into progress; others bequeath a legacy of analysis and design decisions to the people
+        who will maintain the system. The products of object-oriented analysis and design are
+        <em>visual models</em>, and each diagram family answers a different question:
+      </p>
+      <div class="grid two">
+        <div class="card"><p class="name">Use case diagrams + specifications</p><p>The high-level
+          functionality the requirements specify.</p></div>
+        <div class="card"><p class="name">Activity diagrams</p><p>The use case scenarios, in detail.</p></div>
+        <div class="card"><p class="name">Class diagrams</p><p>The key abstractions that form the
+          vocabulary of the problem domain.</p></div>
+        <div class="card"><p class="name">State machine diagrams</p><p>Classes whose behaviour is
+          state-dependent and complex.</p></div>
+        <div class="card"><p class="name">Sequence diagrams</p><p>How objects collaborate to provide
+          system functionality.</p></div>
+        <div class="card"><p class="name">Component diagrams</p><p>The mapping of classes to
+          components.</p></div>
+      </div>
+      <p>
+        Taken together, and with appropriate guidelines, these give traceability back to the
+        requirements — which is their real value, not their completeness.
+      </p>
+
+      <h3>Documentation contents</h3>
+      <p>
+        Documents are living products and should evolve with the releases. End-user documentation must
+        instruct on installation and operation of each release; analysis documentation must capture
+        the semantics of required functionality as seen through scenarios; architectural and
+        implementation documentation must communicate the vision and preserve the strategic decisions
+        so the system can be adapted. The essential set — not necessarily on paper — is short:
+      </p>
+      <ul class="checklist">
+        <li>Documentation of the high-level system architecture</li>
+        <li>Documentation of the key abstractions and mechanisms in the architecture</li>
+        <li>Documentation of scenarios that illustrate the as-built behaviour of key aspects of the
+          system</li>
+      </ul>
+      <div class="note warn">
+        <b>The worst possible document.</b> A stand-alone description of the semantics of each method,
+        class by class. It “tends to generate a great deal of useless documentation that no one reads
+        or trusts,” and it omits exactly what matters: the collaborations among classes, objects — and
+        especially components. Document the higher-level structures in UML, then point developers at
+        the interfaces of the important classes for tactical detail.
+      </div>
+    </section>
+
+    <section id="s77">
+      <div class="sec-head"><span class="sec-num">§ 7.7</span><h2>Tools</h2></div>
+      <p class="lede">
+        “Trying to build a large software system with a minimal tool set is equivalent to building a
+        multistory building with stone hand tools.”
+      </p>
+      <p>
+        Object-oriented practice changes what tools are needed, because analysis and design highlight
+        key abstractions and mechanisms and therefore need tools that can hold richer semantics, and
+        because the macro process demands rapid turnaround between releases. Tools must also
+        <strong>scale</strong>: for every tool there is a threshold beyond which its capacity is
+        exceeded and its benefits are “greatly outweighed by its liabilities and clumsiness.”
+      </p>
+      <div class="grid three">
+        <div class="card">
+          <span class="idx">1</span><p class="name">Visual modeling (UML)</p>
+          <p>Captures scenario semantics during analysis, then strategic and tactical design decisions
+            throughout the lifecycle, coordinating a team's design work. Reverse engineering is the
+            feature that matters most in maintenance: without it, designers produce marvellous
+            diagrams that fall out of step as soon as programmers edit the implementation.</p>
+        </div>
+        <div class="card">
+          <span class="idx">2</span><p class="name">Configuration management and version control</p>
+          <p>Supports collaboration and shared assets across the whole lifecycle — use case diagrams
+            through class and sequence diagrams. Components, not classes, are the best unit of
+            configuration management, especially from a reuse perspective.</p>
+        </div>
+        <div class="card">
+          <span class="idx">3</span><p class="name">Class library</p>
+          <p>Lets a designer find classes and components by different criteria, and add useful ones as
+            they are built. If the perceived cost (usually inflated) of finding a component exceeds the
+            perceived cost (usually underestimated) of writing it, “all hope of reuse is lost.”</p>
+        </div>
+      </div>
+      <p>
+        These three are often integrated, and an IDE is a natural place for the integration even
+        though its primary job is the programming environment.
+      </p>
+
+      <h3>Organizational implications</h3>
+      <p>
+        Powerful tooling creates demand for two roles already met in §7.2. The <strong>reuse
+        engineer</strong> maintains the class library — which, without active effort, “can become a
+        vast wasteland of junk classes that no developer would ever want to walk through” — and
+        scavenges current design efforts so that reuse actually happens. The <strong>toolsmith</strong>
+        builds domain-specific tools and tailors existing ones: a test scaffold for a user interface, a
+        customised class browser, usually assembled from components already in the library. In the best
+        case, where an integrated suite exists, the toolsmith is unnecessary and the system
+        administrator can manage the suite.
+      </p>
+      <p>
+        A manager facing scarce resources may see all of this as unaffordable. The authors' answer is
+        empirical: in many projects these activities go on anyway, in an ad hoc fashion. Making them
+        explicit — investing in tools and in people — adds real value.
+      </p>
+    </section>
+
+    <section id="s78">
+      <div class="sec-head"><span class="sec-num">§ 7.8</span><h2>Special Topics</h2></div>
+      <p class="lede">
+        Two concerns sit outside the mainstream of the method: domains that demand special
+        architectural treatment, and the problem of getting an organisation to adopt the technology at
+        all.
+      </p>
+
+      <h3>Domain-specific issues</h3>
+      <p>
+        <strong>User interfaces</strong> remain “much more of an art than a science,” so prototyping is
+        absolutely essential: feedback gathered early and often from end users, evaluating gestures,
+        error behaviour and other interaction paradigms. Use case scenarios are equally effective at
+        driving the interface's analysis.
+      </p>
+      <p>
+        <strong>Databases</strong>, particularly legacy schemas that cannot change because large
+        amounts of data already populate them, call for separation of concerns applied directly:
+        encapsulate access to every such database inside well-defined interface classes. This matters
+        most “when mixing object-oriented decomposition with relational database technology.”
+      </p>
+      <p>
+        <strong>Real-time systems</strong>: “real-time” means subsecond response in user-centred
+        systems and submicrosecond response in data acquisition and control. Even for hard real-time
+        systems, not every component must — or can — be optimised, and for many complex systems “the
+        greater risk is whether or not the system can be completed, not whether it will perform within
+        its performance requirements.” Hence the warning against premature optimisation: build simple
+        architectures and let the evolutionary releases illuminate the bottlenecks early enough to act.
+      </p>
+      <p>
+        <strong>Legacy systems</strong> are those with a capital investment that cannot economically or
+        safely be abandoned, yet whose maintenance costs are intolerable. Coping is much like coping
+        with a database: encapsulate access to the legacy facilities in interface classes, then migrate
+        coverage of the object-oriented architecture outward over time. The precondition is a vision of
+        the final system, or the incremental replacement becomes “an inconsistent patchwork.”
+      </p>
+
+      <h3>Adopting object-oriented technology</h3>
+      <p>
+        Stix and Mosley report the cognitive problem precisely: practitioners face two challenges,
+        “understanding objects and understanding how to design,” and the evidence suggests programming
+        constructs and design are “two independent skill sets that must be learned concurrently.”
+        Booch's prescription:
+      </p>
+      <ul class="checklist">
+        <li>Provide formal training to developers <em>and managers</em> in UML, in the analysis and
+          design process the project will use, in the project's tools, and in its languages and
+          libraries.</li>
+        <li>Use object-oriented development on a low-risk project first, with experienced OOAD
+          consultants as mentors, then grow expertise internally and use those people to seed other
+          projects and mentor the approach.</li>
+        <li>Expose developers and managers to examples of well-designed object-oriented systems.</li>
+      </ul>
+      <p>
+        The timeline is the part managers underestimate. A professional developer masters a new
+        language's syntax and semantics in a few weeks, and begins to appreciate the power of classes
+        and objects in a few more. Design is different: Maksimchuk and Naiburg's “Training Trap” is
+        that “a programming language might be object-oriented, but learning an object-oriented language
+        does not mean you will learn the concepts for good object-oriented design using the UML.” It
+        may take six months of experience to mature into a competent class designer. Once an
+        organisation has a critical mass of object-oriented applications, onboarding new people is far
+        easier — and developers commonly enter as analysts, or as designers working within well-formed
+        abstractions, and grow into design under supervision.
+      </p>
+    </section>
