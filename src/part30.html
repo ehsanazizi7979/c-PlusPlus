@@ -1,0 +1,374 @@
+    <section id="s812">
+      <div class="sec-head"><span class="sec-num">§ 8.1</span><h2>Determining System Use Cases</h2></div>
+      <p class="lede">
+        Activity diagrams are the primary tool for analysing mission use cases: Rumbaugh, Jacobson and
+        Booch note that “an activity diagram is helpful in understanding the high-level execution
+        behavior of a system, without getting involved in the internal details of message passing.”
+        Sequence and communication diagrams come later, at lower levels of the hierarchy.
+      </p>
+
+      <h3>Success and secondary scenarios</h3>
+      <p>
+        Analysis here focuses on the <em>success</em> scenario of each mission use case — the primary
+        scenario, the path in which everything works. The ATM example makes the distinction concrete.
+        <em>Withdraw Cash</em> is the use case; swiping a card, entering a PIN, and choosing an amount
+        are steps, not goals. Within the use case there are many scenarios. The one where cash comes
+        out is the primary scenario; the one where the machine refuses your amount and asks you to
+        choose again is a secondary scenario — it follows the primary path for several steps, veers off
+        to handle a problem, and rejoins.
+      </p>
+      <div class="note warn">
+        <b>The iceberg.</b> “With respect to real-time systems such as the Satellite Navigation System,
+        it is important to understand that much of its functionality is embodied within the secondary
+        scenarios. These can be thought of as the portion of the iceberg that is below the water level
+        yet critical to the complete and safe operation of the system.” They receive far less attention
+        and can sink the ship. The chapter analyzes only primary scenarios for space, and says so
+        twice: in real work the secondary ones must be included.
+      </div>
+
+      <h3>Four mission use cases, one of them analysed</h3>
+      <p>
+        Analysing overall SNS operation yields four mission use cases in the OperateSNS package:
+        <em>Initialize Operations</em>, <em>Provide Normal Operations</em>, <em>Provide Special
+        Operations</em>, and <em>Terminate Operations</em>. They come from domain expertise —
+        supplemented by simulations and prototypes — rather than from the requirements text.
+      </p>
+
+      <figure>
+        <img id="fig804" src="{{FIG_8_4}}" alt="Figure 8-4 refining the OperateSNS mission use case package" width="465" height="592">
+        <figcaption><span class="fig-tag">Figure 8–4</span><b>Refining the <code>OperateSNS</code>
+          Mission Use Case Package.</b> The package now names its four «mission use case»s —
+          Initialize Operations, Provide Normal Operations, Provide Special Operations, Terminate
+          Operations — while the other two packages stay collapsed.</figcaption>
+      </figure>
+
+      <p>
+        For the remainder of the chapter the analysis follows one of them, <em>Initialize
+        Operations</em>: everything the system must do to let an operator bring the SNS into service.
+      </p>
+
+      <h3>Black-box analysis</h3>
+      <p>
+        The activity diagram for Initialize Operations deliberately ignores the four segments from
+        Figure 8–3. “We do not wish to constrain our analysis of SNS operations by presupposing possible
+        architectural solutions” — so the diagram looks at the SNS as a black box and follows only the
+        control flow across the operator/system boundary. Because the concern is activities rather than
+        messages, the diagram stays simple.
+      </p>
+
+      <figure>
+        <img id="fig805" src="{{FIG_8_5}}" alt="Figure 8-5 the black-box activity diagram for Initialize Operations" width="542" height="838">
+        <figcaption><span class="fig-tag">Figure 8–5</span><b>The Black-Box Activity Diagram for
+          Initialize Operations.</b> Two partitions only: the Operator issuing orders, and the
+          SatelliteNavigationSystem performing everything else — prepare, launch, fly to the separation
+          point, activate, separate, position in orbit, check out, prepare for operations, go
+          operational.</figcaption>
+      </figure>
+
+      <p>
+        The eight resulting action groups become the system use cases. The systems engineering judgement
+        is visible in the naming: two actions, <em>Prepare for Launch</em> and <em>Launch</em>, are
+        combined into one use case, <em>Launch Satellite</em>, because neither alone is the goal; the
+        other actions each “embody significant system functionality” and stand alone.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>System use case</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>Launch Satellite</td><td>Prepare the launcher and its satellite payload for launch, and perform the launch.</td></tr>
+            <tr><td>Fly to Separation Point</td><td>Fly the launcher to the point at which the payload will be separated, using and discarding multiple launcher stages.</td></tr>
+            <tr><td>Activate Satellite</td><td>Activate the satellite in preparation for deployment from the launcher.</td></tr>
+            <tr><td>Separate Satellite</td><td>Deploy the satellite from the launcher.</td></tr>
+            <tr><td>Move Satellite into Orbit</td><td>Use the satellite bus propulsion capability to position the satellite in the correct orbital plane.</td></tr>
+            <tr><td>Perform Satellite Checkout</td><td>Perform the in-orbit checkout of the satellite's capabilities.</td></tr>
+            <tr><td>Prepare for Operations</td><td>Perform the final preparations prior to going operational.</td></tr>
+            <tr><td>Transmit Initial Position Information</td><td>Go operational and transmit initial position information to SNS users.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small" style="margin-top:6px">Table 8–1 · System use cases for Initialize Operations.</p>
+
+      <figure>
+        <img id="fig806" src="{{FIG_8_6}}" alt="Figure 8-6 system use cases for Initialize Operations" width="588" height="1017">
+        <figcaption><span class="fig-tag">Figure 8–6</span><b>System Use Cases for Initialize
+          Operations.</b> The eight use cases of Table 8–1 inside the <code>InitializeOperations</code>
+          package, with the other three mission use cases shown alongside as «mission use case»s and the
+          Operator as the only actor.</figcaption>
+      </figure>
+
+      <p>
+        The modelling convention — packages for use case groups, a keyword for a mission use case — is
+        offered as “useful and clear,” with the standing caveat that “each development team needs to
+        determine and document its chosen techniques.”
+      </p>
+
+      <div class="demo" id="demo-allocate">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Allocate the eight system use cases to the four segments</span>
+          <span class="sub">Demo 30 of 34</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Each system use case needs a segment that actually <em>performs</em> it. Choose one for
+            each, and watch the load per segment — and the one segment that turns out to perform
+            nothing at all.
+          </p>
+          <div id="allocRows"></div>
+          <div class="seg-load" id="allocLoad"></div>
+          <p class="verdict" id="allocVerdict">—</p>
+          <p class="small" id="allocDetail" style="margin:6px 0 0"></p>
+          <div class="controls" style="margin-top:10px">
+            <button class="btn" id="allocReset" type="button">clear</button>
+            <button class="btn ghost" id="allocBook" type="button">the book's allocation</button>
+          </div>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The Ground segment commands every one of these and performs none of them. That is not a
+            mistake: it is Figure 8–7, where every arrow into a segment is a command.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s82">
+      <div class="sec-head"><span class="sec-num">§ 8.2</span><h2>Elaboration</h2></div>
+      <p class="lede">
+        Elaboration turns to the system architecture that provides the foundation for realizing the
+        requirements in those system use cases — first the concerns, then the activities, then a
+        macro-level validation, then the real decomposition of segments into subsystems.
+      </p>
+
+      <h3>Developing a good architecture</h3>
+      <p>
+        “Some ways are very elegant; unfortunately, some are profoundly stupid.” Three attributes
+        separate the good ones, and all three are recognizable from Chapters 1 and 2:
+      </p>
+      <div class="grid three">
+        <div class="card"><span class="idx">1</span><p class="name">Layers of abstraction</p>
+          <p>Each layer represents a coherent abstraction, provided through a well-defined and
+            controlled interface, and built on equally well-defined and controlled facilities at lower
+            levels.</p></div>
+        <div class="card"><span class="idx">2</span><p class="name">Separation of concerns</p>
+          <p>Interface and implementation of each layer are clearly separated, so an implementation can
+            change without violating the assumptions its clients made.</p></div>
+        <div class="card"><span class="idx">3</span><p class="name">Simplicity</p>
+          <p>Common behaviour is achieved through common abstractions and common mechanisms.</p></div>
+      </div>
+      <p>
+        And a fourth requirement, which is organisational rather than structural: the architecture must
+        be <em>communicated</em> to every stakeholder. The sidebar here points at IEEE 1471-2000, which
+        though written for software “is equally applicable to any system” — Maier, Emery and Hilliard
+        suggest its most important systems-engineering use may be to “reconcile and harmonize the wide
+        array of architecture frameworks now becoming popular” — and at Kruchten's 4+1 views, which
+        Krikorian redefines from a systems-engineering perspective as “Augmented 4+1 views.”
+      </p>
+
+      <h3>The four architectural development activities</h3>
+      <p>
+        Chapter 6's micro process, restated for architecture. The activities are typically performed in
+        parallel, not in sequence — identifying relationships may be what clarifies an element's
+        behaviour.
+      </p>
+      <div class="grid two">
+        <div class="card"><span class="idx">1</span><p class="name">Identify the architectural elements</p>
+          <p>At the given level of abstraction, to further establish the problem boundaries and begin
+            the object-oriented decomposition.</p></div>
+        <div class="card"><span class="idx">2</span><p class="name">Identify their semantics</p>
+          <p>Establish the behaviour and attributes of each element.</p></div>
+        <div class="card"><span class="idx">3</span><p class="name">Identify the relationships</p>
+          <p>Between elements, to solidify their boundaries and collaborators.</p></div>
+        <div class="card"><span class="idx">4</span><p class="name">Specify the interfaces</p>
+          <p>Then refine the elements in preparation for analysis at the next level of abstraction.</p></div>
+      </div>
+
+      <h3>Validating the proposed architecture</h3>
+      <p>
+        Architects should be allowed to experiment with alternative decompositions — modelling,
+        simulation, prototyping at large scale — so that global design decisions can be trusted, and
+        those models can then be carried forward as regression-testing vehicles. This is the <em>macro
+        level</em> analysis: drill quickly through several architectural levels to study broad concerns,
+        before the segment teams start decomposing.
+      </p>
+      <p>
+        The chapter is emphatic about why skipping it is a mistake. Teams usually go straight from
+        system use cases to segment use cases, which the segment teams decompose again into subsystem
+        use cases; later someone tries to recompose the use cases back up the architectural levels to
+        see whether everything still holds together. “Unfortunately, if it does not, it is too late. Any
+        fixes at this late stage would likely be much more difficult, time consuming, and costly.”
+      </p>
+      <div class="note warn">
+        <b>What the prototype is not.</b> The models built during this validation “are not used as part
+        of our specification of the actual system architecture,” and when it is finished “our behavioral
+        prototype must be discarded; it has served its intended purpose. In the same manner that
+        prototype code is not the foundation for deliverable software, neither is our behavioral
+        prototype the foundation for the Satellite Navigation System's architecture.”
+      </div>
+
+      <h3>Functional redundancy, decided at the segment level</h3>
+      <p>
+        The requirement “functional redundancy in critical system capabilities” has to be satisfied here
+        <em>across segments</em>, because the internal architecture of each segment is not being designed
+        yet. Four different answers, one per segment:
+      </p>
+      <div class="grid two">
+        <div class="card"><p class="name">Ground</p><p>Backup hardware for mission-essential equipment,
+          running in hot-swappable mode — primary and backup both active, the backup able to take over
+          quickly.</p></div>
+        <div class="card"><p class="name">Launch</p><p>The same hot-swappable equipment approach, for
+          the same reason.</p></div>
+        <div class="card"><p class="name">Satellite</p><p>Redundancy across the constellation — many
+          satellites, plus spares on orbit or ready to launch — in addition to whatever redundancy each
+          satellite's designers provide internally.</p></div>
+        <div class="card"><p class="name">User</p><p>A replacement for the entire segment. Internal
+          redundancy is the segment designer's problem.</p></div>
+      </div>
+      <p class="small" style="margin-top:8px">
+        Later, in §8.2's deployment step, the Ground and Launch answers are revised: instead of hot
+        spares inside one site, both segments are distributed across two geographically dispersed sites,
+        which also survives the loss of a site to a natural disaster.
+      </p>
+    </section>
+
+    <section id="s821">
+      <div class="sec-head"><span class="sec-num">§ 8.2</span><h2>Allocating Functionality: Black Box to White Box</h2></div>
+      <p class="lede">
+        “Earlier, we performed a black-box analysis of SNS system-level functionality. Now, we focus on
+        the internal structure of the SNS — the segments that comprise this system and the functionality
+        that each must provide collaboratively.”
+      </p>
+      <p>
+        The white-box analysis walks each action of Figure 8–5 and asks which segment should be
+        responsible: does the segment know enough to carry it out, or must it delegate? Is it trying to
+        do too much? Are its actions unrelated? What happens if a precondition is violated? These are
+        the same questions software engineers ask about classes, which is the chapter's whole point.
+      </p>
+      <p>
+        Two quality measures from Chapter 3 do the judging, applied to segments instead of classes:
+        <strong>coupling</strong> — segments should stand alone with the minimal connections needed for
+        their collaboration — and <strong>cohesion</strong>, from coincidental (unrelated abstractions
+        thrown together) to functional (everything works together to provide one well-bounded
+        behaviour). The analogy to designing good classes is explicit.
+      </p>
+
+      <figure>
+        <img id="fig807" src="{{FIG_8_7}}" alt="Figure 8-7 the white-box activity diagram for Initialize Operations" width="672" height="1039">
+        <figcaption><span class="fig-tag">Figure 8–7</span><b>The White-Box Activity Diagram for
+          Initialize Operations.</b> Four partitions now — Operator, GroundSegment, LaunchSegment,
+          SatelliteSegment — and the truth the black-box diagram hid: the Ground segment commands
+          almost everything, the Launch segment executes the launch events, and the Satellite segment
+          does the work in orbit.</figcaption>
+      </figure>
+
+      <p>
+        The derivation of segment use cases follows the same judgement as before, one partition at a
+        time. In the Ground partition, the first three actions (Prepare for Launch, Prepare Ground
+        Segment, Command Launch) become the use case <em>Control Launch</em>; Command Flight is
+        significant enough to be its own use case, <em>Control Flight</em>; and so on through the
+        partition, then repeated for Launch and Satellite.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Segment</th><th>Segment use case</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="8">GroundSegment</td><td>Control Launch</td><td>Prepare for Launch · Prepare Ground Segment · Command Launch</td></tr>
+            <tr><td>Control Flight</td><td>Command Flight</td></tr>
+            <tr><td>Command Satellite Activation</td><td>Command Satellite Activation</td></tr>
+            <tr><td>Command Satellite Separation</td><td>Command Satellite Separation</td></tr>
+            <tr><td>Control Orbit Positioning</td><td>Command Orbit Positioning</td></tr>
+            <tr><td>Command Satellite Checkout</td><td>Command Satellite Checkout · Conduct Satellite Checkout</td></tr>
+            <tr><td>Conduct Operation Preparations</td><td>Command Operation Preparations · Conduct Operation Preparations</td></tr>
+            <tr><td>Command Operation</td><td>Command Operation</td></tr>
+            <tr><td rowspan="4">LaunchSegment</td><td>Launch</td><td>Prepare Launch Segment · Launch Launcher</td></tr>
+            <tr><td>Fly to Separation Point</td><td>Fly to Separation Point</td></tr>
+            <tr><td>Command Satellite Activation</td><td>Command Satellite Activation</td></tr>
+            <tr><td>Separate Satellite</td><td>Separate Satellite</td></tr>
+            <tr><td rowspan="4">SatelliteSegment</td><td>Activate Satellite</td><td>Activate Satellite</td></tr>
+            <tr><td>Maneuver to Orbit</td><td>Move into Orbit</td></tr>
+            <tr><td>Prepare for Operations</td><td>Perform Checkout · Perform Operation Preparations</td></tr>
+            <tr><td>Transmit Initial Position Information</td><td>Transmit Initial Position Information</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small" style="margin-top:6px">Table 8–2 · Segment use cases for Initialize Operations. The User segment performs none of it.</p>
+
+      <h3>Allocating a nonfunctional requirement: 168 hours</h3>
+      <p>
+        Mid-analysis, a new nonfunctional requirement arrives: “The time from the beginning of launch
+        preparation to the beginning of the satellite transmitting navigation information shall be less
+        than 7 days.” Perhaps the customer would rather launch a replacement than rely on on-orbit
+        spares. The task is to apportion 168 hours across the segment use cases — plus preparatory
+        activities the table does not contain, such as mating the satellite to the launcher.
+      </p>
+      <p>
+        Two issues, both practical: apportioning, which relies on domain expertise and simulation, and
+        <em>documenting the apportionment</em>. Tools usually bury the numbers in a requirements
+        database or a properties tab — fine for reports, poor for the visual representation architects
+        want at this level — so the chapter uses a table.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Segment</th><th>Segment use case</th><th>Allocated</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="8">GroundSegment</td><td>Control Launch</td><td>11:22</td></tr>
+            <tr><td>Control Flight</td><td>0:17</td></tr>
+            <tr><td>Command Satellite Activation</td><td>0:01</td></tr>
+            <tr><td>Command Satellite Separation</td><td>0:01</td></tr>
+            <tr><td>Control Orbit Positioning</td><td>0:05</td></tr>
+            <tr><td>Command Satellite Checkout</td><td>16:30</td></tr>
+            <tr><td>Conduct Operation Preparations</td><td>4:30</td></tr>
+            <tr><td>Command Operation</td><td>0:01</td></tr>
+            <tr><td rowspan="4">LaunchSegment</td><td>Launch</td><td>11:30</td></tr>
+            <tr><td>Fly to Separation Point</td><td>0:17</td></tr>
+            <tr><td>Command Satellite Activation</td><td>0:01</td></tr>
+            <tr><td>Separate Satellite</td><td>0:04</td></tr>
+            <tr><td rowspan="4">SatelliteSegment</td><td>Activate Satellite</td><td>0:03</td></tr>
+            <tr><td>Maneuver to Orbit</td><td>13:45</td></tr>
+            <tr><td>Prepare for Operations</td><td>21:29</td></tr>
+            <tr><td>Transmit Initial Position Information</td><td>0:03</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small" style="margin-top:6px">
+        Table 8–3 · Launch time allocations for Initialize Operations. The footnote is charming and
+        important: the allocations add up to about 80 hours, yet the actual clock time stays within the
+        48 hours intended, “because a number of actions are performed in parallel.” 40 minutes of the 48
+        hours belong to the eight operator activities. These techniques apply recursively: the same
+        apportionment happens from segment use cases to subsystem use cases, and so on down.
+      </p>
+
+      <div class="demo" id="demo-schedule">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Turn 80 hours of allocation into 47 hours of clock time</span>
+          <span class="sub">Demo 31 of 34</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            The sixteen segment use cases from Table 8–3 and a precedence graph drawn for this page.
+            Switch parallelism off and the 7-day requirement fails; switch it on and the critical path
+            decides.
+          </p>
+          <div class="seg" id="schSeg" role="group" aria-label="scheduling mode" style="margin-bottom:10px">
+            <button type="button" data-sch="parallel" aria-pressed="true">parallel (as the book does)</button>
+            <button type="button" data-sch="serial" aria-pressed="false">strictly serial</button>
+          </div>
+          <div class="gantt" id="gantt"></div>
+          <div class="cal-sum">
+            <div class="counter"><p class="k">sum of allocations</p><p class="v" id="schSum">—</p></div>
+            <div class="counter"><p class="k">clock time</p><p class="v" id="schClock">—</p></div>
+            <div class="counter"><p class="k">requirement</p><p class="v" id="schReq">≤ 48h</p></div>
+            <div class="counter"><p class="k">slack</p><p class="v" id="schSlack">—</p></div>
+          </div>
+          <p class="verdict" id="schVerdict">—</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The critical path runs through the launch chain: preparation and launch, flight, activation,
+            separation, orbital manoeuvre, then the long checkout-and-prepare phase. Everything else
+            floats.
+          </p>
+        </div>
+      </div>
+    </section>

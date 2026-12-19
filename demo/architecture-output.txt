@@ -1,0 +1,161 @@
+Chapter 8 — System architecture: companion program
+Booch, Object-Oriented Analysis and Design with Applications, 3rd ed., pp. 333-373
+
+==============================================================================
+8.1  Context — who is inside the SatelliteNavigationSystem?
+==============================================================================
+The book's boundary (Figure 8-1): all six actors are OUTSIDE.
+
+actor                   why it is an actor                inside?
+------------------------------------------------------------------------------
+User                    depends on the SNS for navigatio  no
+Operator                the customer's focus is navigati  no
+Maintainer              maintenance is a separate contra  no
+ExternalPower           primary power is supplied by an   no
+ExternalCommunications  some communications are purchase  no
+Atmosphere/Space        it is the transmission medium, a  no
+------------------------------------------------------------------------------
+0 of 6 actors are inside the boundary.
+
+If you move an actor inside, you have agreed to build it:
+  User                    -> you are now building receivers as well as the system that feeds them
+  Operator                -> you are in the operations business: staffing, shifts, procedures, training
+  Maintainer              -> you own spares, depot-level repair and the maintenance organization
+  ExternalPower           -> you are building power generation and distribution
+  ExternalCommunications  -> you are a telecom operator, with the licenses and tariffs that implies
+  Atmosphere/Space        -> you would be building gravity and weather, and negotiating with physics
+
+The same diagram would be correct with Operator and Maintainer inside,
+for a turnkey contract that includes operations and maintenance.
+Both are right; what is not right is a boundary nobody wrote down.
+
+==============================================================================
+8.1  Allocating the eight system use cases to segments
+==============================================================================
+system use case                         performed by      commanded by
+------------------------------------------------------------------------------
+Launch Satellite                        LaunchSegment     GroundSegment
+Fly to Separation Point                 LaunchSegment     GroundSegment
+Activate Satellite                      SatelliteSegment  GroundSegment
+Separate Satellite                      LaunchSegment     GroundSegment
+Move Satellite into Orbit               SatelliteSegment  GroundSegment
+Perform Satellite Checkout              SatelliteSegment  GroundSegment
+Prepare for Operations                  SatelliteSegment  GroundSegment
+Transmit Initial Position Information   SatelliteSegment  GroundSegment
+------------------------------------------------------------------------------
+
+load per segment (use cases performed):
+  GroundSegment        0 performed, 8 commanded   <- commands everything, performs nothing
+  LaunchSegment        3 performed
+  SatelliteSegment     5 performed
+  UserSegment          0 performed   <- commands everything, performs nothing
+
+The UserSegment appears in none of the eight: Initialize Operations
+brings the system into service, it does not yet serve anyone. The
+UserSegment only starts working when position information flows.
+Cohesion check: every performing segment holds closely related
+capabilities (one launches, one operates in orbit), and the two
+segments are coupled through a single command interface.
+
+==============================================================================
+8.2  The 168-hour requirement — 80 hours of work, 48 hours of clock
+==============================================================================
+task    use case                               start       end      dur
+------------------------------------------------------------------------------
+G_CL    Control Launch                         0h00m    11h22m   11h22m
+L_L     Launch                                 0h00m    11h30m   11h30m
+L_FLY   Fly to Separation Point               11h30m    11h47m    0h17m
+G_CF    Control Flight                        11h47m    12h04m    0h17m
+L_CSA   Command Satellite Activation          11h47m    11h48m    0h01m
+G_CSA   Command Satellite Activation          11h48m    11h49m    0h01m
+S_ACT   Activate Satellite                    11h48m    11h51m    0h03m
+L_SEP   Separate Satellite                    11h51m    11h55m    0h04m
+G_CSS   Command Satellite Separation          11h55m    11h56m    0h01m
+S_MO    Maneuver to Orbit                     11h55m    25h40m   13h45m
+G_COP   Control Orbit Positioning             25h40m    25h45m    0h05m
+G_CSC   Command Satellite Checkout            25h40m    42h10m   16h30m
+S_PFO   Prepare for Operations                25h40m    47h09m   21h29m
+G_CON   Conduct Operation Preparations        42h10m    46h40m    4h30m
+G_CO    Command Operation                     47h09m    47h10m    0h01m
+S_TRN   Transmit Initial Position Inform      47h10m    47h13m    0h03m
+------------------------------------------------------------------------------
+sum of all allocations :    79h59m
+clock time (longest path):    47h13m
+requirement            :    48h00m
+slack                  :     0h47m
+
+critical path: L_L -> L_FLY -> L_CSA -> S_ACT
+                -> L_SEP -> S_MO -> S_PFO -> G_CO -> S_TRN
+
+The 7-day requirement is met with 47h13m of clock time.
+The 79h59m of allocated work fits only because the actions
+overlap: ground preparation and launcher preparation start together, and
+the ground's commanding activities run inside the satellite's long
+checkout-and-prepare window.
+
+==============================================================================
+8.2  Functional redundancy — one strategy per segment
+==============================================================================
+strategy                  availability  spares  survives a site loss
+------------------------------------------------------------------------------
+none                             0.900       0  no
+hot-swap pair                    0.990       1  no
+two dispersed sites              0.999       3  yes
+constellation spares             0.999       2  yes
+replace the unit                 0.900       1  no
+------------------------------------------------------------------------------
+
+The book's choices:
+  GroundSegment  two dispersed sites, each with hot-swappable equipment
+  LaunchSegment  two dispersed sites, same equipment approach
+  SatelliteSegment  redundancy across the constellation + spares
+  UserSegment    replace the whole segment; internal redundancy is
+                 the segment designer's problem
+
+Note the revision: the first decision was hot-swap inside one site.
+The deployment diagram (Figure 8-9) made the site-loss failure mode
+visible, and the architecture changed before any code existed.
+
+==============================================================================
+8.4  Post-transition changes and their blast radius
+==============================================================================
+
+use other constellations — Also use position transmissions from GPS, GLONASS and Galileo
+..............................................................................
+  must change : UserSegment.Receiver
+  touched     : UserSegment.Processor
+  Isolated to the User segment, and an upgrade rather than a redesign.
+
+search and rescue — Receive distress beacons and relay them to civil authorities
+..............................................................................
+  must change : SatelliteSegment.NavigationPayload
+  touched     : GroundSegment.ControlCenter, GroundSegment.TT&C
+  Largest impact on Satellite; had it been anticipated, operational only.
+
+new ControlCenter hardware — Replace the ControlCenter subsystem after years of service
+..............................................................................
+  must change : GroundSegment.ControlCenter
+  touched     : (nothing else)
+  The abstraction firewall: no client depends on the old workstation.
+
+new telecom standard — A fundamental change in networking standards
+..............................................................................
+  must change : LaunchSegment.Gateway, GroundSegment.Gateway
+  touched     : (nothing else)
+  Only the Gateway subsystems know about networks.
+
+new launcher — Switch to a different launch vehicle
+..............................................................................
+  must change : LaunchSegment.Launcher, LaunchSegment.LaunchCenter
+  touched     : GroundSegment.ControlCenter
+  Contained in the Launch segment; the command interface is unchanged.
+
+==============================================================================
+7 subsystems must change across five requests, 4 are touched.
+Out of thirteen subsystems in the architecture, no request reaches more
+than two. That is what "none of the changes rends the fabric of our
+existing architecture" means in numbers.
+
+==============================================================================
+Four segments, thirteen subsystems, one boundary somebody wrote down.
+==============================================================================

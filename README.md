@@ -5,27 +5,28 @@ Book PDFs that live in this repository:
 - *Object-Oriented Analysis and Design with Applications* — Booch
 - *Agile Software Development: Principles, Patterns, and Practices* — Martin
 
-## A study companion to Booch, Chapters 1–7
+## A study companion to Booch, Chapters 1–8
 
-`booch-chapters-1-7.html` is an illustrated, interactive summary of Chapter 1
+`booch-chapters-1-8.html` is an illustrated, interactive summary of Chapter 1
 ("Complexity"), Chapter 2 ("The Object Model"), Chapter 3 ("Classes and
 Objects"), Chapter 4 ("Classification"), Chapter 5 ("Notation"), Chapter 6
-("Process") and Chapter 7 ("Pragmatics") of Booch's *Object-Oriented Analysis
-and Design with Applications*.
+("Process"), Chapter 7 ("Pragmatics") and Chapter 8 ("System Architecture:
+Satellite-Based Navigation") of Booch's *Object-Oriented Analysis and Design
+with Applications*.
 
 It is one file with no external requests:
 
-- all **117 figures** from the first six chapters (Figures 1–1 … 1–4, 2–1 … 2–13,
-  3–1 … 3–12, 4–1, 5–1 … 5–80 and 6–1 … 6–7), extracted from the PDF and
-  embedded as data URIs, with a click-to-zoom lightbox — Chapter 7 has no
-  figures in the book, so its diagrams are drawn in HTML/SVG and marked as
+- all **131 figures** from the chapters that have them (1–1 … 1–4, 2–1 … 2–13,
+  3–1 … 3–12, 4–1, 5–1 … 5–80, 6–1 … 6–7 and 8–1 … 8–14), extracted from the
+  PDF and embedded as data URIs, with a click-to-zoom lightbox — Chapter 7 has
+  no figures in the book, so its diagrams are drawn in HTML/SVG and marked as
   sketches;
 - section-by-section summaries, the chapters' sidebars, their own summary
-  bullets, and seven glossaries;
-- **seven companion C++ programs**, embedded with syntax highlighting together
+  bullets, and eight glossaries;
+- **eight companion C++ programs**, embedded with syntax highlighting together
   with their captured output (none of the chapters contains code listings of its
   own);
-- **twenty-eight live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
+- **thirty-four live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
   switcher, a stepping master-file update simulator, a language-topology
   explorer, an interactive lab for the seven elements of the object model, an
   identity lab (state versus identity), a dispatch lab (early versus late binding
@@ -40,7 +41,10 @@ It is one file with no external requests:
   risk-driven release planner, the analysis/design 2×2 explorer, a
   responsibilities-and-relationships checker, an estimate-calibration lab, a
   staffing mixer, a release-train driver with three test levels, a
-  defect-discovery curve, a CK-metric outlier table, and Hantos's risk map.
+  defect-discovery curve, a CK-metric outlier table, Hantos's risk map, a system
+  boundary toggle, a use-case allocator, a 168-hour schedule with a critical
+  path, a redundancy planner, a segment-architecture explorer, and a
+  change-impact ripple.
 
 Open it directly in a browser, or serve the repository root:
 
@@ -52,8 +56,8 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 
 | Path | What it is |
 | --- | --- |
-| `booch-chapters-1-7.html` | the deliverable (generated — edit `src/` instead) |
-| `booch-chapters-1-6.html`, `booch-chapters-1-5.html`, `booch-chapters-1-4.html`, `booch-chapters-1-3.html`, `booch-chapters-1-2.html`, `chapter-01-complexity.html` | redirects to the file above (its earlier names) |
+| `booch-chapters-1-8.html` | the deliverable (generated — edit `src/` instead) |
+| `booch-chapters-1-7.html`, `booch-chapters-1-6.html`, `booch-chapters-1-5.html`, `booch-chapters-1-4.html`, `booch-chapters-1-3.html`, `booch-chapters-1-2.html`, `chapter-01-complexity.html` | redirects to the file above (its earlier names) |
 | `index.html` | redirect to the chapter page |
 | `demo/master_file_update.cpp` | companion program for Ch 1: the Figure 1–3 vs 1–4 decomposition of one task |
 | `demo/object_model.cpp` | companion program for Ch 2: the seven elements of the object model, executable |
@@ -62,14 +66,16 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `demo/notation.cpp` | companion program for Ch 5: a small UML model checked for dependency direction and visibility, the Duration Timer state machine with guards and rejected events |
 | `demo/process.cpp` | companion program for Ch 6: continuum placement from Table 6–1, the eight-iteration macro process with its four gates, and the four micro-process activities at two levels of abstraction |
 | `demo/pragmatics.cpp` | companion program for Ch 7: schedule calibration, defect-discovery curve with density by class, CK metric outliers, and the concept-to-risk mapping |
-| `demo/*-output.txt` | captured output of all seven programs |
+| `demo/architecture.cpp` | companion program for Ch 8: context boundary check, use-case allocation with cohesion checks, the 168-hour schedule and its critical path, redundancy strategies, and change impact |
+| `demo/*-output.txt` | captured output of all eight programs |
 | `assets/ch1/*.png` | Figures 1–1 … 1–4 |
 | `assets/ch2/*.png` | Figures 2–1 … 2–13 |
 | `assets/ch3/*.png` | Figures 3–1 … 3–12 |
 | `assets/ch4/*.png` | Figure 4–1 |
 | `assets/ch5/*.png` | Figures 5–1 … 5–80 |
 | `assets/ch6/*.png` | Figures 6–1 … 6–7 |
-| `src/chapter-01.template.html`, `src/part2…part28.html` | page source, in document order |
+| `assets/ch8/*.png` | Figures 8–1 … 8–14 |
+| `src/chapter-01.template.html`, `src/part2…part32.html` | page source, in document order |
 | `src/build.py` | inlines figures and highlighted code into the final HTML |
 
 ### Rebuilding
@@ -104,4 +110,7 @@ g++ -std=c++17 -O2 -Wall -Wextra -o demo/process demo/process.cpp
 
 g++ -std=c++17 -O2 -Wall -Wextra -o demo/pragmatics demo/pragmatics.cpp
 ./demo/pragmatics | tee demo/pragmatics-output.txt
+
+g++ -std=c++17 -O2 -Wall -Wextra -o demo/architecture demo/architecture.cpp
+./demo/architecture | tee demo/architecture-output.txt
 ```

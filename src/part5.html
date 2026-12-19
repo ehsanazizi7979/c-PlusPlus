@@ -3353,6 +3353,556 @@
     paint();
   })();
 
+  /* ============================================================
+     Chapter 8 · demo 29 — the system boundary
+     ============================================================ */
+  (function () {
+    var outsideBox = document.getElementById("ctxOutsideChips");
+    if (!outsideBox) return;
+    var insideBox = document.getElementById("ctxInsideChips");
+    var verdict = document.getElementById("ctxVerdict");
+    var note = document.getElementById("ctxNote");
+    var resetBtn = document.getElementById("ctxReset");
+    var turnkeyBtn = document.getElementById("ctxTurnkey");
+
+    var ACTORS = [
+      { key: "User", role: "receives navigation", inside: false,
+        cost: "you are now building receivers as well as the system that feeds them" },
+      { key: "Operator", role: "operates the system", inside: false,
+        cost: "you are in the operations business: staffing, shifts, procedures, training" },
+      { key: "Maintainer", role: "maintains the system", inside: false,
+        cost: "you own spares, depot repair and the maintenance organisation" },
+      { key: "ExternalPower", role: "supplies primary power", inside: false,
+        cost: "you are building power generation and distribution" },
+      { key: "ExternalCommunications", role: "supplies comms", inside: false,
+        cost: "you are a telecom operator, with the licences and tariffs that implies" },
+      { key: "Atmosphere/Space", role: "the transmission medium", inside: false,
+        cost: "you would be building gravity and weather, and negotiating with physics" }
+    ];
+    var state = {};
+    ACTORS.forEach(function (a) { state[a.key] = a.inside; });
+
+    function chip(a) {
+      return '<button type="button" class="actor-chip" data-actor="' + a.key + '" aria-pressed="' +
+        (state[a.key] ? "true" : "false") + '">' + a.key + "<small>" + a.role + "</small></button>";
+    }
+
+    function paint() {
+      outsideBox.innerHTML = ACTORS.filter(function (a) { return !state[a.key]; }).map(chip).join("") ||
+        '<span class="small">— nobody outside —</span>';
+      insideBox.innerHTML = ACTORS.filter(function (a) { return state[a.key]; }).map(chip).join("") ||
+        '<span class="small">— nothing inside —</span>';
+
+      var ins = ACTORS.filter(function (a) { return state[a.key]; });
+      var costs = ins.map(function (a) { return a.cost; });
+
+      if (ins.length === 0) {
+        verdict.className = "verdict bad";
+        verdict.textContent = "Nothing inside the boundary: you are not building a system. Start by putting the SatelliteNavigationSystem itself back in.";
+        note.textContent = "";
+        return;
+      }
+      if (ins.length === 6) {
+        verdict.className = "verdict bad";
+        verdict.textContent = "Everything inside. You have agreed to build the users, the operators, the power utility, the telephone company and the sky. This is the most common way scope fails — not by a bad decision, but by no decision.";
+      } else if (ins.length === 2 && state.Operator && state.Maintainer) {
+        verdict.className = "verdict ok";
+        verdict.textContent = "A turnkey system: operations and maintenance are yours. Figure 8–1 would look different, and so would your staffing plan, your cost model and your contract.";
+      } else if (ins.length === 0) {
+        verdict.className = "verdict bad";
+        verdict.textContent = "Empty boundary.";
+      } else {
+        var soft = ins.every(function (a) { return a.key === "Operator" || a.key === "Maintainer"; });
+        verdict.className = "verdict " + (soft ? "ok" : "bad");
+        verdict.textContent = (soft ? "Defensible. " : "Each of these is a scope decision, not a diagram detail. ") +
+          ins.length + " of 6 actors inside the boundary.";
+      }
+      note.innerHTML = costs.length
+        ? "<b>What you just agreed to build:</b> " + costs.join("; ") + "."
+        : "";
+    }
+
+    function bind(box) {
+      box.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-actor]");
+        if (!b) return;
+        state[b.getAttribute("data-actor")] = !state[b.getAttribute("data-actor")];
+        paint();
+      });
+    }
+    bind(outsideBox); bind(insideBox);
+
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      ACTORS.forEach(function (a) { state[a.key] = false; });
+      paint();
+    });
+    if (turnkeyBtn) turnkeyBtn.addEventListener("click", function () {
+      ACTORS.forEach(function (a) { state[a.key] = a.key === "Operator" || a.key === "Maintainer"; });
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 8 · demo 30 — allocating system use cases
+     ============================================================ */
+  (function () {
+    var host = document.getElementById("allocRows");
+    if (!host) return;
+    var loadEl = document.getElementById("allocLoad");
+    var verdict = document.getElementById("allocVerdict");
+    var detail = document.getElementById("allocDetail");
+    var resetBtn = document.getElementById("allocReset");
+    var bookBtn = document.getElementById("allocBook");
+
+    var SEGS = ["Ground", "Launch", "Satellite", "User"];
+    var CASES = [
+      { name: "Launch Satellite", note: "prepare launcher and payload, then launch", answer: "Launch" },
+      { name: "Fly to Separation Point", note: "fly the launcher, using multiple stages", answer: "Launch" },
+      { name: "Activate Satellite", note: "activate the payload before deployment", answer: "Satellite" },
+      { name: "Separate Satellite", note: "deploy the satellite from the launcher", answer: "Launch" },
+      { name: "Move Satellite into Orbit", note: "use the bus propulsion to reach the orbital plane", answer: "Satellite" },
+      { name: "Perform Satellite Checkout", note: "in-orbit checkout of the satellite's capabilities", answer: "Satellite" },
+      { name: "Prepare for Operations", note: "final preparations before going operational", answer: "Satellite" },
+      { name: "Transmit Initial Position Information", note: "go operational and transmit position", answer: "Satellite" }
+    ];
+    var picks = CASES.map(function () { return null; });
+
+    function paint() {
+      host.innerHTML = CASES.map(function (c, i) {
+        var mark = picks[i] === null ? '<span class="alloc-mark">—</span>'
+          : (picks[i] === c.answer ? '<span class="alloc-mark ok">ok</span>'
+                                   : '<span class="alloc-mark bad">' + picks[i] + "</span>");
+        return '<div class="alloc-row"><span class="uc">' + c.name + "<em>" + c.note + "</em></span>" +
+          '<span class="alloc-seg">' + SEGS.map(function (s) {
+            return '<button type="button" data-i="' + i + '" data-seg="' + s + '" aria-pressed="' +
+              (picks[i] === s ? "true" : "false") + '">' + s + "</button>";
+          }).join("") + "</span>" + mark + "</div>";
+      }).join("");
+
+      var load = { Ground: 0, Launch: 0, Satellite: 0, User: 0 };
+      picks.forEach(function (p) { if (p) load[p] += 1; });
+      loadEl.innerHTML = SEGS.map(function (s) {
+        return '<div class="sl"><b>' + s + '</b><span>' + load[s] + " use case" + (load[s] === 1 ? "" : "s") + "</span></div>";
+      }).join("");
+
+      var answered = picks.filter(function (p) { return p !== null; }).length;
+      var right = picks.filter(function (p, i) { return p === CASES[i].answer; }).length;
+
+      if (answered < CASES.length) {
+        verdict.className = "verdict";
+        verdict.textContent = answered + " of " + CASES.length + " use cases placed. " +
+          (right ? right + " correct so far." : "Pick the segment that actually performs each one.");
+        detail.textContent = "Hint: ask the question from §8.2 — does this segment know enough to carry the action out, or does it have to delegate?";
+      } else if (right === CASES.length) {
+        verdict.className = "verdict ok";
+        verdict.textContent = "All eight placed as Figure 8–7 has them. Launch performs three, Satellite performs five, Ground performs none and the User segment performs none.";
+        detail.innerHTML = "<b>Why Ground performs nothing:</b> every action reaching a segment in Figure 8–7 arrives as a command from GroundSegment. Commanding is not performing. " +
+          "<b>Why User performs nothing:</b> Initialize Operations brings the system into service; the User segment starts to matter only once position information flows, which is the last use case, performed by Satellite.";
+      } else {
+        verdict.className = "verdict bad";
+        verdict.textContent = right + " of " + CASES.length + " placed correctly. The Launch segment performs only the launch-phase actions; everything in orbit belongs to Satellite.";
+        detail.textContent = "Look again at where the swimlane boundary sits in Figure 8–7: an action belongs to the segment that does it, not the one that orders it.";
+      }
+    }
+
+    host.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-seg]");
+      if (!b) return;
+      picks[Number(b.getAttribute("data-i"))] = b.getAttribute("data-seg");
+      paint();
+    });
+    if (resetBtn) resetBtn.addEventListener("click", function () {
+      picks = CASES.map(function () { return null; });
+      paint();
+    });
+    if (bookBtn) bookBtn.addEventListener("click", function () {
+      picks = CASES.map(function (c) { return c.answer; });
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 8 · demo 31 — the 168-hour schedule
+     ============================================================ */
+  (function () {
+    var gantt = document.getElementById("gantt");
+    if (!gantt) return;
+    var seg = document.getElementById("schSeg");
+    var sumEl = document.getElementById("schSum");
+    var clockEl = document.getElementById("schClock");
+    var slackEl = document.getElementById("schSlack");
+    var verdict = document.getElementById("schVerdict");
+
+    var TASKS = [
+      { id: "G_CL", seg: "Ground", name: "Control Launch", min: 682, after: [] },
+      { id: "L_L", seg: "Launch", name: "Launch", min: 690, after: [] },
+      { id: "L_FLY", seg: "Launch", name: "Fly to Separation Point", min: 17, after: ["L_L"] },
+      { id: "G_CF", seg: "Ground", name: "Control Flight", min: 17, after: ["L_FLY"] },
+      { id: "L_CSA", seg: "Launch", name: "Command Satellite Activation", min: 1, after: ["L_FLY"] },
+      { id: "G_CSA", seg: "Ground", name: "Command Satellite Activation", min: 1, after: ["L_CSA"] },
+      { id: "S_ACT", seg: "Satellite", name: "Activate Satellite", min: 3, after: ["L_CSA"] },
+      { id: "L_SEP", seg: "Launch", name: "Separate Satellite", min: 4, after: ["S_ACT"] },
+      { id: "G_CSS", seg: "Ground", name: "Command Satellite Separation", min: 1, after: ["L_SEP"] },
+      { id: "S_MO", seg: "Satellite", name: "Maneuver to Orbit", min: 825, after: ["L_SEP"] },
+      { id: "G_COP", seg: "Ground", name: "Control Orbit Positioning", min: 5, after: ["S_MO"] },
+      { id: "G_CSC", seg: "Ground", name: "Command Satellite Checkout", min: 990, after: ["S_MO"] },
+      { id: "S_PFO", seg: "Satellite", name: "Prepare for Operations", min: 1289, after: ["S_MO"] },
+      { id: "G_CON", seg: "Ground", name: "Conduct Operation Preparations", min: 270, after: ["G_CSC"] },
+      { id: "G_CO", seg: "Ground", name: "Command Operation", min: 1, after: ["G_CON", "S_PFO"] },
+      { id: "S_TRN", seg: "Satellite", name: "Transmit Initial Position Info", min: 3, after: ["G_CO"] }
+    ];
+    var AXIS = 2880;
+    var mode = "parallel";
+
+    function hm(m) {
+      var h = Math.floor(m / 60), mm = Math.round(m % 60);
+      return h + "h" + (mm < 10 ? "0" : "") + mm + "m";
+    }
+
+    function schedule() {
+      var start = {}, finish = {};
+      if (mode === "serial") {
+        var t = 0;
+        TASKS.forEach(function (task) { start[task.id] = t; t += task.min; finish[task.id] = t; });
+      } else {
+        for (var pass = 0; pass < TASKS.length + 1; ++pass) {
+          TASKS.forEach(function (task) {
+            var s = 0;
+            task.after.forEach(function (p) { s = Math.max(s, finish[p] || 0); });
+            start[task.id] = s;
+            finish[task.id] = s + task.min;
+          });
+        }
+      }
+      return { start: start, finish: finish };
+    }
+
+    function paint() {
+      Array.prototype.slice.call(seg.querySelectorAll("[data-sch]")).forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-sch") === mode ? "true" : "false");
+      });
+
+      var s = schedule().start, f = schedule().finish;
+      var clock = 0;
+      TASKS.forEach(function (t) { clock = Math.max(clock, f[t.id]); });
+
+      // critical chain: walk back from the latest finish
+      var crit = {};
+      var cur = null, best = -1;
+      TASKS.forEach(function (t) { if (f[t.id] > best) { best = f[t.id]; cur = t; } });
+      while (cur) {
+        crit[cur.id] = true;
+        var prev = null, pend = -1;
+        cur.after.forEach(function (p) {
+          var t = TASKS.filter(function (x) { return x.id === p; })[0];
+          if (t && f[t.id] > pend) { pend = f[t.id]; prev = t; }
+        });
+        cur = prev;
+      }
+
+      var ORDER = ["Ground", "Launch", "Satellite"];
+      var rowsSorted = TASKS.slice().sort(function (a, b) {
+        return ORDER.indexOf(a.seg) - ORDER.indexOf(b.seg);
+      });
+      var html = "", lane = "";
+      rowsSorted.forEach(function (t) {
+        if (t.seg !== lane) {
+          lane = t.seg;
+          html += '<p class="g-lane">' + lane + " segment</p>";
+        }
+        var left = 100 * s[t.id] / AXIS;
+        var width = Math.max(0.35, 100 * t.min / AXIS);
+        html += '<div class="g-row"><span class="g-lab" title="' + t.name + '">' + t.name + "</span>" +
+          '<span class="g-track"><span class="g-bar' + (crit[t.id] ? " crit" : "") +
+          '" style="left:' + left.toFixed(2) + "%;width:" + width.toFixed(2) + '%" title="' +
+          t.name + " · " + hm(t.min) + " · starts " + hm(s[t.id]) + '"></span></span></div>';
+      });
+      html += '<div class="g-axis"><span></span><span class="g-ticks">';
+      [0, 576, 1152, 1728, 2304, 2880].forEach(function (m, i) {
+        html += '<span style="left:' + (100 * m / AXIS) + '%">' + (i < 5 ? Math.round(m / 60) + "h" : "48h") + "</span>";
+      });
+      html += "</span></div>";
+      gantt.innerHTML = html;
+
+      var work = TASKS.reduce(function (a, t) { return a + t.min; }, 0);
+      var slack = 2880 - clock;
+      sumEl.textContent = hm(work);
+      clockEl.textContent = hm(clock);
+      slackEl.textContent = (slack >= 0 ? "" : "−") + hm(Math.abs(slack));
+      slackEl.style.color = slack >= 0 ? "" : "var(--red)";
+
+      if (mode === "serial") {
+        verdict.className = "verdict bad";
+        verdict.textContent = "Strictly serial, the allocations take " + hm(work) +
+          " — the 7-day requirement fails by " + hm(-slack) + ". The book's footnote says the sum is about 80 hours while the clock time is under 48, and the difference is entirely parallelism.";
+      } else {
+        verdict.className = "verdict ok";
+        verdict.textContent = "Parallel, the clock time is the longest path — " + hm(clock) +
+          ", leaving " + hm(slack) + " of slack against 48h. The path runs " +
+          "Launch → Fly → Activate → Separate → Maneuver to Orbit → Prepare for Operations → Command Operation → Transmit; " +
+          "everything else floats.";
+      }
+    }
+
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sch]");
+      if (!b) return;
+      mode = b.getAttribute("data-sch");
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 8 · demo 32 — redundancy choices
+     ============================================================ */
+  (function () {
+    var host = document.getElementById("redRows");
+    if (!host) return;
+    var surviveEl = document.getElementById("redSurvive");
+    var availEl = document.getElementById("redAvail");
+    var costEl = document.getElementById("redCost");
+    var verdict = document.getElementById("redVerdict");
+    var bookBtn = document.getElementById("redBook");
+    var cheapBtn = document.getElementById("redCheap");
+
+    var OPT = {
+      none: { label: "none", avail: 0.90, spares: 0, survives: false, site: false },
+      hot: { label: "hot-swap pair", avail: 0.99, spares: 1, survives: true, site: false },
+      dispersed: { label: "two dispersed sites", avail: 0.9999, spares: 3, survives: true, site: true },
+      spares: { label: "constellation spares", avail: 0.999, spares: 2, survives: true, site: true },
+      replace: { label: "replace the unit", avail: 0.95, spares: 1, survives: true, site: false }
+    };
+    var SEGMENTS = [
+      { key: "Ground", opts: ["none", "hot", "dispersed"], book: "dispersed" },
+      { key: "Launch", opts: ["none", "hot", "dispersed"], book: "dispersed" },
+      { key: "Satellite", opts: ["none", "hot", "spares"], book: "spares" },
+      { key: "User", opts: ["none", "hot", "replace"], book: "replace" }
+    ];
+    var state = { Ground: "hot", Launch: "hot", Satellite: "none", User: "none" };
+
+    function paint() {
+      host.innerHTML = SEGMENTS.map(function (s) {
+        return '<div class="red-row"><span class="seg-n">' + s.key + "Segment</span>" +
+          '<span class="red-opts">' + s.opts.map(function (k) {
+            return '<button type="button" data-seg="' + s.key + '" data-opt="' + k + '" aria-pressed="' +
+              (state[s.key] === k ? "true" : "false") + '">' + OPT[k].label + "</button>";
+          }).join("") + "</span>" +
+          '<span class="red-val">' + OPT[state[s.key]].avail.toFixed(4) + "</span></div>";
+      }).join("");
+
+      var survive = 0, availSum = 0, spares = 0, bare = [], oneSite = [];
+      SEGMENTS.forEach(function (s) {
+        var o = OPT[state[s.key]];
+        if (o.survives) survive += 1; else bare.push(s.key);
+        if (!o.site && (s.key === "Ground" || s.key === "Launch")) oneSite.push(s.key);
+        availSum += o.avail;
+        spares += o.spares;
+      });
+      surviveEl.textContent = survive + " of 4";
+      availEl.textContent = (availSum / 4).toFixed(4);
+      costEl.textContent = String(spares);
+
+      if (bare.length) {
+        verdict.className = "verdict bad";
+        verdict.textContent = bare.join(", ") + (bare.length === 1 ? " has" : " have") +
+          " no redundancy at all: one failed unit takes the segment out. That is the functional-redundancy requirement violated at the segment level.";
+      } else if (oneSite.length) {
+        verdict.className = "verdict bad";
+        verdict.textContent = "Every segment now survives losing a unit, but " + oneSite.join(" and ") +
+          " are protected only within one site. That is precisely the revision the book makes: the deployment view (Figure 8–9) shows that a fire, flood or power failure can still take the whole segment, so both move to two dispersed sites.";
+      } else {
+        verdict.className = "verdict ok";
+        verdict.textContent = "Ground and Launch survive losing a site, the constellation absorbs a failed satellite, and the User segment is protected by replacement — what the book chose, " + spares +
+          " spare units for a mean availability of " + (availSum / 4).toFixed(4) + ". Note that the User answer is not redundancy at all; it is the segment you can afford to replace.";
+      }
+    }
+
+    host.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-opt]");
+      if (!b) return;
+      state[b.getAttribute("data-seg")] = b.getAttribute("data-opt");
+      paint();
+    });
+    if (bookBtn) bookBtn.addEventListener("click", function () {
+      SEGMENTS.forEach(function (s) { state[s.key] = s.book; });
+      paint();
+    });
+    if (cheapBtn) cheapBtn.addEventListener("click", function () {
+      SEGMENTS.forEach(function (s) { state[s.key] = "none"; });
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 8 · demo 33 — the four segment architectures
+     ============================================================ */
+  (function () {
+    var tabs = document.getElementById("archTabs");
+    if (!tabs) return;
+    var subs = document.getElementById("archSubs");
+    var detail = document.getElementById("archDetail");
+
+    var ARCH = {
+      Ground: {
+        fig: "Figure 8–11",
+        blurb: "Five subsystems. ControlCenter commands the whole system, with TT&C and SensorStation supporting it and Gateway reaching out to the other segments.",
+        items: [
+          { name: "ControlCenter", resp: "Command and control for the whole Satellite Navigation System, with support from TT&C and SensorStation.",
+            provides: "LaunchControl · OperationAccess", requires: "TT&CControl · ControlFlight · SatelliteSupport" },
+          { name: "TT&C", resp: "Tracking, telemetry and command — the means to monitor and control the SatelliteSegment.",
+            provides: "TT&CControl · TT&CSupport", requires: "SatelliteControl" },
+          { name: "SensorStation", resp: "Collects position information from the SatelliteSegment and monitors environmental conditions.",
+            provides: "EnvironmentalInformation · PositionInformation", requires: "SatelliteSupport" },
+          { name: "Gateway", resp: "Lets the ControlCenter talk to the LaunchSegment and the SatelliteSegment — the only subsystem that knows about networks.",
+            provides: "LaunchSupport (required) service · SatelliteLink", requires: "LaunchSupport" },
+          { name: "UserInterface", resp: "Gives the Operator and Maintainer access to the Ground segment's functionality.",
+            provides: "OperatorAccess · MaintainerAccess", requires: "OperationAccess" }
+        ]
+      },
+      Launch: {
+        fig: "Figure 8–12",
+        blurb: "Three subsystems. A launch centre, a launcher, and a gateway — the same shape as Ground, much smaller.",
+        items: [
+          { name: "LaunchCenter", resp: "Command and control for the LaunchSegment, with support from the Launcher.",
+            provides: "LauncherControl · LaunchSupport", requires: "LaunchControl" },
+          { name: "Launcher", resp: "Everything needed to place the SatelliteSegment into its initial orbit: stages, flight, separation.",
+            provides: "LauncherSupport · LaunchVehicle", requires: "LauncherControl" },
+          { name: "Gateway", resp: "Receives launch control support from the GroundSegment and provides launch support back to it.",
+            provides: "LaunchSupport", requires: "LaunchControl" }
+        ]
+      },
+      Satellite: {
+        fig: "Figure 8–13",
+        blurb: "Two subsystems. The bus carries the payload; the payload is the reason the system exists.",
+        items: [
+          { name: "SatelliteBus", resp: "Infrastructure: body structure, power, attitude control, propulsion — the services the payload needs.",
+            provides: "SatelliteSupport", requires: "SatelliteControl" },
+          { name: "NavigationPayload", resp: "The high-accuracy clock and position-signal generation that produce position information for users.",
+            provides: "PositionInformation", requires: "SatelliteSupport" }
+        ]
+      },
+      User: {
+        fig: "Figure 8–14",
+        blurb: "Three subsystems. Receive, compute, present — the segment that changes most easily, as §8.4 shows.",
+        items: [
+          { name: "Receiver", resp: "Receives position information from the SatelliteSegment and produces raw position data.",
+            provides: "PositionData", requires: "PositionInformation" },
+          { name: "Processor", resp: "Turns position data into navigation information the interface can present.",
+            provides: "NavigationInformation", requires: "PositionData" },
+          { name: "UserInterface", resp: "Push buttons, touch screens and audible alerts — the user's access to navigation.",
+            provides: "UserAccess", requires: "NavigationInformation" }
+        ]
+      }
+    };
+    var currentSeg = "Ground", currentSub = "ControlCenter";
+
+    function paint() {
+      tabs.innerHTML = Object.keys(ARCH).map(function (k) {
+        return '<button type="button" role="tab" data-archseg="' + k + '" aria-selected="' +
+          (k === currentSeg ? "true" : "false") + '">' + k + "Segment</button>";
+      }).join("");
+
+      var a = ARCH[currentSeg];
+      subs.innerHTML = a.items.map(function (s) {
+        return '<div class="sub-card" role="button" tabindex="0" data-sub="' + s.name + '" aria-pressed="' +
+          (s.name === currentSub ? "true" : "false") + '"><b>' + s.name + "</b><ul>" +
+          s.resp.split(". ")[0].split(" — ")[0].split(": ").slice(0, 2).join(": ") + "</ul></div>";
+      }).join("");
+
+      var s = a.items.filter(function (x) { return x.name === currentSub; })[0] || a.items[0];
+      detail.innerHTML = "<h4>" + currentSeg + "Segment · " + s.name + ' <span class="small">' + a.fig + "</span></h4>" +
+        "<p>" + s.resp + "</p>" +
+        '<div class="kv"><b>provides</b><span>' + s.provides + "</span>" +
+        "<b>requires</b><span>" + s.requires + "</span>" +
+        "<b>segment</b><span>" + a.blurb + "</span></div>";
+    }
+
+    tabs.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-archseg]");
+      if (!b) return;
+      currentSeg = b.getAttribute("data-archseg");
+      currentSub = ARCH[currentSeg].items[0].name;
+      paint();
+    });
+    subs.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sub]");
+      if (!b) return;
+      currentSub = b.getAttribute("data-sub");
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 8 · demo 34 — change impact
+     ============================================================ */
+  (function () {
+    var seg = document.getElementById("impSeg");
+    if (!seg) return;
+    var grid = document.getElementById("impGrid");
+    var verdict = document.getElementById("impVerdict");
+    var detail = document.getElementById("impDetail");
+
+    var ARCH = {
+      Ground: ["ControlCenter", "TT&C", "SensorStation", "Gateway", "UserInterface"],
+      Launch: ["LaunchCenter", "Launcher", "Gateway"],
+      Satellite: ["SatelliteBus", "NavigationPayload"],
+      User: ["Receiver", "Processor", "UserInterface"]
+    };
+    var CHANGES = [
+      { key: "gnss", label: "use GPS / GLONASS / Galileo",
+        must: ["User.Receiver"], touched: ["User.Processor"],
+        why: "Isolated to the User segment, and an upgrade rather than a redesign: change the receiver and update the firmware. “A significant addition to the requirements can be dealt with fairly easily by building new applications on existing mechanisms.”" },
+      { key: "sar", label: "add search and rescue",
+        must: ["Satellite.NavigationPayload"], touched: ["Ground.ControlCenter", "Ground.TT&C"],
+        why: "Largest impact on the Satellite segment: unanticipated beacon reception needs payload capability, or another subsystem on future satellites. Ground only has to relay receptions to civil authorities." },
+      { key: "hw", label: "new ControlCenter hardware",
+        must: ["Ground.ControlCenter"], touched: [],
+        why: "The abstraction firewall: because every workstation decision was encapsulated, no other subsystem was ever defined to depend on the specifics, so the replacement never reaches a client." },
+      { key: "net", label: "new telecom standard",
+        must: ["Ground.Gateway", "Launch.Gateway"], touched: [],
+        why: "Only the Gateway subsystems know about network communications, so “even a fundamental change in networking would never affect any higher-level client.”" },
+      { key: "launcher", label: "switch launch vehicles",
+        must: ["Launch.Launcher", "Launch.LaunchCenter"], touched: ["Ground.ControlCenter"],
+        why: "Contained inside the Launch segment. The command interface Ground uses is unchanged, which is why the change stops at the segment boundary." }
+    ];
+    var current = "hw";
+
+    function paint() {
+      seg.innerHTML = CHANGES.map(function (c) {
+        return '<button type="button" data-imp="' + c.key + '" aria-pressed="' +
+          (c.key === current ? "true" : "false") + '">' + c.label + "</button>";
+      }).join("");
+
+      var c = CHANGES.filter(function (x) { return x.key === current; })[0];
+      grid.innerHTML = Object.keys(ARCH).map(function (s) {
+        return '<div class="imp-col"><h5>' + s + "Segment</h5>" + ARCH[s].map(function (sub) {
+          var id = s + "." + sub;
+          var cls = c.must.indexOf(id) >= 0 ? " hit" : (c.touched.indexOf(id) >= 0 ? " touch" : "");
+          return '<div class="imp-node' + cls + '">' + sub + "</div>";
+        }).join("") + "</div>";
+      }).join("");
+
+      var n = c.must.length, t = c.touched.length;
+      verdict.className = "verdict " + (n <= 1 ? "ok" : (n <= 2 ? "ok" : "bad"));
+      verdict.textContent = n + " of 13 subsystems must change" + (t ? ", " + t + " touched operationally" : ", nothing else touched") +
+        ". " + (n <= 2 ? "The change stops at a boundary somebody chose in advance." : "The blast radius is wider than the architecture promised.");
+      detail.innerHTML = c.why;
+    }
+
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-imp]");
+      if (!b) return;
+      current = b.getAttribute("data-imp");
+      paint();
+    });
+    paint();
+  })();
+
   rebuild();
 })();
 </script>

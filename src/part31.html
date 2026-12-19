@@ -1,0 +1,205 @@
+    <section id="s822">
+      <div class="sec-head"><span class="sec-num">§ 8.2</span><h2>Specifying Interfaces and Stipulating Deployment</h2></div>
+      <p class="lede">
+        Constraints are the part of a requirements statement that gets forgotten, and they draw
+        interfaces. “Compatibility with international standards” implies agencies, frequencies and
+        treaties; “maximal use of COTS” implies suppliers whose products you do not control.
+      </p>
+      <p>
+        The standards constraint alone has a structural consequence: the Ground, Launch (at least during
+        flight) and Satellite segments must all satisfy the SNS's external interface obligations — the
+        regulated frequencies it may use to command the satellite and the frequencies at which it may
+        transmit position information. External interfaces get the same treatment as any other part of
+        the architecture. The interface to the User, Operator and Maintainer cannot be specified until
+        enough functional analysis exists, and human/machine interface specialists belong on that work.
+        Power and communications interfaces can be specified early because standards dictate them. The
+        interface to Atmosphere/Space is largely written by governments.
+      </p>
+
+      <figure>
+        <img id="fig808" src="{{FIG_8_8}}" alt="Figure 8-8 the component diagram for the Satellite Navigation System" width="659" height="484">
+        <figcaption><span class="fig-tag">Figure 8–8</span><b>The Component Diagram for the Satellite
+          Navigation System.</b> Four segments as UML 2.0 components, with two ways of drawing the same
+          interface: ball-and-socket for the <code>LaunchSupport</code> interface (Ground provides,
+          Launch requires) and the dashed dependency between required and provided interfaces for
+          <code>PositionInformation</code> (Satellite provides, User requires).</figcaption>
+      </figure>
+
+      <p>
+        With UML 2.0 a component diagram can hierarchically decompose a system, so here it carries the
+        highest-level abstraction of the architecture — the segments and their relationships. Note what
+        is missing: three of the six actors from Figure 8–1 (ExternalPower, ExternalCommunications,
+        Atmosphere/Space) do not appear. They provide real services but are not part of the logical
+        architecture being developed.
+      </p>
+
+      <figure>
+        <img id="fig809" src="{{FIG_8_9}}" alt="Figure 8-9 the deployment of SNS segments" width="584" height="597">
+        <figcaption><span class="fig-tag">Figure 8–9</span><b>The Deployment of SNS Segments.</b>
+          Segments deployed as UML 2.0 artifacts onto nodes: two <code>GroundSite</code>s, two
+          <code>LaunchSite</code>s, the <code>SatelliteConstellation</code>, and the
+          <code>UserDevice</code>. “We recognize that this is not a typical use of the notation” — but
+          some non-standard usage is unavoidable when applying UML to systems engineering.</figcaption>
+      </figure>
+
+      <p>
+        The deployment diagram records the revision to the redundancy strategy. Hot-swappable backups
+        inside one site become <em>two geographically dispersed sites</em> for both Ground and Launch,
+        shown as the multiplicity of 2 on the communication association between GroundSite and
+        LaunchSite. That protects against losing a whole segment's functionality to a natural disaster,
+        and the backup site assumes the primary role when commanded.
+      </p>
+      <p>
+        The <code>SatelliteConstellation</code> node hosts the satellite artifacts — it is the
+        constellation <em>and</em> the space it occupies. It provides the support the satellites need:
+        the medium for communications, and gravity, which the book notes parenthetically as “an external
+        system actor that we overlooked?” The multiplicity <code>{1..*}</code> means at least one
+        satellite; the actual number depends on a coverage requirement the customer has not yet
+        determined — which the authors flag as “a major source of risk (technical and nontechnical) to
+        the program,” to be resolved by simulating constellation size against coverage.
+      </p>
+
+      <div class="demo" id="demo-redundancy">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Buy redundancy — one strategy per segment</span>
+          <span class="sub">Demo 32 of 34</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Pick a strategy for each segment. The model treats a component's survival probability as
+            0.90 per instance and reports whether each segment survives losing one unit, and which ones are only
+            protected inside a single building.
+          </p>
+          <div id="redRows"></div>
+          <div class="cal-sum">
+            <div class="counter"><p class="k">survive a unit loss</p><p class="v" id="redSurvive">—</p></div>
+            <div class="counter"><p class="k">mean availability</p><p class="v" id="redAvail">—</p></div>
+            <div class="counter"><p class="k">spares bought</p><p class="v" id="redCost">—</p></div>
+          </div>
+          <p class="verdict" id="redVerdict">—</p>
+          <div class="controls" style="margin-top:10px">
+            <button class="btn" id="redBook" type="button">the book's choices</button>
+            <button class="btn ghost" id="redCheap" type="button">cheapest possible</button>
+          </div>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The book starts with hot-swap everywhere and then revises Ground and Launch to geographic
+            dispersion once the deployment diagram makes the failure mode visible.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s823">
+      <div class="sec-head"><span class="sec-num">§ 8.2</span><h2>Decomposing the System Architecture</h2></div>
+      <p class="lede">
+        With the segment-level decisions validated against Initialize Operations, the segments can be
+        decomposed into subsystems. Unchanged is the method; unchanged, too, is the discipline of
+        applying it <em>horizontally</em> across a whole architectural level before going deeper.
+      </p>
+      <p>
+        The four segments of Figure 8–3 are “far too large to be developed by a small team,” so each is
+        decomposed into nested subsystems using the same black-box / white-box alternation, more
+        completely applied:
+      </p>
+      <ol class="checklist">
+        <li>Perform black-box analysis for each system use case to determine its actions.</li>
+        <li>Perform white-box analysis of those actions to allocate them across segments.</li>
+        <li>Define segment use cases from the allocated system actions.</li>
+        <li>Perform black-box analysis for each segment use case to determine its actions.</li>
+        <li>Perform white-box analysis of those actions to allocate them across subsystems.</li>
+        <li>Define subsystem use cases from the allocated segment actions.</li>
+      </ol>
+      <div class="note warn">
+        <b>Horizontal, not vertical.</b> The steps are applied across <em>each entire architectural
+        level</em> before descending: all system use cases analysed black-box, then all system actions
+        allocated, then all segment use cases defined — and so on. Drilling vertically through one use
+        case and then repeating for the next “would be an ineffective approach,” because it never
+        produces a complete view of a level that can be validated.
+      </div>
+      <p>
+        The chapter shows only one slice of this — <em>Launch Satellite</em> → GroundSegment's
+        <em>Control Launch</em> → its subsystems — because a full decomposition would fill a book. What
+        it produces is a white-box activity diagram whose partitions are subsystems rather than
+        segments.
+      </p>
+
+      <figure>
+        <img id="fig810" src="{{FIG_8_10}}" alt="Figure 8-10 the white-box activity diagram for Control Launch" width="996" height="270">
+        <figcaption><span class="fig-tag">Figure 8–10</span><b>The White-Box Activity Diagram for
+          Control Launch.</b> Inside the GroundSegment's Control Launch use case: the ControlCenter,
+          TT&amp;C, SensorStation, Gateway and UserInterface subsystems, and the actions each performs as
+          they collaborate.</figcaption>
+      </figure>
+
+      <p>
+        Then the four segment architectures, each the same kind of diagram one level down.
+      </p>
+
+      <div class="demo" id="demo-arch">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Explore the four segment architectures</span>
+          <span class="sub">Demo 33 of 34</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Pick a segment, then a subsystem. Each subsystem's responsibility comes straight from the
+            chapter; the interfaces are the ones drawn in Figures 8–11 to 8–14.
+          </p>
+          <div class="tabs arch" id="archTabs" role="tablist"></div>
+          <div class="sub-grid" id="archSubs"></div>
+          <div class="arch-detail" id="archDetail"></div>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            Five subsystems in Ground, three in Launch, two in Satellite, three in User. Thirteen
+            subsystems, one owner each.
+          </p>
+        </div>
+      </div>
+
+      <figure>
+        <img id="fig811" src="{{FIG_8_11}}" alt="Figure 8-11 the logical architecture of the GroundSegment" width="779" height="735">
+        <figcaption><span class="fig-tag">Figure 8–11</span><b>The Logical Architecture of the
+          <code>GroundSegment</code>.</b> ControlCenter (command and control for the whole system),
+          TT&amp;C (monitor and control the SatelliteSegment), SensorStation (position and environmental
+          data), Gateway (communications to Launch and Satellite), UserInterface (operator and
+          maintainer access).</figcaption>
+      </figure>
+
+      <figure>
+        <img id="fig812" src="{{FIG_8_12}}" alt="Figure 8-12 the logical architecture of the LaunchSegment" width="549" height="519">
+        <figcaption><span class="fig-tag">Figure 8–12</span><b>The Logical Architecture of the
+          <code>LaunchSegment</code>.</b> LaunchCenter (command and control for the segment), Launcher
+          (everything needed to place the SatelliteSegment in its initial orbit), and Gateway (receives
+          launch control support from Ground, provides launch support to the Launcher).</figcaption>
+      </figure>
+
+      <figure>
+        <img id="fig813" src="{{FIG_8_13}}" alt="Figure 8-13 the logical architecture of the SatelliteSegment" width="587" height="418">
+        <figcaption><span class="fig-tag">Figure 8–13</span><b>The Logical Architecture of the
+          <code>SatelliteSegment</code>.</b> SatelliteBus provides infrastructure — power, attitude
+          control, propulsion — so that NavigationPayload can carry a high-accuracy clock and generate
+          the position signal.</figcaption>
+      </figure>
+
+      <figure>
+        <img id="fig814" src="{{FIG_8_14}}" alt="Figure 8-14 the logical architecture of the UserSegment" width="452" height="528">
+        <figcaption><span class="fig-tag">Figure 8–14</span><b>The Logical Architecture of the
+          <code>UserSegment</code>.</b> Receiver takes position information from the SatelliteSegment
+          and turns it into position data; Processor turns that into navigation information;
+          UserInterface presents it through push buttons, touch screens, audible alerts.</figcaption>
+      </figure>
+
+      <p>
+        The decomposition also answers a management question. Segments and subsystems “form the units
+        for work assignments as well as the coarse units for configuration management and version
+        control. Each segment or subsystem should be owned by one organization, team, or person, yet may
+        be implemented by many more.” The owner directs detailed design and manages the interface to
+        peers at the same level — “thus, the management of a very large development program is made
+        possible by taking a very complex problem and decomposing it into successively smaller ones.”
+      </p>
+    </section>

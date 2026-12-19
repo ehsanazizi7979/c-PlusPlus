@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–7 — Complexity, The Object Model, Classes and Objects, Classification, Notation, Process &amp; Pragmatics · Booch, Object-Oriented Analysis and Design with Applications</title>
-<meta name="description" content="An illustrated, runnable summary of Chapters 1–7 of Grady Booch's Object-Oriented Analysis and Design with Applications — Complexity, The Object Model, Classes and Objects, Classification, Notation, Process, and Pragmatics — with all 117 book figures, seven companion C++ programs, and twenty-eight live demos.">
+<title>Chapters 1–8 — Complexity, The Object Model, Classes and Objects, Classification, Notation, Process, Pragmatics &amp; System Architecture · Booch, Object-Oriented Analysis and Design with Applications</title>
+<meta name="description" content="An illustrated, runnable summary of Chapters 1–8 of Grady Booch's Object-Oriented Analysis and Design with Applications — Complexity, The Object Model, Classes and Objects, Classification, Notation, Process, Pragmatics, and System Architecture — with all 131 book figures, eight companion C++ programs, and thirty-four live demos.">
 <style>
 /* ============================================================
    Design tokens
@@ -969,13 +969,94 @@ footer a{color:#e2b978}
 .risk-detail p{margin:0 0 4px; font-size:12.5px}
 .risk-detail .kv{display:grid; grid-template-columns:86px 1fr; gap:4px 10px; font-size:12px; margin-top:6px}
 .risk-detail .kv b{font-family:var(--sans); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); padding-top:2px}
+
+/* ============================================================
+   Chapter 8 · System architecture (SNS)
+   ============================================================ */
+.ctx-lab{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+@media (max-width:720px){ .ctx-lab{grid-template-columns:1fr} }
+.zone{border:1px dashed var(--line-strong); border-radius:12px; padding:10px; background:#faf8f3}
+.zone.inside{border:2px solid var(--teal); background:var(--teal-soft)}
+.zone h4{margin:0 0 8px; font-family:var(--sans); font-size:11px; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--ink-faint)}
+.actor-chips{display:flex; flex-wrap:wrap; gap:6px}
+.actor-chip{font-family:var(--sans); font-size:12px; padding:5px 9px; border-radius:7px;
+  border:1px solid var(--line-strong); background:#fff; color:var(--ink); cursor:pointer}
+.actor-chip:hover{border-color:var(--teal)}
+.actor-chip[aria-pressed="true"]{background:var(--teal); color:#fff; border-color:var(--teal)}
+.actor-chip small{display:block; font-size:10px; opacity:.75}
+
+.alloc-row{display:grid; grid-template-columns:1.15fr auto 92px; gap:10px; align-items:center;
+  padding:7px 0; border-bottom:1px dashed var(--line)}
+.alloc-row .uc{font-family:var(--sans); font-size:12.5px; color:var(--ink)}
+.alloc-row .uc em{display:block; font-style:normal; font-size:11px; color:var(--ink-faint)}
+.alloc-seg{display:flex; gap:4px}
+.alloc-seg button{font-family:var(--mono); font-size:11px; padding:4px 7px; border-radius:6px;
+  border:1px solid var(--line-strong); background:#fff; color:var(--ink-soft); cursor:pointer}
+.alloc-seg button:hover{border-color:var(--teal)}
+.alloc-seg button[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink)}
+.alloc-mark{font-family:var(--mono); font-size:11.5px; text-align:right}
+.alloc-mark.ok{color:#1d6b3f}
+.alloc-mark.bad{color:#8c2f3d}
+.seg-load{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px}
+.seg-load .sl{background:#fff; border:1px solid var(--line); border-radius:9px; padding:7px 9px}
+.seg-load .sl b{display:block; font-family:var(--sans); font-size:11px; color:var(--ink-faint);
+  letter-spacing:.04em; text-transform:uppercase}
+.seg-load .sl span{font-family:var(--mono); font-size:15px; color:var(--ink)}
+
+.gantt{background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px}
+.g-row{display:grid; grid-template-columns:186px 1fr; gap:8px; align-items:center; margin:2px 0}
+.g-lane{font-family:var(--sans); font-size:9.5px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--ink-faint); margin:7px 0 2px}
+.g-lab{font-size:11px; color:var(--ink-soft); font-family:var(--sans); white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis}
+.g-track{position:relative; height:14px; background:#f5f2ea; border-radius:4px}
+.g-bar{position:absolute; top:0; height:14px; border-radius:4px; background:#9db8c9; border:1px solid #7d9cb0}
+.g-bar.crit{background:var(--amber); border-color:#a2651a}
+.g-axis{display:grid; grid-template-columns:186px 1fr; gap:8px; margin-top:6px}
+.g-ticks{position:relative; height:16px; font-family:var(--mono); font-size:9px; color:var(--ink-faint)}
+.g-ticks span{position:absolute; transform:translateX(-50%)}
+
+.tabs.arch button{font-size:11.5px}
+.sub-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin-top:10px}
+.sub-card{background:#fff; border:1px solid var(--line); border-radius:10px; padding:9px 11px; cursor:pointer}
+.sub-card:hover{border-color:var(--teal)}
+.sub-card[aria-pressed="true"]{border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); background:var(--teal-soft)}
+.sub-card b{display:block; font-family:var(--mono); font-size:12px; color:var(--ink)}
+.sub-card ul{margin:5px 0 0; padding-left:15px; font-size:11.5px; color:var(--ink-soft)}
+.sub-card ul li{margin:1px 0}
+.arch-detail{margin-top:10px; font-size:12.5px}
+.arch-detail h4{margin:0 0 4px; font-family:var(--sans); font-size:13px}
+.arch-detail .kv{display:grid; grid-template-columns:92px 1fr; gap:4px 10px; font-size:12px}
+.arch-detail .kv b{font-family:var(--sans); font-size:10px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--ink-faint); padding-top:2px}
+
+.red-row{display:grid; grid-template-columns:132px 1fr 74px; gap:10px; align-items:center;
+  padding:7px 0; border-bottom:1px dashed var(--line)}
+.red-row .seg-n{font-family:var(--sans); font-size:12px; color:var(--ink)}
+.red-opts{display:flex; flex-wrap:wrap; gap:4px}
+.red-opts button{font-family:var(--sans); font-size:10.5px; padding:4px 7px; border-radius:6px;
+  border:1px solid var(--line-strong); background:#fff; color:var(--ink-soft); cursor:pointer}
+.red-opts button[aria-pressed="true"]{background:var(--violet); color:#fff; border-color:var(--violet)}
+.red-val{font-family:var(--mono); font-size:12px; text-align:right; color:var(--ink-soft)}
+
+.imp-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px}
+@media (max-width:760px){ .imp-grid{grid-template-columns:repeat(2,1fr)} }
+.imp-col{background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px}
+.imp-col h5{margin:0 0 6px; font-family:var(--sans); font-size:10px; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--ink-faint)}
+.imp-node{font-family:var(--mono); font-size:11px; padding:4px 6px; border-radius:6px;
+  border:1px solid var(--line); background:#fbfaf7; color:var(--ink-faint); margin:3px 0;
+  transition:background .15s, color .15s}
+.imp-node.hit{background:var(--red-soft); border-color:#f0cfd5; color:#7c2733; font-weight:600}
+.imp-node.touch{background:var(--amber-soft); border-color:#e3cfa8; color:#7a4d12}
 </style>
 </head>
 <body>
 <div id="progress"></div>
 
 <div class="topbar">
-  <div class="brand"><span class="dot"></span>Booch · OOAD&nbsp;with&nbsp;Applications · Chapters&nbsp;1–7</div>
+  <div class="brand"><span class="dot"></span>Booch · OOAD&nbsp;with&nbsp;Applications · Chapters&nbsp;1–8</div>
   <div class="spacer"></div>
   <div class="jump">
     <a href="#s11">1.1</a><a href="#s12">1.2</a><a href="#s13">1.3</a><a href="#s14">1.4</a>
@@ -998,14 +1079,18 @@ footer a{color:#e2b978}
     <a href="#s71">7.1</a><a href="#s72">7.2</a><a href="#s73">7.3</a><a href="#s74">7.4</a>
     <a href="#s75">7.5</a><a href="#s76">7.6</a><a href="#s77">7.7</a><a href="#s78">7.8</a>
     <a href="#s79">7.9</a><a href="#code7">Code</a><a href="#recap7">Recaps</a>
+    <a href="#section3">Section III</a><a href="#chapter8">Chapter 8</a>
+    <a href="#s81">8.1</a><a href="#s812">Use cases</a><a href="#s82">8.2</a>
+    <a href="#s821">Allocation</a><a href="#s822">Interfaces</a><a href="#s823">Decomposing</a>
+    <a href="#s83">8.3</a><a href="#s84">8.4</a><a href="#code8">Code</a><a href="#recap8">Recaps</a>
   </div>
 </div>
 
 <header class="hero">
   <div class="hero-inner">
     <div>
-      <p class="eyebrow">Section I: Concepts · Section II: Method · Pragmatics</p>
-      <h1>Complexity<span class="hero-alt">&amp; The Object Model, Classes and Objects, Classification, Notation, Process, and Pragmatics</span></h1>
+      <p class="eyebrow">Sections I &amp; II: Concepts and Method · Section III: Applications</p>
+      <h1>Complexity<span class="hero-alt">&amp; The Object Model, Classes and Objects, Classification, Notation, Process, Pragmatics, and System Architecture</span></h1>
       <p class="subtitle">
         A chapter-by-chapter summary of <b>Grady Booch, <i>Object-Oriented Analysis and Design
         with Applications</i></b>: first <em>why</em> software must be decomposed around objects,
@@ -1018,15 +1103,17 @@ footer a{color:#e2b978}
         risk-driven iterations, and the four activities of the micro process that turn requirements
         into a design. Chapter 7 closes Section II with the <em>pragmatics</em> — risk, schedules,
         staffing, version control, reuse, metrics, documentation, tools, and an honest accounting of
-        the benefits and risks of the whole approach. Every figure from the first six chapters is
-        embedded here — 117 of them — with seven companion C++ programs and twenty-eight demos you can
-        run now.
+        the benefits and risks of the whole approach. Section III then applies all of it, starting
+        with Chapter 8's satellite navigation system: system architecture built by allocating
+        functionality across four segments and thirteen subsystems. Every figure from the first eight
+        chapters is embedded here — 131 of them — with eight companion C++ programs and thirty-four
+        demos you can run now.
       </p>
       <div class="chips">
-        <span class="chip">325 pages summarized</span>
-        <span class="chip">117 book figures</span>
-        <span class="chip">7 C++ programs</span>
-        <span class="chip">28 live demos</span>
+        <span class="chip">366 pages summarized</span>
+        <span class="chip">131 book figures</span>
+        <span class="chip">8 C++ programs</span>
+        <span class="chip">34 live demos</span>
         <span class="chip">self-contained HTML</span>
       </div>
     </div>
@@ -1078,6 +1165,14 @@ footer a{color:#e2b978}
           parts, and the successful deployment of any complex system requires the unique and varied
           skills of a focused team of people.”
           <cite>— Chapter 7, on development team roles</cite>
+        </blockquote>
+      </div>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#6f8fb0">
+          “The object-oriented analysis and design principles and process presented earlier in this
+          book, as well as the UML 2.0 notation discussed in Chapter 5, apply just as well to the
+          development of the highest-level system architecture as to the development of software.”
+          <cite>— Chapter 8, opening paragraph</cite>
         </blockquote>
       </div>
       <p class="joke">
@@ -1173,15 +1268,28 @@ footer a{color:#e2b978}
       <li><a href="#code7" data-nav="code7"><span class="num">▸</span>Companion code</a></li>
       <li><a href="#recap7" data-nav="recap7"><span class="num">▸</span>Recap &amp; glossary</a></li>
     </ol>
-    <p class="rail-note">Figures 1–1 to 1–4, 2–1 to 2–13, 3–1 to 3–12, 4–1, 5–1 to 5–80 and
-      6–1 to 6–7 are extracted from the book PDF in this repository and embedded as images; Chapter 7
-      has none, so its diagrams are drawn here and marked as sketches. None of the chapters contains
-      code listings, so the C++ programs are companion code written to make each argument
+    <p class="rail-group">Chapter 8 · System Architecture</p>
+    <ol>
+      <li><a href="#s81" data-nav="s81"><span class="num">8.1</span>Inception</a></li>
+      <li><a href="#s812" data-nav="s812"><span class="num">8.1</span>System Use Cases</a></li>
+      <li><a href="#s82" data-nav="s82"><span class="num">8.2</span>Elaboration</a></li>
+      <li><a href="#s821" data-nav="s821"><span class="num">8.2</span>Allocating Functionality</a></li>
+      <li><a href="#s822" data-nav="s822"><span class="num">8.2</span>Interfaces &amp; Deployment</a></li>
+      <li><a href="#s823" data-nav="s823"><span class="num">8.2</span>Decomposing</a></li>
+      <li><a href="#s83" data-nav="s83"><span class="num">8.3</span>Construction</a></li>
+      <li><a href="#s84" data-nav="s84"><span class="num">8.4</span>Post-Transition</a></li>
+      <li><a href="#code8" data-nav="code8"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap8" data-nav="recap8"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-note">Figures 1–1 to 1–4, 2–1 to 2–13, 3–1 to 3–12, 4–1, 5–1 to 5–80, 6–1 to
+      6–7, and 8–1 to 8–14 are extracted from the book PDF in this repository and embedded as images;
+      Chapter 7 has none, so its diagrams are drawn here and marked as sketches. None of the chapters
+      contains code listings, so the C++ programs are companion code written to make each argument
       executable.</p>
   </nav>
 
   <main>
     <noscript>
-      <p class="note warn"><b>JavaScript is off.</b> The summary, all 117 book figures and the
-      C++ code are still here; only the twenty-eight interactive demos need JavaScript.</p>
+      <p class="note warn"><b>JavaScript is off.</b> The summary, all 131 book figures and the
+      C++ code are still here; only the thirty-four interactive demos need JavaScript.</p>
     </noscript>

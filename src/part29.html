@@ -1,0 +1,201 @@
+<div class="part-divider" id="section3">
+  <div class="pnum">Section III · Applications · pages 331–332</div>
+  <h2>Applications</h2>
+  <p>
+    “Methods are a wonderful thing, but from the perspective of the practicing engineer, the most
+    elegant notation or process ever devised is entirely useless if it does not help us build systems
+    for the real world.” Five application chapters follow, each written to emphasize a different part
+    of the macro lifecycle rather than to walk one problem through every step.
+  </p>
+  <div class="pmeta">
+    <span>Ch. 8 · system architecture</span><span>Ch. 9 · requirements</span>
+    <span>Ch. 10 · analysis</span><span>Ch. 11 · analysis to preliminary design</span>
+    <span>Ch. 12 · detailed design and implementation</span>
+  </div>
+</div>
+
+    <p class="note" style="margin-top:-4px">
+      <b>How to read this section.</b> The chapters progress from Inception through Elaboration to
+      Construction, and each leans on one aspect: satellite navigation on <em>system architecture</em>,
+      the traffic-management control system on <em>system requirements</em>, cryptanalysis on
+      <em>analysis</em>, data acquisition on the step from analysis to <em>preliminary design</em>, and
+      the Web business application on <em>detailed design and implementation</em>. The same diagrams
+      appear at different levels of abstraction as the book goes — an early component diagram holds
+      segments; a late one holds executables. This page now covers the first of the five.
+    </p>
+
+<div class="part-divider" id="chapter8">
+  <div class="pnum">Chapter Eight · pages 333–373</div>
+  <h2>System Architecture: Satellite-Based Navigation</h2>
+  <p>
+    The same principles, the same process and the same UML apply to a satellite navigation system as
+    to a class library — except that here we are not designing classes, we are partitioning a system
+    into segments and their subsystems. The concerns are “quite abstract, huge in scope and impact,
+    and uninvolved with implementation or technology details,” and getting them right is what makes a
+    system operable, maintainable and extensible for decades.
+  </p>
+  <div class="pmeta">
+    <span>14 book figures</span><span>3 tables reproduced</span><span>41 pages</span>
+    <span>6 live demos</span><span>eighth C++ program</span>
+  </div>
+</div>
+
+    <section id="s81">
+      <div class="sec-head"><span class="sec-num">§ 8.1</span><h2>Inception</h2></div>
+      <p class="lede">
+        The first steps in developing system architecture “are really systems engineering steps, rather
+        than software engineering, even for purely or mostly software systems.” INCOSE calls systems
+        engineering “an interdisciplinary approach and means to enable the realization of successful
+        systems,” and system architecture “the arrangement of elements and subsystems and the
+        allocation of functions to them to meet system requirements.”
+      </p>
+      <p>
+        Objectives, in order: determine what must be built by defining the boundary of the problem,
+        determine the mission use cases, then derive a subset of system use cases by analysing one of
+        those mission use cases — documenting nonfunctional requirements and constraints along the way.
+        The book's running example is the hypothetical Satellite Navigation System (SNS), chosen
+        because the domain is genuinely complex; the real ones are the U.S. GPS, the Russian GLONASS,
+        and Galileo, then under development by the European Union.
+      </p>
+
+      <h3>What the customer gave us</h3>
+      <p>
+        A vision, some functional requirements, nonfunctional requirements and constraints — nothing
+        more. It is worth noticing how little that is, and how far it can be pushed.
+      </p>
+      <div class="grid two">
+        <div class="card">
+          <p class="name">Vision</p>
+          <p>“Provide effective and affordable Satellite Navigation System services for our customers.”</p>
+        </div>
+        <div class="card">
+          <p class="name">Functional requirements</p>
+          <p>Provide SNS services · Operate the SNS · Maintain the SNS.</p>
+        </div>
+        <div class="card">
+          <p class="name">Nonfunctional requirements</p>
+          <p>Reliability sufficient for service guarantees · accuracy for current and future users ·
+            functional redundancy in critical capabilities · extensive automation to minimise operating
+            cost · easy maintenance · extensibility · long service life, especially for space-based
+            elements.</p>
+        </div>
+        <div class="card">
+          <p class="name">Constraints</p>
+          <p>Compatibility with international standards · maximal use of COTS hardware and software.</p>
+        </div>
+      </div>
+      <p class="small" style="margin-top:8px">
+        The authors are candid that this is “a highly simplified statement of requirements.” In
+        practice the requirements for a system this size emerge only after the viability of a solution
+        is demonstrated, and only after hundreds of person-months of analysis with domain experts and
+        eventual users — thousands of pages of documentation and visual models, down to screen layouts.
+      </p>
+
+      <h3>Defining the boundaries of the problem</h3>
+      <p>
+        Minimal as they are, the requirements are enough to draw the <em>context</em>: actors for the
+        external entities that interact with the system — people, other systems that provide services,
+        and the environment itself — with dependency arrows showing who depends on whom.
+      </p>
+
+      <figure>
+        <img id="fig801" src="{{FIG_8_1}}" alt="Figure 8-1 the Satellite Navigation System context diagram" width="587" height="491">
+        <figcaption><span class="fig-tag">Figure 8–1</span><b>The Satellite Navigation System Context
+          Diagram.</b> User, Operator and Maintainer depend on the SNS for its services. ExternalPower
+          and ExternalCommunications supply primary — and in some cases backup — services. The sixth
+          actor, Atmosphere/Space, is the transmission medium between ground and space assets, and
+          therefore a service provider whose state affects the quality of every communication.</figcaption>
+      </figure>
+
+      <p>
+        The prefixes matter: calling two actors <em>External</em>Power and <em>External</em>Communications
+        keeps them distinct from the SNS's own power generation (a backup for ground systems) and its
+        internally provided communications. And Atmosphere/Space looks odd only until you remember the
+        constraint “compatibility with international standards” — national and international treaties
+        govern satellite transmissions, so the medium is a regulated, specified counterparty.
+      </p>
+      <div class="note">
+        <b>The boundary is a decision, not a discovery.</b> Booch puts Operator and Maintainer
+        <em>outside</em> the system because the customer's interest is navigation information for the
+        user, not the broader corporate enterprise. A user, by contrast, would probably regard the
+        operators as inside. Had the contract been for a turnkey system including operations and
+        maintenance, those actors would belong inside the boundary. The same is true of how elaborate a
+        context diagram should be: mature environments often show the information that flows in both
+        directions, but “the particulars are much less important than having the development team choose
+        a style, document it, and then follow it.”
+      </div>
+
+      <div class="demo" id="demo-context">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Draw the boundary — who is inside the SNS?</span>
+          <span class="sub">Demo 29 of 34</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Six actors from Figure 8–1. Click an actor to move it across the system boundary, and watch
+            what you have just agreed to build.
+          </p>
+          <div class="ctx-lab">
+            <div class="zone outside" id="ctxOutside"><h4>outside the boundary · actors</h4>
+              <div class="actor-chips" id="ctxOutsideChips"></div></div>
+            <div class="zone inside" id="ctxInside"><h4>inside the boundary · SatelliteNavigationSystem</h4>
+              <div class="actor-chips" id="ctxInsideChips"></div></div>
+          </div>
+          <p class="verdict" id="ctxVerdict">—</p>
+          <p class="small" id="ctxNote" style="margin:6px 0 0"></p>
+          <div class="controls" style="margin-top:10px">
+            <button class="btn" id="ctxReset" type="button">the book's boundary</button>
+            <button class="btn ghost" id="ctxTurnkey" type="button">sell them a turnkey system</button>
+          </div>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            Both boundaries can be right. What cannot be right is a boundary nobody wrote down — the
+            scope of the contract is exactly this line.
+          </p>
+        </div>
+      </div>
+
+      <h3>Mission use cases and a first cut at the architecture</h3>
+      <p>
+        Even before there is a package diagram, analysis can begin with domain experts to articulate
+        the <em>primary mission use cases</em> that detail desired behaviour — deliberately from a
+        black-box perspective, so as not to constrain the architecture prematurely. The SNS has three
+        mission use case packages, one per functional requirement, each holding the use cases that
+        realize it.
+      </p>
+
+      <figure>
+        <img id="fig802" src="{{FIG_8_2}}" alt="Figure 8-2 packages for the SNS mission use cases" width="425" height="543">
+        <figcaption><span class="fig-tag">Figure 8–2</span><b>Packages for the SNS Mission Use
+          Cases.</b> ReceiveSNSServices serves the User, OperateSNS the Operator, MaintainSNS the
+          Maintainer — the three functional requirements turned into three packages of mission use
+          cases.</figcaption>
+      </figure>
+
+      <p>
+        The highest-level <em>logical</em> architecture that follows from this is four segments, and it
+        is worth being honest about what kind of statement that is: “one may argue that this is design,
+        not analysis, but we counter by saying that one must start constraining the design space at some
+        point.” Whether the four segments are requirements or design is genuinely hard to settle; what
+        is not hard is that the architecture is object-oriented. Each segment is a complex object
+        performing a major function — which is exactly Chapter 4's observation that in large systems the
+        objects at the highest levels of abstraction cluster along the lines of major system functions.
+      </p>
+
+      <figure>
+        <img id="fig803" src="{{FIG_8_3}}" alt="Figure 8-3 the SNS logical architecture" width="453" height="328">
+        <figcaption><span class="fig-tag">Figure 8–3</span><b>The SNS Logical Architecture.</b> Four
+          segments — Ground, Launch, Satellite, User — with the dependencies between them. Launch
+          depends on Ground for launch control; Satellite depends on Launch (to get into orbit) and on
+          Ground; User depends on Satellite for position information.</figcaption>
+      </figure>
+
+      <p>
+        Why these four? “Based on our experience in building satellite-based systems and in their
+        operation and maintenance.” That is the honest answer, and it is the answer in most real
+        architecture work: pattern knowledge from the domain, not derivation from first principles. The
+        rest of the chapter earns it.
+      </p>
+    </section>
