@@ -4575,6 +4575,480 @@
     paint();
   })();
 
+  /* ============================================================
+     Chapter 10 · Demo 41: the recorded cryptogram solution
+     ============================================================ */
+  (function () {
+    var board = document.getElementById("ctBoard");
+    if (!board) return;
+    var why = document.getElementById("ctWhy");
+    var mapEl = document.getElementById("ctMap");
+    var posEl = document.getElementById("ctPos");
+    var verdict = document.getElementById("ctVerdict");
+
+    var START = "Q AZWS DSSC KAS DXZNN DASNN";
+    var STEPS = [
+      { add: [["W","V"]], drop: [], why: "the hint says W represents V",
+        board: "Q AZVS DSSC KAS DXZNN DASNN", note: "step 0 — nothing assumed yet. The hint says W is V." },
+      { add: [["Q","A"]], drop: [], why: "a one-letter first word is probably A or I",
+        board: "A AZVS DSSC KAS DXZNN DASNN" },
+      { add: [["S","E"]], drop: [], why: "the third word needs a vowel and the double letter fits: not II, not UU, and AA is taken",
+        board: "A AZVE DEEC KAE DXZNN DAENN" },
+      { add: [["A","H"],["K","T"]], drop: [], why: "a three-letter word ending in E is likely THE",
+        board: "A HZVE DEEC THE DXZNN DHENN" },
+      { add: [["Z","I"]], drop: [], why: "the second word needs a vowel, and only I gives a word",
+        board: "A HIVE DEEC THE DXINN DHENN" },
+      { add: [["D","S"],["C","N"]], drop: [], why: "the third word should be a verb: SEEN, not DEER or BEER",
+        board: "A HIVE SEEN THE SXINN SHENN" },
+      { add: [["Q","I"],["Z","A"]], drop: [["Q","A"],["Z","I"]],
+        why: "hives cannot see — so the second word's vowel was the bad assumption, and the one-letter word follows",
+        board: "I HAVE SEEN THE SXANN SHENN", retract: true },
+      { add: [["N","L"]], drop: [], why: "the last word's double letters can't be SS, but LL makes a word",
+        board: "I HAVE SEEN THE SXALL SHELL" },
+      { add: [["X","M"]], drop: [], why: "the fifth word is part of a noun phrase, so an adjective: STALL is out, SMALL fits",
+        board: "I HAVE SEEN THE SMALL SHELL", done: true }
+    ];
+
+    var at = 0;
+
+    function paint() {
+      var pairs = [];
+      for (var i = 0; i < at; i++) {
+        STEPS[i].drop.forEach(function (d) {
+          pairs = pairs.filter(function (p) { return !(p[0] === d[0] && p[1] === d[1]); });
+        });
+        STEPS[i].add.forEach(function (a) { pairs.push(a); });
+      }
+      var current = at === 0 ? START : STEPS[at - 1].board;
+      board.textContent = current;
+      mapEl.innerHTML = pairs.length ? pairs.map(function (p) {
+        return '<span class="ct-pair on"><b>' + p[0] + "</b> → " + p[1] + "</span>";
+      }).join("") : '<span class="ct-pair">no mappings yet</span>';
+
+      var s = at === 0 ? null : STEPS[at - 1];
+      why.innerHTML = at === 0
+        ? "Step 0 — nothing assumed yet. The hint says <b>W</b> is <b>V</b>."
+        : 'Step <b>' + at + "</b> — " + s.why;
+
+      posEl.textContent = at + " / " + STEPS.length;
+      if (at === STEPS.length) {
+        verdict.className = "verdict ok";
+        verdict.textContent = "Solved: I HAVE SEEN THE SMALL SHELL. One assumption was retracted and every dependent saw it happen.";
+      } else if (at === 7) {
+        verdict.className = "verdict bad";
+        verdict.textContent = "This is the retraction. Two assumptions built on a bad vowel choice are withdrawn together — the naive policy pops the stack to the mark.";
+      } else {
+        verdict.className = "verdict";
+        verdict.textContent = (STEPS.length - at) + " step" + (STEPS.length - at === 1 ? "" : "s") + " still to go.";
+      }
+    }
+
+    document.getElementById("ctNext").addEventListener("click", function () {
+      at = Math.min(at + 1, STEPS.length);
+      paint();
+    });
+    document.getElementById("ctPrev").addEventListener("click", function () {
+      at = Math.max(at - 1, 0);
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 10 · Demo 42: the thirteen knowledge sources
+     ============================================================ */
+  (function () {
+    var cols = document.getElementById("ksCols");
+    if (!cols) return;
+    var detail = document.getElementById("ksDetail");
+    var verdict = document.getElementById("ksVerdict");
+
+    var KS = [
+      { n: "SentenceStructureKnowledgeSource", short: "SentenceStructure", lvl: "sentence",
+        knows: "grammar, including noun and verb phrases", reads: "Word", writes: "Word and Sentence",
+        chain: "both", hint: "proposes a part of speech the sentence is missing" },
+      { n: "SolvedKnowledgeSource", short: "Solved", lvl: "sentence",
+        knows: "whether the problem is solved, or no further progress is possible", reads: "Sentence",
+        writes: "nothing — it only reports", chain: "backward", hint: "the highest-priority hint in the system" },
+      { n: "WordStructureKnowledgeSource", short: "WordStructure", lvl: "word",
+        knows: "vowel positions and the shapes of nouns, verbs, adjectives, adverbs, articles and conjunctions",
+        reads: "CipherLetter", writes: "Word", chain: "both", hint: "proposes a pattern the word might match" },
+      { n: "SmallWordKnowledgeSource", short: "SmallWord", lvl: "word",
+        knows: "possible matches for one-, two-, three- and four-letter words", reads: "Word",
+        writes: "Word", chain: "both", hint: "proposes A or I for a one-letter word" },
+      { n: "PatternMatchingKnowledgeSource", short: "PatternMatching", lvl: "word",
+        knows: "words matching a pattern such as ?E~{A E I O U}", reads: "Word", writes: "Word",
+        chain: "backward", hint: "proposes every dictionary word that fits the pattern" },
+      { n: "CommonPrefixKnowledgeSource", short: "CommonPrefix", lvl: "string",
+        knows: "beginnings such as re, anti and un", reads: "CipherLetter", writes: "Word",
+        chain: "forward", hint: "proposes that a run of letters is a known prefix" },
+      { n: "CommonSuffixKnowledgeSource", short: "CommonSuffix", lvl: "string",
+        knows: "endings such as ly, ing, es and ed", reads: "CipherLetter", writes: "Word",
+        chain: "both", hint: "proposes a suffix for a word that looks like it has one" },
+      { n: "DoubleLetterKnowledgeSource", short: "DoubleLetter", lvl: "string",
+        knows: "common doubles such as tt, ll and ss", reads: "CipherLetter", writes: "Word",
+        chain: "both", hint: "proposes which doubles are plausible" },
+      { n: "LegalStringKnowledgeSource", short: "LegalString", lvl: "string",
+        knows: "legal and illegal combinations — qu yes, zg no", reads: "CipherLetter",
+        writes: "CipherLetter", chain: "forward", hint: "rules out an impossible sequence" },
+      { n: "DirectSubstitutionKnowledgeSource", short: "DirectSubstitution", lvl: "letter",
+        knows: "hints given as part of the problem statement", reads: "CipherLetter", writes: "Alphabet",
+        chain: "forward", hint: "the one assertion you can make without guessing" },
+      { n: "VowelKnowledgeSource", short: "Vowel", lvl: "letter",
+        knows: "which letters are vowels", reads: "CipherLetter", writes: "CipherLetter",
+        chain: "both", hint: "says whether a gap needs a vowel" },
+      { n: "ConsonantKnowledgeSource", short: "Consonant", lvl: "letter",
+        knows: "which letters are consonants", reads: "CipherLetter", writes: "CipherLetter",
+        chain: "both", hint: "says whether a gap needs a consonant" },
+      { n: "LetterFrequencyKnowledgeSource", short: "LetterFrequency", lvl: "letter",
+        knows: "the probability of each letter appearing", reads: "Alphabet", writes: "CipherLetter",
+        chain: "backward", hint: "proposes the most likely letter for the most common cipher letter" }
+    ];
+    var LEVELS = [
+      ["sentence", "Sentence level"], ["word", "Word level"],
+      ["string", "String level"], ["letter", "Letter level"]
+    ];
+    var current = 0;
+
+    function paint() {
+      cols.innerHTML = LEVELS.map(function (pair) {
+        var lvl = pair[0];
+        return '<div class="ks-col"><h5>' + pair[1] + "</h5>" + KS.map(function (k, i) {
+          if (k.lvl !== lvl) return "";
+          return '<button class="ks-chip" type="button" data-ks="' + i + '" aria-pressed="' +
+            (i === current ? "true" : "false") + '">' + k.short + "</button>";
+        }).join("") + "</div>";
+      }).join("");
+
+      var k = KS[current];
+      detail.innerHTML = "<h4>" + k.n + "</h4>" +
+        '<div class="kv">' +
+        "<b>knows</b><span>" + k.knows + "</span>" +
+        "<b>reads</b><span>" + k.reads + " objects on the blackboard</span>" +
+        "<b>writes</b><span>" + k.writes + "</span>" +
+        "<b>chaining</b><span>" + k.chain + "</span>" +
+        "<b>raises</b><span>" + k.hint + "</span>" +
+        "</div>";
+
+      var fwd = KS.filter(function (x) { return x.chain.indexOf("forward") >= 0; }).length;
+      var bwd = KS.filter(function (x) { return x.chain.indexOf("backward") >= 0; }).length;
+      verdict.className = "verdict";
+      verdict.textContent = "13 sources: 2 sentence, 3 word, 4 string, 4 letter. " + fwd +
+        " can reason forward, " + bwd + " backward — which is why the controller cannot fix an order in advance.";
+    }
+
+    cols.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-ks]");
+      if (!b) return;
+      current = +b.getAttribute("data-ks");
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 10 · Demo 43: register, resign, notify
+     ============================================================ */
+  (function () {
+    var list = document.getElementById("bbList");
+    if (!list) return;
+    var count = document.getElementById("bbCount"), deps = document.getElementById("bbDeps");
+    var notes = document.getElementById("bbNotes");
+    var verdict = document.getElementById("bbVerdict");
+
+    var BASE = [
+      { name: "theSentence", lvl: "sentence", note: "the whole cryptogram, as a list of words", dep: 3 },
+      { name: "word1 … word6", lvl: "word", note: "six words, each watching its neighbours", dep: 2 },
+      { name: "letter Q, A, Z …", lvl: "letter", note: "22 cipher letters", dep: 2 },
+      { name: "theAlphabet", lvl: "letter", note: "both alphabets and both directions of lookup", dep: 1 }
+    ];
+    var objects = BASE.map(function (o) { return { name: o.name, lvl: o.lvl, note: o.note, dep: o.dep }; });
+    var notified = 0, assumed = 0;
+
+    function paint() {
+      list.innerHTML = objects.map(function (o, i) {
+        return '<div class="bb-item"><b>' + o.name + '</b><span class="lvl">' + o.lvl +
+          "</span><span class=\"note\">" + o.note + "</span>" +
+          '<button type="button" data-resign="' + i + '">resign</button></div>';
+      }).join("");
+
+      count.textContent = objects.length;
+      deps.textContent = objects.reduce(function (n, o) { return n + o.dep; }, 0);
+      notes.textContent = notified;
+
+      var solving = objects.some(function (o) { return o.lvl === "assumption"; });
+      verdict.className = "verdict" + (solving ? " ok" : "");
+      verdict.textContent = solving
+        ? "An Assumption is on the board: it is itself a BlackboardObject, and every object it was made about has notified its dependents."
+        : "The board holds BlackboardObjects only. Notice the levels: a sentence holds words, a word holds letters, and every one of them knows who is watching.";
+    }
+
+    list.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-resign]");
+      if (!b) return;
+      var i = +b.getAttribute("data-resign");
+      notified += objects[i].dep;
+      objects.splice(i, 1);
+      paint();
+    });
+
+    document.getElementById("bbAddWord").addEventListener("click", function () {
+      objects.push({ name: "word" + (objects.length + 1), lvl: "word",
+        note: "registered by assertProblem as it walks the string", dep: 2 });
+      paint();
+    });
+    document.getElementById("bbAddLetter").addEventListener("click", function () {
+      objects.push({ name: "cipherLetter", lvl: "letter",
+        note: "registered and added to its word", dep: 1 });
+      paint();
+    });
+    document.getElementById("bbAssume").addEventListener("click", function () {
+      assumed++;
+      objects.push({ name: "assumption " + assumed, lvl: "assumption",
+        note: "target, creator, reason — and a mapping to withdraw later", dep: 2 });
+      notified += 2;
+      paint();
+    });
+    document.getElementById("bbReset").addEventListener("click", function () {
+      objects = BASE.map(function (o) { return { name: o.name, lvl: o.lvl, note: o.note, dep: o.dep }; });
+      notified = 0; assumed = 0;
+      paint();
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 10 · Demo 44: the controller's hint queue
+     ============================================================ */
+  (function () {
+    var qlist = document.getElementById("qList");
+    if (!qlist) return;
+    var rulesBox = document.getElementById("qRules");
+    var stateEl = document.getElementById("qState"), countEl = document.getElementById("qCount");
+    var asmEl = document.getElementById("qAsm");
+    var verdict = document.getElementById("q10Verdict");
+    var nextBtn = document.getElementById("qNext");
+
+    var RULES = [
+      { key: "assertFirst", label: "assertion beats assumption", on: true },
+      { key: "solvedFirst", label: "solved first", on: true },
+      { key: "patternOverSentence", label: "pattern beats sentence", on: true }
+    ];
+
+    var HINTS = [
+      { src: "DirectSubstitutionKnowledgeSource", kind: "assertion", text: "W is V", base: 1 },
+      { src: "PatternMatchingKnowledgeSource", kind: "assumption", text: "S?ALL is SMALL", base: 2 },
+      { src: "SentenceStructureKnowledgeSource", kind: "assumption", text: "the third word should be a verb", base: 3 },
+      { src: "SmallWordKnowledgeSource", kind: "assumption", text: "Q is A or I", base: 4 }
+    ];
+    var queue, state, assumptions;
+
+    function reset() {
+      queue = HINTS.map(function (h) { return { src: h.src, kind: h.kind, text: h.text, base: h.base }; });
+      state = "Initializing";
+      assumptions = 0;
+      paint();
+    }
+
+    function ruleOn(k) {
+      return RULES.filter(function (r) { return r.key === k; })[0].on;
+    }
+
+    function score(h) {
+      var s = h.base;
+      if (ruleOn("solvedFirst") && h.solved) s -= 100;
+      if (ruleOn("assertFirst") && h.kind === "assertion") s -= 10;
+      if (ruleOn("patternOverSentence")) {
+        if (h.src.indexOf("PatternMatching") >= 0) s -= 2;
+        if (h.src.indexOf("SentenceStructure") >= 0) s += 2;
+      }
+      return s;
+    }
+
+    function paint() {
+      rulesBox.innerHTML = RULES.map(function (r) {
+        return '<button type="button" data-rule="' + r.key + '" aria-pressed="' +
+          (r.on ? "true" : "false") + '">' + (r.on ? "✓ " : "✗ ") + r.label + "</button>";
+      }).join("");
+
+      var sorted = queue.slice().sort(function (a, b) { return score(a) - score(b); });
+      qlist.innerHTML = sorted.map(function (h, i) {
+        return '<div class="q-item' + (i === 0 && state !== "Solved" ? " head" : "") + '">' +
+          '<span class="n">' + (i + 1) + "</span>" +
+          '<span class="src">' + h.src.replace("KnowledgeSource", "KS") + " · " + h.text + "</span>" +
+          '<span class="kind ' + h.kind + '">' + h.kind + "</span></div>";
+      }).join("") || '<p class="small">queue empty</p>';
+
+      stateEl.textContent = state;
+      countEl.textContent = queue.length;
+      asmEl.textContent = assumptions;
+      nextBtn.disabled = !queue.length;
+    }
+
+    rulesBox.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-rule]");
+      if (!b) return;
+      var r = RULES.filter(function (x) { return x.key === b.getAttribute("data-rule"); })[0];
+      r.on = !r.on;
+      paint();
+    });
+
+    nextBtn.addEventListener("click", function () {
+      if (!queue.length) return;
+      queue.sort(function (a, b) { return score(a) - score(b); });
+      var h = queue.shift();
+      state = "Selecting → Selecting KS";
+      if (h.solved) {
+        state = "Solved";
+        verdict.className = "verdict ok";
+        verdict.textContent = "The SolvedKnowledgeSource had a hint, and rule 2 put it at the head: the controller goes straight to Solved without evaluating anything else.";
+      } else if (h.kind === "assertion") {
+        state = "Evaluating → Updating Blackboard";
+        verdict.className = "verdict ok";
+        verdict.textContent = "An assertion was taken first: " + h.text + ". Certain knowledge is acted on before speculation.";
+      } else {
+        assumptions++;
+        state = "Evaluating → " + (h.text.indexOf("verb") >= 0 ? "Backtracking" : "Connecting");
+        verdict.className = "verdict";
+        verdict.textContent = "An assumption, so the controller enters Evaluating: " + h.text + ". It will branch to Backtracking if this has to be withdrawn later.";
+      }
+      paint();
+    });
+
+    document.getElementById("qReset").addEventListener("click", reset);
+    document.getElementById("qSolved").addEventListener("click", function () {
+      queue.push({ src: "SolvedKnowledgeSource", kind: "assertion", text: "the sentence is solved", base: 0, solved: true });
+      state = "Selecting";
+      paint();
+      verdict.className = "verdict";
+      verdict.textContent = "SolvedKnowledgeSource has posted a hint. With rule 2 on, it goes straight to the head of the queue.";
+    });
+    reset();
+    verdict.textContent = "Four sources are holding up a hand. Press process, or switch a rule and watch the order change.";
+    verdict.className = "verdict";
+  })();
+
+  /* ============================================================
+     Chapter 10 · Demo 45: naive vs dependency-aware retraction
+     ============================================================ */
+  (function () {
+    var stack = document.getElementById("asmStack");
+    if (!stack) return;
+    var verdict = document.getElementById("asmVerdict");
+    var why = document.getElementById("asmWhy");
+
+    var BASE = [
+      { id: 1, text: "Q → A", tag: "the one-letter word is A", dependsOn: [] },
+      { id: 2, text: "NN is a double consonant", tag: "independent of the vowel choice", dependsOn: [] },
+      { id: 3, text: "Z → A", tag: "the second word's vowel, given Q is I", dependsOn: [1] }
+    ];
+    var items, mode;
+
+    function reset() {
+      items = BASE.map(function (a) { return { id: a.id, text: a.text, tag: a.tag, dependsOn: a.dependsOn, fate: "" }; });
+      mode = "";
+      paint();
+      verdict.className = "verdict";
+      verdict.textContent = "Three assumptions on the stack. Retract the first one under each policy.";
+      why.textContent = "";
+    }
+
+    function paint() {
+      stack.innerHTML = items.map(function (a) {
+        var cls = a.fate === "undone" ? " undone" : (a.fate === "kept" ? " kept" : "");
+        return '<div class="asm-chip' + cls + '"><span><b>' + a.text + "</b> — " + a.tag +
+          '</span><span class="tag">' + a.fate + "</span></div>";
+      }).join("");
+    }
+
+    function retract(kind) {
+      items.forEach(function (a) { a.fate = ""; });
+      if (kind === "naive") {
+        items.forEach(function (a) {
+          a.fate = a.id <= 1 ? "undone" : "undone";
+        });
+        items.forEach(function (a) { a.fate = "undone"; });
+        verdict.className = "verdict bad";
+        verdict.textContent = "Naive retraction pops the collection up to and including the mark: all three assumptions are undone, including one that never depended on the vowel.";
+        why.textContent = "That is exactly the behaviour the chapter describes: “we just pop its collection of assumptions, up to and including the assumption we are retracting.” It is correct, and it throws away work.";
+      } else {
+        items.forEach(function (a) {
+          var primary = a.id === 1;
+          var dependent = a.dependsOn.indexOf(1) >= 0;
+          a.fate = (primary || dependent) ? "undone" : "kept";
+        });
+        verdict.className = "verdict ok";
+        verdict.textContent = "Dependency-tracking retraction undoes the assumption and the one built on it, and keeps the independent double-letter guess alive.";
+        why.textContent = "This is the enhancement the chapter defers “until much later” — it adds state to Assumption and touches no other class, so it costs no architecture.";
+      }
+      paint();
+    }
+
+    document.getElementById("asmNaive").addEventListener("click", function () { retract("naive"); });
+    document.getElementById("asmSmart").addEventListener("click", function () { retract("smart"); });
+    document.getElementById("asmReset").addEventListener("click", reset);
+    reset();
+  })();
+
+  /* ============================================================
+     Chapter 10 · Demo 46: the Action log
+     ============================================================ */
+  (function () {
+    var qbox = document.getElementById("actQ");
+    if (!qbox) return;
+    var logBox = document.getElementById("actLog");
+    var verdict = document.getElementById("actVerdict");
+
+    var LOG = [
+      { w: 1, who: "Controller", what: "activate DirectSubstitutionKS", why: "highest-priority hint", kind: "activate" },
+      { w: 2, who: "DirectSubstitutionKS", what: "assume W is V", why: "the problem statement says so", kind: "assume" },
+      { w: 3, who: "Controller", what: "activate SmallWordKS", why: "a one-letter word is an easy target", kind: "activate" },
+      { w: 4, who: "SmallWordKS", what: "assume Q is A", why: "one-letter words are A or I", kind: "assume" },
+      { w: 5, who: "DoubleLetterKS", what: "assume S is E", why: "the third word needs a vowel", kind: "assume" },
+      { w: 6, who: "Controller", what: "activate SentenceStructureKS", why: "the verb hint now outranks the rest", kind: "activate" },
+      { w: 7, who: "SentenceStructureKS", what: "retract Q is A, Z is I", why: "hives cannot see: a contradiction", kind: "retract" },
+      { w: 8, who: "PatternMatchingKS", what: "assert X is M", why: "S?ALL admits only SMALL", kind: "assert" },
+      { w: 9, who: "SolvedKS", what: "assert solved", why: "every word now has an assertion", kind: "assert" }
+    ];
+
+    var QUESTIONS = [
+      { key: "why", label: "why was it assumed?", match: function (a) { return a.kind === "assume" || a.kind === "retract"; } },
+      { key: "when", label: "when did each source run?", match: function (a) { return a.kind === "activate"; } },
+      { key: "what", label: "what did the controller do?", match: function (a) { return a.who === "Controller"; } },
+      { key: "undo", label: "what was taken back?", match: function (a) { return a.kind === "retract"; } }
+    ];
+    var current = "why";
+
+    function paint() {
+      qbox.innerHTML = QUESTIONS.map(function (q) {
+        return '<button type="button" data-q="' + q.key + '" aria-pressed="' +
+          (q.key === current ? "true" : "false") + '">' + q.label + "</button>";
+      }).join("");
+
+      var q = QUESTIONS.filter(function (x) { return x.key === current; })[0];
+      logBox.innerHTML = LOG.map(function (a) {
+        var hit = q.match(a);
+        return '<div class="act-row' + (hit ? " hit" : "") + '">' +
+          '<span class="w">t' + a.w + "</span>" +
+          '<span class="who">' + a.who + "</span>" +
+          '<span class="what">' + a.what + "<em>" + a.why + "</em></span></div>";
+      }).join("");
+
+      var n = LOG.filter(q.match).length;
+      verdict.className = "verdict";
+      verdict.textContent = n + " Action" + (n === 1 ? "" : "s") + " answer this question, out of " +
+        LOG.length + " recorded. Every one was written by an operation that already existed.";
+    }
+
+    qbox.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-q]");
+      if (!b) return;
+      current = b.getAttribute("data-q");
+      paint();
+    });
+    paint();
+  })();
+
   rebuild();
 })();
 </script>

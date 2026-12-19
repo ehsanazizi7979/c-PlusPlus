@@ -1,0 +1,202 @@
+Chapter 10 — Artificial intelligence: companion program
+Booch, Object-Oriented Analysis and Design with Applications, 3rd ed., pp. 413-448
+
+============================================================================
+10.1  A substitution cipher, and the size of its key space
+============================================================================
+plaintext : CLOS is an object-oriented programming language
+ciphertext: DMPT jt bo pckfdu-psjfoufe qsphsbnnjoh mbohvbhf
+and back  : CLOS is an object-oriented programming language
+
+The book's jumbled substitution (C stands for O), with a hint:
+  PDG TBCER CQ TCK AL S NGELCH QZBBR SBAJG
+  hint: the letter C represents the plaintext letter O
+
+26! = 403291461126605635584000000
+     = about 4.03 x 10^26 possible mappings, so an exhaustive search
+       is senseless: we must assume, follow the assumption to its
+       consequences, and backtrack when it contradicts something else.
+
+============================================================================
+10.1  The recorded solution of Q AZWS DSSC KAS DXZNN DASNN
+============================================================================
+step  action                      why
+----------------------------------------------------------------------------
+1     W -> V                      given: the hint says W represents V
+      board: Q AZVS DSSC KAS DXZNN DASNN
+2     Q -> A                      a one-letter first word is probably A or I
+      board: A AZVS DSSC KAS DXZNN DASNN
+3     S -> E                      the third word needs a vowel and has a double letter
+      board: A AZVE DEEC KAE DXZNN DAENN
+4     A -> H, K -> T              a three-letter word ending in E is likely THE
+      board: A HZVE DEEC THE DXZNN DHENN
+5     Z -> I                      the second word needs a vowel; only I gives a word
+      board: A HIVE DEEC THE DXINN DHENN
+6     D -> S, C -> N              the third word should be a verb: SEEN, not DEER
+      board: A HIVE SEEN THE SXINN SHENN
+7     retract Q -> A, Z -> I      hives cannot see: the second word's vowel was wrong
+      board: I HAVE SEEN THE SXANN SHENN
+8     Z -> A, N -> L              the last word's double letters form a word with LL
+      board: I HAVE SEEN THE SXALL SHELL
+9     X -> M                      S?ALL in a noun phrase is an adjective: SMALL
+      board: I HAVE SEEN THE SMALL SHELL
+----------------------------------------------------------------------------
+mapping gives: I HAVE SEEN THE SMALL SHELL
+matches the book's answer: yes
+
+Three observations the book draws from this:
+  1. many different sources of knowledge were applied (grammar,
+     spelling, vowels);
+  2. the assumptions were recorded in one central place, and the
+     knowledge applied to them;
+  3. the reasoning was opportunistic - sometimes general to specific
+     (a three-letter word ending in E is THE), sometimes specific to
+     general (?EE? is DEER, BEER or SEEN, but the word must be a verb).
+
+Those three observations are the blackboard model: knowledge sources, a
+shared blackboard, and opportunistic control.
+
+============================================================================
+10.2  What sits on the blackboard
+============================================================================
+class           level     state it keeps
+----------------------------------------------------------------------------
+Sentence        sentence  a complete cryptogram; denotes a list of words
+Word            word      a single word; denotes a list of letters, knows its neighbours
+CipherLetter    letter    a single letter of a word
+Assumption      any       an assumption made by a knowledge source
+Alphabet        letter    the plaintext and ciphertext alphabets and the mapping
+----------------------------------------------------------------------------
+All five are things that may be placed on a blackboard, which is
+exactly what distinguishes them from knowledge sources and
+controllers. Hence the superclass: BlackboardObject.
+
+BlackboardObject defines two operations, and only two:
+  register   add the object to the blackboard
+  resign     remove the object from the blackboard
+
+They live on the object, not on the blackboard, for the same reason an
+object draws itself in a window: the class has the knowledge and the
+responsibility to carry the operation out.
+
+Two behaviours are mixed in where they are needed:
+  Dependent    references to interested knowledge sources + notify()
+  Affirmation  make()/retract(), plus ciphertext()/plaintext() lookups
+A CipherLetter is a BlackboardObject and a Dependent and an
+Affirmation - three independent properties, combined.
+----------------------------------------------------------------------------
+one board, mid-solution: 1 Sentence, 6 Words, 22 CipherLetters, 1 Alphabet, plus every Assumption
+ever made (kept, so knowledge sources can learn from rejected ones).
+
+============================================================================
+10.2  Thirteen knowledge sources, four shapes
+============================================================================
+knowledge source                      level     chaining
+----------------------------------------------------------------------------
+SentenceStructureKnowledgeSource      Sentence  both
+SolvedKnowledgeSource                 Sentence  backward
+WordStructureKnowledgeSource          Word      both
+SmallWordKnowledgeSource              Word      both
+PatternMatchingKnowledgeSource        Word      backward
+CommonPrefixKnowledgeSource           String    forward
+CommonSuffixKnowledgeSource           String    both
+DoubleLetterKnowledgeSource           String    both
+LegalStringKnowledgeSource            String    forward
+DirectSubstitutionKnowledgeSource     Letter    forward
+VowelKnowledgeSource                  Letter    both
+ConsonantKnowledgeSource              Letter    both
+LetterFrequencyKnowledgeSource        Letter    backward
+----------------------------------------------------------------------------
+Sentence 2   Word 3   String 4   Letter 4   (13 total)
+
+Each is a candidate class: it has state (its knowledge), class-specific
+behavior (a suffix source reacts to a suspected ending), and identity
+(it exists independently of every other source).
+
+Forward-chaining  specific assertions -> a general assertion
+                  a phoneme stream becomes a word
+Backward-chaining a hypothesis is formed, then verified from assertions
+                  sentence structure wants a verb, then filters words
+Control is opportunistic precisely because either direction may win.
+
+============================================================================
+10.3  The controller chooses whose hint to process
+============================================================================
+Rules, from the chapter:
+  1. an Assertion outranks an Assumption
+  2. the SolvedKnowledgeSource provides the most useful hints
+  3. PatternMatching outranks SentenceStructure
+
+Mid-solution, four sources are holding up a hand:
+
+order  source                                kind        hint
+----------------------------------------------------------------------------
+1      DirectSubstitutionKnowledgeSource     assertion   W is V
+2      PatternMatchingKnowledgeSource        assumption  S?ALL is SMALL
+3      SentenceStructureKnowledgeSource      assumption  the third word should be a verb
+4      SmallWordKnowledgeSource              assumption  Q is A or I
+----------------------------------------------------------------------------
+
+At the end, SolvedKnowledgeSource posts its hint - and rule 2 puts it
+straight at the head of the queue:
+
+order  source                                kind        hint
+----------------------------------------------------------------------------
+1      SolvedKnowledgeSource                 assertion   the sentence is solved
+2      DirectSubstitutionKnowledgeSource     assertion   W is V
+3      PatternMatchingKnowledgeSource        assumption  S?ALL is SMALL
+4      SentenceStructureKnowledgeSource      assumption  the third word should be a verb
+5      SmallWordKnowledgeSource              assumption  Q is A or I
+----------------------------------------------------------------------------
+
+The controller never polls: a source raises its hand by calling addHint(),
+and the controller calls on the most promising hand. The rules are a
+policy rather than a property of any source, because policy is the part
+most likely to be tuned once the system meets real cryptograms.
+
+states: Initializing -> Selecting -> Evaluating -> Solved
+                                  \-> Stuck
+within Selecting:  Creating Strategy -> Processing Hint -> Selecting KS
+within Evaluating: Updating Blackboard -> Connecting (objects added)
+                                       -> Backtracking (assumption retracted)
+
+============================================================================
+10.4  Making the system introspective
+============================================================================
+when  who                     what                                          why
+----------------------------------------------------------------------------
+t1    Controller              activate DirectSubstitutionKnowledgeSource    highest priority hint: an assertion
+t2    DirectSubstitutionKS    assume W is V                                 the problem statement says so
+t3    Controller              activate SmallWordKnowledgeSource             a one-letter word is an easy target
+t4    SmallWordKS             assume Q is A                                 one-letter words are A or I
+t5    DoubleLetterKS          assume S is E                                 the third word needs a vowel
+t6    Controller              activate SentenceStructureKS                  the verb hint now outranks the rest
+t7    SentenceStructureKS     retract Z is I                                hives cannot see: a contradiction
+t8    PatternMatchingKS       assert X is M                                 S?ALL admits only SMALL
+t9    SolvedKS                assert solved                                 every word has an assertion
+----------------------------------------------------------------------------
+Five kinds of operation record an Action: stating an assumption,
+retracting one, activating a knowledge source, evaluating rules, and
+registering a hint. They live in two places only - the controller's
+state machine and the assumption mechanism - so the change is tedious
+but architecturally free: "the most important discovery is that adding
+this new behavior requires no significant architectural change."
+
+Now the three new requirements of the chapter's last page:
+  - decipher a language other than English
+    rewrite the rules in each knowledge source; the Alphabet class does not care which characters it maps
+  - support transposition ciphers too
+    add knowledge sources; reuse InferenceEngine and the assumption mechanism
+  - learn from experience
+    have the controller ask for a hint when stuck, and record it with the Action log
+
+None of the three alters an existing key abstraction. That is the same
+test Chapter 8 and Chapter 9 applied: the change stops at a boundary
+somebody chose in advance.
+
+============================================================================
+Three elements of the blackboard framework: the blackboard, the
+knowledge sources, and a controller that mediates among them.
+"We are able to reuse a proven architectural pattern as the foundation
+of our design" - reuse in the large.
+============================================================================

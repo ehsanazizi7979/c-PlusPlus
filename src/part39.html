@@ -1,0 +1,195 @@
+<div class="part-divider" id="chapter10">
+  <div class="pnum">Chapter Ten · pages 413–448</div>
+  <h2>Artificial Intelligence: Cryptanalysis</h2>
+  <p>
+    Some problems have no algorithm. Chapter 10 takes one of them — recovering a plaintext from a
+    substitution cipher without the key — and solves it the way a person does: make an assumption,
+    follow it to its consequences, and back out when it contradicts what you already believe. The
+    architecture that falls out of that description is the <b>blackboard</b>: a shared workspace, a set
+    of independent knowledge sources, and a controller that decides who speaks next.
+  </p>
+  <div class="pmeta">
+    <span>16 book figures</span><span>36 pages</span>
+    <span>6 live demos</span><span>tenth C++ program</span>
+  </div>
+</div>
+
+    <p class="note" style="margin-top:-4px">
+      <b>Why this chapter is in an object-oriented book.</b> The blackboard is a published
+      architectural pattern, and the chapter's claim is that reusing it is “a classic example of
+      reuse-in-the-large.” What makes it a good teaching example is that the pattern's three parts —
+      blackboard, knowledge sources, controller — map onto three kinds of class with almost no
+      translation, and a fourth concern (introspection) can be added later without moving anything.
+    </p>
+
+    <section id="s101">
+      <div class="sec-head"><span class="sec-num">§ 10.1</span><h2>Inception</h2></div>
+      <p class="lede">
+        The chapter opens on the kinds of problem that do not submit to a procedure at all — and then
+        picks the smallest one that still behaves like them.
+      </p>
+      <p>
+        Planning an efficient route through a city to run errands is NP-complete. Walking through a dim
+        room means deriving understanding from visual input that is “(very literally) fuzzy and
+        incomplete.” Following one conversation at a party means distinguishing meaningful data from
+        noise and then filtering out everything else. “None of these kinds of problems lends itself to a
+        straightforward algorithmic solution.”
+      </p>
+      <p>
+        Researchers in artificial intelligence have pursued them to understand human cognition, and in
+        doing so build intelligent systems. The book quotes Erman, Lark and Hayes-Roth on what
+        distinguishes such a system from a conventional one — “not all of which are always present”:
+      </p>
+      <div class="grid four">
+        <div class="card"><h4>1</h4><p class="name">Goals that vary</p><p>They pursue goals which vary
+          over time.</p></div>
+        <div class="card"><h4>2</h4><p class="name">Knowledge</p><p>They incorporate, use, and maintain
+          knowledge.</p></div>
+        <div class="card"><h4>3</h4><p class="name">Ad hoc subsystems</p><p>They exploit diverse, ad hoc
+          subsystems embodying a variety of selected methods.</p></div>
+        <div class="card"><h4>4</h4><p class="name">Interaction and attention</p><p>They interact
+          intelligently with users and other systems, and allocate their own resources and
+          attention.</p></div>
+      </div>
+      <p>
+        Any one of those is demanding. Add domains that affect “both life and property” — medical
+        diagnosis, aircraft routing — and a further obligation appears: such systems must be designed
+        so that they are “never actively dangerous,” because “artificial intelligences rarely embody any
+        kind of commonsense knowledge.”
+      </p>
+      <p>
+        The chapter's judgement on the field is even-handed: oversold at times by an enthusiastic press,
+        but the source of “some very sound and practical ideas” — approaches to knowledge
+        representation, and problem-solving architectures such as rule-based expert systems and the
+        blackboard model. The plan for the rest of the chapter is to build one, and to build it so that
+        it solves cryptograms “in a manner that parallels the way a human would solve the same problem.”
+      </p>
+
+      <h3>Cryptanalysis requirements</h3>
+      <p>
+        Cryptography “embraces methods for rendering data unintelligible to unauthorized parties”;
+        cryptanalysis is the reverse journey. In its general form it is intractable. Here it is made
+        tractable by one enormous simplifying assumption: the cipher is a <b>single substitution</b>,
+        in which “every letter of the plaintext alphabet is mapped to a different letter.”
+      </p>
+      <p>
+        The simplest instance is a shift. The book's example:
+      </p>
+      <div class="ct-board" style="margin:14px 0">CLOS is an object-oriented programming language
+DMPT jt bo pckfdu-psjfoufe qsphsbnnjoh mbohvbhf</div>
+      <p>
+        Real substitutions are jumbled rather than shifted — A becomes G, B becomes J, and so on — and
+        the cryptogram published in the chapter is:
+      </p>
+      <div class="ct-board" style="margin:14px 0">PDG TBCER CQ TCK AL S NGELCH QZBBR SBAJG
+hint: the letter C represents the plaintext letter O</div>
+      <p>
+        Knowing the cipher is a substitution does not make decryption mechanical. It requires trial and
+        error in which “we make assumptions about a particular substitution and then evaluate their
+        implications.” The attack surface is language itself: one- and two-letter words are probably I,
+        a, it, in, is, of, or, on; a three-letter word starting with o might be one, our or off; double
+        letters are not likely qq; a word ending in g invites the suffix ing; “it is” is more likely
+        than “if is”; a sentence with a verb but no actor invites a search for nouns. And sometimes the
+        whole line of reasoning has to be unwound — the assumption that a two-letter word was “or” may
+        have to become “of” or “on,” “and consequently undo other assumptions we had based on this
+        earlier substitution.”
+      </p>
+      <div class="pull">
+        <p>“This leads us to the overarching requirement of our problem: to devise a system that, given
+          a cryptogram, transforms it back to its original plaintext, assuming that only a simple
+          substitution cipher was employed.”</p>
+        <cite>— Chapter 10, the requirement in one sentence</cite>
+      </div>
+
+      <h3 id="s1011">Defining the boundaries of the problem</h3>
+      <p>
+        The chapter then asks the reader to solve one, and to record <em>how</em>. The cryptogram
+        (<code>W</code> represents <code>V</code>):
+      </p>
+      <div class="ct-board" style="margin:14px 0">Q AZWS DSSC KAS DXZNN DASNN</div>
+      <p>
+        Exhaustive search is hopeless: with 26 letters there are 26! ≈ 4.03 × 10<sup>26</sup> possible
+        mappings. So the method is assumption, consequence, and — when a consequence contradicts
+        something — backtracking. Nine recorded steps get there, and the seventh is the interesting one:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Step</th><th>Assumption</th><th>Why</th><th>Blackboard afterwards</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><code>W → V</code></td><td>given in the hint</td>
+              <td><code>Q AZVS DSSC KAS DXZNN DASNN</code></td></tr>
+            <tr><td>2</td><td><code>Q → A</code></td><td>a one-letter first word is A or I</td>
+              <td><code>A AZVS DSSC KAS DXZNN DASNN</code></td></tr>
+            <tr><td>3</td><td><code>S → E</code></td><td>the third word needs a vowel, and it is the
+              double letter; not II, not UU, and AA is taken</td>
+              <td><code>A AZVE DEEC KAE DXZNN DAENN</code></td></tr>
+            <tr><td>4</td><td><code>A → H</code>, <code>K → T</code></td><td>a three-letter word ending
+              in E is likely THE</td><td><code>A HZVE DEEC THE DXZNN DHENN</code></td></tr>
+            <tr><td>5</td><td><code>Z → I</code></td><td>the second word needs a vowel; only I gives a
+              word</td><td><code>A HIVE DEEC THE DXINN DHENN</code></td></tr>
+            <tr><td>6</td><td><code>D → S</code></td><td>the third word should be a verb: SEEN, not
+              DEER or BEER</td><td><code>A HIVE SEEN THE SXINN SHENN</code></td></tr>
+            <tr><td>7</td><td><b>retract <code>Z → I</code></b>, assume <code>Z → A</code></td>
+              <td>“hives cannot see” — the assumption contradicts sense</td>
+              <td><code>I HAVE SEEN THE SXANN SHENN</code></td></tr>
+            <tr><td>8</td><td><code>N → L</code></td><td>the last word's double letters can't be SS, but
+              LL makes a word</td><td><code>I HAVE SEEN THE SXALL SHELL</code></td></tr>
+            <tr><td>9</td><td><code>X → M</code></td><td>the fifth word is part of a noun phrase, so it
+              is an adjective: STALL is rejected, SMALL fits</td>
+              <td><code>I HAVE SEEN THE SMALL SHELL</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Three observations follow, and they are the analysis:
+      </p>
+      <ol class="checklist">
+        <li>Many different sources of knowledge were applied — grammar, spelling, vowels.</li>
+        <li>The assumptions were recorded in one central place, and every source of knowledge was
+          applied to them.</li>
+        <li>The reasoning was <em>opportunistic</em>: sometimes general-to-specific (“if the word is
+          three letters long and ends in E, it is probably THE”), sometimes specific-to-general
+          (“?EE? might be DEER, BEER, or SEEN, but since the word must be a verb… only SEEN
+          satisfies”).</li>
+      </ol>
+      <p>
+        Those three bullets name the key abstractions: multiple <b>knowledge sources</b>, a central
+        place for hypotheses, and a <b>control</b> component that opportunistically decides what happens
+        next. That is the <b>blackboard model</b>, first proposed by Newell in 1962 and developed by
+        Reddy and Erman in the Hearsay and Hearsay II speech-recognition projects, then applied to
+        signal interpretation, three-dimensional molecular structures, image understanding and planning
+        — and “particularly noteworthy with regard to the representation of declarative knowledge,”
+        being space- and time-efficient compared with the alternatives.
+      </p>
+
+      <div class="demo" id="demo-crypto">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Solve the cryptogram, one assumption at a time</span>
+          <span class="sub">Demo 41 of 46</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            The book's nine recorded steps on <code>Q AZWS DSSC KAS DXZNN DASNN</code>. Watch the
+            mapping table fill up, and step 7 for the moment an earlier assumption has to be taken back.
+          </p>
+          <div class="ct-board" id="ctBoard">Q AZWS DSSC KAS DXZNN DASNN</div>
+          <p class="ct-why" id="ctWhy">Step 0 — nothing assumed yet. The hint says <b>W</b> is
+            <b>V</b>.</p>
+          <div class="ct-map" id="ctMap"></div>
+          <div class="ct-foot">
+            <button class="btn ghost" id="ctPrev" type="button">← back</button>
+            <button class="btn" id="ctNext" type="button">next step →</button>
+            <span class="pos" id="ctPos">0 / 9</span>
+          </div>
+          <p class="verdict" id="ctVerdict">—</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            Step 7 is the whole argument for a blackboard: one assumption is withdrawn, the board is
+            rewritten, and every knowledge source that depended on it — not just the one that made it —
+            can see the change.
+          </p>
+        </div>
+      </div>
+    </section>

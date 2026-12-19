@@ -5,7 +5,7 @@ Reads the template parts in src/, the figures in assets/ch1..ch6/ and the
 companion programs in demo/, then writes a single HTML file with every image and
 every line of code embedded (no external requests).
 
-    python3 src/build.py            ->  booch-chapters-1-9.html
+    python3 src/build.py            ->  booch-chapters-1-10.html
 """
 import base64
 import html
@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "booch-chapters-1-9.html"
+OUT = ROOT / "booch-chapters-1-10.html"
 
 PARTS = [
     "chapter-01.template.html",   # head, styles, hero, rail
@@ -54,6 +54,13 @@ PARTS = [
     "part36.html",                # chapter 9: 9.3 messages and plans, demos 37-38
     "part37.html",                # chapter 9: display, sensors, releases, subsystems
     "part38.html",                # chapter 9: 9.4, code, recap, glossary
+    "part39.html",                # chapter 10: divider, 10.1 inception, demo 41
+    "part40.html",                # chapter 10: blackboard framework, 13 KSs, 10.2, demos 42-43
+    "part41.html",                # chapter 10: 10.3 blackboard objects (Figs 10-4..10-7)
+    "part42.html",                # chapter 10: 10.3 knowledge sources and controller, demo 44
+    "part43.html",                # chapter 10: integration, assumption mechanism, demo 45
+    "part44.html",                # chapter 10: 10.4, demo 46, code
+    "part45.html",                # chapter 10: recap, glossary
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -202,6 +209,22 @@ FIGURES = {
     "{{FIG_9_11}}": "assets/ch9/fig9-11-train-schedule-planning.png",
     "{{FIG_9_12}}": "assets/ch9/fig9-12-display-utilities.png",
     "{{FIG_9_13}}": "assets/ch9/fig9-13-component-diagram.png",
+    "{{FIG_10_1}}": "assets/ch10/fig10-01-blackboard-framework.png",
+    "{{FIG_10_2}}": "assets/ch10/fig10-02-blackboard-class-diagram.png",
+    "{{FIG_10_3}}": "assets/ch10/fig10-03-dependency-affirmation.png",
+    "{{FIG_10_4}}": "assets/ch10/fig10-04-sentence-class.png",
+    "{{FIG_10_5}}": "assets/ch10/fig10-05-cipherletter-word.png",
+    "{{FIG_10_6}}": "assets/ch10/fig10-06-alphabet-class.png",
+    "{{FIG_10_7}}": "assets/ch10/fig10-07-refined-blackboard.png",
+    "{{FIG_10_8}}": "assets/ch10/fig10-08-knowledgesource-hierarchy.png",
+    "{{FIG_10_9}}": "assets/ch10/fig10-09-evaluating-rules-scenario.png",
+    "{{FIG_10_10}}": "assets/ch10/fig10-10-knowledgesource-preliminary.png",
+    "{{FIG_10_11}}": "assets/ch10/fig10-11-knowledgesource-refined.png",
+    "{{FIG_10_12}}": "assets/ch10/fig10-12-controller-state-machine.png",
+    "{{FIG_10_13}}": "assets/ch10/fig10-13-composite-structure.png",
+    "{{FIG_10_14}}": "assets/ch10/fig10-14-decipher-sequence.png",
+    "{{FIG_10_15}}": "assets/ch10/fig10-15-assumption-mechanism.png",
+    "{{FIG_10_16}}": "assets/ch10/fig10-16-action-class.png",
 }
 
 CPP_KEYWORDS = {
@@ -297,6 +320,8 @@ def main() -> int:
     ch8_out = (ROOT / "demo/architecture-output.txt").read_text(encoding="utf-8")
     ch9_code = (ROOT / "demo/control_system.cpp").read_text(encoding="utf-8")
     ch9_out = (ROOT / "demo/control_system-output.txt").read_text(encoding="utf-8")
+    ch10_code = (ROOT / "demo/cryptanalysis.cpp").read_text(encoding="utf-8")
+    ch10_out = (ROOT / "demo/cryptanalysis-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_CPP}}", highlight_cpp(code))
     doc = doc.replace("{{CODE_OUT}}", html.escape(run_out, quote=False))
     doc = doc.replace("{{CODE_OBJ}}", highlight_cpp(obj_code))
@@ -315,6 +340,8 @@ def main() -> int:
     doc = doc.replace("{{CODE_OBJ8_OUT}}", html.escape(ch8_out, quote=False))
     doc = doc.replace("{{CODE_OBJ9}}", highlight_cpp(ch9_code))
     doc = doc.replace("{{CODE_OBJ9_OUT}}", html.escape(ch9_out, quote=False))
+    doc = doc.replace("{{CODE_OBJ10}}", highlight_cpp(ch10_code))
+    doc = doc.replace("{{CODE_OBJ10_OUT}}", html.escape(ch10_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:

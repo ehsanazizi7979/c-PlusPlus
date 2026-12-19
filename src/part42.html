@@ -1,0 +1,203 @@
+    <section id="s1032">
+      <div class="sec-head"><span class="sec-num">§ 10.3</span><h2>Designing the Knowledge Sources</h2></div>
+      <p class="lede">
+        Thirteen classes could be thirteen unrelated components. The chapter's first move is the one
+        Chapter 4 taught: do a domain analysis before writing a single leaf.
+      </p>
+      <p>
+        Assume an abstract <code>KnowledgeSource</code> “whose purpose is much like that of the class
+        <code>BlackboardObject</code>.” Then, rather than making each of the thirteen a direct subclass,
+        look for clusters — and there are four, exactly matching the levels of the blackboard: sources
+        that operate on whole sentences, on whole words, on contiguous strings of letters, and on
+        individual letters.
+      </p>
+
+      <figure>
+        <img id="fig1008" src="{{FIG_10_8}}" alt="Figure 10-8 the generalization hierarchy of the KnowledgeSource class" width="798" height="760">
+        <figcaption><span class="fig-tag">Figure 10–8</span><b>The Generalization Hierarchy of the
+          <code>KnowledgeSource</code> Class.</b> Four intermediate classes —
+          <code>Sentence</code>, <code>Word</code>, <code>String</code> and
+          <code>LetterKnowledgeSource</code> — and the thirteen domain sources beneath them. The shape
+          mirrors the blackboard's own levels of analysis.</figcaption>
+      </figure>
+
+      <div class="grid four">
+        <div class="card"><h4>Sentence level</h4><p class="name">SentenceKnowledgeSource</p>
+          <p><code>SentenceStructureKnowledgeSource</code> — rules specific to sentence structure;
+            <code>SolvedKnowledgeSource</code> — whether the cryptogram is solved.</p></div>
+        <div class="card"><h4>Word level</h4><p class="name">WordKnowledgeSource</p>
+          <p><code>WordStructureKnowledgeSource</code> — rules specific to word structure;
+            <code>SmallWordKnowledgeSource</code> — one- to four-letter words;
+            <code>PatternMatchingKnowledgeSource</code> — words matching a pattern.</p></div>
+        <div class="card"><h4>String level</h4><p class="name">StringKnowledgeSource</p>
+          <p><code>CommonPrefix</code>, <code>CommonSuffix</code>, <code>DoubleLetter</code>,
+            <code>LegalStringKnowledgeSource</code> — rules about runs of letters.</p></div>
+        <div class="card"><h4>Letter level</h4><p class="name">LetterKnowledgeSource</p>
+          <p><code>DirectSubstitution</code>, <code>Vowel</code>, <code>Consonant</code>,
+            <code>LetterFrequencyKnowledgeSource</code> — rules about single letters.</p></div>
+      </div>
+
+      <p>
+        The pattern matcher earns its own paragraph because it is the one class that needs real machinery
+        inside. It proposes words fitting a pattern, using symbols familiar from regular expressions:
+        <code>?</code> any item, <code>~</code> not item, <code>*</code> closure, <code>{ }</code> start
+        and stop a group. Given the pattern <code>?E~{A E I O U}</code> it returns “all the three-letter
+        words starting with any letter, followed by an E, and ending with any letter except a vowel.”
+        All instances share a dictionary; each has its own pattern-matching agent. And the chapter is
+        happy to stop there: “the detailed behavior of this class is not important to us at this point in
+        our design, so we will defer the invention of the remainder of its interface and
+        implementation.”
+      </p>
+
+      <h3>Generalizing the knowledge sources</h3>
+      <p>
+        Only two operations apply to all thirteen: <code>reset</code> (restart the source) and
+        <code>evaluate</code> (evaluate the state of the blackboard). That thin interface is a
+        consequence of what a knowledge source is: “relatively autonomous entities: we point one to an
+        interesting <code>Blackboard</code> object and then tell it to evaluate its rules according to the
+        current global state.” Evaluating its rules, a source may do any of four things:
+      </p>
+      <ol class="checklist">
+        <li>Propose an assumption about the substitution cipher.</li>
+        <li>Discover a contradiction among previous assumptions, and cause the offending assumption to be
+          retracted.</li>
+        <li>Propose an assertion about the substitution cipher.</li>
+        <li>Tell the controller that it has some interesting knowledge to contribute.</li>
+      </ol>
+      <p>
+        None of those four is specific to a kind of knowledge — they are inference. So a further class
+        appears, <b>InferenceEngine</b>, which “given a set of rules, evaluates those rules either to
+        generate new rules (forward-chaining) or to prove some hypothesis (backward-chaining)”; its
+        constructor takes the rules, and it exposes exactly one operation, <code>evaluate</code>. Each
+        specialised source defines its own rules and delegates evaluation to the engine: “the operation
+        <code>KnowledgeSource::evaluate</code> ultimately invokes the operation
+        <code>InferenceEngine::evaluate</code>, the results of which are used to carry out any of the
+        four actions.”
+      </p>
+
+      <figure>
+        <img id="fig1009" src="{{FIG_10_9}}" alt="Figure 10-9 a scenario for evaluating knowledge source rules" width="798" height="467">
+        <figcaption><span class="fig-tag">Figure 10–9</span><b>A Scenario for Evaluating Knowledge Source
+          Rules.</b> Five steps: select a source; evaluate it against the board; take an action such as
+          retracting an assumption; notify all dependent sources that the assumption has gone; tell the
+          controller there is a new hint to offer.</figcaption>
+      </figure>
+
+      <p>
+        A rule, concretely, might be a pattern match: for the common-suffix source, a pattern like
+        <code>*I??</code> whose candidates include ING, IES and IED. Structurally, then, “a knowledge
+        source is a kind of inference engine,” it has an association to the blackboard object it
+        operates on, and an association to the controller it sends hints to. It also grows a
+        <code>pastAssumptions</code> collection — the same instinct as the letter's kept history: “so that
+        the knowledge source can keep track of all the assumptions and assertions it has ever made, in
+        order to learn from its mistakes.”
+      </p>
+
+      <figure>
+        <img id="fig1010" src="{{FIG_10_10}}" alt="Figure 10-10 the preliminary design of KnowledgeSource" width="798" height="708">
+        <figcaption><span class="fig-tag">Figure 10–10</span><b>The Preliminary Design of
+          <code>KnowledgeSource</code>.</b> A knowledge source generalises <code>InferenceEngine</code>,
+        keeps a <code>pastAssumptions</code> collection, and holds the associations that let it work: a
+        blackboard object to read and a controller to report to.</figcaption>
+      </figure>
+
+      <p>
+        Just as <code>Blackboard</code> has a companion that owns all the blackboard objects, the sources
+        need one that owns all thirteen of them: a <b>KnowledgeSources</b> class whose constructor creates
+        the thirteen <code>KnowledgeSource</code> objects, with three operations —
+        <code>restart</code>, <code>startKnowledgeSource</code> (give one its initial conditions) and
+        <code>connect</code> (attach a source to the blackboard or the controller).
+      </p>
+
+      <figure>
+        <img id="fig1011" src="{{FIG_10_11}}" alt="Figure 10-11 the refined design of the KnowledgeSource class diagram" width="798" height="768">
+        <figcaption><span class="fig-tag">Figure 10–11</span><b>The Refined Design of the
+          <code>KnowledgeSource</code> Class Diagram.</b> The abstract base, the
+          <code>InferenceEngine</code> it generalises, the <code>KnowledgeSources</code> collection that
+          creates the thirteen instances, and the controller they all report to.</figcaption>
+      </figure>
+
+      <h3 id="s1033">Designing the controller</h3>
+      <p>
+        The interaction is a market. At each stage a source may discover it has something useful to
+        contribute and give a hint to the controller; it may also decide an earlier hint no longer
+        applies and withdraw it. “Once all knowledge sources have been given a chance, the controller
+        selects the most promising hint and activates the appropriate knowledge source by invoking its
+        <code>evaluate</code> operation.”
+      </p>
+      <p>
+        Which is most promising? The chapter offers three rules:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rule</th><th>Consequence</th></tr></thead>
+          <tbody>
+            <tr><td>An <code>Assertion</code> has a higher priority than an
+              <code>Assumption</code>.</td><td>Certain knowledge is acted on before speculation.</td></tr>
+            <tr><td>The <code>SolvedKnowledgeSource</code> provides the most useful hints.</td>
+              <td>The controller stops as soon as anyone can prove the board is solved.</td></tr>
+            <tr><td><code>PatternMatchingKnowledgeSource</code> outranks
+              <code>SentenceStructureKnowledgeSource</code>.</td>
+              <td>Concrete lexical evidence beats a grammatical hunch.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        So the <code>Controller</code> has an association to a <code>KnowledgeSources</code> collection
+        and, as a property, a <b>collection of hints ordered by those rules</b> — which makes selecting
+        the next source a matter of taking the head of a queue. Its operations: <code>reset</code>,
+        <code>addHint</code>, <code>removeHint</code>, <code>processNextHint</code>,
+        <code>isSolved</code>, <code>unableToProceed</code>, <code>connect</code>.
+      </p>
+      <p>
+        “The controller is in a sense driven by the hints it receives,” so a finite state machine is the
+        natural way to capture its dynamics: five major states — <b>Initializing</b>,
+        <b>Selecting</b>, <b>Evaluating</b>, <b>Stuck</b>, <b>Solved</b> — with the interesting activity
+        between selecting and evaluating. Within <em>Selecting</em> it moves Creating Strategy →
+        Processing Hint → Selecting KS; within <em>Evaluating</em> it starts in Updating Blackboard, then
+        goes to Connecting if objects were added or to Backtracking if assumptions were retracted (at
+        which point it notifies every dependent). It transitions unconditionally to <em>Stuck</em> when
+        it cannot proceed and to <em>Solved</em> when it finds a solved board.
+      </p>
+
+      <figure>
+        <img id="fig1012" src="{{FIG_10_12}}" alt="Figure 10-12 the controller state machine" width="798" height="787">
+        <figcaption><span class="fig-tag">Figure 10–12</span><b>The Controller State Machine.</b> Five
+          major states, two composite ones. <em>Selecting</em> picks the hint; <em>Evaluating</em> applies
+          it and branches to <em>Connecting</em> or <em>Backtracking</em> depending on what the knowledge
+          source did to the board.</figcaption>
+      </figure>
+
+      <div class="demo" id="demo-controller">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Whose hint does the controller take?</span>
+          <span class="sub">Demo 44 of 46</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Four sources are holding up a hand. Switch the priority rules on and off and watch the queue
+            reorder; then process hints one at a time and follow the controller's state machine.
+          </p>
+          <div class="q-rules" id="qRules"></div>
+          <div class="q-list" id="qList" style="margin-top:10px"></div>
+          <div class="controls" style="margin:10px 0 0">
+            <button class="btn primary" id="qNext" type="button">process next hint</button>
+            <button class="btn" id="qSolved" type="button">post a solved hint</button>
+            <button class="btn ghost" id="qReset" type="button">reset</button>
+          </div>
+          <div class="counters">
+            <div class="counter"><p class="k">state</p><p class="v" id="qState">Initializing</p></div>
+            <div class="counter"><p class="k">hints</p><p class="v" id="qCount">4</p></div>
+            <div class="counter"><p class="k">assumptions</p><p class="v" id="qAsm">0</p></div>
+          </div>
+          <p class="verdict" id="q10Verdict">—</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The controller never polls. Each source raises its hand with <code>addHint</code>, and the
+            policy — not the source — decides who is called on.
+          </p>
+        </div>
+      </div>
+    </section>

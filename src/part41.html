@@ -1,0 +1,128 @@
+    <section id="s103">
+      <div class="sec-head"><span class="sec-num">§ 10.3</span><h2>Construction: Designing the Blackboard Objects</h2></div>
+      <p class="lede">
+        With the framework's classes named, the work becomes ordinary object design — the same isolated
+        class design the book has been doing since Chapter 3, applied to five classes.
+      </p>
+
+      <h3 id="s1031">Sentence, Word, CipherLetter, Alphabet, Blackboard</h3>
+      <p>
+        A <b>Sentence</b> is a <code>BlackboardObject</code> and a <code>Dependent</code>, and it denotes
+        a list of words. The superclass <code>Dependent</code> is made <em>abstract</em> here “because we
+        expect there may be other <code>Sentence</code> subclasses that try to inherit from
+        <code>Dependent</code> as well. By marking this inheritance relationship abstract, we cause such
+        subclasses to share a single <code>Dependent</code> superclass.” Two operations are added to the
+        six it inherits: <code>value</code> and <code>isSolved</code>.
+      </p>
+      <p>
+        The pair is worth pausing on, because the semantics carry the whole solution. At the start,
+        <code>value</code> returns a string representing the original cryptogram. Once
+        <code>isSolved</code> evaluates true, <code>value</code> retrieves the plaintext. And in between,
+        “accessing <code>value</code> before <code>isSolved</code> is true will yield partial solutions” —
+        which is exactly what a knowledge source wants to look at.
+      </p>
+
+      <figure>
+        <img id="fig1004" src="{{FIG_10_4}}" alt="Figure 10-4 the Sentence class design with the abstract Dependent class" width="572" height="218">
+        <figcaption><span class="fig-tag">Figure 10–4</span><b>The <code>Sentence</code> Class Design
+          with the Abstract <code>Dependent</code> Class.</b> <code>Sentence</code> keeps a
+          <code>List&lt;Word&gt;</code> and adds <code>value()</code> and <code>isSolved()</code> to the
+          six operations inherited from <code>BlackboardObject</code> and <code>Dependent</code>. In UML
+          2.0 an abstract class is written in italics, or tagged <code>{abstract}</code>.</figcaption>
+      </figure>
+
+      <p>
+        A <b>Word</b> is the same shape — <code>BlackboardObject</code>, <code>Dependent</code>, a list of
+        letters — plus references that make it useful to word-level knowledge sources: a reference to its
+        sentence, and references to the previous and next words in that sentence. It too gets
+        <code>value</code> and <code>isSolved</code>, the latter true when every letter has an assertion.
+      </p>
+      <p>
+        A <b>CipherLetter</b> is a <code>BlackboardObject</code> and a <code>Dependent</code> whose state
+        is a value (such as the ciphertext letter H) together with “a collection of assumptions and
+        assertions regarding its corresponding plaintext letter,” collected by an
+        <code>Affirmation</code>. Same two operations: <code>value</code>, <code>isSolved</code>.
+      </p>
+      <p>
+        Then a design decision with a reason that generalises well beyond cryptanalysis. The
+        <code>affirmations</code> member is a collection ordered by time of creation, with the most recent
+        statement representing the current assumption or assertion — and the older ones are
+        <em>kept</em>:
+      </p>
+      <div class="pull">
+        <p>“The reason we choose to keep a history of all assumptions is to permit knowledge sources to
+          look at earlier assumptions that were rejected, so that they can learn from earlier
+          mistakes.”</p>
+        <cite>— Chapter 10, on why nothing is thrown away</cite>
+      </div>
+      <p>
+        That decision pushes back on <code>Affirmation</code>, which gains <code>mostRecent</code> and
+        <code>statementAt</code>, and on its implementation, which gains a protected member
+        <code>statements</code>.
+      </p>
+
+      <figure>
+        <img id="fig1005" src="{{FIG_10_5}}" alt="Figure 10-5 the design of the CipherLetter and Word classes" width="798" height="923">
+        <figcaption><span class="fig-tag">Figure 10–5</span><b>The Design of the
+          <code>CipherLetter</code> and <code>Word</code> Classes.</b> Both are
+          <code>BlackboardObject</code>s and <code>Dependent</code>s; <code>CipherLetter</code> adds a
+          protected <code>Affirmation</code>, <code>Word</code> adds its sentence and its two neighbours.
+          Note that <code>Affirmation</code> now offers <code>mostRecent()</code> and
+          <code>statementAt()</code>.</figcaption>
+      </figure>
+
+      <p>
+        The <b>Alphabet</b> represents both alphabets and the mappings between them. Its clients are
+        knowledge sources asking “which mappings have been made and which are yet to be done”: if the
+        ciphertext letter C has been asserted to be M, the alphabet records the mapping “so that no other
+        knowledge source can apply the plaintext letter M.” Efficiency requires both directions —
+        ciphertext given plaintext, and plaintext given ciphertext — which is why
+        <code>ciphertext()</code> and <code>plaintext()</code> both exist on
+        <code>Affirmation</code>. Like <code>CipherLetter</code>, the class carries a protected
+        <code>affirmations</code> member with suitable accessors.
+      </p>
+
+      <figure>
+        <img id="fig1006" src="{{FIG_10_6}}" alt="Figure 10-6 the design of the Alphabet class" width="801" height="900">
+        <figcaption><span class="fig-tag">Figure 10–6</span><b>The Design of the <code>Alphabet</code>
+          Class.</b> Both alphabets and both directions of lookup, built on the same
+          <code>Affirmation</code> abstraction as a single cipher letter. Nothing in it knows the word
+          “English” — which is why §10.4's first change is nearly free.</figcaption>
+      </figure>
+
+      <p>
+        The <b>Blackboard</b> itself has “the simple responsibility of collecting instances of the
+        <code>BlackboardObject</code> class and its subclasses,” so it is designed as a kind of
+        <code>DynamicCollection</code> — inheriting rather than containing one, because
+        <code>Blackboard</code> passes the book's test for inheritance: “a <code>Blackboard</code> is
+        indeed a kind of collection.” From <code>Collection</code> it gets <code>add</code> and
+        <code>remove</code>; five operations are its own:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Operation</th><th>Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td><code>reset</code></td><td>Clean the blackboard.</td></tr>
+            <tr><td><code>assertProblem</code></td><td>Place an initial problem on the blackboard.</td></tr>
+            <tr><td><code>connect</code></td><td>Attach a knowledge source to the blackboard.</td></tr>
+            <tr><td><code>isSolved</code></td><td>Return true if the sentence is solved.</td></tr>
+            <tr><td><code>retrieveSolution</code></td><td>Return the solved plaintext sentence.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <code>connect</code> is the one that creates the dependency web: attaching a source to a board is
+        what makes later notifications possible.
+      </p>
+
+      <figure>
+        <img id="fig1007" src="{{FIG_10_7}}" alt="Figure 10-7 the refined blackboard class diagram design" width="798" height="764">
+        <figcaption><span class="fig-tag">Figure 10–7</span><b>The Refined Blackboard Class Diagram
+          Design.</b> <code>Blackboard</code> both inherits from and instantiates the template
+          <code>DynamicCollection</code>, and the domain objects hang off it with their
+          <code>Dependent</code> and <code>Affirmation</code> mix-ins. The diagram also shows why making
+          <code>Dependent</code> abstract was right: it covers only part of the
+          <code>BlackboardObject</code> family, and an abstract class “increase[s] its chances of being
+          reused.”</figcaption>
+      </figure>
+    </section>

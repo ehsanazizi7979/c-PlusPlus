@@ -1,0 +1,132 @@
+    <section id="s104">
+      <div class="sec-head"><span class="sec-num">§ 10.4</span><h2>Post-Transition</h2></div>
+      <p class="lede">
+        “In any intelligent system, it is important to know what the final answer is to a problem, but it
+        is often equally important to know how the system arrived at this solution.”
+      </p>
+      <p>
+        That is a requirement the original analysis never mentions, and it makes the system
+        <b>introspective</b>: it should keep track of when knowledge sources were activated, what
+        assumptions were made and why, so that we can later ask it why it made an assumption, how it
+        arrived at another, and when a particular source ran. Two things are needed — a way to record what
+        the controller and each source do, and modifications to the operations so that they record it.
+        “Basically, the design calls for the knowledge sources and the controller to register what they
+        did in some central repository.”
+      </p>
+      <p>
+        The recording class is <b>Action</b>, and its four members are the four questions: <code>who</code>,
+        <code>what</code>, <code>why</code> and <code>when</code>. If the controller selected a source, it
+        “would create an instance of this class, set the <code>who</code> argument to itself, set the
+        <code>what</code> argument to the knowledge source, set the <code>why</code> argument to some
+        explanation (perhaps including the current priority of the hint), and set <code>when</code>.”
+      </p>
+
+      <figure>
+        <img id="fig1016" src="{{FIG_10_16}}" alt="Figure 10-16 additional functionality provided through the Action class design" width="775" height="790">
+        <figcaption><span class="fig-tag">Figure 10–16</span><b>Additional Functionality Provided through
+          the <code>Action</code> Class Design.</b> <code>Controller</code> and
+          <code>KnowledgeSource</code> each create <code>Action</code>s; every
+          <code>BlackboardObject</code> — including <code>Assumption</code> — can be the subject of one.
+          The new class hangs off the existing structure without disturbing it.</figcaption>
+      </figure>
+
+      <p>
+        The second half of the task is “almost as easy”, provided you know where events happen. Five
+        primary kinds of operation are affected: stating an assumption, retracting one, activating a
+        knowledge source, evaluating rules, and registering a hint. And those live in only two places —
+        “as part of the controller's finite state machine and as part of the assumption mechanism.” So the
+        maintenance task touches a known set of methods, “a task that is tedious but by no means rocket
+        science. Indeed, the most important discovery is that adding this new behavior requires no
+        significant architectural change.” All that remains is a class that answers who/what/when/why
+        questions, which is easy “because all the information it needs to know may be found as the state
+        of instances of the class actions.”
+      </p>
+
+      <div class="demo" id="demo-actions">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Ask the run why it did that</span>
+          <span class="sub">Demo 46 of 46</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            A recorded session on the book's cryptogram. Pick a question the introspection requirement
+            asks for, and the <code>Action</code> log answers it by filtering on who, what, when or why.
+          </p>
+          <div class="seg" id="actQ" role="group" aria-label="question" style="margin-bottom:10px"></div>
+          <div id="actLog"></div>
+          <p class="verdict" id="actVerdict">—</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            Nothing here required a new mechanism. The controller and the assumption mechanism already
+            existed; the only change was to make them write down what they did.
+          </p>
+        </div>
+      </div>
+
+      <h3>Changing the requirements</h3>
+      <p>
+        The section closes by testing the design against three new requirements of increasing difficulty.
+        Each one is answered the same way: by building on existing facilities.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>New requirement</th><th>What changes</th></tr></thead>
+          <tbody>
+            <tr><td>Decipher languages other than English</td>
+              <td>“Fairly easy because the fact that our application uses English is largely immaterial to
+                our design.” Change the rules in each knowledge source. Changing the character set is
+                “not that difficult either because even the <code>Alphabet</code> class is not dependent
+                on what characters it manipulates.”</td></tr>
+            <tr><td>Support transposition ciphers as well as single substitution</td>
+              <td>“Much harder, but it is still possible in the context of the blackboard framework” — add
+                knowledge sources that embody knowledge of transposition. “This change does not alter any
+                existing key abstraction or mechanism.”</td></tr>
+            <tr><td>Learn from experience</td>
+              <td>“The hardest of all, mainly because machine learning is on the fringes of our knowledge
+                in artificial intelligence.” One approach: when the controller discovers it can no longer
+                proceed, it asks the user for a hint; recording that hint with the actions that led to
+                being stuck lets the system avoid the same problem later.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        That is the same test Chapter 8 applied to the satellite system and Chapter 9 to the traffic
+        system: not “does anything change?” but “where does the change stop?” Here it stops at the
+        knowledge sources, which is where the domain knowledge was always going to live.
+      </p>
+    </section>
+
+    <div class="code-card" id="code10">
+      <div class="code-head">
+        <span class="path">demo/cryptanalysis.cpp — a companion program, not a book listing</span>
+        <span class="lang">C++17</span>
+        <span class="spacer"></span>
+        <button type="button" data-copy="c10src">copy</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="c10-src">source</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="c10-out">output</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="c10-build">build</button>
+      </div>
+      <div class="code-scroll tab-panel" id="c10-src" role="tabpanel">
+        <pre><code id="c10src">{{CODE_OBJ10}}</code></pre>
+      </div>
+      <div class="code-scroll tab-panel" id="c10-out" role="tabpanel" hidden>
+        <pre><code class="tok-out">{{CODE_OBJ10_OUT}}</code></pre>
+      </div>
+      <div class="code-scroll tab-panel" id="c10-build" role="tabpanel" hidden>
+        <pre><code>g++ -std=c++17 -Wall -Wextra -O2 demo/cryptanalysis.cpp -o demo/cryptanalysis
+./demo/cryptanalysis | tee demo/cryptanalysis-output.txt</code></pre>
+      </div>
+    </div>
+    <p class="small" style="margin-top:-8px">
+      Chapter 10 contains no code listings, so this is companion code. It enciphers and deciphers a shift
+      substitution, computes 26! exactly to show why search is hopeless, replays the book's nine recorded
+      steps — including the retraction — and verifies the resulting plaintext against the mapping they
+      imply; inventories the blackboard by level of analysis; lists the thirteen knowledge sources with
+      their level and chaining direction; orders hints by the controller's three priority rules, before
+      and after the solved hint arrives; and replays an <code>Action</code> log to show what introspection
+      buys.
+    </p>
