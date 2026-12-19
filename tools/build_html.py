@@ -53,6 +53,7 @@ import ch34_content  # noqa: E402
 import ch35_content  # noqa: E402
 import ch36_content  # noqa: E402
 import ch37_content  # noqa: E402
+import ch38_content  # noqa: E402
 
 CHAPTERS = [
     ("ch1", "1", "A Crash Course in C++ and the Standard Library",
@@ -133,6 +134,9 @@ CHAPTERS = [
     ("ch37", "37", "Appendix C: Standard Library Header Files",
      "Book pages 1329\u20131338", "Appendix C \u00b7 Standard Library Header Files",
      "work/ch37", ch37_content),
+    ("ch38", "38", "Appendix D: Introduction to UML",
+     "Book pages 1287\u20131292", "Appendix D \u00b7 Introduction to UML",
+     "work/ch38", ch38_content),
 ]
 
 # ---------------------------------------------------------------- classification
@@ -473,6 +477,11 @@ def load_demos():
          "C++23 Standard Library headers in the appendix's eight categories, "
          "the C subset, the nine headers added with C++23, and the C headers "
          "removed since C++20 (p. 1329-1338)."),
+        ("45_uml_notation", "Appendix D \u00b7 Introduction to UML",
+         "The appendix's UML vocabulary as a runnable catalog: visibility "
+         "marks, the six class relationship kinds with their visual notation, "
+         "and multiplicity notation applied to the appendix's own examples "
+         "(p. 1287-1292)."),
     ]
     demos = []
     for name, title, desc in meta:
@@ -586,7 +595,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Professional C++ (6e) — Chapters 1–37 Summary: from Crash Course to Reading List and Header Guide</title>
+<title>Professional C++ (6e) — Chapters 1–38 Summary: from Crash Course to Header Guide and UML Primer</title>
 <style>
 :root{
   --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2333; --muted:#5b6472; --line:#e4e7ee;
@@ -808,7 +817,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
   <main class="main">
     <header class="hero">
       <div class="kicker">Study summary &middot; annotated code &middot; live demo</div>
-      <h1>Professional C++ &mdash; Chapters 1&ndash;37</h1>
+      <h1>Professional C++ &mdash; Chapters 1&ndash;38</h1>
       <div class="subtitle">From &ldquo;Hello, World&rdquo; and the Employee Records System to
         <code style="color:#cfe3ff">std::string</code>, the formatting library,
         professional program design, designing with classes, designing for reuse,
@@ -819,11 +828,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
       <div class="meta">
         <span class="chip">&#128218; Professional C++ (6th Edition)</span>
         <span class="chip">&#9998;&#65039; Marc Gregoire</span>
-        <span class="chip">&#128196; Book pages 55&ndash;1338</span>
+        <span class="chip">&#128196; Book pages 55&ndash;1344</span>
         <span class="chip">&#9889; C++23 (with pre-C++23 fallbacks)</span>
         <span class="chip">&#128200; __BLOCKCOUNT__ code &amp; output panels embedded</span>
-        <span class="chip">&#128444;&#65039; 103 book figures embedded</span>
-        <span class="chip">&#9654;&#65039; 44 runnable demo examples</span>
+        <span class="chip">&#128444;&#65039; 112 book figures embedded</span>
+        <span class="chip">&#9654;&#65039; 45 runnable demo examples</span>
       </div>
     </header>
     __CONTENT__
@@ -873,7 +882,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:60px}
 
     <footer>
       Summary, embedded figures &amp; code extracted from <em>Professional C++</em>, 6th Edition
-      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;37 &mdash; for study purposes.
+      (Marc Gregoire, Wiley 2024), Chapters 1&ndash;38 &mdash; for study purposes.
       Built from the PDF in this repository.
     </footer>
   </main>
