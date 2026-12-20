@@ -5,7 +5,7 @@ Book PDFs that live in this repository:
 - *Object-Oriented Analysis and Design with Applications* — Booch
 - *Agile Software Development: Principles, Patterns, and Practices* — Martin
 
-## A study companion to Booch, Chapters 1–12, Appendices A–B, the Notes, the Glossary and the Bibliography
+## A study companion to Booch, Chapters 1–12, Appendices A–B, the Notes, the Glossary, the Bibliography and the Index
 
 `booch-chapters-1-12-companion.html` is an illustrated, interactive summary of Chapter 1
 ("Complexity"), Chapter 2 ("The Object Model"), Chapter 3 ("Classes and
@@ -16,8 +16,9 @@ Chapter 10 ("Artificial Intelligence: Cryptanalysis"), Chapter 11 ("Data
 Acquisition: A Weather Monitoring Station") and Chapter 12 ("Web Application:
 Vacation Tracking System"), Appendix A ("Object-Oriented Programming
 Languages"), Appendix B ("Further Reading"), the Notes (pages 567–590) and the
-Glossary (pages 591–602) and the Classified Bibliography (pages 603–677), of
-Booch's *Object-Oriented Analysis and Design with Applications*.
+Glossary (pages 591–602), the Classified Bibliography (pages 603–675) and the
+Index (pages 677–691), of Booch's *Object-Oriented Analysis and Design with
+Applications*.
 
 It is one file with no external requests:
 
@@ -33,11 +34,11 @@ It is one file with no external requests:
   Classified Bibliography, and three demos built from those citations (a
   chapter-by-chapter viewer, a reverse index of the sixteen authors cited in
   more than one chapter, and a 12 × 13 matrix of chapters against shelves);
-- **seventeen companion C++ programs**, embedded with syntax highlighting together
+- **eighteen companion C++ programs**, embedded with syntax highlighting together
   with their captured output — Chapters 11 and 12 have code listings of their own
   (the former C++, the latter XML, EJB, JSP and JSF), and those fragments are
   quoted verbatim while the companion programs execute what surrounds them;
-- **seventy live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
+- **seventy-two live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
   switcher, a stepping master-file update simulator, a language-topology
   explorer, an interactive lab for the seven elements of the object model, an
   identity lab (state versus identity), a dispatch lab (early versus late binding
@@ -83,7 +84,12 @@ It is one file with no external requests:
 - the **Classified Bibliography**: all 1230 entries verbatim and searchable,
   with the census of the thirteen shelves, the entry-format conventions, the
   decade histogram (71% of the dated entries are from the 1980s), the venue and
-  ditto-mark counts, and the ten URLs in the whole list.
+  ditto-mark counts, and the ten URLs in the whole list;
+- the **Index**: all 1255 lines (495 headings, 760 subheadings) workable and
+  searchable, with 1096 page references, the 25 heading letters (there is no Y),
+  the f/t/n marks, 23 "See" references, and references per page for every
+  chapter — Chapter 1 six times denser than Chapter 11, and nothing after
+  page 546 cited at all.
 
 Open it directly in a browser, or serve the repository root:
 
@@ -115,7 +121,8 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `demo/notes_index.cpp` | companion program for the Notes: a census of the 428 endnotes, the 69 numbering holes, the decade histogram of years named, the conventions (*Ibid.*, short forms, URLs), the missing Chapter 11, and one section/one decade on request |
 | `demo/glossary_index.cpp` | companion program for the Glossary: the 131 terms as a graph — the inventory by letter, the twelve most-used terms, the 17 definitions that stand alone, the most dependent definitions, one term's neighbourhood, and the longest/shortest entries |
 | `demo/bibliography_index.cpp` | companion program for the Classified Bibliography: the thirteen shelves ranked, the decade histogram, venue types (journal, proceedings, URL, undated), the 132 ditto marks, and one shelf/one decade on request |
-| `demo/*-output.txt` | captured output of all seventeen programs |
+| `demo/index_census.cpp` | companion program for the Index: the 25 heading letters, headings vs. subheadings, figures/tables/notes, and references per page for every chapter and appendix |
+| `demo/*-output.txt` | captured output of all eighteen programs |
 | `assets/ch1/*.png` | Figures 1–1 … 1–4 |
 | `assets/ch2/*.png` | Figures 2–1 … 2–13 |
 | `assets/ch3/*.png` | Figures 3–1 … 3–12 |
@@ -128,7 +135,7 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `assets/ch11/*.png` | Figures 11–1 … 11–31 |
 | `assets/ch12/*.png` | Figures 12–1 … 12–26 |
 | `assets/appA/*.png` | Figures A–1, A–2 |
-| `src/chapter-01.template.html`, `src/part2…part77.html` | page source, in document order |
+| `src/chapter-01.template.html`, `src/part2…part80.html` | page source, in document order |
 | `src/build.py` | inlines figures and highlighted code into the final HTML |
 
 ### Rebuilding
@@ -193,4 +200,7 @@ g++ -std=c++17 -O2 -Wall -Wextra -o demo/glossary_index demo/glossary_index.cpp
 
 g++ -std=c++17 -O2 -Wall -Wextra -o demo/bibliography_index demo/bibliography_index.cpp
 ./demo/bibliography_index | tee demo/bibliography_index-output.txt
+
+g++ -std=c++17 -O2 -Wall -Wextra -o demo/index_census demo/index_census.cpp
+./demo/index_census | tee demo/index_census-output.txt
 ```

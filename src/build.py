@@ -93,6 +93,9 @@ PARTS = [
     "part75.html",                # bibliography: divider, C.1 the shelves, demo 69
     "part76.html",                # bibliography: C.2 entry forms, demo 70
     "part77.html",                # bibliography: C.3 the counts, code, recap
+    "part78.html",                # index: divider, D.1 notation, demo 71
+    "part79.html",                # index: D.2 density, demo 72
+    "part80.html",                # index: D.3 what it cannot say, code, recap, end
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -461,6 +464,10 @@ def main() -> int:
     bb_out = (ROOT / "demo/bibliography_index-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_BB}}", highlight_cpp(bb_code))
     doc = doc.replace("{{CODE_BB_OUT}}", html.escape(bb_out, quote=False))
+    ix_code = (ROOT / "demo/index_census.cpp").read_text(encoding="utf-8")
+    ix_out = (ROOT / "demo/index_census-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_IX}}", highlight_cpp(ix_code))
+    doc = doc.replace("{{CODE_IX_OUT}}", html.escape(ix_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:
