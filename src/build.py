@@ -105,6 +105,9 @@ PARTS = [
     "part87.html",                # sidebars: divider, I.1 the nineteen, demo 77
     "part88.html",                # sidebars: I.2 what asides are for, demo 78
     "part89.html",                # sidebars: I.3 the index check, code, recap
+    "part90.html",                # concordance: divider, J.1 the join, demo 79
+    "part91.html",                # concordance: J.2 distribution, demo 80
+    "part92.html",                # concordance: J.3 limits, code, recap
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -489,6 +492,10 @@ def main() -> int:
     sb_out = (ROOT / "demo/sidebar_census-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_SB}}", highlight_cpp(sb_code))
     doc = doc.replace("{{CODE_SB_OUT}}", html.escape(sb_out, quote=False))
+    cc_code = (ROOT / "demo/concordance.cpp").read_text(encoding="utf-8")
+    cc_out = (ROOT / "demo/concordance-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_CC}}", highlight_cpp(cc_code))
+    doc = doc.replace("{{CODE_CC_OUT}}", html.escape(cc_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:
