@@ -5,9 +5,9 @@ Book PDFs that live in this repository:
 - *Object-Oriented Analysis and Design with Applications* — Booch
 - *Agile Software Development: Principles, Patterns, and Practices* — Martin
 
-## A study companion to Booch, Chapters 1–12 and Appendices A–B
+## A study companion to Booch, Chapters 1–12, Appendices A–B and the Notes
 
-`booch-chapters-1-12-appendices-a-b.html` is an illustrated, interactive summary of Chapter 1
+`booch-chapters-1-12-companion.html` is an illustrated, interactive summary of Chapter 1
 ("Complexity"), Chapter 2 ("The Object Model"), Chapter 3 ("Classes and
 Objects"), Chapter 4 ("Classification"), Chapter 5 ("Notation"), Chapter 6
 ("Process"), Chapter 7 ("Pragmatics"), Chapter 8 ("System Architecture:
@@ -15,8 +15,8 @@ Satellite-Based Navigation"), Chapter 9 ("Control System: Traffic Management"),
 Chapter 10 ("Artificial Intelligence: Cryptanalysis"), Chapter 11 ("Data
 Acquisition: A Weather Monitoring Station") and Chapter 12 ("Web Application:
 Vacation Tracking System"), Appendix A ("Object-Oriented Programming
-Languages") and Appendix B ("Further Reading"), of Booch's *Object-Oriented
-Analysis and Design with Applications*.
+Languages"), Appendix B ("Further Reading") and the Notes (pages 567–590), of
+Booch's *Object-Oriented Analysis and Design with Applications*.
 
 It is one file with no external requests:
 
@@ -32,11 +32,11 @@ It is one file with no external requests:
   Classified Bibliography, and three demos built from those citations (a
   chapter-by-chapter viewer, a reverse index of the sixteen authors cited in
   more than one chapter, and a 12 × 13 matrix of chapters against shelves);
-- **fourteen companion C++ programs**, embedded with syntax highlighting together
+- **fifteen companion C++ programs**, embedded with syntax highlighting together
   with their captured output — Chapters 11 and 12 have code listings of their own
   (the former C++, the latter XML, EJB, JSP and JSF), and those fragments are
   quoted verbatim while the companion programs execute what surrounds them;
-- **sixty-four live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
+- **sixty-six live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
   switcher, a stepping master-file update simulator, a language-topology
   explorer, an interactive lab for the seven elements of the object model, an
   identity lab (state versus identity), a dispatch lab (early versus late binding
@@ -70,7 +70,11 @@ It is one file with no external requests:
   chart, a one-circle-three-languages comparator, the merged feature index of
   Tables A–2, A–3 and A–4, a citation follower over Appendix B's twelve reading
   lists, a reverse index of works cited in several chapters, and the
-  chapter-by-section matrix of the whole appendix.
+  chapter-by-section matrix of the whole appendix;
+- the **Notes**: all 428 endnotes reproduced verbatim and searchable, with a
+  census of the sixteen sections, the 69 numbering holes, a decade histogram of
+  the 305 years named, and the two silences (no Chapter 11, one note per
+  section divider).
 
 Open it directly in a browser, or serve the repository root:
 
@@ -82,8 +86,8 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 
 | Path | What it is |
 | --- | --- |
-| `booch-chapters-1-12-appendices-a-b.html` | the deliverable (generated — edit `src/` instead) |
-| `booch-chapters-1-12-appendix-a.html`, `booch-chapters-1-12.html`, `booch-chapters-1-11.html`, `booch-chapters-1-10.html`, `booch-chapters-1-9.html`, `booch-chapters-1-8.html`, `booch-chapters-1-7.html`, `booch-chapters-1-6.html`, `booch-chapters-1-5.html`, `booch-chapters-1-4.html`, `booch-chapters-1-3.html`, `booch-chapters-1-2.html`, `chapter-01-complexity.html` | redirects to the file above (its earlier names) |
+| `booch-chapters-1-12-companion.html` | the deliverable (generated — edit `src/` instead) |
+| `booch-chapters-1-12-appendices-a-b.html`, `booch-chapters-1-12-appendix-a.html`, `booch-chapters-1-12.html`, `booch-chapters-1-11.html`, `booch-chapters-1-10.html`, `booch-chapters-1-9.html`, `booch-chapters-1-8.html`, `booch-chapters-1-7.html`, `booch-chapters-1-6.html`, `booch-chapters-1-5.html`, `booch-chapters-1-4.html`, `booch-chapters-1-3.html`, `booch-chapters-1-2.html`, `chapter-01-complexity.html` | redirects to the file above (its earlier names) |
 | `index.html` | redirect to the chapter page |
 | `demo/master_file_update.cpp` | companion program for Ch 1: the Figure 1–3 vs 1–4 decomposition of one task |
 | `demo/object_model.cpp` | companion program for Ch 2: the seven elements of the object model, executable |
@@ -99,7 +103,8 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `demo/vacation_tracking.cpp` | companion program for Ch 12: the request state machine, the six restrictions with their parameters, the coworker rule and the model change it forced, a connectionless conversation with and without a cookie, sequence blocks and their gaps, and page weight against bandwidth |
 | `demo/programming_languages.cpp` | companion program for Appendix A: the shape problem in Smalltalk, C++ and Java idioms with their three dispatch mechanisms, the merged feature index of Tables A–2 to A–4, Table A–1 re-ranked, and a forgotten `delete` against a collector's sweep |
 | `demo/reading_map.cpp` | companion program for Appendix B: the appendix's 225 citations as data — the thirteen sections, a chapter-by-chapter tally, the chapter-by-section matrix, the shelves nobody uses, the sixteen cross-chapter authors, and one chapter/one section on request |
-| `demo/*-output.txt` | captured output of all fourteen programs |
+| `demo/notes_index.cpp` | companion program for the Notes: a census of the 428 endnotes, the 69 numbering holes, the decade histogram of years named, the conventions (*Ibid.*, short forms, URLs), the missing Chapter 11, and one section/one decade on request |
+| `demo/*-output.txt` | captured output of all fifteen programs |
 | `assets/ch1/*.png` | Figures 1–1 … 1–4 |
 | `assets/ch2/*.png` | Figures 2–1 … 2–13 |
 | `assets/ch3/*.png` | Figures 3–1 … 3–12 |
@@ -112,7 +117,7 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `assets/ch11/*.png` | Figures 11–1 … 11–31 |
 | `assets/ch12/*.png` | Figures 12–1 … 12–26 |
 | `assets/appA/*.png` | Figures A–1, A–2 |
-| `src/chapter-01.template.html`, `src/part2…part68.html` | page source, in document order |
+| `src/chapter-01.template.html`, `src/part2…part71.html` | page source, in document order |
 | `src/build.py` | inlines figures and highlighted code into the final HTML |
 
 ### Rebuilding
@@ -168,4 +173,7 @@ g++ -std=c++17 -O2 -Wall -Wextra -o demo/programming_languages demo/programming_
 
 g++ -std=c++17 -O2 -Wall -Wextra -o demo/reading_map demo/reading_map.cpp
 ./demo/reading_map | tee demo/reading_map-output.txt
+
+g++ -std=c++17 -O2 -Wall -Wextra -o demo/notes_index demo/notes_index.cpp
+./demo/notes_index | tee demo/notes_index-output.txt
 ```

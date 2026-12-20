@@ -5,7 +5,7 @@ Reads the template parts in src/, the figures in assets/ch1..ch12/ and assets/ap
 companion programs in demo/, then writes a single HTML file with every image and
 every line of code embedded (no external requests).
 
-    python3 src/build.py            ->  booch-chapters-1-12-appendices-a-b.html
+    python3 src/build.py            ->  booch-chapters-1-12-companion.html
 """
 import base64
 import html
@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "booch-chapters-1-12-appendices-a-b.html"
+OUT = ROOT / "booch-chapters-1-12-companion.html"
 
 PARTS = [
     "chapter-01.template.html",   # head, styles, hero, rail
@@ -84,6 +84,9 @@ PARTS = [
     "part66.html",                # appendix B: B.2 chapters 1-6
     "part67.html",                # appendix B: B.3 chapters 7-12, demo 63
     "part68.html",                # appendix B: B.4 the matrix, demo 64, code, recap, glossary
+    "part69.html",                # notes: divider, N.1 what a note looks like, demo 65
+    "part70.html",                # notes: N.2 census, demo 66
+    "part71.html",                # notes: N.3 holes, N.4 silences, code, recap, glossary
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -440,6 +443,10 @@ def main() -> int:
     appb_out = (ROOT / "demo/reading_map-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_RD}}", highlight_cpp(appb_code))
     doc = doc.replace("{{CODE_RD_OUT}}", html.escape(appb_out, quote=False))
+    nt_code = (ROOT / "demo/notes_index.cpp").read_text(encoding="utf-8")
+    nt_out = (ROOT / "demo/notes_index-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_NT}}", highlight_cpp(nt_code))
+    doc = doc.replace("{{CODE_NT_OUT}}", html.escape(nt_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:
