@@ -96,6 +96,9 @@ PARTS = [
     "part78.html",                # index: divider, D.1 notation, demo 71
     "part79.html",                # index: D.2 density, demo 72
     "part80.html",                # index: D.3 what it cannot say, code, recap, end
+    "part81.html",                # front matter: divider, F.1 contents, demo 73
+    "part82.html",                # front matter: F.2 sidebars, F.3 preface, demo 74
+    "part83.html",                # front matter: F.4 people, code, recap
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -468,6 +471,10 @@ def main() -> int:
     ix_out = (ROOT / "demo/index_census-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_IX}}", highlight_cpp(ix_code))
     doc = doc.replace("{{CODE_IX_OUT}}", html.escape(ix_out, quote=False))
+    fm_code = (ROOT / "demo/front_matter_census.cpp").read_text(encoding="utf-8")
+    fm_out = (ROOT / "demo/front_matter_census-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_FM}}", highlight_cpp(fm_code))
+    doc = doc.replace("{{CODE_FM_OUT}}", html.escape(fm_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:
