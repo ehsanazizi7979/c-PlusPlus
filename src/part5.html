@@ -6553,6 +6553,286 @@
     })();
   })();
 
+  // ---------- Glossary: 131 terms as a graph ----------
+  (function () {
+    var GL = [
+    {t: "abstract class", d: "A class that has no instances. An abstract class is written with the expectation that its concrete subclasses will add to its structure and behavior, typically by implementing its abstract operations."},
+    {t: "abstract operation", d: "An operation that is declared but not implemented by an abstract class."},
+    {t: "abstraction", d: "The essential characteristics of an object that distinguish it from all other kinds of objects and thus provide crisply defined conceptual boundaries relative to the perspective of the viewer; the process of focusing on the essential characteristics of an object. Abstraction is one of the fundamental elements of the object model."},
+    {t: "access control", d: "The mechanism for control of access to a model element, for example, to the contents of a package or to the structure or behavior of a class. See also visibility."},
+    {t: "action node", d: "One of the three types of nodes contained by an activity. It defines the behavioral steps of an activity. UML 2 defines the available type of actions, which include those to invoke the behavior of an operation or of an activity."},
+    {t: "active object", d: "An object that encompasses its own thread of control."},
+    {t: "activity", d: "A specification of behavior that contains action nodes, control nodes, and object nodes."},
+    {t: "actor", d: "An actor defines a role that an external entity plays in its interactions with a system."},
+    {t: "aggregation", d: "A whole/part relationship where one object is composed of one or more other objects, each of which is considered a part of the whole. This relationship is a weak form of containment in that the lifetimes of the whole and its parts are independent."},
+    {t: "algorithmic decomposition", d: "The process of breaking a system into parts, each of which represents some small step in a larger process. The application of structured design methods leads to an algorithmic decomposition, whose focus is on the flow of control within a system."},
+    {t: "architectural mechanism", d: "A representation of a general system capability that interacts with, or supports, the basic system functionality."},
+    {t: "architecture", d: "The logical and physical structure of a system’s components and their relationships, forged by all the strategic and tactical design decisions applied during development."},
+    {t: "association", d: "A relationship denoting a semantic connection between two classes."},
+    {t: "attribute", d: "A part of a class whose value contributes to the state definition of a class. Collectively, the attributes of a class constitute its structure."},
+    {t: "base class", d: "The most generalized class in a class structure. Most applications have many such root classes. Some languages define a primitive base class, which serves as the ultimate superclass of all classes."},
+    {t: "behavior", d: "How an object acts and reacts, in terms of its state changes and message passing; the outwardly visible and testable activity of an object."},
+    {t: "behavioral prototype", d: "An example that explores some element of the system, such as an aspect of an architecture, a new algorithm, a user interface model, or a database schema. Its purpose is the rapid exploration of design alternatives, so that areas of risk can be resolved early without endangering the production releases."},
+    {t: "binding", d: "Denotes the association of a name (such as a variable declaration) with a class."},
+    {t: "cardinality", d: "The number of instances that a class may have; the number of instances that participate in a class relationship."},
+    {t: "class", d: "A set of objects that share a common structure and a common behavior. The terms class and type are usually (but not always) interchangeable; a class is a slightly different concept than a type, in that the former emphasizes the classification of structure and behavior."},
+    {t: "class diagram", d: "Part of the notation of object-oriented design, used to show the existence of classes and their relationships in the logical design of a system. A class diagram may represent all or part of the class structure of a system."},
+    {t: "class structure", d: "A graph whose vertices represent classes and whose arcs represent relationships among these classes. The class structure of a system is represented by a set of class diagrams."},
+    {t: "client", d: "An object that uses the services of another object, either by operating on it or by referencing its state."},
+    {t: "collaboration", d: "The process whereby several model elements cooperate to provide some higher-level behavior."},
+    {t: "component", d: "A logical collection of classes that collaborate to provide a set of services offered through the component’s provided interfaces. The services required by the component are requested through its required interfaces. A component may also consist of other components and may be nested to whatever level required."},
+    {t: "composition", d: "A whole/part relationship where one object is composed of one or more other objects, each of which is considered a part of the whole. This relationship is a strong form of aggregation in that the lifetimes of the whole and its parts are dependent."},
+    {t: "concrete class", d: "A class whose implementation is complete and thus may have instances."},
+    {t: "concurrency", d: "The property that distinguishes an active object from one that is not active."},
+    {t: "concurrent object", d: "An active object whose semantics are guaranteed in the presence of multiple threads of control."},
+    {t: "constraint", d: "The expression of some semantic condition that must be preserved."},
+    {t: "constructor", d: "An operation that creates an object and/or initializes its state."},
+    {t: "control node", d: "One of the three types of nodes contained by an activity. It provides the starting, stopping, and action sequencing functionality of an activity."},
+    {t: "container class", d: "A class whose instances are collections of other objects. Container classes may denote homogeneous collections (all of the objects in the collection are of the same class) or heterogeneous collections (each of the objects in the collection may be of a different class, although all must generally share a common superclass). Container classes are most often defined as parameterized classes, with some parameter designating the class of the contained objects."},
+    {t: "CRC cards", d: "Class/Responsibilities/Collaborators; a simple tool for brainstorming about the key abstractions and mechanisms in a system."},
+    {t: "data dictionary", d: "A comprehensive repository enumerating all the classes in a system."},
+    {t: "delegation", d: "The act of one object forwarding to another object an operation to be performed on behalf of the first object."},
+    {t: "destructor", d: "An operation that frees the state of an object and/or destroys the object itself."},
+    {t: "device", d: "A piece of hardware that has no computational resources."},
+    {t: "dynamic binding", d: "A binding in which the name/class association is not made until the object designated by the name is created at execution time."},
+    {t: "encapsulation", d: "The process of compartmentalizing the elements of an abstraction that constitute its structure and behavior. Encapsulation separates the contractual interface of an abstraction and its implementation."},
+    {t: "event", d: "Some occurrence that may cause the state of a system to change."},
+    {t: "field", d: "A repository for part of the state of an object; collectively, the fields of an object constitute its structure. The terms field, instance variable, member object, and slot are interchangeable."},
+    {t: "forward engineering", d: "The production of executable code from a logical or physical model."},
+    {t: "framework", d: "A collection of classes that provide a set of services for a particular domain. A framework thus exports a number of individual classes and mechanisms that clients can use or adapt."},
+    {t: "free subprogram", d: "A procedure or function that serves as a nonprimitive operation on an object or objects of the same or different classes. A free subprogram is any subprogram that is not a method of an object."},
+    {t: "friend", d: "A class or operation whose implementation may reference the private parts of another class, who alone can extend the offer of friendship."},
+    {t: "function", d: "An input/output mapping resulting from some object’s behavior."},
+    {t: "function point", d: "In the context of a requirements analysis, a single, outwardly visible and testable activity."},
+    {t: "generic function", d: "An operation on an object. A generic function of a class may be redefined in subclasses; thus, for a given object, it is implemented through a set of methods declared in various classes related via their inheritance hierarchy. The terms generic function and virtual function are usually interchangeable."},
+    {t: "guard", d: "A Boolean expression applied to an event. If true, the expression permits the event to cause the state of the system to change."},
+    {t: "hierarchy", d: "A ranking or ordering of abstractions. The two most common hierarchies in a complex system include its class structure (including “is a” hierarchies) and its object structure (including “part of” hierarchies). Hierarchies may also be found in the component and deployment architectures of a complex system."},
+    {t: "identity", d: "The nature of an object that distinguishes it from all other objects."},
+    {t: "implementation", d: "The inside view of a class or object, including the secrets of its behavior."},
+    {t: "information hiding", d: "The process of hiding all the secrets of an object that do not contribute to its essential characteristics. Typically, the structure of an object is hidden, as well as the implementation of its methods."},
+    {t: "inheritance", d: "A relationship among classes, wherein one class shares the structure or behavior defined in one (single inheritance) or more (multiple inheritance) other classes. Inheritance defines an “is a” hierarchy among classes in which a subclass inherits from one or more generalized superclasses; a subclass typically specializes its superclasses by augmenting or redefining existing structure and behavior."},
+    {t: "instance", d: "Something to which you can do things. An instance has state, behavior, and identity. The structure and behavior of similar instances are defined in their common class. The terms instance and object are interchangeable."},
+    {t: "instance variable", d: "A repository for part of the state of an object. Collectively, the instance variables of an object constitute its structure. The terms field, instance variable, member object, and slot are interchangeable."},
+    {t: "instantiation", d: "The process of filling in a template class or parameterized class to produce a class from which one can create instances."},
+    {t: "interface", d: "The outside view of, for example, a class, object, component, or composite structure, that emphasizes its abstraction while hiding its structure and the secrets of its behavior."},
+    {t: "invariant", d: "The Boolean expression of some condition whose truth must be preserved."},
+    {t: "iterator", d: "An operation that permits the parts of an object to be visited."},
+    {t: "key abstraction", d: "A class or object that forms part of the vocabulary of the problem domain."},
+    {t: "layer", d: "The collection of components at the same level of abstraction."},
+    {t: "level of abstraction", d: "The relative ranking of abstractions in a class structure, object structure, component architecture, or deployment architecture. In terms of the “part of” hierarchy, a given abstraction is at a higher level of abstraction than others if it builds on the others; in terms of the “is a” hierarchy, a high-level abstraction is generalized, and a low-level abstraction is specialized."},
+    {t: "link", d: "Between two objects, one instance of an association."},
+    {t: "mechanism", d: "A structure whereby objects collaborate to provide some behavior that satisfies a requirement of the problem."},
+    {t: "member function", d: "An operation on an object, defined as part of the declaration of a class; all member functions are operations, but not all operations are member functions. The terms member function and method are usually interchangeable. In some languages, a member function stands alone and may be redefined in a subclass; in other languages, a member function may not be redefined but serves as part of the implementation of a generic function or virtual function, both of which may be redefined in a subclass."},
+    {t: "member object", d: "A repository for part of the state of an object; collectively, the member objects of an object constitute its structure. The terms field, instance variable, member object, and slot are interchangeable."},
+    {t: "message", d: "An operation that one object performs on another. The terms message, method, and operation are usually interchangeable."},
+    {t: "metaclass", d: "The class of a class; a class whose instances are themselves classes."},
+    {t: "method", d: "An operation on an object, defined as part of the declaration of a class. All methods are operations, but not all operations are methods. The terms message, method, and operation are usually interchangeable. In some languages, a method stands alone and may be redefined in a subclass; in other languages, a method may not be redefined but serves as part of the implementation of a generic function or a virtual function, both of which may be redefined in a subclass."},
+    {t: "modularity", d: "The property of a system that has been decomposed into a set of cohesive and loosely coupled components."},
+    {t: "monomorphism", d: "A concept in type theory, according to which a name (such as a variable declaration) may only denote objects of the same class."},
+    {t: "object", d: "Something to which you can do things. An object has state, behavior, and identity; the structure and behavior of similar objects are defined in their common class. The terms instance and object are interchangeable."},
+    {t: "object diagram", d: "Part of the notation of object-oriented design, used to show the existence of objects and their relationships in the logical design of a system. An object diagram may represent all or part of the object structure of a system and primarily illustrates the semantics of mechanisms in the logical design. A single object diagram represents a snapshot in time of an otherwise transitory event or configuration of objects."},
+    {t: "object model", d: "The collection of principles that form the foundation of object-oriented design; a software engineering paradigm emphasizing the principles of abstraction, encapsulation, modularity, hierarchy, typing, concurrency, and persistence."},
+    {t: "object node", d: "One of the three types of nodes contained by an activity. It defines the data that flows between the actions of an activity."},
+    {t: "object structure", d: "A graph whose vertices represent objects and whose arcs represent relationships among those objects. The object structure of a system is represented by a set of object diagrams."},
+    {t: "object-based programming", d: "A method of programming in which programs are organized as cooperative collections of objects, each of which represents an instance of some type, and whose types are all members of a hierarchy of types united via other than inheritance relationships. In such programs, types are generally viewed as static, whereas objects typically have a much more dynamic nature, somewhat constrained by the existence of static binding and monomorphism."},
+    {t: "object-oriented analysis", d: "A method of analysis in which requirements are examined from the perspective of the classes and objects found in the vocabulary of the problem domain."},
+    {t: "object-oriented decomposition", d: "The process of breaking a system into parts, each of which represents some class or object from the problem domain. The application of object-oriented design methods leads to an object-oriented decomposition, in which we view the world as a collection of objects that cooperate with one another to achieve some desired functionality."},
+    {t: "object-oriented design", d: "A method of design encompassing the process of objectoriented decomposition and a notation for depicting both logical and physical as well as static and dynamic models of the system under design. Specifically, examples of this notation include class diagrams, object diagrams, component diagrams, and deployment diagrams."},
+    {t: "object-oriented programming", d: "A method of implementation in which programs are organized as cooperative collections of objects, each of which represents an instance of some class, and whose classes are all members of a hierarchy of classes united via inheritance relationships. In such programs, classes are generally viewed as static, whereas objects typically have a much more dynamic nature, which is encouraged by the existence of dynamic binding and polymorphism."},
+    {t: "operation", d: "Some work that one object performs on another in order to elicit a reaction. All of the operations on a specific object may be found in free subprograms and member functions or methods. The terms message, method, and operation are usually interchangeable."},
+    {t: "parameterized class", d: "A class that serves as a template for other classes, in which the template may be parameterized by other classes, objects, and/or operations. A parameterized class must be instantiated (its parameters filled in) before instances can be created. Parameterized classes are typically used as container classes. The terms template class and parameterized class are interchangeable."},
+    {t: "partition", d: "The components or subsystems that form a part of a given level of abstraction. Also, a structural division of an activity diagram that is commonly called a swimlane."},
+    {t: "passive object", d: "An object that does not encompass its own thread of control."},
+    {t: "persistence", d: "The property of an object by which its existence transcends time (i.e., the object continues to exist after its creator ceases to exist) and/or space (i.e., the object’s location moves from the address space in which it was created)."},
+    {t: "polymorphism", d: "A concept in type theory, according to which a name (such as a variable declaration) may denote objects of many different classes that are related by some common superclass; thus, any object denoted by this name can respond to some common set of operations in different ways."},
+    {t: "postcondition", d: "An invariant satisfied by an operation."},
+    {t: "precondition", d: "An invariant assumed by an operation."},
+    {t: "private", d: "A declaration that forms part of the interface of a class or object. What is declared as private is not visible to any other classes or objects."},
+    {t: "process", d: "The activation of a single thread of control."},
+    {t: "processor", d: "A piece of hardware that has computational resources."},
+    {t: "protected", d: "A declaration that forms part of the interface of a class or object but is not visible to any other classes or objects except those that represent subclasses."},
+    {t: "protocol", d: "The ways in which an object may act and react, constituting the entire static and dynamic outside view of the object. The protocol of an object defines the envelope of the object’s allowable behavior."},
+    {t: "public", d: "A declaration that forms part of the interface of a class or object and is visible to all other classes and objects that have visibility to it."},
+    {t: "qualifier", d: "An attribute whose value uniquely identifies a single target object."},
+    {t: "reactive system", d: "An event-driven system. The behavior of a reactive system is not a simple input/output mapping."},
+    {t: "real-time system", d: "A system whose essential processes must meet certain critical time deadlines. A hard-real-time system must be deterministic; missing a deadline may lead to catastrophic results."},
+    {t: "reference architecture", d: "A predefined architectural pattern or set of patterns, possibly partially or completely instantiated, designed and proven for use in particular business and technical contexts, together with supporting artifacts to enable their use."},
+    {t: "responsibility", d: "Some behavior for which an object is held accountable. A responsibility denotes the obligation of an object to provide a certain behavior."},
+    {t: "reverse engineering", d: "The production of a logical or physical model from executable code."},
+    {t: "role", d: "The purpose or capacity wherein one class or object participates in a relationship with another. The role of an object denotes the selection of a set of behaviors that are well defined at a single point in time; a role is the face an object presents to the world at a given moment."},
+    {t: "scenario", d: "An outline of events that elicits some system behavior."},
+    {t: "sequential object", d: "A passive object whose semantics are guaranteed only in the presence of a single thread of control."},
+    {t: "server", d: "An object that never operates on other objects but is only operated on by other objects; an object that provides certain services."},
+    {t: "service", d: "The behavior provided by a given part of a system."},
+    {t: "signature", d: "The complete profile of an operation’s formal arguments and return type."},
+    {t: "slot", d: "A repository for part of the state of an object. Collectively, the slots of an object constitute its structure. The terms field, instance variable, member object, and slot are interchangeable."},
+    {t: "state", d: "The cumulative results of the behavior of an object; one of the possible conditions in which an object may exist, characterized by definite quantities that are distinct from other quantities. At any given point in time, the state of an object encompasses all of the (usually static) properties of the object plus the current (usually dynamic) values of each of these properties."},
+    {t: "state machine diagram", d: "Part of the notation of object-oriented design, used to show the state space of a given class, the events that cause a transition from one state to another, and the actions that result from a state change."},
+    {t: "state space", d: "An enumeration of all the possible states of an object. The state space of an object encompasses an indefinite yet finite number of possible (although not always desirable or expected) states."},
+    {t: "static binding", d: "A binding in which the name/class association is made when the name is declared (at compile time) but before the creation of the object that the name designates."},
+    {t: "strategic design decision", d: "A design decision that has sweeping architectural implications."},
+    {t: "strongly typed", d: "A characteristic of a programming language, according to which all expressions are guaranteed to be type-consistent."},
+    {t: "structure", d: "The concrete representation of the state of an object. An object does not share its state with any other object, although all objects of the same class do share the same representation of their state."},
+    {t: "structured design", d: "A method of design encompassing the process of algorithmic decomposition."},
+    {t: "subclass", d: "A class that inherits from one or more classes (which are called its immediate superclasses)."},
+    {t: "subsystem", d: "A collection of components, some of which are visible to other subsystems and others of which are hidden."},
+    {t: "superclass", d: "The class from which another class inherits (which is called its immediate subclass)."},
+    {t: "synchronization", d: "The concurrency semantics of an operation. An operation may be simple (only one thread of control is involved), synchronous (two processes rendezvous), balking (one process may rendezvous with another only if the second process is already waiting), timeout (one process may rendezvous with another but will wait for the second process only for a specified amount of time), or asynchronous (the two processes operate independently)."},
+    {t: "tactical design decision", d: "A design decision that has local architectural implications."},
+    {t: "template class", d: "A class that serves as a template for other classes, in which the template may be parameterized by other classes, objects, and/or operations. A template class must be instantiated (its parameters filled in) before objects can be created. Template classes are typically used as container classes. The terms template class and parameterized class are interchangeable."},
+    {t: "thread of control", d: "A single process. The start of a thread of control is the root from which independent dynamic action within a system occurs; a given system may have many simultaneous threads of control, some of which may dynamically come into existence and then cease to exist. Systems executing across multiple processors allow for truly concurrent threads of control, whereas systems running on a single processor can only achieve the illusion of concurrent threads of control."},
+    {t: "transition", d: "The passing from one state to another state."},
+    {t: "type", d: "The definition of the domain of allowable values that an object may possess and the set of operations that may be performed on the object. The terms class and type are usually (but not always) interchangeable; a type is a slightly different concept than a class, in that the former emphasizes the importance of conformance to a common protocol."},
+    {t: "typing", d: "The enforcement of the class of an object, which prevents objects of different types from being interchanged or, at the most, allows them to be interchanged only in very restricted ways."},
+    {t: "the Unified Modeling Language (UML)", d: "A language (notation) used during the conduct of object-oriented analysis and design to model aspects of a development concern."},
+    {t: "virtual function", d: "An operation on an object. A virtual function may be redefined by subclasses; thus, for a given object, it is implemented through a set of methods declared in various classes related via their inheritance hierarchy. The terms generic function and virtual function are usually interchangeable."},
+    {t: "visibility", d: "The ability of one abstraction to see another and thus reference resources in its outside view. Abstractions are visible to one another only where their scopes overlap. Export control may further restrict access to visible abstractions. Examples of visibility include public, private, protected, and package."}
+    ];
+
+    var GLTERMS = GL.map(function (g) { return g.t; });
+    function needleOf(t) { return t.replace(/^the /i, ""); }
+    function mentionedIn(term, text) {
+      var n = needleOf(term).toLowerCase(), h = text.toLowerCase(), pos = h.indexOf(n);
+      function alnum(c) { return c && /[a-z0-9\u00e0-\u00ff]/i.test(c); }
+      while (pos >= 0) {
+        var leftOk = pos === 0 || !alnum(h[pos - 1]);
+        var after = pos + n.length;
+        var rightOk = after >= h.length || !alnum(h[after]);
+        if (leftOk && rightOk) return true;
+        pos = h.indexOf(n, pos + 1);
+      }
+      return false;
+    }
+    function refsOf(term) {
+      var def = (GL.filter(function (g) { return g.t === term; })[0] || {}).d || "";
+      return GLTERMS.filter(function (t) { return t !== term && mentionedIn(t, def); });
+    }
+    function usedBy(term) {
+      return GLTERMS.filter(function (t) { return t !== term && mentionedIn(term, (GL.filter(function (g) { return g.t === t; })[0] || {}).d || ""); });
+    }
+
+    // ---------- demo 67 · the whole glossary ----------
+    (function () {
+      var seg = document.getElementById("glLetters");
+      if (!seg) return;
+      var list = document.getElementById("glList");
+      var search = document.getElementById("glSearch");
+      var shown = document.getElementById("glShown");
+
+      var LETTERS = [];
+      GL.forEach(function (g) {
+        var l = g.t[0].toUpperCase();
+        if (LETTERS.indexOf(l) < 0) LETTERS.push(l);
+      });
+      LETTERS.sort();
+      var letter = "ALL";
+      var buttons = [["All", "ALL"]].concat(LETTERS.map(function (l) { return [l, l]; }));
+      buttons.forEach(function (pair) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = pair[0];
+        b.setAttribute("aria-pressed", pair[1] === letter ? "true" : "false");
+        b.setAttribute("data-l", pair[1]);
+        seg.appendChild(b);
+      });
+
+      function render() {
+        var q = (search.value || "").trim().toLowerCase();
+        var rows = GL.filter(function (g) {
+          if (letter !== "ALL" && g.t[0].toUpperCase() !== letter) return false;
+          if (!q) return true;
+          return g.t.toLowerCase().indexOf(q) >= 0 || g.d.toLowerCase().indexOf(q) >= 0;
+        });
+        list.innerHTML = rows.length ? rows.map(function (g) {
+          return '<div class="gl-row"><div class="gl-term">' + g.t + '</div><div class="gl-def">' + g.d + "</div></div>";
+        }).join("") : '<p class="small" style="margin:0; padding:10px 12px">No entry matches.</p>';
+        shown.textContent = String(rows.length);
+      }
+
+      seg.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("button[data-l]") : null;
+        if (!b) return;
+        letter = b.getAttribute("data-l");
+        Array.prototype.forEach.call(seg.querySelectorAll("button"), function (btn) {
+          btn.setAttribute("aria-pressed", btn === b ? "true" : "false");
+        });
+        render();
+      });
+      search.addEventListener("input", render);
+      render();
+    })();
+
+    // ---------- demo 68 · defined in terms of ----------
+    (function () {
+      var seg = document.getElementById("glPickSeg");
+      if (!seg) return;
+      var def = document.getElementById("glDef");
+      var stance = document.getElementById("glStance");
+      var uses = document.getElementById("glUses");
+      var usedby = document.getElementById("glUsedBy");
+
+      var PICKS = ["object", "class", "mechanism", "framework", "abstraction", "component", "thread of control", "visibility"];
+      var current = "mechanism";
+
+      function chips(container, terms, emptyText) {
+        container.innerHTML = terms.length
+          ? terms.map(function (t) {
+              return '<button type="button" class="gl-chip" data-t="' + t + '" aria-pressed="' +
+                (t === current ? "true" : "false") + '">' + t + "</button>";
+            }).join("")
+          : '<span class="small">' + emptyText + "</span>";
+      }
+
+      function render() {
+        var entry = GL.filter(function (g) { return g.t === current; })[0];
+        if (!entry) return;
+        var html = entry.d;
+        GLTERMS.forEach(function (t) {
+          if (t === current) return;
+          var n = needleOf(t);
+          var re = new RegExp("\\b" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi");
+          html = html.replace(re, function (m) { return "<mark>" + m + "</mark>"; });
+        });
+        def.innerHTML = html;
+
+        var up = refsOf(current), down = usedBy(current);
+        stance.textContent = current + " uses " + up.length + " other term" + (up.length === 1 ? "" : "s") +
+          " and is used by " + down.length + ".";
+        chips(uses, up, "No other glossary term appears in this definition — it is an atom.");
+        chips(usedby, down, "No other definition uses this term.");
+
+        Array.prototype.forEach.call(seg.querySelectorAll("button"), function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-t") === current ? "true" : "false");
+        });
+      }
+
+      PICKS.forEach(function (t) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = t;
+        b.setAttribute("data-t", t);
+        b.setAttribute("aria-pressed", t === current ? "true" : "false");
+        seg.appendChild(b);
+      });
+
+      function pick(t) { current = t; render(); }
+      seg.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("button[data-t]") : null;
+        if (b) pick(b.getAttribute("data-t"));
+      });
+      document.getElementById("glUses").addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("button[data-t]") : null;
+        if (b) pick(b.getAttribute("data-t"));
+      });
+      document.getElementById("glUsedBy").addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("button[data-t]") : null;
+        if (b) pick(b.getAttribute("data-t"));
+      });
+
+      render();
+    })();
+  })();
+
   rebuild();
 })();
 </script>

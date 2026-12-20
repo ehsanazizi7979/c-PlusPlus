@@ -87,6 +87,9 @@ PARTS = [
     "part69.html",                # notes: divider, N.1 what a note looks like, demo 65
     "part70.html",                # notes: N.2 census, demo 66
     "part71.html",                # notes: N.3 holes, N.4 silences, code, recap, glossary
+    "part72.html",                # glossary: divider, G.1 the form, demo 67
+    "part73.html",                # glossary: G.2 the vocabulary counted, demo 68
+    "part74.html",                # glossary: G.3 what it admits, code, recap
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -447,6 +450,10 @@ def main() -> int:
     nt_out = (ROOT / "demo/notes_index-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_NT}}", highlight_cpp(nt_code))
     doc = doc.replace("{{CODE_NT_OUT}}", html.escape(nt_out, quote=False))
+    gl_code = (ROOT / "demo/glossary_index.cpp").read_text(encoding="utf-8")
+    gl_out = (ROOT / "demo/glossary_index-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_GL}}", highlight_cpp(gl_code))
+    doc = doc.replace("{{CODE_GL_OUT}}", html.escape(gl_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:
