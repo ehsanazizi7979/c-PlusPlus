@@ -5,7 +5,7 @@ Book PDFs that live in this repository:
 - *Object-Oriented Analysis and Design with Applications* — Booch
 - *Agile Software Development: Principles, Patterns, and Practices* — Martin
 
-## A study companion to Booch, Chapters 1–12, Appendices A–B, the Notes, the Glossary, the Bibliography, the Index and the Front Matter
+## A study companion to Booch, Chapters 1–12, Appendices A–B, the Notes, the Glossary, the Bibliography, the Index, the Front Matter and the Figures
 
 `booch-chapters-1-12-companion.html` is an illustrated, interactive summary of Chapter 1
 ("Complexity"), Chapter 2 ("The Object Model"), Chapter 3 ("Classes and
@@ -17,8 +17,8 @@ Acquisition: A Weather Monitoring Station") and Chapter 12 ("Web Application:
 Vacation Tracking System"), Appendix A ("Object-Oriented Programming
 Languages"), Appendix B ("Further Reading"), the Notes (pages 567–590) and the
 Glossary (pages 591–602), the Classified Bibliography (pages 603–675) and the
-Index (pages 677–691) and the Front Matter (pages i–xxiii), of Booch et al.'s
-*Object-Oriented Analysis and Design with Applications*.
+Index (pages 677–691), the Front Matter (pages i–xxiii) and all 219 Figures, of
+Booch et al.'s *Object-Oriented Analysis and Design with Applications*.
 
 It is one file with no external requests:
 
@@ -34,11 +34,11 @@ It is one file with no external requests:
   Classified Bibliography, and three demos built from those citations (a
   chapter-by-chapter viewer, a reverse index of the sixteen authors cited in
   more than one chapter, and a 12 × 13 matrix of chapters against shelves);
-- **nineteen companion C++ programs**, embedded with syntax highlighting together
+- **twenty companion C++ programs**, embedded with syntax highlighting together
   with their captured output — Chapters 11 and 12 have code listings of their own
   (the former C++, the latter XML, EJB, JSP and JSF), and those fragments are
   quoted verbatim while the companion programs execute what surrounds them;
-- **seventy-four live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
+- **seventy-six live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
   switcher, a stepping master-file update simulator, a language-topology
   explorer, an interactive lab for the seven elements of the object model, an
   identity lab (state versus identity), a dispatch lab (early versus late binding
@@ -93,7 +93,11 @@ It is one file with no external requests:
 - the **Front Matter** (read last, in § F): the book's own contents on 4 pages —
   95 entries, 3 parts, 12 chapters, 69 sections — plus all 19 sidebars, the
   preface's four changes and four reading paths, and the acknowledgments
-  census (59 people, 27 companies, 3 cats, 5 signatures, 6 authors).
+  census (59 people, 27 companies, 3 cats, 5 signatures, 6 authors);
+- **The Figures** (§ H): all 219 of the book's pictures in one searchable atlas,
+  with the census by chapter (80 in Chapter 5, none in Chapter 7), by shape
+  (172 landscape, 47 portrait, mean 1.76 : 1), by weight (4.8 MB, 3 KB to 93 KB)
+  and by caption (52,284 characters, more than the whole index).
 
 Open it directly in a browser, or serve the repository root:
 
@@ -127,7 +131,8 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `demo/bibliography_index.cpp` | companion program for the Classified Bibliography: the thirteen shelves ranked, the decade histogram, venue types (journal, proceedings, URL, undated), the 132 ditto marks, and one shelf/one decade on request |
 | `demo/index_census.cpp` | companion program for the Index: the 25 heading letters, headings vs. subheadings, figures/tables/notes, and references per page for every chapter and appendix |
 | `demo/front_matter_census.cpp` | companion program for the Front Matter: contents statistics (95 entries, 69 sections), sections and sidebars per chapter, section lengths, the preface's four changes costed in pages, and the reading paths |
-| `demo/*-output.txt` | captured output of all nineteen programs |
+| `demo/figure_atlas.cpp` | companion program for The Figures: 219 pictures per chapter with density, shape (landscape/portrait/aspect), weight in KB, the heaviest figures, and caption-length statistics |
+| `demo/*-output.txt` | captured output of all twenty programs |
 | `assets/ch1/*.png` | Figures 1–1 … 1–4 |
 | `assets/ch2/*.png` | Figures 2–1 … 2–13 |
 | `assets/ch3/*.png` | Figures 3–1 … 3–12 |
@@ -140,7 +145,7 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `assets/ch11/*.png` | Figures 11–1 … 11–31 |
 | `assets/ch12/*.png` | Figures 12–1 … 12–26 |
 | `assets/appA/*.png` | Figures A–1, A–2 |
-| `src/chapter-01.template.html`, `src/part2…part83.html` | page source, in document order |
+| `src/chapter-01.template.html`, `src/part2…part86.html` | page source, in document order |
 | `src/build.py` | inlines figures and highlighted code into the final HTML |
 
 ### Rebuilding
@@ -211,4 +216,7 @@ g++ -std=c++17 -O2 -Wall -Wextra -o demo/index_census demo/index_census.cpp
 
 g++ -std=c++17 -O2 -Wall -Wextra -o demo/front_matter_census demo/front_matter_census.cpp
 ./demo/front_matter_census | tee demo/front_matter_census-output.txt
+
+g++ -std=c++17 -O2 -Wall -Wextra -o demo/figure_atlas demo/figure_atlas.cpp
+./demo/figure_atlas | tee demo/figure_atlas-output.txt
 ```
