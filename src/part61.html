@@ -1,0 +1,279 @@
+<section id="sa2">
+  <div class="sec-head"><span class="sec-num">§ A.2</span><h2>Smalltalk</h2></div>
+  <p class="lede">
+    “Everything is viewed as an object; even integers are classes.” The first language to take the
+    object model literally, and the only one here that never lets you leave it.
+  </p>
+
+  <p>
+    Smalltalk came out of the Xerox Palo Alto Research Center Learning Research Group as the software
+    half of the Dynabook, Alan Kay's vision of a personal computer for children. “Simula was its
+    primary influence, although Smalltalk also took some ideas from the language FLEX and the work of
+    Seymore Papert and Wallace Feurzeig. Smalltalk represents both a language and a software
+    development environment.”
+  </p>
+
+  <blockquote>
+    “Next to Simula, Smalltalk is perhaps the most important object-oriented programming language
+    because its concepts have influenced not only the design of almost every subsequent object-oriented
+    programming language (even though Smalltalk itself is no longer in popular use) but also the look
+    and feel of graphical user interfaces such as the Macintosh user interface, Windows, Motif, KDE,
+    and Gnome, all of which are now largely taken for granted.”
+  </blockquote>
+
+  <p>
+    The history is specific because the evolution is the interesting part: five early releases —
+    Smalltalk-72, -74, -76, -78 and -80 — of which “Smalltalk-72 and -74 did not provide support for
+    inheritance, but they did lay much of the conceptual foundation of the language, including the
+    ideas of message passing and polymorphism. Later releases of the language turned classes into
+    first-class citizens, thus completing the view that everything in the environment could be treated
+    as an object.” About twenty active versions exist, “most of which are platform-specific … ports of
+    Smalltalk-80.”
+  </p>
+
+  <p>
+    Ingalls's statement of purpose is quoted at length — “to support children of all ages in the world
+    of information” — and then reduced to the two rules that generate everything else: “Everything is
+    treated as an object, and objects communicate by passing messages.”
+  </p>
+
+  <h3>Table A–2, and the one qualification</h3>
+
+  <div class="vt-table-wrap">
+    <table class="vt-table">
+      <caption class="vt-cap">Table A–2 · Smalltalk Object-Oriented Feature Index</caption>
+      <thead><tr><th>Elements of the object model</th><th>Feature</th><th>Included?</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="4">Abstraction</td><td>Instance variables</td><td>Yes</td></tr>
+        <tr><td>Instance methods</td><td>Yes</td></tr>
+        <tr><td>Class variables</td><td>Yes</td></tr>
+        <tr><td>Class methods</td><td>Yes</td></tr>
+        <tr><td rowspan="2">Encapsulation</td><td>Of variables</td><td>Private</td></tr>
+        <tr><td>Of methods</td><td>Public</td></tr>
+        <tr><td>Modularity</td><td>Kinds of modules</td><td>None</td></tr>
+        <tr><td rowspan="3">Hierarchy</td><td>Inheritance</td><td>Single</td></tr>
+        <tr><td>Generic units</td><td>No</td></tr>
+        <tr><td>Metaclasses</td><td>Yes</td></tr>
+        <tr><td>Typing</td><td>Strongly typed</td><td>No</td></tr>
+        <tr><td>Polymorphism</td><td>Included</td><td>Yes (single)</td></tr>
+        <tr><td>Concurrency</td><td>Multitasking</td><td>Indirectly (by classes)</td></tr>
+        <tr><td>Persistence</td><td>Persistent objects</td><td>No</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    “Although the table does not indicate it, multiple inheritance is possible by the redefinition of
+    certain primitive methods.” That footnote is the honest form of every language comparison: the
+    table records what the language <em>provides</em>, and a determined programmer can usually get the
+    rest.
+  </p>
+
+  <h3>The example</h3>
+
+  <p>
+    “Smalltalk has an extensive class library that already contains classes for circles and rectangles,
+    so our solution in this language would be almost trivial; this demonstrates the importance of
+    reuse. However, for the sake of comparison, let's assume that we have only primitive classes for
+    drawing lines and arcs.”
+  </p>
+
+  <div class="code-card listing" style="margin:14px 0">
+    <div class="code-head">
+      <span class="path">AShape — the abstract root, from the appendix</span>
+      <span class="lang">Smalltalk</span>
+    </div>
+    <div class="code-scroll">
+      <pre><code><span class="tok-key">Object subclass:</span> #AShape
+      <span class="tok-fn">instanceVariableNames:</span> <span class="tok-str">'theCenter'</span>
+      <span class="tok-fn">classVariableNames:</span> <span class="tok-str">''</span>
+      <span class="tok-fn">poolDictionaries:</span> <span class="tok-str">''</span>
+      <span class="tok-fn">category:</span> <span class="tok-str">'Appendix'</span>
+<span class="tok-fn">initialize</span>
+      <span class="tok-com">"Initialize the shape"</span>
+      thisCenter := Point new
+<span class="tok-fn">setCenter:</span> aPoint
+      <span class="tok-com">"Set the center of the shape"</span>
+      theCenter := aPoint
+<span class="tok-fn">center</span>
+      <span class="tok-com">"Return the center of the shape"</span>
+      <span class="tok-key">^</span>theCenter
+<span class="tok-fn">draw</span>
+      <span class="tok-com">"Draw the shape"</span>
+      <span class="tok-key">self subclassResponsibility</span></code></pre>
+    </div>
+  </div>
+
+  <p>
+    Three things in nine lines are pure Smalltalk. The method <code>draw</code> exists and
+    deliberately has no body: <code>self subclassResponsibility</code> is the language's way of saying
+    “abstract method”, and it fails at run time rather than at compile time. The method body has no
+    declared types at all — <code>aPoint</code> is whatever arrives. And the selector
+    <code>setCenter:</code> has a colon in its name, because the colon is part of the message.
+  </p>
+
+  <div class="code-card listing" style="margin:14px 0">
+    <div class="code-head">
+      <span class="path">ACircle — the subclass, and a draw() that loops over quadrants</span>
+      <span class="lang">Smalltalk</span>
+    </div>
+    <div class="code-scroll">
+      <pre><code><span class="tok-key">AShape subclass</span> #ACircle
+      <span class="tok-fn">instanceVariableNames:</span> <span class="tok-str">'theRadius'</span>
+      <span class="tok-fn">classVariableNames:</span> <span class="tok-str">''</span>
+      <span class="tok-fn">poolDictionaries:</span> <span class="tok-str">''</span>
+      <span class="tok-fn">category:</span> <span class="tok-str">'Appendix'</span>
+<span class="tok-fn">setRadius:</span> anInteger
+      <span class="tok-com">"Set the radius of the circle"</span>
+      theRadius := anInteger
+<span class="tok-fn">radius</span>
+      <span class="tok-com">"Return the radius of the circle"</span>
+      <span class="tok-key">^</span>theRadius
+<span class="tok-fn">draw</span>
+      <span class="tok-com">"Draw the circle"</span>
+      | anArc index |
+      anArc := Arc new.
+      Index := 1.
+      [index &lt;= 4]
+            whileTrue:
+                  [anArc
+         <span class="tok-fn">center:</span> theCenter
+         <span class="tok-fn">radius:</span> theRadius
+         <span class="tok-fn">quadrant :</span> index.
+         anArc display.
+        Index := index + 1]</code></pre>
+    </div>
+  </div>
+
+  <p>
+    Two artifacts of the printed page are preserved above rather than corrected: <code>Index</code>
+    and <code>index</code> appear in the same method, and <code>AShape subclass #ACircle</code> is
+    missing the colon that <code>AShape subclass: #ARectangle</code> has two pages later. They are
+    typos in a book printed in 2007, and correcting them silently would hide the more useful fact —
+    that Smalltalk code is executable prose, and prose has errata.
+  </p>
+
+  <div class="demo" id="demo-langshape">
+    <div class="demo-head">
+      <span class="badge"><span class="live"></span>Live demo</span>
+      <span class="title">One circle, three languages</span>
+      <span class="sub">Demo 60 of 61</span>
+    </div>
+    <div class="demo-body">
+      <p class="small" style="margin:0 0 10px">
+        The same subclass, drawn in each of the appendix's three languages, with the mechanism that
+        makes it work called out underneath. The geometry is identical; nothing else is.
+      </p>
+      <div class="vt-mode" id="lgTabs">
+        <button type="button" class="vt-toggle on" data-lang="st">Smalltalk</button>
+        <button type="button" class="vt-toggle" data-lang="cpp">C++</button>
+        <button type="button" class="vt-toggle" data-lang="java">Java</button>
+      </div>
+      <pre class="lg-code" id="lgCodeSt">draw
+      "Draw the circle"
+      | anArc index |
+      anArc := Arc new.
+      Index := 1.
+      [index &lt;= 4]
+            whileTrue:
+                  [anArc
+         center: theCenter
+         radius: theRadius
+         quadrant : index.
+         anArc display.
+        Index := index + 1]</pre>
+      <pre class="lg-code" id="lgCodeCpp" hidden>void Circle::draw() {
+      int X = (center().x - theRadius);
+      int Y = (center().y - theRadius);
+      XDrawArc(Display, Window, GraphicsContext,
+X, Y,(theRadius * 2),
+(theRadius * 2), 0, (360 * 64));
+};</pre>
+      <pre class="lg-code" id="lgCodeJava" hidden>public void draw(Graphics g) {
+      int x = (getCenter().getX() - radius);
+      int y = (getCenter().getY() - radius);
+      int d = radius * 2;
+      g.drawOval(x, y, d, d);
+}</pre>
+      <p class="verdict" id="lgMech">Smalltalk: one untyped message, four sends to an Arc, and a method that any object may answer.</p>
+    </div>
+    <div class="demo-foot">
+      <p class="small">
+        All three call the same two primitives the drawing library provides — an arc and an oval — and
+        all three subtract the radius from the center to get a corner. The differences are all
+        mechanism: Smalltalk never names a type, C++ fixes the receiver at compile time and dispatches
+        through the vtable, Java passes the graphics context in as a parameter because there is no
+        global display to reach for.
+      </p>
+    </div>
+  </div>
+
+  <div class="code-card listing" style="margin:14px 0">
+    <div class="code-head">
+      <span class="path">ARectangle and ASolidRectangle — where super appears</span>
+      <span class="lang">Smalltalk</span>
+    </div>
+    <div class="code-scroll">
+      <pre><code><span class="tok-key">AShape subclass:</span> #ARectangle
+      <span class="tok-fn">instanceVariableNames:</span> <span class="tok-str">'theHeight theWidth'</span>
+      <span class="tok-fn">classVariableNames:</span> <span class="tok-str">''</span>
+      <span class="tok-fn">poolDictionaries:</span> <span class="tok-str">''</span>
+      <span class="tok-fn">category:</span> <span class="tok-str">'Appendix'</span>
+<span class="tok-fn">draw</span>
+      <span class="tok-com">"Draw the rectangle"</span>
+      | aLine upperLeftCorner |
+      aLine := Line new.
+      upperLeftCorner := theCenter x - (theWidth / 2) @
+(theCenter y - (theHeight / 2)).
+      aLine <span class="tok-fn">beginPoint:</span> upperLeftCorner
+      aLine <span class="tok-fn">endPoint:</span> upperLeftCorner x + theWidth @
+upperLeftCorner y.
+      aLine display.
+      <span class="tok-com">... three more sides, the same way ...</span>
+<span class="tok-fn">setHeight:</span> anInteger
+      <span class="tok-com">"Set the height of the rectangle"</span>
+      theHeight := anInteger
+<span class="tok-fn">setWidth:</span> anInteger
+      <span class="tok-com">"Set the width of the rectangle"</span>
+      theWidth := anInteger
+<span class="tok-fn">height</span>
+      <span class="tok-com">"Return the height of the rectangle"</span>
+      <span class="tok-key">^</span>theHeight
+<span class="tok-fn">width</span>
+      <span class="tok-com">"Return the width of the rectangle"</span>
+      <span class="tok-key">^</span>theWidth
+
+<span class="tok-key">ARectangle subclass</span> #ASolidRectangle
+     <span class="tok-fn">instanceVariableNames:</span> <span class="tok-str">''</span>
+     <span class="tok-fn">classVariableNames:</span> <span class="tok-str">''</span>
+     <span class="tok-fn">poolDictionaries:</span> <span class="tok-str">''</span>
+     <span class="tok-fn">category:</span> <span class="tok-str">'Appendix'</span>
+<span class="tok-fn">draw</span>
+     <span class="tok-com">"Draw the rectangle"</span>
+     | upperLeftCorner lowerRightCorner |
+     <span class="tok-key">super</span> draw.
+     upperLeftCorner := theCenter x - (theWidth quo: 2) + 1 @
+(theCenter y - (theHeight quo: 2) + 1).
+     lowerRightCorner := upperLeftCorner x + theWidth - 1 @
+(upperLeftCorner y + theHeight - 1).
+     Display
+           <span class="tok-fn">fill:</span> (upperLeftCorner corner: lowerRightCorner)
+           <span class="tok-fn">mask:</span> Form gray</code></pre>
+    </div>
+  </div>
+
+  <p>
+    <code>super draw</code> is the whole of inheritance as Smalltalk uses it here: outline first, then
+    the fill on top. Note also that <code>ASolidRectangle</code> adds no instance variables at all —
+    <code>instanceVariableNames: ''</code> — because everything it needs is inherited. And the
+    rectangle's <code>draw</code> is written as four sides rather than a <code>Rectangle</code>
+    primitive, because the appendix assumed only lines and arcs existed.
+  </p>
+
+  <p class="small">
+    References, as the appendix gives them: <i>the ANSI Smalltalk Standard</i>; Goldberg and Robson,
+    <i>Smalltalk-80: The Language</i>; Goldberg, <i>Smalltalk-80: The Interactive Programming
+    Environment</i>; Krasner, <i>Smalltalk-80: Bits of History, Words of Advice</i>; and LaLonde and
+    Pugh's study of the class libraries.
+  </p>
+</section>

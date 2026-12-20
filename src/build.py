@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the self-contained chapter page.
 
-Reads the template parts in src/, the figures in assets/ch1..ch12/ and the
+Reads the template parts in src/, the figures in assets/ch1..ch12/ and assets/appA/ and the
 companion programs in demo/, then writes a single HTML file with every image and
 every line of code embedded (no external requests).
 
-    python3 src/build.py            ->  booch-chapters-1-12.html
+    python3 src/build.py            ->  booch-chapters-1-12-appendix-a.html
 """
 import base64
 import html
@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "booch-chapters-1-12.html"
+OUT = ROOT / "booch-chapters-1-12-appendix-a.html"
 
 PARTS = [
     "chapter-01.template.html",   # head, styles, hero, rail
@@ -75,6 +75,11 @@ PARTS = [
     "part57.html",                # chapter 12: 12.3 pages, demo 58
     "part58.html",                # chapter 12: 12.4 transition, code
     "part59.html",                # chapter 12: recap, glossary
+    "part60.html",                # appendix A: divider, A.1 language evolution, demo 59
+    "part61.html",                # appendix A: A.2 Smalltalk, demo 60
+    "part62.html",                # appendix A: A.3 C++
+    "part63.html",                # appendix A: A.4 Java, demo 61
+    "part64.html",                # appendix A: code, recap, glossary
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -266,6 +271,8 @@ FIGURES = {
     "{{FIG_12_24}}": "assets/ch12/fig12-24-category-facade-sequence.png",
     "{{FIG_12_25}}": "assets/ch12/fig12-25-site-layout.png",
     "{{FIG_12_26}}": "assets/ch12/fig12-26-presentation-business-tiers.png",
+    "{{FIG_A_1}}": "assets/appA/figA-1-genealogy-of-languages.png",
+    "{{FIG_A_2}}": "assets/appA/figA-2-generic-uml-classes.png",
     "{{FIG_11_2}}": "assets/ch11/fig11-02-timedate-lifecycle.png",
     "{{FIG_11_3}}": "assets/ch11/fig11-03-temperature-sensor-calibration.png",
     "{{FIG_11_4}}": "assets/ch11/fig11-04-sensor-hierarchy.png",
@@ -421,6 +428,10 @@ def main() -> int:
     ch12_out = (ROOT / "demo/vacation_tracking-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_OBJ12}}", highlight_cpp(ch12_code))
     doc = doc.replace("{{CODE_OBJ12_OUT}}", html.escape(ch12_out, quote=False))
+    appa_code = (ROOT / "demo/programming_languages.cpp").read_text(encoding="utf-8")
+    appa_out = (ROOT / "demo/programming_languages-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_OBJ13}}", highlight_cpp(appa_code))
+    doc = doc.replace("{{CODE_OBJ13_OUT}}", html.escape(appa_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:

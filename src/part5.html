@@ -5910,6 +5910,169 @@
     paint();
   })();
 
+  /* ============================================================
+     Appendix A · Demo 59: what the index measured
+     ============================================================ */
+  (function () {
+    var chart = document.getElementById("lgChart");
+    if (!chart) return;
+    var verdict = document.getElementById("lgVerdict");
+    var filter = document.getElementById("lgFilter");
+    var DATA = [
+      ["C", 19.37, true], ["Java", 18.57, true], ["Perl", 10.37, false], ["C++", 9.72, true],
+      ["PHP", 7.97, false], ["(Visual) Basic", 6.78, false], ["Delphi/Kylix", 2.89, false],
+      ["Python", 2.80, false], ["C#", 2.78, false], ["SQL", 2.65, false],
+      ["JavaScript", 1.39, false], ["COBOL", 1.38, false], ["IDL", 1.23, false],
+      ["SAS", 1.09, false], ["Lisp", 0.86, false], ["Fortran", 0.82, false],
+      ["MATLAB", 0.78, false], ["Ada", 0.68, false], ["Pascal", 0.49, false], ["AWK", 0.48, false]
+    ];
+    var NAME = {
+      "C": "C is the procedural language the appendix says is “barely holding on to the top position”.",
+      "Java": "Java, second at 18.57% — within a percentage point of C, and the language of Chapter 12's business tier.",
+      "C++": "C++, fourth at 9.72%, the appendix's example of multiple inheritance, templates and manual memory.",
+      "Perl": "Perl at 10.37%, above C++. The index counts pages, and in 2007 there were a great many Perl pages.",
+      "PHP": "PHP at 7.97%: the Web's procedural detour, absent from this appendix entirely.",
+      "(Visual) Basic": "Visual Basic, sixth. Object-based at best, and in the top ten all the same.",
+      "Delphi/Kylix": "Delphi/Kylix at 2.89% — Object Pascal, the branch of Figure A–1 that runs from Pascal through Turbo Pascal.",
+      "Python": "Python at 2.80%, below Delphi. Popularity at a moment in time, and the appendix is explicit that this is all the table measures.",
+      "C#": "C# at 2.78%, the newest language in the twenty and the one Figure A–1 draws as Java's sibling.",
+      "SQL": "SQL, tenth: a query language in a table of programming languages, which is itself a comment on the measure.",
+      "JavaScript": "JavaScript at 1.39%. In a browser, on almost every page in the index's own corpus.",
+      "COBOL": "COBOL at 1.38% — the entry that dates the table most precisely.",
+      "IDL": "IDL, an interface definition language, at 1.23%.",
+      "SAS": "SAS at 1.09%: statistical software, still earning.",
+      "Lisp": "Lisp at 0.86%. Older than Simula and, through CLOS, object-oriented before the term existed.",
+      "Fortran": "Fortran at 0.82%: the language the index's oldest entries were written in.",
+      "MATLAB": "MATLAB at 0.78%: an array language with classes bolted on.",
+      "Ada": "Ada at 0.68%, down from the defence-contract peak that Figure A–1's box length still records.",
+      "Pascal": "Pascal at 0.49%: the teaching language that produced Delphi and Object Pascal.",
+      "AWK": "AWK at 0.48%, last of the twenty — a text-processing language nobody would call object-oriented."
+    };
+    var onlyBook = false;
+
+    chart.innerHTML = DATA.map(function (d, i) {
+      var w = Math.max(1.2, d[1] / 19.37 * 100);
+      return '<div class="lg-row' + (d[2] ? " book" : "") + '" data-i="' + i + '">' +
+        '<span class="n">' + (i + 1) + "</span>" +
+        '<span class="name">' + d[0] + "</span>" +
+        '<span class="lg-bar" style="width:' + w.toFixed(1) + '%"></span>' +
+        '<span class="pct">' + d[1].toFixed(2) + "%</span></div>";
+    }).join("");
+
+    function pick(i) {
+      Array.prototype.forEach.call(chart.querySelectorAll(".lg-row"), function (r) {
+        r.classList.toggle("sel", +r.getAttribute("data-i") === i);
+      });
+      var d = DATA[i];
+      verdict.className = "verdict";
+      verdict.textContent = NAME[d[0]] || "";
+    }
+
+    chart.addEventListener("click", function (e) {
+      var row = e.target.closest ? e.target.closest(".lg-row") : null;
+      if (!row) return;
+      pick(+row.getAttribute("data-i"));
+    });
+
+    filter.addEventListener("click", function () {
+      onlyBook = !onlyBook;
+      filter.textContent = onlyBook ? "show all twenty" : "show only the languages this book uses";
+      Array.prototype.forEach.call(chart.querySelectorAll(".lg-row"), function (r) {
+        var d = DATA[+r.getAttribute("data-i")];
+        r.classList.toggle("hide", onlyBook && !d[2]);
+      });
+      verdict.className = "verdict";
+      verdict.textContent = onlyBook
+        ? "Three of the twenty appear in this book's applications: C (a little), C++ (every companion program here), Java (Chapter 12). Smalltalk — the appendix's exemplar — does not appear at all."
+        : "Click any bar.";
+    });
+  })();
+
+  /* ============================================================
+     Appendix A · Demo 60: one circle, three languages
+     ============================================================ */
+  (function () {
+    var tabs = document.getElementById("lgTabs");
+    if (!tabs) return;
+    var blocks = {
+      st: document.getElementById("lgCodeSt"),
+      cpp: document.getElementById("lgCodeCpp"),
+      java: document.getElementById("lgCodeJava")
+    };
+    var MECH = {
+      st: "Smalltalk: one untyped message, four sends to an Arc, and a method that any object may answer.",
+      cpp: "C++: a virtual function fixed at compile time, a vtable slot at run time, and a global Display object reached for by name.",
+      java: "Java: an ordinary method on a subclass, and a Graphics context passed in because there is no global display to reach for."
+    };
+    function show(lang) {
+      Object.keys(blocks).forEach(function (k) { blocks[k].hidden = k !== lang; });
+      Array.prototype.forEach.call(tabs.querySelectorAll(".vt-toggle"), function (b) {
+        b.classList.toggle("on", b.getAttribute("data-lang") === lang);
+      });
+      var v = document.getElementById("lgMech");
+      v.className = "verdict";
+      v.textContent = MECH[lang];
+    }
+    Array.prototype.forEach.call(tabs.querySelectorAll(".vt-toggle"), function (b) {
+      b.addEventListener("click", function () { show(b.getAttribute("data-lang")); });
+    });
+  })();
+
+  /* ============================================================
+     Appendix A · Demo 61: seven elements, three answers
+     ============================================================ */
+  (function () {
+    var list = document.getElementById("lgRows");
+    if (!list) return;
+    var answer = document.getElementById("lgAnswer");
+    var ROWS = [
+      ["Abstraction", "instance variables", "yes", "yes", "yes"],
+      ["Abstraction", "instance methods", "yes", "yes", "yes"],
+      ["Abstraction", "class variables", "yes", "yes", "yes"],
+      ["Abstraction", "class methods", "yes", "yes", "yes"],
+      ["Encapsulation", "of variables", "private", "public, protected, private", "public, protected, private, package"],
+      ["Encapsulation", "of methods", "public", "public, protected, private", "public, protected, private, package"],
+      ["Modularity", "kinds of modules", "none", "file", "file"],
+      ["Hierarchy", "inheritance", "single", "multiple", "single"],
+      ["Hierarchy", "generic units", "no", "yes", "yes"],
+      ["Hierarchy", "metaclasses", "yes", "no", "no"],
+      ["Typing", "strongly typed", "no", "yes", "no"],
+      ["Polymorphism", "included", "yes (single)", "yes (single)", "yes (single)"],
+      ["Concurrency", "multitasking", "indirectly", "indirectly", "yes"],
+      ["Persistence", "persistent objects", "no", "no", "no"]
+    ];
+
+    list.innerHTML = ROWS.map(function (r, i) {
+      return '<button type="button" class="vt-rule lg-pick" data-i="' + i + '" style="cursor:pointer; text-align:left">' +
+        '<span class="mark">›</span><span><b>' + r[0] + "</b><br><span class=\"small\">" + r[1] + "</span></span></button>";
+    }).join("");
+
+    function pick(i) {
+      Array.prototype.forEach.call(list.querySelectorAll(".lg-pick"), function (b) {
+        b.classList.toggle("bad", +b.getAttribute("data-i") === i);
+        b.style.background = (+b.getAttribute("data-i") === i) ? "var(--teal-soft)" : "";
+      });
+      var r = ROWS[i];
+      var cells = [["Smalltalk", r[2]], ["C++", r[3]], ["Java", r[4]]];
+      var values = [r[2], r[3], r[4]];
+      var allSame = values[0] === values[1] && values[1] === values[2];
+      answer.innerHTML = '<p class="small" style="margin:0 0 6px"><b>' + r[0] + " · " + r[1] +
+        "</b> — " + (allSame ? "all three languages agree." : "the languages differ here, and the difference is a design decision.") + "</p>" +
+        '<div class="lg-answer">' + cells.map(function (c, k) {
+          var same = values.filter(function (v) { return v === values[k]; }).length;
+          var differs = !allSame && same === 1;      // unique answers only
+          return '<div class="lg-cell' + (differs ? " diff" : "") + '"><p class="k">' + c[0] +
+            '</p><p class="v">' + c[1] + "</p></div>";
+        }).join("") + "</div>";
+    }
+
+    list.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".lg-pick") : null;
+      if (!b) return;
+      pick(+b.getAttribute("data-i"));
+    });
+  })();
+
   rebuild();
 })();
 </script>
