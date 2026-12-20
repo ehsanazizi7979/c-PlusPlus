@@ -90,6 +90,9 @@ PARTS = [
     "part72.html",                # glossary: divider, G.1 the form, demo 67
     "part73.html",                # glossary: G.2 the vocabulary counted, demo 68
     "part74.html",                # glossary: G.3 what it admits, code, recap
+    "part75.html",                # bibliography: divider, C.1 the shelves, demo 69
+    "part76.html",                # bibliography: C.2 entry forms, demo 70
+    "part77.html",                # bibliography: C.3 the counts, code, recap
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -454,6 +457,10 @@ def main() -> int:
     gl_out = (ROOT / "demo/glossary_index-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_GL}}", highlight_cpp(gl_code))
     doc = doc.replace("{{CODE_GL_OUT}}", html.escape(gl_out, quote=False))
+    bb_code = (ROOT / "demo/bibliography_index.cpp").read_text(encoding="utf-8")
+    bb_out = (ROOT / "demo/bibliography_index-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_BB}}", highlight_cpp(bb_code))
+    doc = doc.replace("{{CODE_BB_OUT}}", html.escape(bb_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:
