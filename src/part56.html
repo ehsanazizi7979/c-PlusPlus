@@ -1,0 +1,335 @@
+<section id="s123d">
+  <div class="sec-head"><span class="sec-num">§ 12.3</span><h2>Construction — the Design Model</h2></div>
+  <p class="lede">
+    “When the analysis model has sufficiently matured, it is time to begin design. This is clearly a
+    vague determination, but that is the reality for most project efforts.” What follows is not an
+    architecture; it is a set of decisions about a specific stack, each of which could have gone the
+    other way.
+  </p>
+
+  <p>
+    The stack first. JSP, servlets and JSF on the client and presentation tiers; EJB 2.x — CMP beans
+    for entities, session beans for controllers — plus Service Data Objects in the business tier; CAS
+    for single sign-on. And the reason the book gives for choosing it is not technical at all:
+  </p>
+
+  <blockquote>
+    “This is not because Java-based solutions match up with the stated requirements better than any
+    other existing technology, but rather because they happen to match up better with the
+    organization's current skill sets and tooling.”
+  </blockquote>
+
+  <p>
+    There are only two reasons an architect should even consider replacing a working technology
+    framework: “recent experiences demonstrated serious problems,” or “the technology itself is no
+    longer being supported or is evolving so significantly as to make it appear like a new technology.”
+    Neither applies, so the framework stays, and the chapter moves on to the decisions that do have to
+    be made.
+  </p>
+
+  <h3>What the design adds, and what it refuses to add</h3>
+
+  <div class="vt-three">
+    <div class="vt-card">
+      <h4>HTML 3.2, not 4.01</h4>
+      <p>“This application should behave properly on all standard HTML 3.2–capable browsers.” The
+        decision “is driven not so much by the availability or popularity of browsers but by minimum
+        required functionality”: every feature needed is in the older specification, so requiring the
+        newer one would exclude clients for nothing.</p>
+    </div>
+    <div class="vt-card">
+      <h4>No Struts, no overt MVC</h4>
+      <p>“On closer investigation of the system-level use cases, it is unclear where such control is
+        necessary. In the overwhelming majority of use case scenarios, the functionality required is
+        little more than basic CRUD operations.” Control lives in session beans and page tags.</p>
+    </div>
+    <div class="vt-card">
+      <h4>CMP, not Hibernate</h4>
+      <p>“The decision was made to use the built-in CMP mechanism of the existing container for
+        persistence since the performance needs of this application are not significant enough to
+        warrant another technology or extra layer.” The lighter options are named and declined.</p>
+    </div>
+  </div>
+
+  <p>
+    The refusal of MVC is the one that will annoy people, and the book knows it: “for some architects,
+    the decision to not adopt an MVC and/or Struts control framework can be surprising, as many consider
+    MVC critical to all Web-centric applications.” The answer is a rule about risk — “we … consider the
+    use of middleware, components, or even strategies that are not immediately necessary to the
+    successful release of the application … not to be worth the risk” — and a footnote that concedes
+    the same reasoning could have been used to refuse EJB, and that such decisions rest “as equally on
+    technical merit as on organization history and experience.”
+  </p>
+
+  <h3>Entities</h3>
+
+  <p>
+    “The most important part of designing and implementing entities is identifying them. … The trick is
+    to choose only those classes in the model that really need to be designed as persistent entities.”
+    <code>ValidationResult</code> is the example of a class that does not: “validations are not logged or
+    recorded in this system … Therefore, the <code>ValidationResult</code> class can remain a simple
+    POJO.” The rule is use, not attributes.
+  </p>
+
+  <p>
+    Two conventions then shape every entity. CMP beans define <em>only local interfaces</em>, because a
+    local interface can be reached only by another bean in the same container and marshalling across the
+    container boundary is expensive; remote access is published by a façade instead. And CMP beans carry
+    “minimal, if any, business-level behavior … it is easiest to consider a CMP definition as little
+    more than a thin wrapping around a database table. All business-level behavior is instead placed in
+    session bean façade objects.”
+  </p>
+
+  <figure>
+    <img id="fig1219" src="{{FIG_12_19}}" alt="Figure 12-19 a design model representation of the category class" width="481" height="315">
+    <figcaption><span class="fig-tag">Figure 12–19</span><b>A Design Model Representation of the
+      Category Class.</b> One «Entity Bean» <code>Category</code> — <code>id : Integer</code>,
+      <code>name : String</code>, <code>description : String</code> — with
+      <code>CategoryLocal</code> and <code>CategoryLocalHome</code> defining instance and factory
+      methods. Methods are segregated by interface and by level, because the container requires it.
+      “The use of getters and setters … is not an object-oriented convention but rather one dictated by
+      the use of Java and the J2EE framework.”</figcaption>
+  </figure>
+
+  <p>
+    Then the fan-out, which is the honest quantitative lesson of the section: one analysis class becomes
+    “two separate interfaces (<code>CategoryLocal</code> and <code>CategoryLocalHome</code>) and one
+    implementation class (<code>CategoryBean</code>), is packaged with other beans in a Java Archive
+    (JAR) file, contributes to the EJB deployment descriptor file, and results in the definition of a
+    table in the database.”
+  </p>
+
+  <figure>
+    <img id="fig1220" src="{{FIG_12_20}}" alt="Figure 12-20 design model elements for the category class" width="763" height="583">
+    <figcaption><span class="fig-tag">Figure 12–20</span><b>Design Model Elements for the Category
+      Class.</b> The last figure's single bean, exploded: local home, local interface, bean class, the
+      primary key class, the deployment descriptor, the abstract schema and the SQL table behind it.
+      “There is typically a large fan-out of model elements as you migrate from analysis to design and
+      implementation. One analysis element will often map to many elements in the implementation, all
+      requiring coordination.”</figcaption>
+  </figure>
+
+  <div class="code-card listing" style="margin:14px 0">
+    <div class="code-head">
+      <span class="path">Listing 12–1 · A fragment of the EJB deployment descriptor containing elements related to the Category entity</span>
+      <span class="lang">XML</span>
+    </div>
+    <div class="code-scroll">
+      <pre><code><span class="tok-key">&lt;ejb-jar</span> <span class="tok-fn">id</span>=<span class="tok-str">"ejb-jar_ID"</span> <span class="tok-fn">version</span>=<span class="tok-str">"2.1"</span>
+<span class="tok-fn">xmlns</span>=<span class="tok-str">"http://java.sun.com/xml/ns/j2ee"</span>
+<span class="tok-fn">xmlns:xsi</span>=<span class="tok-str">"http://www.w3.org/2001/XMLSchema-instance"</span>
+<span class="tok-fn">xsi:schemaLocation</span>=<span class="tok-str">"http://java.sun.com/xml/ns/j2ee
+http://java.sun.com/xml/ns/j2ee/ejb-jar_2_1.xsd"</span><span class="tok-key">&gt;</span>
+  <span class="tok-key">&lt;display-name&gt;</span>VTSEJB<span class="tok-key">&lt;/display-name&gt;</span>
+  <span class="tok-com">...</span>
+    <span class="tok-key">&lt;entity</span> <span class="tok-fn">id</span>=<span class="tok-str">"Category"</span><span class="tok-key">&gt;</span>
+      <span class="tok-key">&lt;ejb-name&gt;</span>Category<span class="tok-key">&lt;/ejb-name&gt;</span>
+      <span class="tok-key">&lt;local-home&gt;</span>com.acme.vts.CategoryLocalHome<span class="tok-key">&lt;/local-home&gt;</span>
+      <span class="tok-key">&lt;local&gt;</span>com.acme.vts.CategoryLocal<span class="tok-key">&lt;/local&gt;</span>
+      <span class="tok-key">&lt;ejb-class&gt;</span>com.acme.vts.CategoryBean<span class="tok-key">&lt;/ejb-class&gt;</span>
+      <span class="tok-key">&lt;persistence-type&gt;</span>Container<span class="tok-key">&lt;/persistence-type&gt;</span>
+      <span class="tok-key">&lt;prim-key-class&gt;</span>java.lang.Integer<span class="tok-key">&lt;/prim-key-class&gt;</span>
+      <span class="tok-key">&lt;reentrant&gt;</span>false<span class="tok-key">&lt;/reentrant&gt;</span>
+      <span class="tok-key">&lt;cmp-version&gt;</span>2.x<span class="tok-key">&lt;/cmp-version&gt;</span>
+      <span class="tok-key">&lt;abstract-schema-name&gt;</span>Category<span class="tok-key">&lt;/abstract-schema-name&gt;</span>
+      <span class="tok-key">&lt;cmp-field</span> <span class="tok-fn">id</span>=<span class="tok-str">"CMPAttribute_1107874632507"</span><span class="tok-key">&gt;</span>
+        <span class="tok-key">&lt;field-name&gt;</span>id<span class="tok-key">&lt;/field-name&gt;</span>
+      <span class="tok-key">&lt;/cmp-field&gt;</span>
+      <span class="tok-key">&lt;cmp-field</span> <span class="tok-fn">id</span>=<span class="tok-str">"CMPAttribute_1107874633048"</span><span class="tok-key">&gt;</span>
+<span class="tok-key">&lt;field-name&gt;</span>name<span class="tok-key">&lt;/field-name&gt;</span>
+      <span class="tok-key">&lt;/cmp-field&gt;</span>
+      <span class="tok-key">&lt;cmp-field</span> <span class="tok-fn">id</span>=<span class="tok-str">"CMPAttribute_1107874633068"</span><span class="tok-key">&gt;</span>
+        <span class="tok-key">&lt;field-name&gt;</span>description<span class="tok-key">&lt;/field-name&gt;</span>
+      <span class="tok-key">&lt;/cmp-field&gt;</span>
+      <span class="tok-key">&lt;primkey-field&gt;</span>id<span class="tok-key">&lt;/primkey-field&gt;</span>
+      <span class="tok-key">&lt;query&gt;</span>
+        <span class="tok-key">&lt;description&gt;&lt;/description&gt;</span>
+        <span class="tok-key">&lt;query-method&gt;</span>
+<span class="tok-key">&lt;method-name&gt;</span>findAll<span class="tok-key">&lt;/method-name&gt;</span>
+          <span class="tok-key">&lt;method-params/&gt;</span>
+        <span class="tok-key">&lt;/query-method&gt;</span>
+        <span class="tok-key">&lt;ejb-ql&gt;</span>select object(o) from Category o<span class="tok-key">&lt;/ejb-ql&gt;</span>
+      <span class="tok-key">&lt;/query&gt;</span>
+    <span class="tok-key">&lt;/entity&gt;</span>
+  <span class="tok-com">...</span>
+  <span class="tok-key">&lt;/ejb-jar&gt;</span></code></pre>
+    </div>
+  </div>
+
+  <p>
+    Note what the descriptor contains that no class diagram ever shows: the class names of the three
+    implementation artifacts, the persistence type, the primary key class, the CMP field ids that the
+    tooling generated, and the EJB QL of a finder. This is the same class as Figure 12–19, written four
+    times in four languages.
+  </p>
+
+  <h3>Façades and SDOs</h3>
+
+  <figure>
+    <img id="fig1221" src="{{FIG_12_21}}" alt="Figure 12-21 a facade object governing access to entity beans" width="660" height="418">
+    <figcaption><span class="fig-tag">Figure 12–21</span><b>A Façade Object Governing Access to Entity
+      Beans.</b> <code>CategoryFacade</code> with remote and local, instance and home variants, and its
+      CRUD methods for <code>Category</code> and <code>Grant</code>. “A stereotyped «facade» dependency
+      indicates the semantic connection between the design model–generated façade object and the design
+      model representation of the entity.”</figcaption>
+  </figure>
+
+  <p>
+    A façade is a session bean whose job is “to simplify the interface to do common tasks of a business
+    entity … The session façade provides a simpler interface to find, create, modify, and delete
+    entities.” In this project the IDE generated them, which is why the method list is long and
+    mechanical — and why the design decision that matters is not the façade but what crosses it.
+  </p>
+
+  <figure>
+    <img id="fig1222" src="{{FIG_12_22}}" alt="Figure 12-22 SDO objects used by the CategoryFacadeLocal class" width="789" height="360">
+    <figcaption><span class="fig-tag">Figure 12–22</span><b>SDO Objects Used by the
+      CategoryFacadeLocal Class.</b> Two interfaces per SDO: a root object for the data graph
+      (<code>CategoryRoot</code>, with <code>getCategory</code>/<code>addCategory</code>) and an entity
+      interface (<code>Category</code>, with the attributes and <code>getGrants</code>). The façade
+      takes the SDO as the parameter of its CRUD methods.</figcaption>
+  </figure>
+
+  <p>
+    SDO is “a mechanism for accessing and manipulating data in a manner that is disconnected from the
+    data source … disconnected data graphs [that] enable clients to retrieve the data graph from a
+    source, manipulate it, and then apply the changes back to the original data source.” That
+    disconnectedness is not a coincidence in a Web application: the tier boundary already forces it,
+    because the presentation tier cannot hold a transaction open across two HTTP requests. The SDO is
+    the shape of a conversation that has been interrupted and must be resumed, which is the sidebar of
+    §12.2 arriving in code.
+  </p>
+
+  <h3>Primary key generation</h3>
+
+  <p>
+    “A pervasive issue in all object-relational database systems is the generation of primary keys for
+    entity beans.” Natural keys — social security numbers, UPCs — “can't always be assumed to be
+    available,” and <code>Grant</code>, <code>Restriction</code> and <code>Request</code> have none.
+    Composite keys are the traditional answer and the wrong one here: “most EJB designs are more
+    efficient with a single primary key value of a primitive type.”
+  </p>
+
+  <p>
+    The chosen strategy is Marinescu's Sequence Blocks. A CMP entity holds, per entity type, the next
+    available integer; a session bean reserves <em>a block</em> of them at a time. “The primary problem
+    with this approach is performance, especially in a system where new entities are created often.
+    These performance issues are addressed by managing access to the entity with a session bean that
+    reserves a large block of potential key values.”
+  </p>
+
+  <figure>
+    <img id="fig1223" src="{{FIG_12_23}}" alt="Figure 12-23 entity and session beans for primary key generation" width="674" height="324">
+    <figcaption><span class="fig-tag">Figure 12–23</span><b>Entity and Session Beans for Primary Key
+      Generation.</b> <code>SequenceEntity</code> holds <code>sequenceName : String</code> and
+      <code>currentValue : int</code>; <code>SequenceSession</code> exposes
+      <code>getNextSequenceNumber()</code> and is reached through
+      <code>SequenceSessionLocal</code>/<code>LocalHome</code>. “No application using this strategy
+      should make any assumptions about the order or distribution of the primary key values.”</figcaption>
+    </figure>
+
+  <div class="code-card listing" style="margin:14px 0">
+    <div class="code-head">
+      <span class="path">Listing 12–2 · Code for the createCategory method</span>
+      <span class="lang">Java</span>
+    </div>
+    <div class="code-scroll">
+      <pre><code><span class="tok-key">public void</span> <span class="tok-fn">createCategory</span>(Category data)
+  <span class="tok-key">throws</span> CreateException {
+    <span class="tok-key">try</span> {
+      <span class="tok-key">if</span>( data.<span class="tok-fn">getId</span>() == <span class="tok-key">null</span> ) {
+        InitialContext ctx = <span class="tok-key">new</span> <span class="tok-fn">InitialContext</span>();
+        SequenceSessionLocalHome home =
+   (SequenceSessionLocalHome)
+ ctx.<span class="tok-fn">lookup</span>(<span class="tok-str">"java:comp/env/ejb/SequenceSession"</span>);
+        SequenceSessionLocal sequence = home.<span class="tok-fn">create</span>();
+        <span class="tok-key">int</span> id = sequence.<span class="tok-fn">getNextSequenceNumber</span>(<span class="tok-str">"Category"</span>);
+        data.<span class="tok-fn">setId</span>( <span class="tok-key">new</span> <span class="tok-fn">Integer</span>(id) );
+      }
+      <span class="tok-fn">doApplyChanges</span>(data);
+    } <span class="tok-key">catch</span> (Exception ex) {
+      <span class="tok-key">throw new</span> <span class="tok-fn">CreateException</span>(
+          <span class="tok-str">"System error while creating \"Category\"."</span>, ex);
+    }
+  }</code></pre>
+    </div>
+  </div>
+
+  <figure>
+    <img id="fig1224" src="{{FIG_12_24}}" alt="Figure 12-24 the CategoryFacade session bean using SequenceSession to create categories" width="698" height="402">
+    <figcaption><span class="fig-tag">Figure 12–24</span><b>The CategoryFacade Session Bean Using the
+      SequenceSession Bean to Create New Categories.</b> The dependency runs from façade to sequence
+      session, and the reservation is invisible to everyone else: “new instances of entities can be
+      created without the worry of deriving or computing the required primary key of each
+      instance.”</figcaption>
+  </figure>
+
+  <div class="demo" id="demo-vtkeys">
+    <div class="demo-head">
+      <span class="badge"><span class="live"></span>Live demo</span>
+      <span class="title">Keys in blocks, and the gaps they leave</span>
+      <span class="sub">Demo 57 of 58</span>
+    </div>
+    <div class="demo-body">
+      <p class="small" style="margin:0 0 10px">
+        Two façades ask <code>SequenceSession</code> for keys. Each call reserves a block of ten; the
+        entities consume a few and the rest are lost. Add categories through either façade and watch
+        the number line.
+      </p>
+      <div class="vt-btns">
+        <button type="button" class="vt-btn" id="vtKeyA">create via facade A</button>
+        <button type="button" class="vt-btn" id="vtKeyB">create via facade B</button>
+        <button type="button" class="vt-btn ghost" id="vtKeyReset">reset</button>
+      </div>
+      <div class="vt-keys" id="vtKeyLine"></div>
+      <div class="counters">
+        <div class="counter"><p class="k">keys issued</p><p class="v" id="vtKeyUsed">0</p></div>
+        <div class="counter"><p class="k">blocks reserved</p><p class="v" id="vtKeyBlocks">0</p></div>
+        <div class="counter"><p class="k">wasted</p><p class="v" id="vtKeyWaste">0</p></div>
+      </div>
+      <p class="verdict" id="vtKeyVerdict">No keys issued yet.</p>
+    </div>
+    <div class="demo-foot">
+      <p class="small">
+        The block size is the entire trade: larger blocks mean fewer trips to the sequence entity and
+        more wasted keys, and the wasted keys are the reason the chapter forbids any assumption about
+        order or distribution. Nothing downstream may say “the newest category has the largest id.”
+      </p>
+    </div>
+  </div>
+
+  <h3>Finders and controllers</h3>
+
+  <p>
+    Finders are “methods responsible for searching for specific entity instances that match a given set
+    of criteria,” and the design principle is about <em>where</em> the filter runs: “the filtering of
+    matching entities occurs on the server, ideally on the database server … The only other option is
+    to get all instances of an entity and then … iterate over all the instances.” Hence EJB QL, “very
+    similar to SQL but not equivalent,” with two examples the book prints:
+  </p>
+
+  <div class="code-card listing" style="margin:14px 0">
+    <div class="code-head">
+      <span class="path">the book's two EJB QL finders</span>
+      <span class="lang">EJB QL</span>
+    </div>
+    <div class="code-scroll">
+      <pre><code><span class="tok-key">select</span> object(o) <span class="tok-key">from</span> Grant o <span class="tok-key">where</span> o.restrictions <span class="tok-key">is not</span>
+<span class="tok-key">empty</span>
+
+<span class="tok-key">select</span> object(o) <span class="tok-key">from</span> DateExclusionRestriction o <span class="tok-key">where</span> o.date
+<span class="tok-key">is</span> ?<span class="tok-num">1</span></code></pre>
+    </div>
+  </div>
+
+  <p>
+    Controllers, finally, are where this design is most exposed to criticism, and the book meets it
+    with an argument from the use cases rather than from fashion. Struts is described fairly — “perhaps
+    the first widely accepted implementation of this pattern for Java-based Web applications” — and then
+    declined because the scenarios are CRUD: “orchestrating and coordinating complex business
+    operations, something for which an MVC paradigm is well suited, is just not part of our simple
+    application.” Control is split between session beans in the business tier, beans in the server
+    tier, and tags in the pages. Whether that is economy or under-engineering depends on the use cases,
+    which is exactly the criterion the chapter is asking you to apply.
+  </p>
+</section>

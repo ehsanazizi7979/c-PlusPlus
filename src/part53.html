@@ -1,0 +1,202 @@
+<div class="part-divider" id="chapter12">
+  <div class="pnum">Chapter Twelve · pages 489–536</div>
+  <h2>Web Application: Vacation Tracking System</h2>
+  <p>
+    The last application in the book is the one you have probably built: a forms-and-tables Web
+    application over a relational database, with a browser on one end and an entity bean on the other.
+    Vacation time. The chapter knows this is unglamorous and says so — what makes it worth forty-eight
+    pages is that everything the book has argued for eleven chapters suddenly has to survive contact
+    with a deployment descriptor. The requirements are vague in exactly the way real requirements are
+    vague (“the system must be easy to use”), the analysis model is wrong in exactly the way real
+    models are wrong before a scenario walks through them, and the architecture is decided less by
+    taste than by a fact about HTTP: the connection closes after every response, so the state of a
+    conversation has to live somewhere you can find it again.
+  </p>
+  <div class="pmeta">
+    <span>26 book figures</span><span>48 pages</span>
+    <span>4 book listings</span><span>6 live demos</span><span>twelfth C++ program</span>
+  </div>
+</div>
+
+<p class="note" style="margin-top:-4px">
+  <b>What kind of chapter this is.</b> Chapter 8 allocated subsystems, Chapter 9 worried about
+  hardware and humans, Chapter 10 built a framework in which thirteen strangers cooperate, Chapter 11
+  fit a whole system into a microcontroller. Chapter 12 is the ordinary case in between, and its
+  interest is that the ordinary case is where most object-oriented design is actually done. The book
+  uses the word <em>tedious</em> about the work at least twice, and does not apologise. Three things
+  in it are worth carrying away: a use case model whose granularity is defended rather than assumed;
+  a rules engine that is a class hierarchy because the rules are the part that changes; and a
+  treatment of the Web's connectionless nature as an architectural constraint with named
+  consequences rather than as an inconvenience.
+</p>
+
+<section id="s121">
+  <div class="sec-head"><span class="sec-num">§ 12.1</span><h2>Inception</h2></div>
+  <p class="lede">
+    A vision statement of three sentences, one requirement that cannot be tested, eleven features,
+    four actors and eight use cases. The chapter then spends the rest of its length showing that this
+    is enough to start.
+  </p>
+
+  <blockquote>
+    “A Vacation Tracking System (VTS) will provide individual employees with the capability to manage
+    their own vacation time, sick leave, and personal time off, without having to be an expert in
+    company policy or the local facility's leave policies.”
+    <cite>— the vision, in full</cite>
+  </blockquote>
+
+  <p>
+    The motive behind it is administrative rather than technical: “to streamline the functions of the
+    human resources (HR) department, to minimize noncore, business-related activities of management,
+    and to give a sense of empowerment to the employees.” In the old world an HR clerk sat in the
+    middle of every request, checking it against rules the clerk had learned and never wrote down.
+    The system moves the checking into software and the clerk out of the loop — a change with a
+    political dimension that the requirements inherit.
+  </p>
+
+  <p>
+    Which produces this line, recorded as an official requirement:
+  </p>
+
+  <blockquote>“The system must be easy to use.”</blockquote>
+
+  <p>
+    The book anticipates the objection — “anyone reading this with even the most minimal experience
+    developing commercial software as part of a team effort will be rolling their eyes” — and answers
+    it without flinching: the requirement is not traceable and cannot be verified, but it is honest,
+    and unless it appears to have been met the application will fail. Its job is to justify other
+    requirements. The worked example is a text field that needs bold and italics: either the user
+    types special codes into the body text, or the system ships a WYSIWYG applet. The first costs
+    less to write and costs the user more to use; the untestable requirement is what settles the
+    argument, and the architectural consequence — an applet, a download, a browser plug-in — is
+    accepted because of it.
+  </p>
+
+  <h3>The eleven key features</h3>
+  <ul class="ws-list">
+    <li>“Implements a flexible rules-based system for validating and verifying leave time requests”</li>
+    <li>“Enables manager approval (optional)”</li>
+    <li>“Provides access to requests for the previous calendar year, and allows requests to be made up
+      to a year and a half in the future”</li>
+    <li>“Uses e-mail notification to request manager approval and notify employees of request status
+      changes”</li>
+    <li>“Uses existing hardware and middleware”</li>
+    <li>“Is implemented as an extension to the existing intranet portal system, and uses the portal's
+      single-sign-on mechanisms for all authentication”</li>
+    <li>“Keeps activity logs for all transactions”</li>
+    <li>“Enables the HR and system administration personnel to override all actions restricted by
+      rules, with logging of those overrides”</li>
+    <li>“Allows managers to directly award personal leave time (with system-set limits)”</li>
+    <li>“Provides a Web service interface for other internal systems to query any given employee's
+      vacation request summary”</li>
+    <li>“Interfaces with the HR department legacy systems to retrieve required employee information
+      and changes”</li>
+  </ul>
+
+  <p>
+    Read that list as a set of constraints on a design rather than a list of screens. Rules-based
+    validation is a separation: the rules are data the clerk can edit, not <code>if</code> statements
+    in a servlet. “Optional” manager approval is a variable in the workflow. The intranet portal and
+    its single sign-on decide where authentication lives — nowhere in this system. The legacy
+    interface decides that employee records are replicated, not owned. The Web service decides that
+    some part of the application has to be reachable without a browser at all.
+  </p>
+
+  <h3>Four actors</h3>
+  <div class="vt-table-wrap">
+    <table class="vt-table">
+      <thead><tr><th>Actor</th><th>What the book says the role is</th></tr></thead>
+      <tbody>
+        <tr><td><b>Employee</b></td><td>“The main user of this system. An employee uses this system to
+          manage his or her vacation time.”</td></tr>
+        <tr><td><b>Manager</b></td><td>“An employee who has all the abilities and goals of a regular
+          employee, but with the added responsibility of approving vacation requests for immediate
+          subordinates. A manager may award subordinates comp time, subject to certain limits set in
+          the system.”</td></tr>
+        <tr><td><b>Clerk</b></td><td>“A member of the HR department who has sufficient rights to view
+          employees' personal data … An HR clerk can add or remove nearly any record in the system.”
+          If clerks are also employees they “use two separate login IDs to manage these two different
+          roles.”</td></tr>
+        <tr><td><b>System Admin</b></td><td>“A role responsible for the smooth running of the system's
+          technical resources (e.g., Web server, database) and for collecting and archiving all log
+          files.”</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    Manager and Employee are an inheritance, not two unrelated actors: a manager <em>is</em> an
+    employee who can additionally approve. Clerk is the interesting one, because the same human being
+    may be two actors at once and the model refuses to merge them — one person, two logins, two sets
+    of rights. The role is an identity, and the system treats identity as data.
+  </p>
+
+  <h3>Eight use cases, and a defence of their granularity</h3>
+
+  <figure>
+    <img id="fig1201" src="{{FIG_12_1}}" alt="Figure 12-1 the top-level use case model of the vacation tracking system" width="686" height="517">
+    <figcaption><span class="fig-tag">Figure 12–1</span><b>The Top-Level Use Case Model.</b> Four
+      actors, eight use cases, and a line wherever an actor may start one. Manager inherits Employee's
+      two, which is why the manager needs no separate Manage Time oval. System Admin touches exactly
+      one thing, and it is not a business function at all.</figcaption>
+  </figure>
+
+  <p>
+    “An interesting observation about use cases of Web-centric systems is that they tend to be
+    expressed very strictly in terms of stimulus and response” — and, more sharply, “there is
+    typically a high degree of correlation of system responses to actual and individually named Web
+    pages or screens.” That is a design constraint disguised as an observation. In a batch system the
+    response to a request is a computation; here the response is a page, so the use case scenario and
+    the site map converge, and the chapter leans on it deliberately when it comes to lay the pages out
+    in §12.3.
+  </p>
+
+  <p>
+    The granularity is defended rather than assumed. Manage Time covers viewing, creating and
+    canceling requests, and the justification is value: “just being able to view a vacation time
+    request, for example, provides minimal value, but being able to manage your own vacation time does
+    provide significant value.” A use case is “not a description of a single functional requirement
+    but rather a description of something that provides significant value to the actor invoking it, in
+    the form of scenarios.”
+  </p>
+
+  <div class="demo" id="demo-vtactors">
+    <div class="demo-head">
+      <span class="badge"><span class="live"></span>Live demo</span>
+      <span class="title">Who may start what</span>
+      <span class="sub">Demo 53 of 58</span>
+    </div>
+    <div class="demo-body">
+      <p class="small" style="margin:0 0 10px">
+        Pick an actor. The use cases that actor may invoke light up; the rest recede. Watch Manager,
+        which inherits everything Employee has, and System Admin, which inherits nothing from the
+        business.
+      </p>
+      <div class="vt-actors" id="vtActors">
+        <button type="button" class="vt-actor" data-actor="Employee">Employee</button>
+        <button type="button" class="vt-actor" data-actor="Manager">Manager</button>
+        <button type="button" class="vt-actor" data-actor="Clerk">Clerk</button>
+        <button type="button" class="vt-actor" data-actor="System Admin">System Admin</button>
+      </div>
+      <div class="vt-uc" id="vtUcMap">
+        <span class="vt-uc-chip" data-actor="Employee|Manager">Manage Time</span>
+        <span class="vt-uc-chip" data-actor="Manager">Approve Request</span>
+        <span class="vt-uc-chip" data-actor="Manager">Award Time</span>
+        <span class="vt-uc-chip" data-actor="Clerk">Edit Employee Record</span>
+        <span class="vt-uc-chip" data-actor="Clerk">Manage Locations</span>
+        <span class="vt-uc-chip" data-actor="Clerk">Manage Leave Categories</span>
+        <span class="vt-uc-chip" data-actor="Clerk">Override Leave Records</span>
+        <span class="vt-uc-chip" data-actor="System Admin">Back Up System Logs</span>
+      </div>
+      <p class="verdict" id="vtUcVerdict">Pick an actor above.</p>
+    </div>
+    <div class="demo-foot">
+      <p class="small">
+        Only Manage Time is specified in full later in the chapter — main flow, alternates and the
+        data the user must supply. The others get their scenarios written when their release comes up,
+        which is what an iterative process means in practice: the use case model is complete, the
+        specifications are not, and both facts are deliberate.
+      </p>
+    </div>
+  </div>
+</section>

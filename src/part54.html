@@ -1,0 +1,326 @@
+<section id="s122">
+  <div class="sec-head"><span class="sec-num">§ 12.2</span><h2>Elaboration</h2></div>
+  <p class="lede">
+    The chapter admits the awkward truth about phases — it is not always clear when analysis starts —
+    and then does something more useful than resolving it: it writes down the architecture in four
+    views, and uses the fourth to specify one use case in full.
+  </p>
+
+  <p>
+    “In the ideal world, analysis of a system should be independent of an implementing architecture.
+    The reality, however, is that prior knowledge of the implementing architecture may contribute to
+    the shape of the analysis.” For a Web application the prior knowledge is never absent, and the
+    book does not pretend otherwise. The evidence is a sentence in the use case itself: the employee
+    “should have access to a visual calendar to help select and compare chosen dates,” which is a
+    requirement you only write down because most browsers have no date picker. “In the specification
+    of a native Windows client application, this assumption of such a capability might not have been
+    explicitly brought out.”
+  </p>
+
+  <blockquote>
+    “Sadly, there is no commonly agreed-upon way to quantitatively represent an arbitrary
+    architecture. Here, we will use the 4+1 architecture view model.”
+  </blockquote>
+
+  <h3>The Deployment View</h3>
+
+  <p>
+    “A Web application, being a specialization of a client/server application, has minimally two main
+    nodes, the server and the client browser.” The server listens on a port, typically 80; the browser
+    asks for an HTML-formatted resource. Everything else in the view is a consequence of that
+    sentence.
+  </p>
+
+  <figure>
+    <img id="fig1202" src="{{FIG_12_2}}" alt="Figure 12-2 the deployment view of the web-centric VTS" width="623" height="497">
+    <figcaption><span class="fig-tag">Figure 12–2</span><b>The Deployment View of the Web-Centric
+      VTS.</b> Two nodes, and the point of the diagram is the gap between them: “the client browser is
+      never in direct contact with the data or the business logic.” Tomcat and Cloudscape are drawn as
+      <em>nested</em> execution environments, each deploying an artifact — <code>VTSWeb.war</code> and
+      <code>VTS.sql</code>. The client deploys exactly one artifact, and it is not yours:
+      <code>Firefox.exe</code>.</figcaption>
+  </figure>
+
+  <p>
+    Nested nodes are doing real work here. Tomcat is not a machine; it is an execution environment
+    running inside the server node, and <code>VTSWeb.war</code> is not a program but a deployable unit
+    that Tomcat deploys. When you draw it this way, the question “what has to be installed where?”
+    answers itself, and so does the follow-up: nothing on the client except a browser, which is why the
+    line-item requirements will eventually say “any HTML 3.2 capable browser.”
+  </p>
+
+  <figure>
+    <img id="fig1203" src="{{FIG_12_3}}" alt="Figure 12-3 the server farm deployment view" width="796" height="198">
+    <figcaption><span class="fig-tag">Figure 12–3</span><b>The Server Farm Deployment.</b> The same
+      application with a load balancer in front of a farm: an intranet router distributes requests
+      across Web servers, which share an application server and database servers. Nothing in the
+      application's design changes — which is the point of drawing the view.</figcaption>
+  </figure>
+
+  <p>
+    The second diagram is the first one with the middle widened. It matters because of what it implies
+    about client state: if two requests from the same browser can land on two different servers, then
+    neither server may keep the conversation in its own memory as a matter of course, and the client's
+    identity has to travel with every request or live in a shared store. This is exactly the subject of
+    the Process View, three pages later, and the chapter is honest that the diagrams come before the
+    argument.
+  </p>
+
+  <h3>The Logical View</h3>
+
+  <figure>
+    <img id="fig1204" src="{{FIG_12_4}}" alt="Figure 12-4 the logical view of the primary web application components" width="626" height="212">
+    <figcaption><span class="fig-tag">Figure 12–4</span><b>The Logical View of the Primary
+      Components.</b> Four components in three tiers — Browser, Tomcat, VTSWeb, Cloudscape — connected
+      by «use» dependencies. Read the arrows downward and you have the tier model from Chapter 8; read
+      them upward and you have the rule that a lower tier never knows who called it.</figcaption>
+  </figure>
+
+  <figure>
+    <img id="fig1205" src="{{FIG_12_5}}" alt="Figure 12-5 the logical view of the objects implementing the execute function" width="703" height="461">
+    <figcaption><span class="fig-tag">Figure 12–5</span><b>The Logical View of the Objects
+      Implementing the Execute Function.</b> The same four components opened up: an
+      <code>HTTP Request</code> carrying parameters, a form data and a resource id; an
+      <code>HTTP Network Services</code> with <code>get</code> and <code>post</code>; a Web Container
+      holding a Web Page, a Controller and an Entity; and a Reactor/Renderer pair on the client. This is
+      the model of a request as an object — the thing every Web framework later hid behind an
+      annotation.</figcaption>
+  </figure>
+
+  <p>
+    The logical view is where the chapter first uses the word <em>tier</em> in earnest. The client tier
+    renders; the presentation tier turns a request into the invocation of a controller and the selection
+    of a page; the business tier holds the entities and the rules; the integration tier talks to
+    Cloudscape and to the legacy HR systems. The <code>HTTP Request</code> object of Figure 12–5 is the
+    boundary: it is the only thing that crosses from the world of sockets into the world of classes, and
+    it is why every later chapter of every Web framework starts with “parse the request”.
+  </p>
+
+  <h3>The Process View, and the sidebar on client state</h3>
+
+  <figure>
+    <img id="fig1206" src="{{FIG_12_6}}" alt="Figure 12-6 a sequence diagram of an HTTP GET request" width="528" height="390">
+    <figcaption><span class="fig-tag">Figure 12–6</span><b>An HTTP GET Request.</b> <code>1: GET</code>
+      from Client to Tomcat, <code>1.1: doGet</code> into VTSWeb, then
+      <code>1.1.1: invoke application logic</code> and <code>1.1.3: prepare response page</code>. The
+      lifeline of Tomcat shows exactly one activation per request: the conversation begins and ends
+      inside the call.</figcaption>
+  </figure>
+
+  <p>
+    “One requirement that client nodes must run some form of Web browser client software” is the whole
+    of what the deployment demands of the user. What it demands of the designer is larger: Web
+    application architectures “work in a connectionless mode. That is, the client … requests a server
+    resource; once a server resource is requested by a browser and the server responds with that
+    resource, the connection between client and server is broken.”
+  </p>
+
+  <p>
+    The consequence is a design problem the chapter gives a name to — managing client state on the
+    server in a connectionless environment — and two mechanisms, with an honest accounting of each:
+  </p>
+
+  <div class="grid two">
+    <div class="vt-card">
+      <h4>Cookies</h4>
+      <p>“data that a Web server can ask a Web browser to hold on to and to return every time the
+        browser makes a subsequent request for a HTTP resource.” The server generates a unique
+        identifier on first contact and “places this ID in a cookie for the browser. This ID is used as
+        a key into a map” of conversations kept server-side.</p>
+      <p class="small">Sizes quoted: 100 to 1000 bytes of payload, a limit of 4 KB per cookie, and a
+        limit of 20 cookies per site. The failure mode is the user who has “explicitly turned off their
+        cookie feature.”</p>
+    </div>
+    <div class="vt-card">
+      <h4>URL rewriting</h4>
+      <p>The identifier is appended to every link instead of stored by the browser. It works with
+        cookies disabled, at the cost of uglier URLs and a hard requirement: every page that contains a
+        link must be generated dynamically, because a static page cannot know the identifier.</p>
+      <p class="small">The book's summary of the trade: the state is “sent over the wire back to the
+        browser,” which is a bandwidth and a bookkeeping cost paid on every single request.</p>
+    </div>
+  </div>
+
+  <div class="demo" id="demo-vtwire">
+    <div class="demo-head">
+      <span class="badge"><span class="live"></span>Live demo</span>
+      <span class="title">What crosses the wire</span>
+      <span class="sub">Demo 54 of 58</span>
+    </div>
+    <div class="demo-body">
+      <p class="small" style="margin:0 0 10px">
+        Three pages of the request wizard. Choose how the client identifies itself and press each
+        request in turn. The map on the right is the server's memory: it only survives if the identifier
+        comes back.
+      </p>
+      <div class="vt-mode" id="vtMode">
+        <button type="button" class="vt-toggle on" data-mode="cookie">cookie</button>
+        <button type="button" class="vt-toggle" data-mode="url">URL rewriting</button>
+        <button type="button" class="vt-toggle" data-mode="none">neither</button>
+      </div>
+      <div class="demo-split" style="margin-top:12px">
+        <div>
+          <div class="vt-wire" id="vtWire"></div>
+          <button type="button" class="vt-btn" id="vtSend">send next request</button>
+          <button type="button" class="vt-btn ghost" id="vtReset">reset</button>
+        </div>
+        <div>
+          <p class="small" style="margin:0 0 6px"><b>Server-side conversation map</b></p>
+          <div class="vt-store" id="vtStore"><span class="small">empty</span></div>
+          <p class="verdict" id="vtWireVerdict">Press “send next request”.</p>
+        </div>
+      </div>
+    </div>
+    <div class="demo-foot">
+      <p class="small">
+        One conclusion follows immediately and the chapter states it as a rule rather than advice:
+        “never open a transaction in one page and close it in another.” Between two requests the client
+        can be disconnected, or “simply decides to just shut down the browser,” and the server is never
+        told. Every unit of work has to be started and finished inside one HTTP response.
+      </p>
+    </div>
+  </div>
+
+  <h3>The Implementation View</h3>
+
+  <figure>
+    <img id="fig1207" src="{{FIG_12_7}}" alt="Figure 12-7 the implementation model overview" width="786" height="386">
+    <figcaption><span class="fig-tag">Figure 12–7</span><b>The Implementation Model Overview.</b>
+      Packages inside <code>com.acme.vts</code>: <code>web</code> for the pages and controllers,
+      <code>sdo</code> for the shared data objects, and the entity and session beans underneath. A
+      package diagram at this level is a promise about dependencies: nothing in <code>sdo</code> may
+      import from <code>web</code>.</figcaption>
+  </figure>
+
+  <h3>The Use Case View: Manage Time, in full</h3>
+
+  <p>
+    “In this chapter, we focus on one architecturally representative use case: Manage Time. This use
+    case by far is the most frequently invoked and the one most viewed by all the actors of the
+    system.” The specification is written in a numbered-flow style rather than the strict stimulus and
+    response of a Web scenario, deliberately: “this avoids the stimulus/response style flow that Web
+    applications can create,” and it survives “complex or robust alternate flows.”
+  </p>
+
+  <div class="vt-spec">
+    <div class="vt-spec-head">
+      <b>Use case name:</b> Manage Time · <b>Actor:</b> Employee<br>
+      <b>Goal:</b> The employee wishes to submit a new request for vacation time.<br>
+      <b>Preconditions:</b> The employee is authenticated by the portal framework and identified as an
+      employee of the company with privileges to manage his or her own vacation time.
+    </div>
+    <ol class="vt-flow">
+      <li>The employee begins by selecting a link from the intranet portal to the VTS.</li>
+      <li>The VTS uses the employee's credentials to look up the current status of all the employee's
+        vacation time requests and outstanding balances. Information is displayed for the previous 6
+        months and up to 18 months in the future.</li>
+      <li>The employee wants to create a new request. The employee selects one of the categories of
+        vacation time with a positive balance to use.</li>
+      <li>The VTS prompts the employee for the date(s) and time for which to request vacation time. The
+        employee should have access to a visual calendar to help select and compare chosen dates.</li>
+      <li>The employee selects the desired dates and hours per date (e.g., four hours might indicate a
+        half-day vacation time request). The employee enters a short title and description (no more than
+        a paragraph in length) so that the manager will have more information with which to approve
+        this request. When all the information is entered, the employee submits the request.</li>
+      <li>If the submitted information is incomplete or incorrect or does not pass validation, the Web
+        page is redisplayed, with the errors highlighted and documented.</li>
+      <li>The employee has an opportunity to change the information or cancel the request.</li>
+      <li>If the information is complete and passes validation, the employee is returned to the main
+        VTS home page. If the employee's vacation time requests require manager approval, an e-mail is
+        immediately sent to the manager(s) authorized to approve the employee's requests.</li>
+      <li>The vacation time request is placed in a state of pending approval.</li>
+      <li>The manager responds to the e-mail by clicking on a link embedded in the e-mail or by
+        explicitly logging into the intranet portal and navigating to the main VTS home page.</li>
+      <li>The manager may be required to supply necessary authentication credentials to gain access to
+        the portal and VTS application.</li>
+      <li>The VTS home page lists the manager's own vacation time requests and outstanding balances but
+        also has a separate section listing requests pending approval by subordinate employees. The
+        manager selects each of these one at a time to individually approve or deny.</li>
+      <li>The VTS displays the details of the requested time and prompts the manager to approve or
+        disapprove the request. If the request is disapproved, the manager is required to enter an
+        explanation. Once the manager submits the result, the internal state of the request is changed to
+        approved or rejected.</li>
+      <li>Whether a request is approved or rejected, an e-mail notification is immediately sent to the
+        employee who made the request. The manager's screen returns to the main VTS home page, and the
+        manager may approve other outstanding requests, make a request for him- or herself, or simply
+        leave the VTS application.</li>
+    </ol>
+  </div>
+
+  <p>
+    Three alternate flows hang off it. <b>Withdraw Request</b>: the employee selects a pending request,
+    confirms, the request “is removed from the manager's list of pending approvals,” a notification
+    e-mail goes out, and “the system updates the request state to withdrawn.” <b>Cancel Approved
+    Request</b>: the request is in the future or the recent past — “previous 5 business days” — and if
+    it is in the recent past the employee must “provide a short explanation”; the hours are returned to
+    the employee's balance. <b>Edit Pending Request</b>: title, comments and dates may change while the
+    request waits, and the same page can withdraw it instead.
+  </p>
+
+  <div class="demo" id="demo-vtflow">
+    <div class="demo-head">
+      <span class="badge"><span class="live"></span>Live demo</span>
+      <span class="title">Manage Time, step by step</span>
+      <span class="sub">Demo 55 of 58</span>
+    </div>
+    <div class="demo-body">
+      <p class="small" style="margin:0 0 10px">
+        Walk the fourteen steps. At each point the panel shows which page the user is looking at, what
+        the request's state is, and which alternate flows are open from here. Take the request past the
+        validation step with a deliberate error to see step 6 loop.
+      </p>
+      <div class="vt-flow-walk">
+        <div class="vt-page" id="vtPage">
+          <p class="k">page</p>
+          <p class="v" id="vtPageName">portal</p>
+        </div>
+        <div class="vt-page">
+          <p class="k">request state</p>
+          <p class="v" id="vtState">—</p>
+        </div>
+        <div class="vt-page">
+          <p class="k">step</p>
+          <p class="v" id="vtStepNo">0 / 14</p>
+        </div>
+      </div>
+      <p class="vt-line" id="vtStepText">The employee selects a link from the intranet portal.</p>
+      <div class="vt-btns">
+        <button type="button" class="vt-btn" id="vtNext">next step</button>
+        <button type="button" class="vt-btn ghost" id="vtBad">next, but leave the dates invalid</button>
+        <button type="button" class="vt-btn ghost" id="vtReset2">reset</button>
+      </div>
+      <div class="vt-alts" id="vtAlts"></div>
+    </div>
+    <div class="demo-foot">
+      <p class="small">
+        The seventeen page names of the walkthrough are the chapter's own: <code>portal</code>,
+        <code>vtshome.jsp</code>, <code>reqed.jsp</code>, <code>reqedit.jsp</code>,
+        <code>cancelConfirm.jsp</code>, <code>withdrawConfirm.jsp</code>. Notice that a use case step
+        and a page are almost the same object — the correlation the chapter pointed out in §12.1, now
+        doing work.
+      </p>
+    </div>
+  </div>
+
+  <p>
+    Then the chapter stops and says the specification is insufficient to begin analysis with — which is
+    the most useful sentence in the section. What is missing is nonfunctional requirements and domain
+    knowledge, and it gives three discrete line items as an example:
+  </p>
+
+  <ul class="ws-list">
+    <li>“All employees work eight-hour days.”</li>
+    <li>“Each employee's vacation time requests are subject to the restrictions of each employee's
+      primary work location in addition to overall company policies and restrictions.”</li>
+    <li>“Vacation time request validation rules are defined and owned by the HR department.”</li>
+  </ul>
+
+  <p>
+    Each of those three is an architectural instruction wearing the clothes of a fact. Eight-hour days
+    make hours a derived quantity. Location-specific restrictions mean a rule cannot be evaluated
+    without the employee's location. Rules owned by HR mean the rules are <em>data</em> — configurable
+    by a clerk, versioned with the employee manual — and therefore that the validation engine has to be
+    a set of objects with parameters, not a method with a long <code>switch</code>. That is the analysis
+    model of §12.3, arriving from a bulleted list.
+  </p>
+</section>

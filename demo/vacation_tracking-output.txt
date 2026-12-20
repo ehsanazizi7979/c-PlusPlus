@@ -1,0 +1,154 @@
+Vacation Tracking System - companion program
+============================================
+
+1.  Four actors, eight use cases
+--------------------------------
+  actor           what the role may do
+  Employee        manages his or her own vacation, sick and personal time
+  Manager         an employee who also approves subordinates' requests and may award comp time
+  Clerk           HR: edits employee records, locations, categories, and overrides rejections
+  System Admin    keeps the Web server, the database and the logs alive
+
+  use case                  actor
+  Manage Time               Employee
+  Approve Request           Manager
+  Award Time                Manager
+  Edit Employee Record      Clerk
+  Manage Locations          Clerk
+  Manage Leave Categories   Clerk
+  Override Leave Records    Clerk
+  Back Up System Logs       System Admin
+
+  Manage Time is the one the chapter specifies in full, and the one
+  every other scenario depends on. It is modelled below.
+
+2.  The state machine of a Request
+----------------------------------
+  Three transitional states (created, submitted, approved) and four final
+  ones (rejected, withdrawn, canceled, completed). The use cases decide
+  which transitions are legal, not the diagram.
+
+  created     -> approved     approve straight from created   refused by the state machine
+  created     -> submitted    employee submits   accepted
+  submitted   -> canceled     employee cancels a submitted request   refused by the state machine
+  submitted   -> withdrawn    employee withdraws while pending   accepted
+  submitted   -> approved     manager approves   accepted
+  approved    -> withdrawn    employee withdraws an approved request   refused by the state machine
+  approved    -> canceled     employee cancels an approved request in the future   accepted
+
+  Rejection always carries an explanation; withdrawal returns the hours to the
+  grant, and cancellation of a request in the recent past must be explained too.
+
+3.  Six kinds of rule, one interface
+------------------------------------
+  restriction                   parameters
+  ConsecutiveDayRestriction     maxDays = 5, category = award
+  DateExclusionRestriction      excluded = {7/16}
+  AdjacentHolidayRestriction    holiday calendar of the location
+  DayOfWeekRestriction          allowed = {Mon, Tue, Wed, Thu}, category = award
+  PeriodLimitRestriction        maxHoursPerWeek = 40, category = award
+  CoworkerRestriction           group = safetyOfficers, minCount = 1
+
+  A request from jim for 2025-07-14 to 2025-07-18, 8 hours a day, 40 hours total,
+  against the bonus grant at the north factory:
+
+    validated() = false
+    - DateExclusionRestriction: 2025-07-16 is excluded for northFactory.
+    - DayOfWeekRestriction: 2025-07-18 is a Fri, not an allowed day for award.
+    - CoworkerRestriction: only 0 of safetyOfficers would be on duty (minimum 1); away: jim, dana
+
+  The same employee, a week later, over a company holiday:
+
+    validated() = false
+    - AdjacentHolidayRestriction: 2025-07-22 to 2025-07-25 touches the holiday on 2025-07-21.
+    - DayOfWeekRestriction: 2025-07-25 is a Fri, not an allowed day for award.
+
+  Note what the ValidationResult carries: not a boolean, but every message.
+  "The user needs to be notified with an explanation if he or she tries to
+  submit an invalid vacation time request" - so validate() returns a collection.
+
+4.  The rule that forced a change to the model
+----------------------------------------------
+  CoworkerRestriction has to know who else is scheduled, and the first
+  analysis model had no way to reach that. The thought experiment of
+  Figures 12-17 and 12-18 found it:
+
+  employee    request in the week of 7/14
+  jim         7/14 - 7/18  submitted  (the request being validated)
+  dana        7/14 - 7/18  approved
+
+  With both safety officers away that week, nobody in the group is left on duty:
+    - CoworkerRestriction: only 0 of safetyOfficers would be on duty (minimum 2); away: jim, dana
+
+  That is the model change: Restriction gained a direct relationship to
+  EmployeeGroup, because a Request alone cannot answer the question.
+
+5.  A connectionless conversation
+---------------------------------
+  "Once a server resource is requested by a browser and the server responds
+  with that resource, the connection between client and server is broken."
+  A three-page wizard, four times over:
+
+  (a) with a cookie
+  GET  portal -> VTS home                        session S0001 step 1   dates so far: 1
+  GET  home -> request editor                    session S0001 step 2   dates so far: 2
+  GET  editor -> confirm                         session S0001 step 3   dates so far: 3
+  (b) with the id rewritten into every URL - no cookie needed
+  GET  portal -> VTS home                        session S0001 step 1   dates so far: 1
+  GET  home -> request editor                    session S0001 step 2   dates so far: 2
+  GET  editor -> confirm                         session S0001 step 3   dates so far: 3
+  (c) with neither, as a server sees a client that dropped its cookie
+  GET  portal -> VTS home                        no session id -> server starts from zero
+  GET  home -> request editor                    no session id -> server starts from zero   (steps 1..1 lost)
+  GET  editor -> confirm                         no session id -> server starts from zero   (steps 1..2 lost)
+       the ids were generated (S0001 and so on) but never sent back,
+       so the server keeps allocating conversations nobody continues.
+  (d) with a cookie, but the user wanders off mid-wizard
+  GET  portal -> VTS home                        session S0001 step 1   dates so far: 1
+       ...user leaves for another site; the server is never told...
+       server still holds step 1 and 1 date(s), forever or until it times out
+
+  The cardinal rule that follows: never open a transaction in one page and
+  close it in another. Between two requests a client may simply disappear.
+
+6.  Primary keys from reserved blocks
+-------------------------------------
+  SequenceEntity holds, per entity type, the next unused integer.
+  A facade asks for a block when it needs to create an entity:
+
+    facade A reserves 1..10
+    facade B reserves 11..20
+
+  categories actually created: 1, 2, 3, 11, 12
+  blocks issued: 2, so 15 reserved values were never used.
+
+  "No application using this strategy should make any assumptions about the
+  order or distribution of the primary key values." The gaps are the price of
+  not asking the database for a key on every insert.
+
+7.  Page weight against bandwidth
+---------------------------------
+  page                  bytes     seconds to load
+  vtshome.jsp           33792     4.83 s (56 kbps dial-up)  0.18 s (1.5 Mbps DSL)  0.03 s (10 Mbps office LAN)  
+  reqed.jsp (form)      37888     5.41 s (56 kbps dial-up)  0.20 s (1.5 Mbps DSL)  0.03 s (10 Mbps office LAN)  
+  cancelConfirm.jsp     24576     3.51 s (56 kbps dial-up)  0.13 s (1.5 Mbps DSL)  0.02 s (10 Mbps office LAN)  
+
+  A second per page is the working definition of "the system must be easy
+  to use", and it is why the browser target is HTML 3.2 rather than 4.01:
+  the features the application needs are all in the older specification, so
+  requiring the newer one would exclude clients for no benefit.
+
+  The four things the chapter warns about, and what each costs here:
+    client-side scripting   differs between browsers; not used at all
+    style sheets            depend on fonts and screen size; layout only
+    frames                  scrolling and targeting; not used at all
+    bandwidth               33 KB before any data
+
+What the chapter asks you to notice
+-----------------------------------
+  A Web application is a set of pages, and a page is a stimulus and a response.
+  The rules live behind the pages, in classes an HR clerk can configure.
+  The state of a request is not the state of a conversation: one is persisted,
+  the other must be reconstructed from a cookie or a rewritten URL.
+  And every entity needs a key, which the sequence block supplies in bulk
+  because asking the database for one per insert does not scale.

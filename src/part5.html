@@ -5486,6 +5486,430 @@
     document.getElementById("chSerial").addEventListener("click", function () { apply(SERIAL); });
   })();
 
+  /* ============================================================
+     Chapter 12 · Demo 53: who may start what
+     ============================================================ */
+  (function () {
+    var box = document.getElementById("vtActors");
+    if (!box) return;
+    var chips = document.querySelectorAll("#vtUcMap .vt-uc-chip");
+    var verdict = document.getElementById("vtUcVerdict");
+    var NOTE = {
+      "Employee": "Two use cases, and the second one is the whole system: Manage Time. Everything else in the model exists to support it.",
+      "Manager": "Manager is Employee plus two: Approve Request and Award Time. The inheritance is why the manager needs no separate Manage Time oval in Figure 12–1.",
+      "Clerk": "Four use cases, all of them management of other people's data or of the rules themselves. Manage Locations and Manage Leave Categories are where the restrictions of Figure 12–12 are configured.",
+      "System Admin": "One use case, and it is not business functionality at all: Back Up System Logs. The actor touches the technical resources, never the domain."
+    };
+    function pick(actor) {
+      Array.prototype.forEach.call(box.querySelectorAll(".vt-actor"), function (b) {
+        b.classList.toggle("on", b.getAttribute("data-actor") === actor);
+      });
+      Array.prototype.forEach.call(chips, function (c) {
+        var actors = c.getAttribute("data-actor").split("|");
+        var on = actors.indexOf(actor) >= 0;
+        c.classList.toggle("on", on);
+        c.classList.toggle("dim", !on);
+      });
+      verdict.className = "verdict";
+      verdict.textContent = NOTE[actor];
+    }
+    Array.prototype.forEach.call(box.querySelectorAll(".vt-actor"), function (b) {
+      b.addEventListener("click", function () { pick(b.getAttribute("data-actor")); });
+    });
+  })();
+
+  /* ============================================================
+     Chapter 12 · Demo 54: what crosses the wire
+     ============================================================ */
+  (function () {
+    var wire = document.getElementById("vtWire");
+    if (!wire) return;
+    var storeEl = document.getElementById("vtStore");
+    var verdict = document.getElementById("vtWireVerdict");
+    var PAGES = ["/vts/vtshome.jsp", "/vts/reqed.jsp", "/vts/reqed.jsp?step=confirm"];
+    var LABEL = ["portal -> VTS home", "home -> request editor", "editor -> confirm"];
+    var mode = "cookie";
+    var step = 0, conv = 0, store = {}, log = [];
+
+    function pad(n) { return ("000" + n).slice(-4); }
+
+    function paint() {
+      wire.innerHTML = log.length ? log.join("") :
+        '<span class="small">three GET requests, nothing sent yet</span>';
+      var rows = Object.keys(store);
+      if (!rows.length) {
+        storeEl.innerHTML = '<span class="small">empty</span>';
+      } else {
+        storeEl.innerHTML = rows.map(function (sid) {
+          var st = store[sid];
+          return sid + " &rarr; step " + st.step + ", " + st.dates.length + " date(s)" +
+            (st.step < 3 ? " <span class=\"small\">(abandoned)</span>" : "");
+        }).join("<br>");
+      }
+    }
+
+    function send() {
+      if (step >= 3) { reset(); }
+      step++;
+      var sid, note = "";
+      if (mode === "none") {
+        sid = "S" + pad(++conv + 1);
+        note = " <span class=\"lost\">no id sent</span>";
+      } else {
+        sid = "S" + pad(1);
+        note = mode === "cookie" ? " <span class=\"small\">cookie: " + sid + "</span>"
+                                 : " <span class=\"small\">url: ;jsessionid=" + sid + "</span>";
+      }
+      var st = store[sid] || { step: 0, dates: [] };
+      st.step = step;
+      if (step <= 2) { st.dates.push(step === 1 ? "7/14" : "7/15"); }
+      store[sid] = st;
+      log.push('<div class="req"><b>' + step + '</b> GET ' + PAGES[step - 1] + note + '</div>');
+      paint();
+      if (mode === "none") {
+        verdict.className = "verdict bad";
+        verdict.textContent = "Request " + step + " arrived with no identifier. The server made a new conversation, " +
+          "answered one page, and lost everything the user had typed so far. The wizard cannot survive this.";
+      } else if (step < 3) {
+        verdict.className = "verdict";
+        verdict.textContent = "Conversation " + sid + " is at step " + step + " with " + st.dates.length + " date(s).";
+      } else {
+        verdict.className = "verdict ok";
+        verdict.textContent = "All three pages, one conversation, two dates collected across three connections. " +
+          "The identifier is the only thing that made it continuous.";
+      }
+    }
+
+    function reset() {
+      step = 0; conv = 0; store = {}; log = [];
+      paint();
+      verdict.className = "verdict";
+      verdict.textContent = "Press “send next request”.";
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll("#vtMode .vt-toggle"), function (b) {
+      b.addEventListener("click", function () {
+        mode = b.getAttribute("data-mode");
+        Array.prototype.forEach.call(document.querySelectorAll("#vtMode .vt-toggle"), function (o) {
+          o.classList.toggle("on", o === b);
+        });
+        reset();
+      });
+    });
+    document.getElementById("vtSend").addEventListener("click", send);
+    document.getElementById("vtReset").addEventListener("click", reset);
+  })();
+
+  /* ============================================================
+     Chapter 12 · Demo 55: Manage Time, step by step
+     ============================================================ */
+  (function () {
+    var nameEl = document.getElementById("vtPageName");
+    if (!nameEl) return;
+    var stateEl = document.getElementById("vtState");
+    var stepEl = document.getElementById("vtStepNo");
+    var textEl = document.getElementById("vtStepText");
+    var altEl = document.getElementById("vtAlts");
+    var STEPS = [
+      { p: "portal", s: "—", t: "The employee selects a link from the intranet portal to the VTS." },
+      { p: "vtshome.jsp", s: "—", t: "The VTS uses the employee's credentials to look up balances and status: six months back, eighteen forward." },
+      { p: "vtshome.jsp", s: "—", t: "The employee selects a category of vacation time with a positive balance." },
+      { p: "reqed.jsp", s: "created", t: "The VTS prompts for date(s) and hours — and should offer a visual calendar, because browsers have none." },
+      { p: "reqed.jsp", s: "created", t: "Dates and hours per date, plus a short title and description for the manager, then submit." },
+      { p: "reqed.jsp", s: "created", t: "Incomplete, incorrect, or failing validation: the page is redisplayed with every error highlighted and explained." },
+      { p: "reqed.jsp", s: "created", t: "The employee changes the information, or cancels the request." },
+      { p: "vtshome.jsp", s: "submitted", t: "Validation passed. Back to the home page, and an e-mail goes to the approving manager(s)." },
+      { p: "vtshome.jsp", s: "pending approval", t: "The request is placed in a state of pending approval." },
+      { p: "portal", s: "pending approval", t: "The manager clicks the link in the e-mail, or logs in and navigates to the VTS home page." },
+      { p: "portal", s: "pending approval", t: "The manager may have to supply credentials — the portal authenticates, the VTS does not." },
+      { p: "vtshome.jsp", s: "pending approval", t: "The home page shows the manager's own balances and a separate section of requests pending approval." },
+      { p: "reqed.jsp", s: "pending approval", t: "The details are shown; approve or deny, and a denial requires an explanation." },
+      { p: "vtshome.jsp", s: "approved / rejected", t: "The employee is notified by e-mail and the manager is back on the home page." }
+    ];
+    var step = 0, invalid = false;
+
+    function alts() {
+      var list = [];
+      if (step >= 9) { list.push(["Withdraw Request", true]); }
+      if (step >= 9) { list.push(["Edit Pending Request", true]); }
+      if (step >= 14) { list.push(["Cancel Approved Request", true]); }
+      altEl.innerHTML = list.length ? list.map(function (a) {
+        return '<span class="' + (a[1] ? "live" : "") + '">' + a[0] + '</span>';
+      }).join("") : '<span>no alternate flow is open from here</span>';
+    }
+
+    function paint(extra) {
+      var s = STEPS[step - 1] || { p: "portal", s: "—", t: "The employee selects a link from the intranet portal." };
+      nameEl.textContent = s.p;
+      stateEl.textContent = invalid ? "created (errors)" : s.s;
+      stepEl.textContent = step + " / 14";
+      textEl.textContent = extra || s.t;
+      textEl.style.background = invalid ? "var(--red-soft)" : "";
+      alts();
+    }
+
+    function next() {
+      if (step === 5 && invalid) { step = 6; paint(); return; }
+      if (step === 6) {
+        if (invalid) {
+          invalid = false;
+          step = 5;
+          paint("Step 6 loops: the editing page is shown again, now with valid dates. The employee resubmits.");
+          return;
+        }
+        step = 7; paint(); return;
+      }
+      if (step >= 14) { paint("The use case ends here. What happens next depends on the request's state machine — see Demo 56's counterpart in §12.3."); return; }
+      step++;
+      paint();
+    }
+
+    document.getElementById("vtNext").addEventListener("click", next);
+    document.getElementById("vtBad").addEventListener("click", function () {
+      if (step < 5) { step = 5; }
+      invalid = true;
+      paint("Validation fails — the employee left the dates outside the grant's expiry. The redisplay is the whole of step 6.");
+    });
+    document.getElementById("vtReset2").addEventListener("click", function () {
+      step = 0; invalid = false; paint(); stepEl.textContent = "0 / 14";
+      nameEl.textContent = "portal"; stateEl.textContent = "—";
+      textEl.textContent = "The employee selects a link from the intranet portal.";
+      altEl.innerHTML = "";
+    });
+  })();
+
+  /* ============================================================
+     Chapter 12 · Demo 56: six rules, one validate()
+     ============================================================ */
+  (function () {
+    var grid = document.getElementById("vtDates");
+    if (!grid) return;
+    var ruleList = document.getElementById("vtRuleList");
+    var resultEl = document.getElementById("vtResult");
+    var HOLIDAY = "2025-07-21", EXCLUDED = "2025-07-16";
+    var hours = 8, cat = "award", danaAway = false;
+    var selected = {};
+    ["2025-07-14", "2025-07-15", "2025-07-16", "2025-07-17", "2025-07-18"].forEach(function (d) {
+      selected[d] = true;
+    });
+
+    var cells = [];
+    var start = new Date(2025, 5, 30);   // Monday 30 June 2025
+    for (var i = 0; i < 35; i++) {
+      var d = new Date(start.getTime() + i * 86400000);
+      cells.push(d);
+    }
+
+    function iso(d) {
+      var m = ("0" + (d.getMonth() + 1)).slice(-2), dd = ("0" + d.getDate()).slice(-2);
+      return d.getFullYear() + "-" + m + "-" + dd;
+    }
+    var WD = ["M", "T", "W", "Th", "F", "Sa", "Su"];
+
+    grid.innerHTML = WD.map(function (w) { return '<span class="vt-date head">' + w + "</span>"; }).join("") +
+      cells.map(function (d) {
+        var k = iso(d);
+        var cls = "vt-date";
+        if (d.getMonth() !== 6) cls += " outside";
+        if (k === HOLIDAY) cls += " hol";
+        if (k === EXCLUDED) cls += " exc";
+        if (selected[k]) cls += " on";
+        return '<button type="button" class="' + cls + '" data-d="' + k + '">' + d.getDate() + "</button>";
+      }).join("");
+
+    function chosen() { return Object.keys(selected).filter(function (k) { return selected[k]; }).sort(); }
+
+    function evaluate() {
+      var days = chosen();
+      if (!days.length) {
+        return { fail: ["no dates selected"], results: [] };
+      }
+      var first = days[0], last = days[days.length - 1];
+      var span = cells.filter(function (d) { return iso(d) >= first && iso(d) <= last; });
+      var count = span.length;
+      var weekday = span.map(function (d) { return (d.getDay() + 6) % 7; });
+      var totalHours = days.length * hours;
+      var weekend = days.filter(function (k) {
+        var d = new Date(k + "T00:00:00");
+        return ((d.getDay() + 6) % 7) > 3;      // Fri, Sat, Sun
+      });
+
+      var rules = [
+        { n: "ConsecutiveDayRestriction", p: "maxDays = 5 · category = award",
+          ok: count <= 5, msg: count + " consecutive days requested against a limit of 5." },
+        { n: "AdjacentHolidayRestriction", p: "holiday calendar of the location",
+          ok: adj(first, last) === null,
+          msg: adj(first, last) ? "the span touches the holiday on " + adj(first, last) + "." : "no holiday directly before or after." },
+        { n: "PeriodLimitRestriction", p: "maxHoursPerWeek = 40 · category = award",
+          ok: totalHours <= 40, msg: totalHours + " hours against a weekly limit of 40." },
+        { n: "CoworkerRestriction", p: "group = safetyOfficers · minCount = 1",
+          ok: !danaAway, msg: danaAway ? "jim and dana both away: nobody left on duty." : "dana covers the shift, so jim may go." },
+        { n: "DateExclusionRestriction", p: "excluded = {7/16}",
+          ok: !selected[EXCLUDED], msg: selected[EXCLUDED] ? "7/16 is an excluded date (all-hands safety review)." : "no excluded date in the range." },
+        { n: "DayOfWeekRestriction", p: "allowed = {Mon, Tue, Wed, Thu} · category = award",
+          ok: cat !== "award" || weekend.length === 0,
+          msg: cat !== "award" ? "vacation time has no weekday limit." : (weekend.length ? "a Friday appears in the range." : "Mon–Thu only, and the range obeys it.") }
+      ];
+      return { rules: rules, totalHours: totalHours, count: count };
+    }
+
+    function adj(first, last) {
+      var f = new Date(first + "T00:00:00"), l = new Date(last + "T00:00:00");
+      var before = iso(new Date(f.getTime() - 86400000)), after = iso(new Date(l.getTime() + 86400000));
+      if (before === HOLIDAY) return HOLIDAY;
+      if (after === HOLIDAY) return HOLIDAY;
+      return null;
+    }
+
+    function paint() {
+      var r = evaluate();
+      if (!r.rules) {
+        ruleList.innerHTML = '<div class="vt-rule"><span class="mark">!</span><span>Select at least one date.</span></div>';
+        resultEl.innerHTML = "";
+        return;
+      }
+      ruleList.innerHTML = r.rules.map(function (x) {
+        return '<div class="vt-rule ' + (x.ok ? "" : "bad") + '"><span class="mark">' + (x.ok ? "✓" : "×") +
+          '</span><span><b>' + x.n + "</b><br><span class=\"small\">" + x.p + "</span><br>" + x.msg + "</span></div>";
+      }).join("");
+      var fails = r.rules.filter(function (x) { return !x.ok; });
+      var head = '<p class="hdr">ValidationResult</p>';
+      if (!fails.length) {
+        resultEl.innerHTML = head + '<p class="ok">validated() = true · getErrors() is empty. ' +
+          "Every restriction that applies to the grant, the location and the category passed.</p>";
+      } else {
+        resultEl.innerHTML = head + '<p class="hdr" style="letter-spacing:0; text-transform:none; color:var(--ink-soft)">' +
+          "validated() = false · getErrors() returns " + fails.length + " message" + (fails.length > 1 ? "s" : "") + "</p>" +
+          fails.map(function (x) { return '<p class="msg">' + x.n + ": " + x.msg + "</p>"; }).join("");
+      }
+    }
+
+    grid.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".vt-date") : null;
+      if (!b || b.classList.contains("head")) return;
+      var k = b.getAttribute("data-d");
+      if (!k) return;
+      selected[k] = !selected[k];
+      b.classList.toggle("on", selected[k]);
+      paint();
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("#vtHours .vt-toggle"), function (b) {
+      b.addEventListener("click", function () {
+        hours = +b.getAttribute("data-h");
+        Array.prototype.forEach.call(document.querySelectorAll("#vtHours .vt-toggle"), function (o) { o.classList.toggle("on", o === b); });
+        paint();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#vtCat .vt-toggle"), function (b) {
+      b.addEventListener("click", function () {
+        cat = b.getAttribute("data-cat");
+        Array.prototype.forEach.call(document.querySelectorAll("#vtCat .vt-toggle"), function (o) { o.classList.toggle("on", o === b); });
+        paint();
+      });
+    });
+    paint();
+  })();
+
+  /* ============================================================
+     Chapter 12 · Demo 57: keys in blocks
+     ============================================================ */
+  (function () {
+    var line = document.getElementById("vtKeyLine");
+    if (!line) return;
+    var verdict = document.getElementById("vtKeyVerdict");
+    var BLOCK = 10;
+    var next = 1, blocks = 0, issued = 0;
+    var facades = { A: { block: null, used: 0 }, B: { block: null, used: 0 } };
+
+    function paint() {
+      var html = "";
+      ["A", "B"].forEach(function (f) {
+        var st = facades[f];
+        if (!st.block) return;
+        for (var i = 0; i < st.used; i++) {
+          html += '<span class="vt-key ' + f.toLowerCase() + '">' + (st.block + i) + "</span>";
+        }
+        var left = BLOCK - st.used;
+        if (left) {
+          html += '<span class="vt-key gap">' + left + " reserved, unused</span>";
+        }
+      });
+      line.innerHTML = html || '<span class="small">no keys issued</span>';
+      document.getElementById("vtKeyUsed").textContent = issued;
+      document.getElementById("vtKeyBlocks").textContent = blocks;
+      document.getElementById("vtKeyWaste").textContent = blocks * BLOCK - issued;
+    }
+
+    function create(f) {
+      var st = facades[f];
+      if (!st.block || st.used >= BLOCK) {
+        st.block = next; st.used = 0;
+        next += BLOCK; blocks++;
+      }
+      var id = st.block + st.used;
+      st.used++;
+      issued++;
+      paint();
+      verdict.className = "verdict";
+      verdict.textContent = "Facade " + f + " created Category " + id + " from the block reserved at " +
+        st.block + ". " + (blocks * BLOCK - issued) + " reserved values are still unused.";
+    }
+
+    document.getElementById("vtKeyA").addEventListener("click", function () { create("A"); });
+    document.getElementById("vtKeyB").addEventListener("click", function () { create("B"); });
+    document.getElementById("vtKeyReset").addEventListener("click", function () {
+      next = 1; blocks = 0; issued = 0;
+      facades = { A: { block: null, used: 0 }, B: { block: null, used: 0 } };
+      paint();
+      verdict.className = "verdict";
+      verdict.textContent = "No keys issued yet.";
+    });
+  })();
+
+  /* ============================================================
+     Chapter 12 · Demo 58: the one-second page
+     ============================================================ */
+  (function () {
+    var html = document.getElementById("vtHtml");
+    if (!html) return;
+    var css = document.getElementById("vtCss"), js = document.getElementById("vtJs"), rows = document.getElementById("vtRows");
+    var bps = 187500;
+
+    function paint() {
+      var h = +html.value, c = +css.value, s = +js.value, r = +rows.value;
+      document.getElementById("vtHtmlV").textContent = h;
+      document.getElementById("vtCssV").textContent = c;
+      document.getElementById("vtJsV").textContent = s;
+      document.getElementById("vtRowsV").textContent = r;
+      var bytes = (h + c + s) * 1024 + r * 220;
+      var secs = bytes / bps;
+      document.getElementById("vtSeconds").textContent = (secs < 10 ? secs.toFixed(2) : Math.round(secs)) + " s";
+      var pct = Math.min(100, secs * 100);
+      var bar = document.getElementById("vtBar");
+      bar.style.width = pct.toFixed(1) + "%";
+      var wrap = bar.parentNode;
+      var over = secs > 1;
+      wrap.classList.toggle("over", over);
+      var v = document.getElementById("vtBandVerdict");
+      v.className = "verdict " + (over ? "bad" : "ok");
+      v.textContent = Math.round(bytes / 1024) + " KB, " + (secs < 1 ? "inside" : "over") +
+        " the one-second budget by " + Math.abs(1 - secs).toFixed(2).replace(/^0/, "") + " s. " +
+        (over ? "The user is waiting, and this page is not the whole process — it is one transition of it." :
+                "Acceptable on this link, for one page transition out of many.");
+    }
+
+    [html, css, js, rows].forEach(function (el) { el.addEventListener("input", paint); });
+    Array.prototype.forEach.call(document.querySelectorAll("#vtLink .vt-toggle"), function (b) {
+      b.addEventListener("click", function () {
+        bps = +b.getAttribute("data-bps");
+        Array.prototype.forEach.call(document.querySelectorAll("#vtLink .vt-toggle"), function (o) { o.classList.toggle("on", o === b); });
+        paint();
+      });
+    });
+    paint();
+  })();
+
   rebuild();
 })();
 </script>

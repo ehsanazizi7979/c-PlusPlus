@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the self-contained chapter page.
 
-Reads the template parts in src/, the figures in assets/ch1..ch6/ and the
+Reads the template parts in src/, the figures in assets/ch1..ch12/ and the
 companion programs in demo/, then writes a single HTML file with every image and
 every line of code embedded (no external requests).
 
-    python3 src/build.py            ->  booch-chapters-1-11.html
+    python3 src/build.py            ->  booch-chapters-1-12.html
 """
 import base64
 import html
@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-OUT = ROOT / "booch-chapters-1-11.html"
+OUT = ROOT / "booch-chapters-1-12.html"
 
 PARTS = [
     "chapter-01.template.html",   # head, styles, hero, rail
@@ -68,6 +68,13 @@ PARTS = [
     "part50.html",                # chapter 11: 11.3 architecture, frame mechanism, demo 51
     "part51.html",                # chapter 11: 11.3 sensor, display and UI mechanisms
     "part52.html",                # chapter 11: 11.4, demo 52, code, recap
+    "part53.html",                # chapter 12: divider, 12.1 inception, demo 53
+    "part54.html",                # chapter 12: 12.2 elaboration, demos 54-55
+    "part55.html",                # chapter 12: 12.3 UX and analysis model, demo 56
+    "part56.html",                # chapter 12: 12.3 design model, demo 57
+    "part57.html",                # chapter 12: 12.3 pages, demo 58
+    "part58.html",                # chapter 12: 12.4 transition, code
+    "part59.html",                # chapter 12: recap, glossary
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -233,6 +240,32 @@ FIGURES = {
     "{{FIG_10_15}}": "assets/ch10/fig10-15-assumption-mechanism.png",
     "{{FIG_10_16}}": "assets/ch10/fig10-16-action-class.png",
     "{{FIG_11_1}}": "assets/ch11/fig11-01-deployment-diagram.png",
+    "{{FIG_12_1}}": "assets/ch12/fig12-01-top-level-use-case-model.png",
+    "{{FIG_12_2}}": "assets/ch12/fig12-02-deployment-view-web-centric.png",
+    "{{FIG_12_3}}": "assets/ch12/fig12-03-server-farm-deployment.png",
+    "{{FIG_12_4}}": "assets/ch12/fig12-04-logical-view-components.png",
+    "{{FIG_12_5}}": "assets/ch12/fig12-05-logical-view-objects.png",
+    "{{FIG_12_6}}": "assets/ch12/fig12-06-http-get-sequence.png",
+    "{{FIG_12_7}}": "assets/ch12/fig12-07-implementation-model.png",
+    "{{FIG_12_8}}": "assets/ch12/fig12-08-ux-model-high-level.png",
+    "{{FIG_12_9}}": "assets/ch12/fig12-09-vtshome-detail.png",
+    "{{FIG_12_10}}": "assets/ch12/fig12-10-analysis-model.png",
+    "{{FIG_12_11}}": "assets/ch12/fig12-11-request-state-machine.png",
+    "{{FIG_12_12}}": "assets/ch12/fig12-12-restriction-hierarchy.png",
+    "{{FIG_12_13}}": "assets/ch12/fig12-13-coworker-restriction.png",
+    "{{FIG_12_14}}": "assets/ch12/fig12-14-validation-result.png",
+    "{{FIG_12_15}}": "assets/ch12/fig12-15-restriction-relationships.png",
+    "{{FIG_12_16}}": "assets/ch12/fig12-16-restriction-parameters.png",
+    "{{FIG_12_17}}": "assets/ch12/fig12-17-validation-object-diagram.png",
+    "{{FIG_12_18}}": "assets/ch12/fig12-18-validation-communication.png",
+    "{{FIG_12_19}}": "assets/ch12/fig12-19-category-entity-design.png",
+    "{{FIG_12_20}}": "assets/ch12/fig12-20-category-design-elements.png",
+    "{{FIG_12_21}}": "assets/ch12/fig12-21-category-facade.png",
+    "{{FIG_12_22}}": "assets/ch12/fig12-22-sdo-objects.png",
+    "{{FIG_12_23}}": "assets/ch12/fig12-23-primary-key-beans.png",
+    "{{FIG_12_24}}": "assets/ch12/fig12-24-category-facade-sequence.png",
+    "{{FIG_12_25}}": "assets/ch12/fig12-25-site-layout.png",
+    "{{FIG_12_26}}": "assets/ch12/fig12-26-presentation-business-tiers.png",
     "{{FIG_11_2}}": "assets/ch11/fig11-02-timedate-lifecycle.png",
     "{{FIG_11_3}}": "assets/ch11/fig11-03-temperature-sensor-calibration.png",
     "{{FIG_11_4}}": "assets/ch11/fig11-04-sensor-hierarchy.png",
@@ -384,6 +417,10 @@ def main() -> int:
     ch11_out = (ROOT / "demo/weather_station-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_OBJ11}}", highlight_cpp(ch11_code))
     doc = doc.replace("{{CODE_OBJ11_OUT}}", html.escape(ch11_out, quote=False))
+    ch12_code = (ROOT / "demo/vacation_tracking.cpp").read_text(encoding="utf-8")
+    ch12_out = (ROOT / "demo/vacation_tracking-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_OBJ12}}", highlight_cpp(ch12_code))
+    doc = doc.replace("{{CODE_OBJ12_OUT}}", html.escape(ch12_out, quote=False))
 
     leftover = re.findall(r"\{\{[A-Z0-9_]+\}\}", doc)
     if leftover:

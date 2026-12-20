@@ -1,0 +1,323 @@
+<section id="s123">
+  <div class="sec-head"><span class="sec-num">§ 12.3</span><h2>Construction — the User Experience Model</h2></div>
+  <p class="lede">
+    Before there is a class diagram there is a navigation map, and before the rules there is a page
+    that renders them. The chapter starts with the screens because in a Web application the boundary
+    classes <em>are</em> the application, and because drawing them forces a decision the requirements
+    never made: employees and managers share a home page.
+  </p>
+
+  <p>
+    “The entities and processes of an application represent concepts in the business domain and are
+    ideally independent of an architecture, but not necessarily so. In a Web application, one critical
+    set of artifacts is the navigation map and Web page definitions. Roughly speaking, these elements
+    correspond to the classic analysis stereotypes of entity, controller, and boundary.”
+  </p>
+
+  <figure>
+    <img id="fig1208" src="{{FIG_12_8}}" alt="Figure 12-8 a high-level user experience model of the VTS screens" width="699" height="333">
+    <figcaption><span class="fig-tag">Figure 12–8</span><b>A High-Level User Experience Model.</b>
+      Screens are «Screen»-stereotyped classes; forms are «Form» and are always contained by a screen;
+      directed associations are the navigation paths a user can take. Nothing here says how anything
+      looks — no fonts, sizes or colours — which is the point: this model survives a redesign and a page
+      still means the same thing.</figcaption>
+  </figure>
+
+  <p>
+    Two stereotypes and one rule do most of the work. A «Screen» “represents a complete unit of user
+    interface displayed to an end user or, roughly speaking, a Web page.” A «Form» “is always contained
+    by a screen and when submitted result[s] in navigation to another screen in the system.” That
+    second sentence is the whole paradigm: submit is navigation, and a use case step is a page
+    transition.
+  </p>
+
+  <figure>
+    <img id="fig1209" src="{{FIG_12_9}}" alt="Figure 12-9 a detailed view of the VTSHome class" width="425" height="364">
+    <figcaption><span class="fig-tag">Figure 12–9</span><b>A Detailed View of the VTSHome Class.</b>
+      Three string attributes — <code>employee name</code>, <code>current date</code>,
+      <code>message</code> — and two «Content» classes, <code>Request</code> and
+      <code>PendingApproval</code>, each displayed many times. The <code>message</code> attribute is
+      how “your request requires the approval of your manager, who has been notified by e-mail”
+      reaches the user.</figcaption>
+  </figure>
+
+  <p>
+    «Content» is the third stereotype, and the book defines it precisely because HTML is a poor place
+    to be vague: “a coherent bundle of information … often used as line items in a list.” Its
+    attributes are “things that can be easily rendered in HTML. It is not important at this high level
+    of the model to worry about actual data types.” At this level you write a name and a short
+    description and move on.
+  </p>
+
+  <p>
+    And then the admission that makes the section worth reading: putting <code>PendingApproval</code>
+    on the same page as the employee's own requests decides that managers and employees share a home
+    screen, which “nowhere in the use case specifications nor the nonfunctional requirements was …
+    stated.” The justification is inheritance, not convenience — managers are employees — and the book
+    says plainly that decisions like this are what the UX model exists to document. A diagram whose
+    only job is to record the assumptions you did not know you were making.
+  </p>
+
+  <h3>The analysis model</h3>
+
+  <p>
+    “One easy way to get started is to do a simple noun-verb analysis of the use case specifications
+    and related requirements documents. Important nouns tend to represent classes in the model, while
+    action phrases (verbs) tend to be represented by operations on those classes.”
+  </p>
+
+  <figure>
+    <img id="fig1210" src="{{FIG_12_10}}" alt="Figure 12-10 the analysis model class diagram supporting the primary use case" width="794" height="429">
+    <figcaption><span class="fig-tag">Figure 12–10</span><b>An Analysis Model Class Diagram Supporting
+      the Primary Use Case.</b> Location, Employee, Category, Grant, Restriction and Request. Employee
+      has one or more managers; grants are per category; restrictions attach to a grant and validate a
+      request. Note what is <em>not</em> there: no identifiers, no data types beyond
+      <code>String</code> and <code>int</code>, no persistence.</figcaption>
+  </figure>
+
+  <p>
+    Three decisions in that diagram are worth naming, because each is the kind of thing a reviewer
+    argues about:
+  </p>
+
+  <div class="vt-three">
+    <div class="vt-card">
+      <h4>Request ≠ Grant</h4>
+      <p>“Vacation time requests are separate and distinct from vacation time grants. A grant in this
+        context represents available time for the employee to draw on when requesting time off.” The
+        grant's persistent properties are hours per calendar year and an expiry date. The request is a
+        transaction against it.</p>
+    </div>
+    <div class="vt-card">
+      <h4>A manager is an employee</h4>
+      <p>And “an employee can have multiple managers,” which “is not meant to be a statement on the
+        company hierarchy … it means that an approval … may come from multiple sources” — the executive
+        whose personal assistant is delegated to approve.</p>
+    </div>
+    <div class="vt-card">
+      <h4>Name is one string</h4>
+      <p>“Other applications that manage employee information will most likely require separate values
+        for the title and the first, last, and middle names, but in this application those distinctions
+        are not required.” The general rule: “unless the problem absolutely requires a complex solution,
+        don't propose one.”</p>
+    </div>
+  </div>
+
+  <p>
+    There are no identifiers anywhere in Figure 12–10, and that is deliberate: “in most analysis
+    models, it can be safely assumed that IDs and other properties necessary to implement the analysis
+    with the architecture will be added as required.” The exception the book invents to make the point
+    is an Auditor actor who cross-references employees against other systems — for that actor the ID is
+    domain information, not implementation detail, and only then does it belong in analysis.
+  </p>
+
+  <figure>
+    <img id="fig1211" src="{{FIG_12_11}}" alt="Figure 12-11 the state machine for the request class" width="341" height="415">
+    <figcaption><span class="fig-tag">Figure 12–11</span><b>The State Machine for the Request
+      Class.</b> Three transitional states — created, submitted, approved — and four final ones:
+      rejected, withdrawn, canceled, completed. “As far as state machines go, it is not that
+      interesting; however, it is significant. It tells us that state is important for a Request and
+      that it is well defined.” The edges are unlabelled: the events come from the use cases.</figcaption>
+  </figure>
+
+  <p>
+    The unlabelled arrows are a deliberate economy. The diagram fixes the states, and the use case
+    specifications supply the triggers — submit, approve, deny, withdraw, cancel, complete — which is
+    also why the state machine is the only part of the analysis model that survives unchanged into the
+    implementation. It becomes a column in a table and a test in a controller.
+  </p>
+
+  <h3>The rules, and why a scripting language was rejected</h3>
+
+  <p>
+    “By far the most difficult part of the analysis was creating the elements related to ensuring that
+    any requested vacation time passed all the rules and restrictions of the company and primary work
+    location.” The requirements do not describe the rules; they point at the employee manual. The one
+    thing they do say is that the rules are “managed by the HR department,” and from that sentence the
+    book derives the central design constraint: the mechanism “must be flexible and manageable by users
+    whose skill sets are not in computers or algorithms.”
+  </p>
+
+  <blockquote>
+    “One obvious and very flexible mechanism for implementing a general-purpose rules-based system is to
+    enable the capture and interpretation of a flexible scripting language like JavaScript as a rule. …
+    The principal problem with this is, of course, that the typical HR clerk … does not typically have
+    JavaScript writing as a primary skill.”
+  </blockquote>
+
+  <p>
+    That is a rejection of the most powerful option for the most human of reasons, and it determines
+    everything that follows. Instead of an interpreter, six rule types found by talking to the HR
+    domain experts and reading the manual:
+  </p>
+
+  <ul class="ws-list">
+    <li>“An employee can't take more than X consecutive days of leave for Y type of grant.”</li>
+    <li>“Vacation time of type X cannot be taken when directly adjacent to a company or
+      location-specific holiday.”</li>
+    <li>“Vacation time of type X is limited to Y hours per week or month.”</li>
+    <li>“Vacation time may not be granted when there are only X number of employees scheduled to work
+      from the list Y of employees.”</li>
+    <li>“Vacation time may not be granted on these dates: X.”</li>
+    <li>“Vacation time of this type is limited to certain days of the week: {M, T, W, Th, F, Sat,
+      Sun}.”</li>
+  </ul>
+
+  <figure>
+    <img id="fig1212" src="{{FIG_12_12}}" alt="Figure 12-12 the restriction class hierarchy" width="791" height="353">
+    <figcaption><span class="fig-tag">Figure 12–12</span><b>The Restriction Class Hierarchy.</b>
+      <code>Restriction</code> gains <code>name</code>, <code>description</code> and
+      <code>validate(request : Request) : ValidationResult</code>; six subclasses implement one rule
+      type each. The X and Y of the rule sentences are the state of an instance.</figcaption>
+  </figure>
+
+  <figure>
+    <img id="fig1213" src="{{FIG_12_13}}" alt="Figure 12-13 the CoworkerRestriction class and its properties" width="654" height="83">
+    <figcaption><span class="fig-tag">Figure 12–13</span><b>The CoworkerRestriction Class and Its
+      Properties.</b> <code>minCount : int</code> and an association to <code>Employee</code> named
+      <code>coworker</code>. Each specialization “will manage a set of properties or relationships to
+      objects that cannot be derived or navigated to via the Grant object.”</figcaption>
+  </figure>
+
+  <p>
+    Each subclass implements <code>validate()</code>, “which accepts a Request object as a parameter.
+    From the Request object a validate algorithm can navigate to most of the information it needs
+    (Employee, Grant, Location) to validate the request” — but not all of it, which is what the
+    properties on the subclasses are for.
+  </p>
+
+  <p>
+    The return type changes for a reason worth following. It “initially returned just a simple Boolean
+    indicating a pass or fail evaluation,” and the requirements defeat that: the user “needs to be
+    notified with an explanation if he or she tries to submit an invalid vacation time request,” and
+    more than one violation can fire at once. So the answer is a collection of messages, which becomes
+    a class.
+  </p>
+
+  <figure>
+    <img id="fig1214" src="{{FIG_12_14}}" alt="Figure 12-14 the ValidationResult class" width="198" height="93">
+    <figcaption><span class="fig-tag">Figure 12–14</span><b>The ValidationResult Class.</b> Two
+      operations: <code>validated() : boolean</code> and <code>getErrors() : Collection</code>. “At the
+      analysis level, it is sufficient to keep the class this simple. Let the activities design resolve
+      the details of implementation.”</figcaption>
+  </figure>
+
+  <p>
+    Then the model changes shape. Restrictions “may not be associated with a particular Grant or
+    Employee object, but rather, are broadly applied to a Location or Category of grants,” which is how
+    an HR clerk applies one rule to a hundred employees without copying it a hundred times.
+  </p>
+
+  <figure>
+    <img id="fig1215" src="{{FIG_12_15}}" alt="Figure 12-15 independent and direct relationships among restriction, location, grant and category" width="674" height="297">
+    <figcaption><span class="fig-tag">Figure 12–15</span><b>Independent and Direct Relationships
+      among Restriction, Location, Grant and Category.</b> The same restriction object can now hang off
+      a location, a grant or a category, and a request is validated against everything reachable from
+      it. “The motivation … is based on the overriding desire to make the system easier to use,” and
+      here the user being made comfortable is the HR clerk.</figcaption>
+  </figure>
+
+  <p>
+    The last analysis idea in the chapter is the one that makes the rules configurable without a
+    scripting language: a restriction publishes what it needs, and a generic screen asks for it.
+  </p>
+
+  <figure>
+    <img id="fig1216" src="{{FIG_12_16}}" alt="Figure 12-16 making restrictions easier to manage with parameter descriptors" width="764" height="147">
+    <figcaption><span class="fig-tag">Figure 12–16</span><b>Making Restrictions Easier to Manage
+      Programmatically and through a User Interface.</b> <code>RestrictionParameterDescriptor</code>
+      carries a name, description and type; each concrete restriction returns “an array of these
+      parameter descriptor objects,” and <code>Restriction</code> gains <code>putParameter</code> and
+      <code>getParameter</code> keyed by name. The X and Y of the six rule sentences become fields on a
+      form.</figcaption>
+  </figure>
+
+  <blockquote>
+    “At various points during analysis, it is useful to test the ideas being put forth in the model. …
+    We do this by executing thought experiments on the elements of our model, specifically, trying to
+    understand in moderate detail how specific scenarios will play out given the structures and
+    behaviors documented in the model.”
+  </blockquote>
+
+  <p>
+    The thought experiment has a name and a job: Jim, at the North Factory, spending a bonus grant. The
+    two diagrams that follow are the analysis version of a test — an object diagram to check that the
+    objects exist and can reach each other, and a communication diagram to check that the messages
+    needed actually have somewhere to go. The second one finds a hole.
+  </p>
+
+  <figure>
+    <img id="fig1217" src="{{FIG_12_17}}" alt="Figure 12-17 an object diagram of a request validation collaboration" width="689" height="670">
+    <figcaption><span class="fig-tag">Figure 12–17</span><b>An Object Diagram Describing a Request
+      Validation Collaboration.</b> <code>jim : Employee</code>, <code>newRequest : Request</code>,
+      <code>northFactory : Location</code>, <code>bonus : Grant</code>, <code>award : Category</code>,
+      and five named restrictions — <code>safetyOfficerRequired</code>,
+      <code>fireControlOfficerRequired</code>, <code>isolated</code>, <code>allHandsSafetyReview</code>,
+      <code>q4</code> — plus <code>bonusValidation : ValidationResult</code>. The three freeform
+      rectangles mark the three sources of restrictions: Grant, Location, Category.</figcaption>
+  </figure>
+
+  <figure>
+    <img id="fig1218" src="{{FIG_12_18}}" alt="Figure 12-18 a communication diagram of request validation" width="791" height="596">
+    <figcaption><span class="fig-tag">Figure 12–18</span><b>A Communication Diagram Describing a
+      Request Validation Collaboration.</b> Numbered messages over links that are “communication
+      paths … not structural relationships.” <code>newRequest</code> is the coordinator: it collects
+      restrictions from the location, the category and the grant, calls <code>validate()</code> on each,
+      and appends failures to <code>bonusValidation</code>.</figcaption>
+  </figure>
+
+  <p>
+    Following message <code>3.2.1</code> is the moment the model breaks. “In order for a
+    CoworkerRestriction to validate, it needs to know not only which EmployeeGroup it represents but
+    also which Employee to check compliance for … However, these restrictions also need access to the
+    vacation plans of all the other employees in the group … So far, our model has not adequately
+    expressed how this can be accomplished.” The fix is a relationship from the restriction to the
+    employee group, which is why Figure 12–13 has one and Figure 12–12 alone would not have been
+    enough.
+  </p>
+
+  <div class="demo" id="demo-vtrules">
+    <div class="demo-head">
+      <span class="badge"><span class="live"></span>Live demo</span>
+      <span class="title">Six rules, one validate()</span>
+      <span class="sub">Demo 56 of 58</span>
+    </div>
+    <div class="demo-body">
+      <p class="small" style="margin:0 0 10px">
+        Jim, the North Factory, the bonus grant. Choose dates and hours, and watch each restriction
+        run. The same request can pass one rule and fail three; the <code>ValidationResult</code> at
+        the bottom is the collection the requirements asked for.
+      </p>
+      <div class="vt-rule-grid">
+        <div>
+          <p class="small" style="margin:0 0 6px"><b>Request</b></p>
+          <div class="vt-dates" id="vtDates"></div>
+          <p class="small" style="margin:10px 0 4px"><b>hours per date</b></p>
+          <div class="vt-mode" id="vtHours">
+            <button type="button" class="vt-toggle on" data-h="8">8</button>
+            <button type="button" class="vt-toggle" data-h="4">4</button>
+          </div>
+          <p class="small" style="margin:10px 0 4px"><b>category</b></p>
+          <div class="vt-mode" id="vtCat">
+            <button type="button" class="vt-toggle on" data-cat="award">award</button>
+            <button type="button" class="vt-toggle" data-cat="vacation">vacation</button>
+          </div>
+        </div>
+        <div>
+          <p class="small" style="margin:0 0 6px"><b>The six restrictions</b></p>
+          <div class="vt-rules" id="vtRuleList"></div>
+        </div>
+      </div>
+      <div class="vt-result" id="vtResult"></div>
+    </div>
+    <div class="demo-foot">
+      <p class="small">
+        The six checks are the six specializations of Figure 12–12, with the parameters the HR clerk
+        would have typed: five consecutive days, a 40-hour week, Mon–Thu only for award time, no
+        adjacent holiday, nothing on 7/16, and at least one safety officer on duty. The last one is the
+        rule that forced EmployeeGroup into the model — switch a coworker's leave on and off to see it
+        fire, then pass.
+      </p>
+    </div>
+  </div>
+</section>
