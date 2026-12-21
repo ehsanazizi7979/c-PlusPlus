@@ -1,0 +1,2339 @@
+247
+C h a p t e r 6
+Process
+The amateur software engineer is always in search of magic, some sensa-
+tional method or tool whose application promises to render software 
+development trivial. It is the mark of the professional software engineer to 
+know that no such panacea exists. Amateurs often want to follow cook-
+book steps; professionals know that such approaches to development 
+usually lead to inept design products, born of a progression of lies, and 
+behind which developers can shield themselves from accepting responsi-
+bility for earlier misguided decisions. The amateur software engineer 
+either ignores documentation altogether or follows a process that is docu-
+mentation-driven, worrying more about how these paper products look to 
+the customer than about the substance they contain. The professional 
+acknowledges the importance of creating certain documents but never 
+does so at the expense of making sensible architectural innovations.
+The process of object-oriented analysis and design cannot be described 
+in a cookbook, yet it is sufficiently well defined as to offer a predictable and 
+repeatable process for the mature software development organization. In 
+this chapter, we examine the analysis and design process in detail (and 
+the overall software development process in general) as we consider the 
+purposes, products, steps, and measures of each of the analysis and 
+design activities.
+248
+SECTION II
+METHOD
+6.1 First Principles
+We begin our discussion of process by covering some first principles—those traits 
+that tend to characterize successful projects.
+Traits of Successful Projects
+A successful software project is one in which the deliverables satisfy and possibly 
+exceed the customer’s expectations, the development occurred in a timely and 
+economical fashion, and the result is resilient to change and adaptation. By this 
+measure, we have observed several traits1 that are common to virtually all of the 
+successful object-oriented systems we have encountered and noticeably absent 
+from the ones that we count as failures:
+■Existence of a strong architectural vision
+■Application of a well-managed iterative and incremental development 
+lifecycle
+Strong Architectural Vision
+A strong architectural vision is something that is common to virtually all of the 
+successful object-oriented systems we have encountered. So, what is architec-
+ture? The IEEE Recommended Practice for Architectural Description of Software 
+Intensive Systems (referred to as IEEE 1471) defines architecture as the “funda-
+mental organization of a system embodied in its components, their relationships 
+to each other, and to the environment, and the principles guiding its design and 
+evolution” [42]. There are numerous other definitions for architecture in use 
+today, but most definitions indicate that architecture is concerned with both struc-
+ture and behavior, is concerned with significant decisions only, may conform to 
+an architectural style, is influenced by its stakeholders and its environment, and 
+embodies decisions based on rationale [41].
+A system that has a sound architecture is one that has conceptual integrity, and as 
+Brooks firmly states, “conceptual integrity is the most important consideration in 
+system design” [1]. In some ways, the architecture of a system is largely irrele-
+1. Some may argue that there are many other traits of successful projects, and we agree. 
+However, in this chapter, we have chosen these traits to focus on as they have a direct effect 
+on object-oriented analysis and design processes.
+CHAPTER 6
+PROCESS
+249
+vant to its end users. However, having a “clean internal structure” is essential to 
+constructing a system that is understandable, can be extended and reorganized, 
+and is maintainable and testable [2]. It is only through having a clear sense of a 
+system’s architecture that it becomes possible to discover common abstractions 
+and mechanisms. Exploiting this commonality ultimately leads to the construc-
+tion of systems that are simpler and therefore smaller and more reliable. Neglect-
+ing an architectural vision leaves us with the software equivalent of sludge.
+Just as there is no right way to classify abstractions, there is no right way to craft 
+the architecture of a given system. For any application domain, there are certainly 
+some profoundly stupid ways, and occasionally some very elegant ways, to 
+design the architecture of a solution. How then do you distinguish a good architec-
+ture from a bad one? Fundamentally, good architectures tend to be object-oriented 
+and structured by using components. This is not to say that all object-oriented 
+architectures are good, or that only object-oriented architectures are good. How-
+ever, as we discussed in Chapters 1 and 2, it can be shown that the application of 
+the principles that underlie object-oriented decomposition tend to yield architec-
+tures that exhibit the desirable properties of organized complexity.
+Good software architectures tend to have several attributes in common.
+■They are constructed in well-defined layers of abstraction, each layer repre-
+senting a coherent abstraction, provided through a well-defined and con-
+trolled interface, and built on equally well-defined and controlled facilities 
+at lower levels of abstraction.
+■There is a clear separation of concerns between the interface and implemen-
+tation of each layer, making it possible to change the implementation of a 
+layer without violating the assumptions made by its clients.
+■The architecture is simple: Common behavior is achieved through common 
+abstractions and common mechanisms.
+Architectures constructed in this way tend to be less complex and more robust 
+and resilient. They also enable more effective reuse.
+Agile processes tend to deemphasize the importance of establishing the architec-
+ture up front. Instead, they describe concepts such as simple design, emergent 
+design, refactoring, and “serendipitous” architecture [47]. In such processes, the 
+architecture evolves over time. As we discuss in an upcoming section, Toward a 
+Rational Development Process, the approach you choose depends on your con-
+text. In any case, when in the lifecycle the architecture is developed and how it is 
+developed does not downplay the importance of having an architectural vision. 
+Without such a vision, the system is harder to evolve and maintain over time.
+250
+SECTION II
+METHOD
+Iterative and Incremental Lifecycle
+For a few limited application domains, the problem being solved may already be 
+well defined, with many different implementations currently fielded. Here, it is 
+possible to almost completely codify the development process: The designers of a 
+new system in such a domain already understand what the important abstractions 
+are, they already know what mechanisms ought to be employed, and they gener-
+ally know the range of behavior expected of such a system. Creativity is still 
+important in such a process, but here the problem is sufficiently constrained as to 
+already address most of the system’s strategic decisions. In such circumstances, it 
+is possible to achieve radically high rates of productivity because most of the 
+development risk has been eliminated [6]. The more you know about the problem 
+to be solved, the easier it is to solve.
+Most industrial-strength software problems are not like this. Most involve the bal-
+ancing of a unique set of functional and performance requirements, and this task 
+demands the full creative energies of the development team. Under such circum-
+stances, it is impossible to provide a cookbook process. Software development, 
+like any human activity that requires creativity and innovation, demands an itera-
+tive and incremental process that relies on the experience, intelligence, and talent 
+of each team member.2
+Iterative and incremental development is where the functionality of the system is 
+developed in a successive series of releases (iterative) of increasing completeness 
+(incremental). A release may be external (available to the customer) or internal 
+(not available to the customer). The selection of what functionality is developed 
+in each iteration is driven by the mitigation of project risks, with the most critical 
+risks being addressed first. The experience and results gained as a result of one 
+iteration are applied to the next iteration. With each iteration, you gradually refine 
+your strategic and tactical decisions, ultimately converging on a solution that 
+meets the end user’s real (and usually unstated) requirements and yet is simple, 
+reliable, and adaptable.
+The iterative and incremental approach is at the heart of most modern software 
+development methods, including agile methods like Extreme Programming (XP) 
+2. The “Day in the Life” empirical study led by Booch reinforces these observations. This 
+experiment was conducted on Tuesday, March 27, 2001, and it involved 50 developers 
+from around the world. Booch studied a group of developers, observing what they did with 
+their time and how they employed tools. From these studies, he noted that “Individuals and 
+teams must cope with high degrees of uncertainty, ambiguity, and chaos, while at the same 
+time, demanding creativity, predictability, and repeatability. . . . Development is a team 
+sport. . . . The importance of team productivity will supersede the importance of individual 
+programmer productivity” [40].
+CHAPTER 6
+PROCESS
+251
+and SCRUM. It is extremely well suited to the object-oriented paradigm and 
+offers a number of benefits relative to risk management. As Gilb so aptly states, 
+“evolutionary3 delivery is devised to give us early warning signals to impending 
+unpleasant realities” [15].
+The following are some advantages of an iterative development approach [45].
+■Requirements changes are accommodated. Each iteration focuses on a spe-
+cific set of requirements.
+■There is no “big bang” integration effort at the end of the project. Each 
+iteration involves the integration of the elements included in the release. 
+Integration is progressive and continual.
+■Risks are addressed early. Early iterations mitigate key risks and allow for 
+the identification of new risks earlier in the lifecycle, when they are more 
+easily addressed.
+■Tactical changes to the product are possible. Changes can be made to the 
+product and/or early releases of the product are possible in order to counter 
+a competitor’s move.
+■Reuse is facilitated. Key components of the architecture are actually built 
+early, so the identification of reusable elements, as well as the opportunity 
+to reuse existing elements, is easier.
+■Defects can be found earlier and corrected. Testing is performed during 
+every iteration, so defects can be found early and corrected in subsequent 
+iterations instead of being found at the end of the project, when there may 
+not be time to fix them (or the impact of fixing the defects is too big).
+■Project personnel are employed more effectively. Iterative development 
+encourages a model in which team members play multiple roles during an 
+iteration, as opposed to a pipeline organization in which analysts hand off to 
+designers, who hand off to programmers, who hand off to testers, and so on. 
+An iterative approach leverages the expertise of the team members and 
+eliminates handoffs.
+■Team members learn along the way. Each iteration offers team members the 
+opportunity to learn from past experiences (“practice makes perfect”). 
+Issues in one iteration can be addressed in later iterations.
+■The development process can be refined and improved. Each iteration 
+results in an assessment of what worked and what didn’t with regard to pro-
+cess and organization. The results of these assessments can be used to 
+improve the process for the next iteration.
+3. In evolutionary development, the solution evolves over time instead of being defined 
+and then frozen up front. Evolutionary development fits very well with incremental and it-
+erative development because each iteration provides an opportunity to evolve the system 
+by using feedback from the previous iteration.
+252
+SECTION II
+METHOD
+Now that we have looked at some traits that tend to distinguish successful 
+projects, let’s take a look at the range of processes currently available and some 
+strategies for arriving at a rational process.
+Toward a Rational Development Process
+Parnas and Clements once said, “we will never find a process that allows us to 
+design software in a perfectly rational way” [9] because of the need for creativity 
+and innovation during the development process. However, they went on to say, 
+“the good news is that we can fake it. . . . [Because] designers need guidance, we 
+will come closer to a rational process if we try to follow the process rather than 
+proceed on an ad hoc basis. When an organization undertakes many software 
+projects, there are advantages to having a standard procedure. . . . If we agree on 
+an ideal process, it becomes much easier to measure the progress that the project 
+is making.” As we noted earlier, it is important to have a well-managed incremen-
+tal and iterative lifecycle: well-managed in the sense that the process can be con-
+trolled and measured, yet not so rigid that it fails to provide sufficient degrees of 
+freedom to encourage creativity and innovation. In this section, we discuss the 
+range of process styles available today and provide some recommendations on 
+how to select the process style that best meets the needs of your project and your 
+organization.
+In the software development community today, there is a plethora of software 
+development processes to choose from—the Rational Unified Process (RUP), XP, 
+SCRUM, Crystal, and so on. Which software development process you choose 
+has a profound impact on how you plan and develop your software development 
+projects and may even determine the success or failure of those projects. Thus, 
+such a decision should not be taken lightly. The good news is that the choice of 
+which process to use is not a binary decision. In fact, we like to think of all soft-
+ware development processes as existing somewhere on a process continuum, with 
+agile on one end and plan-driven on the other.4 The location of a specific process 
+on the continuum is based on its key themes and its overall strategy.
+With agile processes, the primary goal is to deliver a system to the customer that 
+meets their current needs in the shortest amount of time. The process is just a 
+means to an end. Thus, agile processes tend to have the following characteristics:
+■Lightweight and sparse, less ceremony (do only what is absolutely neces-
+sary and no more)
+4. Boehm and Turner provide a detailed discussion of the differences between agile and 
+plan-driven processes [38].
+CHAPTER 6
+PROCESS
+253
+■Reliant on the tacit knowledge of the team members (rather than on well-
+documented processes)
+■Tactically focused rather than strategic (don’t build for the future as that 
+future is unknown)
+■Iterative and incremental (deliver parts of the system in several cycles)
+■Heavily reliant on customer collaboration (customers are active participants 
+in requirements definition and validation)
+■Self-organizing and managing (the teams figure out the best way to work)
+■Emergent as opposed to predetermined (the process evolves out of actually 
+executing the process as opposed to being planned or defined up front)
+Agile processes release the software development teams from following a strict 
+set of steps and allow developers to concentrate their creative energies on the sys-
+tem under development.
+With plan-driven processes, in addition to delivering the desired system to the 
+customer in an acceptable time frame, another important goal is the definition and 
+validation of a predictable, repeatable software development process. The process 
+is not just a means to an end but is considered an end in itself. In other words, in 
+addition to the system requested by the customer, the software development pro-
+cess itself and its artifacts are key results. Thus, plan-driven processes tend to 
+have these characteristics:
+■More heavyweight, more ceremony (follow prescriptive activities resulting 
+in well-documented artifacts)
+■Reliant on well-documented processes (as opposed to the tacit knowledge 
+of the team members)
+■Strategically focused rather than tactically focused (establish a strong archi-
+tectural framework that can accommodate future changes)
+■Reliant on a customer contract (develop and agree on a contract that 
+describes up front what is to be built)
+■Managed and controlled (follow detailed plans with explicit milestones and 
+verification points both within and across teams)5
+■Defined up front and then continually improved (include explicit process 
+improvement procedures and infrastructure)
+There is a common misconception that agile means no process and all creativity 
+and that plan-driven means all process and no creativity. This is not an accurate 
+5. Plan-driven processes are not necessarily iterative and incremental (a project can apply a 
+strictly waterfall plan-driven process), but they can be (and we recommend that they should be).
+254
+SECTION II
+METHOD
+representation of either process style. Agile does not mean lack of process. Agile 
+processes are designed to rapidly handle changes to both the application being 
+developed and the process itself. Agile processes are not, by definition, more cre-
+ative and innovative than plan-driven ones. Iterative and incremental plan-driven 
+processes that allow time for prototyping provide plenty of room for creativity 
+and innovation.
+The choice of which software development process is right for your project is best 
+determined by using a two-phase approach. You first figure out where you (your 
+organization and your project) are on the process continuum, and then you select 
+the process style that will serve as the overall guiding framework for your devel-
+opment process. Then you customize and configure that process framework to 
+include techniques from the other process styles so that the resulting development 
+process achieves the balance between agile and plan-driven techniques that 
+reflects your position on that continuum. For example, if you are closer to the 
+agile end of the continuum, the overall framework or strategy that you will follow 
+in your process will be agile. Then, depending on how far you are to the right 
+(toward the plan-driven end), the more of the plan-driven techniques you will 
+adopt, refine, and include in your process. It is also important to note that the style 
+of process you use may vary depending on where you are in the lifecycle. Early 
+lifecycle phases may require more agility, whereas later lifecycle phases may 
+require more rigor.
+To figure out where you are on the process continuum, compare the characteris-
+tics of your project with the characteristics of the different process styles, and 
+select the process style with the closest match. Table 6–1 lists the project charac-
+teristics commonly associated with the process styles on each end of the 
+continuum.
+When deciding on how agile or how plan-driven you need to be, just as with soft-
+ware development, let risk be a guiding factor. What are the risks faced by your 
+project? Select a process style and supporting techniques that address those risks. 
+Is it more risky to use the process or more risky to live without it? Always strive 
+to reduce risk. No matter what process you choose, it should be treated as a recipe 
+that can be adjusted to fit your project’s personal tastes, available ingredients, 
+time available, and intended consumers. In the end, all projects need to meet cus-
+tomer needs and be responsive to change in order to maintain relevancy. Thus, 
+every project could benefit from a little agility (which enables flexibility and fos-
+ters creativity and invention) as well as a little discipline (which provides predict-
+ability, repeatability, and consistency). Using the terms of Parnas and Clements 
+mentioned earlier, this is how you can fake a rational design process for building 
+object-oriented systems.
+CHAPTER 6
+PROCESS
+255
+Once your process is defined, your process work is not done. The process should 
+be refined throughout the development lifecycle as issues arise (ideally, after 
+every iteration). Process activities that worked well should be retained, and those 
+that did not should be eliminated. (And then, rinse and repeat.) Continual process 
+improvement based on practical experience executing the process should be the 
+goal.
+The remainder of this chapter describes a framework for the software develop-
+ment process that has been tuned to the construction of object-oriented systems. 
+The software development process is described from two perspectives—the over-
+all software development lifecycle (the macro process) and the analysis and 
+Table 6–1 Agile and Plan-Driven Project Characteristics
+Agile
+Plan-Driven
+■Project is small (5–10 peoplea).
+■Experienced teams with a wide range 
+of abilities and skills take part.
+■Teams are self-starters, independent 
+leaders, and others who are self-direct-
+ing.
+■Project is an in-house project, and the 
+team is co-located.
+■System is new, with lots of unknowns. 
+■Requirements must be discovered.
+■Requirements and environment are 
+volatile, with high change rates.
+■End-user environment is flexible.
+■Relationship with customer is close 
+and collaborative.
+■Customer is readily available, dedi-
+cated, and co-located.
+■High trust environment exists within 
+the development teams, between the 
+development teams, and with the cus-
+tomer.
+■Rapid value and high-responsiveness 
+are required.
+■Project is large (more than 10 people).
+■Teams include varied capabilities and 
+skill sets.
+■Teams are geographically distributed 
+and/or outsourced. 
+■Project is of strategic importance (e.g., 
+an enterprise initiative); scope crosses 
+the organization.
+■System is well understood, with a 
+familiar scope and feature set.
+■Requirements are fairly stable (low 
+change rates) and can be determined in 
+advance. 
+■System is large and complex, with 
+critical safety or high reliability 
+requirements.
+■Project stakeholders have a weak rela-
+tionship with the development team.
+■External legal concerns (e.g., con-
+tracts, liability, formal certification 
+against specific industry standards) 
+exist
+■Focus is on strong, quantitative pro-
+cess improvement.
+■Definition and management of process 
+are important. 
+■Predictability and stability of process 
+are important.
+a. For a discussion on team size for agile projects, see Boehm and Turner [38].
+256
+SECTION II
+METHOD
+design process (the micro process). The discussion of the macro process sets the 
+context for the micro process, which is the true focus of this chapter. 
+A key point in the definition of the macro and micro processes is the strong 
+separation of concerns between them. The macro process is concerned with the 
+overall software development lifecycle, and the micro process is concerned with 
+specific analysis and design techniques—the techniques you use to get from 
+requirements to implementation. The choice of lifecycle style (e.g., waterfall, iter-
+ative, agile, plan-driven, and so on) affects the macro process, and the choice of 
+analysis and design techniques (e.g., structured, object-oriented, and so on) 
+affects the micro process. Thus, whether you choose an agile or a plan-driven pro-
+cess as your macro process, the object-oriented analysis and design tips and tech-
+niques described in the micro process section can be applied equally well.
+6.2 The Macro Process: The Software 
+Development Lifecycle
+The macro process is the overall software development lifecycle that serves as the 
+controlling framework for the micro process (which we’ll describe later in this 
+chapter). It represents the activities of the entire development team, and as such, 
+the macro process dictates a number of measurable products and activities that 
+permit the development team to meaningfully assess risk and make early correc-
+tions to the micro process, so as to better focus the team’s analysis and design 
+activities.
+As we noted earlier, there is a continuum of software development lifecycle styles 
+currently available to choose from—from waterfall to iterative, from agile to 
+plan-driven, and many possibilities in between. The selection of a lifecycle style 
+directly affects the size and shape of the macro process (e.g., the definition and 
+number of phases, the recommended iteration duration, the average number of 
+iterations, and so on). 
+In this section, we will describe an example of a plan-driven macro process that 
+directly supports the two traits we discussed at the beginning of this chapter: a 
+strong architectural focus and an iterative development lifecycle. The macro pro-
+cess we describe is the RUP lifecycle [51]. This will provide a baseline against 
+which we will compare other possible lifecycles. For a detailed comparison of the 
+lifecycles for different agile methods, see Larman [46].
+CHAPTER 6
+PROCESS
+257
+Overview
+The purpose of the macro process is to guide the overall development of the sys-
+tem, ultimately leading to the production system. The scope of the macro process 
+is from the identification of an idea to the first version of the software system that 
+implements that idea. 
+The development of subsequent versions of the system, whether for evolutionary 
+or maintenance purposes, is accomplished by executing another instance of the 
+macro process (another lifecycle). The size and shape of the maintenance lifecy-
+cle is a variant of the initial development lifecycle. For more information on the 
+maintenance lifecycle, see the Post-Transition Software Evolution and Mainte-
+nance sidebar.
+In an iterative and incremental macro process, which is the style we will concen-
+trate on in this section, the macro process defines the system in an evolutionary 
+way through successive refinements, ultimately leading to the production system. 
+The primary product of such a process is a stream of executable releases (itera-
+tions) representing successive refinements (increments) of the system. Secondary 
+products include behavioral prototypes6 used to explore alternative designs or to 
+further analyze the dark corners of the system’s functionality, as well as docu-
+mentation used to record design decisions and rationale.7
+The macro software development process can be described in terms of two 
+dimensions, content and time—what is done and when it is done. The content 
+dimension includes roles, tasks, and work products and can be described in terms 
+of disciplines, or areas of concern, which logically group the content. The time 
+dimension shows the lifecycle aspects of the process and can be described in 
+terms of milestones, phases, and iterations. 
+6. For more information on behavioral prototypes, see the Prototyping in the Software De-
+velopment Process sidebar.
+7. Many developers balk at “unnecessary documentation” because they don’t feel it bene-
+fits them. However, it is important to note that the audience for documentation is rarely the 
+current development team but is usually people external to the team (such as integrators, 
+database administrators, project managers, operational support teams, technical help desk 
+staff, and so on) or people who will join the team in the future. Thus, documentation should 
+be created only if it will be read in the future. When it is developed, documentation should 
+evolve along with the system rather than being treated as a separate milestone and should 
+be a natural, semiautomatically generated artifact of the process. 
+258
+SECTION II
+METHOD
+Post-Transition Software Evolution and Maintenance
+Once a software system has been delivered (post-transition), changes to 
+the deployed system will most likely be needed. Those changes may be to 
+provide new or improved features (evolution) or to fix discovered defects 
+(maintenance). The issue of maintaining an operational system without 
+breaking what is already there is a real concern.
+Lehman and Belady have made some cogent observations regarding the 
+maturation of a deployed software system.
+■A program that is used in a real-world environment necessarily must change 
+or become less and less useful in that environment (the law of continuing 
+change).
+■As an evolving program changes, its structure becomes more complex unless 
+active efforts are made to avoid this phenomenon (the law of increasing 
+complexity). [31]
+Refinement of deployed software systems is especially important in agile 
+development. In fact, one of the key principles of agile development is “to 
+satisfy the customer through early and continuous delivery of valuable 
+software” [35]. With agile processes, deployed systems are continually 
+refactored to simplify their structure without breaking any existing imple-
+mentations (e.g., all tests must still pass).
+Changes to a deployed software system can be developed and delivered 
+by reexecuting a lifecycle that is similar to the original software develop-
+ment lifecycle, except that the size and shape of a maintenance lifecycle 
+(i.e., what phases are needed and the number of iterations in each phase) 
+depend on what needs to be accomplished in the release. Some mainte-
+nance releases involve simple localized changes and no architectural inno-
+vation (i.e., they include mainly a Transition phase), but others require 
+some thinking with regard to scope and business value, as well as architec-
+ture and risk (i.e., they include both Inception and Elaboration phases). 
+Such maintenance releases are considered more major, and their lifecycles 
+look something more like the complete end-to-end process. For a discus-
+sion of maintenance lifecycles, see Kruchten [44].
+The products of evolution and maintenance lifecycles are similar to those of 
+the original release lifecycle, with the addition of a list of change requests. 
+Immediately upon release of the production system, its developers and end 
+users will probably already have a set of improvements or modifications 
+they would like to carry out in subsequent production releases, which for 
+business reasons did not make it into the initial production release. Addi-
+tionally, as more users exercise the system, new bugs and patterns of use 
+will be uncovered that the quality assurance team could not anticipate. 
+(Users are amazingly creative when it comes to exercising a system in 
+unexpected ways.) A change request list serves as the vehicle for collecting 
+CHAPTER 6
+PROCESS
+259
+The Macro Process Content Dimension—
+Disciplines
+The macro process involves the following disciplines, executed in the following 
+relative order.
+1. Requirements: Establish and maintain agreement with the customers and 
+other stakeholders on what the system should do. Define the boundaries of 
+(delimit) the system. 
+2. Analysis and design: Transform the requirements into a design of the sys-
+tem, which serves as a specification of the implementation in the selected 
+implementation environment. This includes evolving a robust architecture 
+for the system and establishing the common mechanisms that must be used 
+by disparate elements of the system.
+3. Implementation: Implement, unit test, and integrate the design, resulting in 
+an executable system.
+4. Test: Test the implementation to make sure that it fulfills the requirements 
+(i.e., the requirements have been implemented appropriately). Validate 
+through concrete demonstration that the software product functions as 
+designed.
+5. Deployment: Ensure that the software product (including the tested imple-
+mentation) is available for its end users.
+The following disciplines are executed throughout the lifecycle.
+■Project management: Manage the software development project, including 
+planning, staffing, and monitoring the project, as well as managing the 
+risks.
+defects and enhancement requirements, so that they can be prioritized for 
+future releases.
+The activities performed after transition are similar to those required during 
+the development of a system. However, in addition to the usual software 
+development activities, post-transition release planning involves prioritizing 
+the change requests, assessing their impact and cost of development, and 
+assigning the changes to a release. Also, many operational problems must 
+be resolved within 24 hours (or fewer!). Thus, patches must be delivered 
+outside of the normal release mechanism. Configuring and testing such 
+changes as well as integrating them into the current development release 
+can be significant project activities.
+260
+SECTION II
+METHOD
+Prototyping in the Software Development Process
+Prototyping serves multiple purposes in the software development process. 
+Before discussing the role of prototyping, let’s first define what we mean by 
+a prototype, specifically, a behavioral prototype. A behavioral prototype 
+explores some isolated element of the system, such as a new algorithm, a 
+user interface model, or a database schema. Its purpose is the rapid explo-
+ration of design alternatives, so that areas of risk can be resolved early 
+without endangering the production releases. Such prototypes are, by their 
+very nature, incomplete and only marginally engineered, and they are 
+meant to be thrown away after they have served their purposes. 
+The first use of a behavioral prototype is usually during the early phases of 
+the software development lifecycle when you are trying to understand what 
+can be built and what technologies you can leverage to build it. For every 
+significant new system, there should be some proof-of-concept, manifest-
+ing itself in the form of a quick-and-dirty prototype. Obviously, for applica-
+tions on a massive scale (such as ones that have national significance or 
+multinational implications), the prototyping effort itself may be a large 
+undertaking. That is to be expected and, in fact, encouraged. It is far better 
+to discover during proof-of-concept that assumptions of functionality, per-
+formance, size, or complexity were wrong, rather than later, when aban-
+doning the current development path could prove to be financially or 
+socially disastrous. 
+Behavioral prototypes can also be used throughout the software develop-
+ment lifecycle to better understand the semantics of the system’s behavior. 
+Typically, a team uses behavioral prototypes to storyboard user interface 
+semantics and present them to end users for early feedback, or to do per-
+formance trade-offs for the implementation of specific mechanisms.
+Any and all programming paradigms should support the development of 
+proofs-of-concept in order to help teams better understand an idea and to 
+uncover risks. However, it is often the case that, in the presence of a rea-
+sonably rich object-oriented application framework, developing prototypes 
+is often faster than alternative approaches. It is not unusual to see proofs-
+of-concept developed in one language (such as Smalltalk) and the end 
+product developed in another (such as Java).
+Prototypes should not be allowed to directly evolve into the production sys-
+tem, unless there is a strong compelling reason. Convenience for the sake 
+of meeting a short-term schedule is distinctly not a compelling reason: This 
+decision represents a false economy that optimizes for short-term develop-
+ment and ignores the cost of ownership of the software. When developing 
+prototypes, it is important to establish clear criteria for the goals and com-
+pletion of each prototype. Upon completion, decide on an approach to inte-
+grate the results of the prototyping effort into the current, or subsequent, 
+releases.
+CHAPTER 6
+PROCESS
+261
+■Configuration and change management: Identify the configuration items, 
+control changes to those items, and manage configurations of those items.
+■Environment: Provide the software development environment, including 
+both processes and tools that support the development team.
+Figure 6–1 shows the relative order and iterative nature of the macro process dis-
+ciplines. Each cycle through the disciplines constitutes an iteration of the macro 
+process.
+It is important to emphasize that while the disciplines tend to be executed in the 
+order shown (requirements, then analysis and design, then implementation, and 
+so on), the macro process does not have to be a waterfall process (though it can 
+be). In a waterfall macro process, just one pass is made through the disciplines—
+the requirements for the entire system are defined, followed by the analysis and 
+design for the entire system, and so on. In an iterative and incremental macro pro-
+cess, there are multiple passes through the disciplines, and the scope of the work 
+performed in each discipline during each pass depends on where you are in the 
+overall development process. This will become clearer when we discuss mile-
+stones and phases.
+Many elements of the macro process are simply sound software management 
+practices and apply equally well to object-oriented as well as non-object-oriented 
+systems. These include basic practices such as requirements management, config-
+uration management, testing and quality assurance, code walkthroughs, and 
+documentation.
+Now that we have looked at the content dimension of the macro process, let’s turn 
+our attention to the time dimension, which can be described in terms of mile-
+stones, phases, and iterations.
+The Macro Process Time Dimension—
+Milestones and Phases
+In an iterative and incremental macro process, the disciplines are repeated. How-
+ever, there is more to an iterative development process than a stream of iterations. 
+Figure 6–1 The Macro Development Process Disciplines
+Project Management
+Configuration and Change Management
+Environment
+Requirements
+Analysis & Design
+Implementation
+Test
+Deployment
+262
+SECTION II
+METHOD
+There must be an overall framework in which the iterations are performed that 
+represents the strategic plan for the project and drives the goals and objectives of 
+each of the iterations. Such a framework can be provided by a series of well-
+defined milestones, where objectives of each milestone are achieved by executing 
+one or more iterations.8 At each milestone, an assessment is performed to deter-
+mine whether the objectives have been met. A satisfactory assessment allows the 
+project to continue with the next phase to achieve the next milestone. 
+The milestones ensure that the iterations make progress and converge on a solu-
+tion, rather than just iterating indefinitely. They should be viewed not as dates on 
+a project schedule but as quality or maturity gateways, such that achieving these 
+milestones means that a project has reached a specific level of maturity and an 
+increased level of understanding of the evolving plans, specifications, and com-
+pleted solutions. If the date originally set for one of these milestones is reached 
+and the project is not at the indicated level of maturity and understanding, then 
+the milestone date should slip—the date is the flexible part, not the milestone 
+criteria.
+Figure 6–2 shows how milestones and iterations fit together in an iterative and 
+incremental macro process, as well as the phases that the milestones delineate. 
+In the following subsections we describe each of these phases in detail.
+Inception
+This subsection covers the purpose, activities, work products, and milestone of 
+the Inception phase.
+Purpose
+The purpose of the Inception phase is to ensure that the project is 
+both valuable and feasible (scope and business value). For any truly new piece of 
+software, or even for the novel adaptation of an existing system, at some moment 
+in the mind of the developer, the architect, the analyst, or the end user, an idea for 
+some application springs forth. This idea may represent a new business venture, a 
+new complementary product in an existing product line, or perhaps a new set of 
+features for an existing software system. It is not the purpose of the Inception 
+phase to completely define this idea. Rather, this phase’s purpose is to establish 
+the vision for the idea and validate its assumptions. Even for the refinement of an 
+existing system, there is still value in the Inception phase. In such cases, Inception 
+is brief but still focuses on ensuring business value and technical feasibility.
+8. A waterfall-based macro process also has milestones, but those milestones represent the 
+completion of each of the disciplines for the entire system (e.g., requirements complete, 
+analysis and design complete, and so on).
+Figure 6–2 Macro Process Milestones, Phases, and Iterations
+Project Management
+Configuration and Change Management
+Environment
+Requirements
+Analysis & Design
+Implementation
+Test
+Deployment
+Project Management
+Configuration and Change Management
+Environment
+Requirements
+Analysis & Design
+Implementation
+Test
+Deployment
+Project Management
+Configuration and Change Management
+Environment
+Requirements
+Analysis & Design
+Implementation
+Test
+Deployment
+Inception
+Elaboration
+Construction
+Transition
+. . .
+Iter I1
+Iter E1
+Scope is
+understood
+Iter E2
+Iter C1
+Iter T1
+Iter T1 + m
+Iter C2
+Time
+Iter C2 + n
+Architecture
+is stable
+System is
+ready for end
+user testing
+System is
+ready to be
+deployed
+264
+SECTION II
+METHOD
+Activities
+During the Inception phase, you establish and prioritize the core 
+requirements of the system, obtain agreement with the customer on what is to be 
+built, make sure you understand the key risks associated with building the system, 
+and decide what development environment to use (both process and tools). 
+Remember the earlier discussion on selecting a process that is most appropriate 
+for the current context? Inception is when that decision is made, the development 
+process is customized, and tools are selected to support the process. There is 
+nothing inherently object-oriented about the Inception phase.
+Work Products
+The primary work products of the Inception phase are a 
+vision of what is to be built, behavioral prototypes, an initial risk list, the identifi-
+cation of the key architectural mechanisms, and the development environment. 
+The vision provides a clear description of what is to be built, including its scope, 
+key features, and impacts on and relationships with existing systems, as well as 
+any existing constraints that must be considered. The prototypes serve as proofs-
+of-concept that the system is buildable. The risk list identifies critical items that 
+must be mitigated early in the lifecycle to increase the probability of success. The 
+architectural mechanisms define the general capabilities of the system that sup-
+port the basic system functionality (e.g., user interface paradigms, error detection 
+and handling, persistency, memory management, interprocess communication, 
+transaction management and security, and so on). The development environment 
+includes the development process to be followed and the development tools that 
+will support the process.
+Milestone: Scope Is Understood
+The Inception phase is successfully 
+completed when there is a clear understanding of what is to be built (the overall 
+scope and key requirements of the system), an understanding of the relative prior-
+ity of those requirements, and a strong business reason for building the system. In 
+addition, there is agreement between the customer and the development organiza-
+tion on the scope of the system and the overall timeline for delivery.
+Elaboration
+This subsection covers the purpose, activities, work products, and milestone of 
+the Elaboration phase.
+Purpose
+Once the scope of what is to be built is understood and agreed to, 
+attention turns to developing the overall architecture framework that will provide 
+the foundation for all the iterations that follow. The intent is to identify architec-
+tural flaws early and to establish common policies that yield a simpler architec-
+ture. The Elaboration phase is when such architectural discovery takes place, 
+choices are made, and the architecture evolves across multiple iterations. This 
+CHAPTER 6
+PROCESS
+265
+evolution is driven by the mitigation of the highest risks and the implementation 
+of the requirements with the highest priority and the most architectural significance.
+Activities
+The Elaboration phase involves making architectural decisions, 
+establishing the architectural framework, implementing the framework, testing 
+the framework, and refining the framework based on the results of the testing. The 
+evolution of the architecture is largely a matter of trying to satisfy a number of 
+competing constraints, including functionality, time, and space: One is always 
+limited by the most restrictive constraint. For example, if the weight of the com-
+puter is a critical factor (as it is in spacecraft design), the weight of individual 
+memory chips must be considered, and in turn the amount of memory permitted 
+by the weight allowance limits the size of the program that may be loaded. Relax 
+any given constraint, and other design alternatives become possible; tighten any 
+constraint, and certain designs become intractable. By evolving the architecture of 
+a software system rather than taking a more monolithic approach to development, 
+you can identify which constraints are really important and which are delusions. 
+Early in the Elaboration phase, you typically do not know enough to understand 
+where the performance bottlenecks will arise in the system. By actually building 
+the key architectural elements and measuring the results via testing, the develop-
+ment team can better understand how to tune the architecture over time.
+Work Products
+During the Elaboration phase, the architecture is validated 
+by creating a series of executable architectural releases that partially satisfy the 
+semantics of the key end-user scenarios (the architecturally significant scenarios). 
+These scenarios are those that exercise and test the main system elements and 
+their collaborations, as well as those that investigate identified areas of risk. These 
+architectural releases denote a vertical slice through the entire architecture, cap-
+turing important (but incomplete) semantics of all significant system elements. 
+Thus, the result of the Elaboration phase not only provides an architecture docu-
+ment but also includes actual releases of the system that serve as tangible mani-
+festations of the architecture design itself. An architectural release should be 
+executable, thus allowing the architecture to be instrumented, studied, and evalu-
+ated precisely. These architectural releases become the foundation of the evolving 
+production system.
+Milestone: Architecture Is Stable
+The Elaboration phase is successfully 
+completed when the architecture has been validated (by actual testing and formal 
+review) against all of the key system requirements, both functional and nonfunc-
+tional, and when all risks have been sufficiently mitigated in order to predictably 
+determine the cost and schedule for completing the development of the system. A 
+key indicator that the architecture has stabilized (and that the Elaboration phase is 
+successfully completed) is that the rate of change of key architectural interfaces 
+and mechanisms has slowed considerably, if not been eliminated entirely. Measur-
+ing the rate of change of architectural interfaces and mechanisms is the primary 
+266
+SECTION II
+METHOD
+measure of architectural stability [30]. Localized changes are to be expected 
+throughout the software lifecycle, but if key architectural elements are being 
+changed often, this indicates some architectural problems, which should be recog-
+nized as an area of risk and an indication that Elaboration is still in process.
+Construction
+This subsection covers the purpose, activities, work products, and milestone of 
+the Construction phase.
+Purpose
+Once the architecture has stabilized, the focus shifts from under-
+standing the problem and identifying key elements of the solution to the develop-
+ment of a deployable product. The Construction phase is when you move from 
+discovery into production, where production can be thought of as “a controlled 
+methodological process of raising product quality to the point where the product 
+can be shipped” [24].
+Activities
+During the Construction phase, the development of the system is 
+completed, based on the baselined architecture produced during the Elaboration 
+phase.
+Work Products
+During the iterations of the Construction phase, a series of 
+executable releases are produced that satisfy the semantics of the remaining end-
+user scenarios. These releases can be instrumented, studied, and evaluated pre-
+cisely as they incrementally grow in scope and evolve into the production system.
+Milestone: System Is Ready for End-User Testing
+The Construction 
+phase is successfully completed when the functionality and quality of the releases 
+are sufficient to deploy to the end user for some end-user testing. Some primary 
+measures of goodness during this phase include to what degree you satisfied the 
+requirements of the releases, as well as the quality of those releases. An important 
+indication of quality during this phase includes defect-discovery rates. Defect-
+discovery rates are a measure of how rapidly new errors are being detected [29]. 
+By investing in quality assurance early in the development process, it is possible 
+to establish measures of quality for each release, which the management team can 
+use to identify areas of risk and also to calibrate the development team. After each 
+release, the defect-discovery rate generally surges. A stagnant defect-discovery 
+rate usually indicates undiscovered errors. An offscale defect-discovery rate is an 
+indication that the architecture has not yet stabilized or that new elements in a 
+given release are incorrectly designed or implemented. In either case, the system 
+is not ready for end-user testing, and these measures should be used to adjust the 
+focus of subsequent releases. 
+CHAPTER 6
+PROCESS
+267
+Transition
+This subsection covers the purpose, activities, work products, and milestone of 
+the Transition phase.
+Purpose
+The Transition phase is when you ensure that the software is accept-
+able to its end users.
+Activities
+During the Transition phase, the product is provided to the user 
+community for evaluation and testing (e.g., alpha testing, beta testing, and so on). 
+The development team then incorporates the feedback received. The focus of 
+Transition is on fine-tuning the product; addressing configuration, installation, 
+and usability issues; and addressing issues raised by the early adopters. Support-
+ing documentation also undergoes final development, as does any applicable 
+training material. Any production-related issues, such as packaging and market-
+ing materials, are also handled. The resulting product then undergoes acceptance 
+testing. It is important to note that even though testing has been performed 
+throughout the lifecycle, end-user testing and final acceptance testing is still 
+important as such testing ensures that the developed product fulfills its acceptance 
+criteria at both the development and target installation sites.
+Work Products
+The work products produced during the Transition phase 
+include the packaged product, any supporting documentation, training materials, 
+and marketing materials.
+Milestone: System Is Ready to Be Deployed
+The Transition phase is 
+successfully completed when the functionality and quality of the releases are 
+sufficient to make the product available to end users (the system has passed 
+acceptance testing). The primary measure of goodness is similar to that in the 
+Construction phase, a reduced rate of reported defects. However, in this phase, 
+early adopters are reporting the defects.
+Phases in Agile Methods
+Agile methods also include the concept of phases. In this sidebar, we sum-
+marize the phases defined in some of the available agile methods [46].
+The XP lifecycle includes five phases.
+1. Exploration: Determine feasibility, understand key “stories” for the first 
+release, and develop exploratory prototypes.
+2. Planning: Agree on the date and stories for the first release.
+268
+SECTION II
+METHOD
+Now that we have looked at some examples of macro process phases and mile-
+stones, it is time to turn our attention to what occurs within each of the phases—
+the iterations.
+The Macro Process Time Dimension—
+Iterations
+As shown in Figure 6–3, in an iterative macro process, the milestones are 
+achieved by executing one or more iterations, and those iterations may involve 
+activities in any and all of the disciplines. However, the relative time spent in the 
+different disciplines varies depending on what phase the iteration occurs in. If the 
+iteration is in the Inception phase, more time would be spent on requirements; if 
+the iteration is in the Elaboration phase, more time would be spent on analysis 
+and design (specifically, architecture); if the iteration is in the Construction phase, 
+more time would be spent on implementation and testing; and so on. Of course, 
+some disciplines, such as configuration and change management, environment, 
+and project management, are performed throughout the lifecycle. 
+3. Iterations to release: Implement and test selected stories in a series 
+of iterations. Refine the iteration plan.
+4. Productionizing: Prepare supporting materials (documentation, train-
+ing, marketing), and deploy the operational system.
+5. Maintenance: Fix and enhance the deployed system. 
+The SCRUM lifecycle includes four phases.
+1. Planning: Establish the vision, set expectations, secure funding, and 
+develop exploratory prototypes.
+2. Staging: Prioritize and plan for the first iteration. Develop exploratory 
+prototypes.
+3. Development: Implement requirements in a series of sprints, and 
+refine the iteration plan.
+4. Release: Prepare supporting materials (documentation, training, mar-
+keting), and deploy the operational system.
+As you can see, the phases defined in both plan-driven and agile methods 
+are quite similar. Specifically, all the methods we have described include 
+phases for:
+■Envisioning, feasibility, and scoping
+■Release and iteration planning 
+■Implementing and testing
+■Productizing and deploying
+CHAPTER 6
+PROCESS
+269
+Figure 6–3 illustrates how the focus of a project shifts across successive itera-
+tions. The size of the boxes within each of the disciplines illustrates the relative 
+time spent performing the activities within that discipline. For a discussion on 
+how the analysis and design activities change throughout an iterative and incre-
+mental lifecycle, see the Analysis and Design and Iterative Development sidebar.
+At the end of each iteration, a postmortem should be held to assess the iteration in 
+terms of the state of the system being built, as well as in terms of the state of the 
+development environment and team. Each iteration should be seen as an opportu-
+nity to adjust the course of the project, either by adjusting the functionality 
+mapped to subsequent iterations and/or by refining the environment to improve 
+those areas that are not working well.
+The concept of an iteration is pretty much the same across most software develop-
+ment methods. What differs is the recommended duration for each iteration [46].
+■XP recommends that iterations be one or two weeks long, if possible.
+■SCRUM specifies that all iterations (sprints) should be 30 days long. 
+■RUP recommends that iterations be two to six weeks long.
+As noted earlier, a key deliverable of the macro process is a series of sequential, 
+evolutionary releases. Thus, we conclude this section on the macro process with a 
+discussion of release planning.
+Figure 6–3 The Shifting Focus of Iterations
+Iteration 1
+Requirements
+Analysis & 
+Design
+Implementation
+Test
+Deployment
+Iteration 2
+Requirements
+Analysis & 
+Design
+Implementation
+Test
+Deployment
+Iteration 3
+Requirements
+Analysis & 
+Design
+Implementation
+Test
+Deployment
+270
+SECTION II
+METHOD
+Release Planning
+During release planning, you define what the releases are and what they will con-
+tain. The purpose of release planning is to identify a controlled series of releases, 
+each growing in its functionality, ultimately encompassing the requirements of 
+the complete production system. The primary input to release planning is the 
+scope of what is to be built, as well as any constraining factors (e.g., cost, time, 
+quality). The activities performed during release planning include establishing the 
+project’s heartbeat, prioritizing requirements, allocating requirements to itera-
+tions, tagging an iteration release as external or internal, and finally developing 
+detailed iteration plans. The result of release planning is a development plan, 
+which identifies the stream of releases, team activities, and risk assessments. Now 
+let’s look at each of the release-planning activities in a little more detail.
+The first step when planning the releases involves establishing the heartbeat of the 
+project—deciding on the average duration for the iterations (i.e., deciding on the 
+Analysis and Design and Iterative Development
+In an iterative development lifecycle, analysis and design activities vary 
+throughout the development lifecycle. 
+The analysis activities are most visible during the earlier lifecycle phases 
+(Inception and Elaboration) when you are focused on establishing the soft-
+ware architecture. During these phases, you concentrate on analyzing 
+those requirements considered architecturally significant. During the later 
+phases, when you complete the implementation, you analyze any remain-
+ing requirements, but this analysis is not as extensive as what you did dur-
+ing architectural definition because most of the major system elements 
+have already been discovered. The time you spend on analysis continues 
+to taper off in the later phases, as the number of requirements not yet ana-
+lyzed decreases and the focus shifts to implementation. However, you may 
+need to perform some minimal analysis activities even during later phases 
+if changes to the requirements are introduced based on feedback received 
+when transitioning the system to the user, though this is unlikely.
+Like the analysis activities, the design activities vary throughout the devel-
+opment lifecycle. Design activities can start in the early phases when you 
+are establishing the scope of the system if you decide, for example, that 
+you will base your solution on a set of existing software elements. These 
+activities then pick up in the early iterations of architectural definition, when 
+you concentrate on designing the major (or architecturally significant) ele-
+ments of the system. As you move into the later lifecycle phases, design 
+activities taper off, and the focus is more on what you could categorize as 
+being peripheral or supporting elements.
+CHAPTER 6
+PROCESS
+271
+spacing of the releases). The duration of an iteration is an important factor when 
+deciding just how much you think you can accomplish in a single iteration. Itera-
+tion release dates should be sufficiently separated to allow adequate development 
+time and to synchronize releases with other development activities, such as docu-
+mentation and field testing. For a small project involving six to twelve months of 
+end-to-end development time, this might mean a release every two to six weeks. 
+For a modest-sized project involving twelve to eighteen months of end-to-end 
+development time, this might mean a release every two to three months. For more 
+complex projects that require much greater development effort, this might mean a 
+release every six months or so. More extended release schedules are suspect 
+because they do not force closure of the micro process and may hide areas of risk 
+that are being intentionally or unintentionally ignored.
+Once you know about how long your iterations are going to be, the next step dur-
+ing release planning is to prioritize the system requirements to be delivered, both 
+functional and nonfunctional. These priorities will be used when determining 
+what requirements are allocated to what iteration.
+Requirements are prioritized based on a number of factors. These factors may 
+include the following: 
+■Benefit to stakeholders (e.g., how important the requirement is to the end 
+user, or how important it is to demonstrate a consistent part of the system 
+functionality to the project’s sponsor)
+■Architectural impact and coverage (e.g., whether the requirement involves 
+key aspects of the architecture such as access to databases, integration with 
+legacy systems, and so on)
+■Risks mitigated by addressing the requirement (e.g., whether the requirement 
+includes access to an external system whose interface is not well understood)
+Depending on where you are in the development lifecycle, each of these factors 
+may have a different weight. For example, what’s considered high priority during 
+the Elaboration phase is different than what is considered high priority during the 
+Construction phase (during Elaboration, architectural significance has more 
+weight). It is important to note that requirements are not prioritized only once. 
+Their relative priorities should be evaluated every iteration and adjusted where 
+necessary, based on the current project status, new requirements, discovery of 
+new risks, and mitigation of existing risks. Due to the multiple factors affecting 
+priority, prioritizing requirements is best accomplished by a team that includes a 
+user representative, a domain expert, an analyst, an architect, and quality assur-
+ance personnel.
+Once the requirements have been prioritized, the requirements are allocated to a 
+series of iteration releases, with the highest-priority requirements allocated to the 
+earlier iterations. Each iteration should have a planned capability that is demonstrable 
+272
+SECTION II
+METHOD
+and should have clear evaluation criteria that will be used to assess the success of 
+the iteration. The content of an iteration release is determined by the scope of the 
+iteration, which in turn is determined by where the iteration is in the software life-
+cycle (i.e., what phase it is in). 
+Each iteration results in a release that may be internal or external; the final release 
+is an external release that represents the production system. The determination of 
+whether a release is internal or external depends on the overall lifecycle phase. 
+Early in the development process, the releases are generally internal. Major exe-
+cutable releases are turned over by the development team to quality assurance 
+personnel, who can begin to test the release against the scenarios established dur-
+ing requirements, thereby gathering information on the completeness, correct-
+ness, and robustness of the release. This early data gathering aids in identifying 
+problems of quality, which are more easily addressed during evolution of the sub-
+sequent release. Later in the development process, more releases tend to be exter-
+nal, as executable releases are turned over to select end users (the alpha and beta 
+customers) in a controlled manner. By “controlled,” we mean that the develop-
+ment team carefully sets expectations for each release and identifies aspects that it 
+wishes to have evaluated. In general, there may be more internal releases to the 
+development team, with only a few executable releases turned over to external 
+parties. The internal releases represent a sort of continuous integration of the sys-
+tem and exist to force closure on some key system areas.
+Note that the act of creating a release is relatively costly (especially for an exter-
+nal release), so other constraining factors such as time, quality, and scope may 
+place limits on the number and duration of the releases. In such cases, quality can 
+be used as a bargaining chip when forced to deliver some fixed unit of cost, time, 
+or scope. This is particularly significant for a fixed-price contract.
+The final activity of release planning is the development of detailed iteration 
+plans. During iteration planning, detailed project plans are developed for the cur-
+rent iteration, and development resources needed to achieve the release are identi-
+fied. Unlike the overall release plan (which is defined up front and identifies the 
+key milestones, a proposed number of iterations, and a high-level understanding 
+of their content), detailed iteration plans are developed just in time (when the iter-
+ation is to begin). This allows project managers to account for the inevitable 
+schedule adjustments needed as the development progresses. “Unjustifiable preci-
+sion—in requirements or plans—has proven to be a substantial yet subtle recur-
+ring obstacle to success. Most of the time, early precision is just plain dishonest 
+and serves to provide a façade for more progress of more quality than actually 
+exists” [50].
+With iterative development, release planning is ongoing and risk-driven. After 
+each iteration, the remaining development plan should be reexamined and 
+adjusted, as necessary. Often, this involves some reprioritization of requirements, 
+CHAPTER 6
+PROCESS
+273
+small adjustments to dates, or migration of functionality from one iteration to 
+another. Periodic risk assessments should be performed throughout the lifecycle 
+and the development plan adjusted to tackle the risky things first so that those 
+risks can be eliminated or reduced. This helps the team to manage future strategic 
+and tactical trade-offs. Facing up to the presence of risks early in the development 
+process makes it far easier to make pragmatic architectural trade-offs later.
+6.3 The Micro Process: The Analysis and 
+Design Process
+In the previous section, we discussed the overall software development process 
+(the macro process). In this section, we cover the analysis and design process (the 
+micro process) by looking at what activities are performed and what work prod-
+ucts are produced.
+Overview
+As shown in Figure 6–4, the analysis and design process is performed in the con-
+text of an overall software development process. The macro process drives the 
+scope of the micro process, provides inputs to the micro process, and consumes 
+the outputs of the micro process. Specifically, the micro process takes the require-
+ments provided by the macro process (and any analysis and design specifications 
+produced by previous iterations of the micro process) and produces design speci-
+fications (most notably, the architecture) that are implemented, tested, and 
+deployed in the macro process.
+Just as we described the macro process in terms of two dimensions, time and 
+content, we will describe the micro process in terms of its two key dimensions—
+Figure 6–4 The Micro Process within the Macro Process
+Project Management
+Configuration and Change Management
+Environment
+Requirements
+Implementation
+Test
+Deployment
+The Micro 
+Process:
+Analysis &
+Design
+274
+SECTION II
+METHOD
+levels of abstraction and content (activities and work products). We then discuss 
+how the activities performed and the work products produced are affected by the 
+levels of abstraction.
+Levels of Abstraction
+In the micro process, the traditional phases of analysis and design are intention-
+ally blurred and instead are performed at different levels of abstraction along a 
+continuum. Analysis takes the system requirements and produces an initial solu-
+tion, and design takes the results of analysis and produces a specification that can 
+be efficiently implemented. The analysis is considered complete when it accu-
+rately represents the system requirements, is consistent, and can serve as a good 
+basis for design. The design is considered complete when it is detailed enough to 
+be implemented and tested. As Mellor et al. state, “the purpose of analysis is to 
+provide a description of a problem. The description must be complete, consistent, 
+readable, and reviewable by diverse interested parties, [and] testable against real-
+ity” [16]. In our terms, the purpose of analysis is to provide a model of the sys-
+tem’s behavior.
+Analysis focuses on behavior, not form. In analysis, you seek to model the world 
+by identifying the elements that form the vocabulary of the problem domain and 
+describing their roles, responsibilities, and collaborations. During analysis, it is 
+inappropriate to pursue issues of representation or implementation. Rather, analy-
+sis must yield a statement of what the system does, not how it does it. Any inten-
+tional statements of “how” during analysis should be viewed as useful only for 
+the purpose of exposing the behavior of the system and not as testable require-
+ments of the design. Analysis is about understanding the problem to be solved a 
+little better. Analysis is a critical part of the overall software development process 
+and, if performed well, will result in a more robust and understandable design, 
+with a clear separation of concerns and a balanced division of responsibility 
+between system elements.
+In design, you invent the elements that provide the behavior that the analysis ele-
+ments require. You begin the design process as soon as you have some reasonably 
+complete model of the behavior of the system. It is important to avoid premature 
+designs, wherein development begins before analysis reaches closure. It is equally 
+important to avoid delayed designing, wherein the organization thrashes while 
+trying to complete a perfect and hence unachievable analysis model (a condition 
+commonly referred to as analysis paralysis). During analysis, you should not 
+expect to devise an exhaustive understanding of the system’s behavior. Indeed, it 
+is neither possible nor desirable to carry out a complete analysis before allowing 
+design to commence. The very act of building a system raises questions of behav-
+ior that no reasonable amount of analysis can efficiently uncover. It is sufficient 
+that you accomplish an analysis of all the primary behaviors of the system, with a 
+CHAPTER 6
+PROCESS
+275
+sprinkling of secondary behaviors considered as well to ensure that no essential 
+patterns of behavior are missed.
+Since architecture plays such an important part of the overall solution, we need to 
+understand the separation of concerns when developing the architecture versus 
+the individual components during analysis and design. Architecture is primarily 
+concerned with the relationships between the parts of the systems (e.g., compo-
+nents), their responsibilities, interfaces, and collaboration. In contrast, analysis 
+and design of system components focus on the internals of those components and 
+how they will satisfy the requirements levied on them that result from the archi-
+tectural analysis and design. Figure 6–5 summarizes what should be the focus 
+of analysis and design, when done from both architectural and component 
+perspectives.
+The architecture describes the structural decisions and essence of the system. 
+Thus, the architectural concern is more strategic in nature, whereas component 
+analysis and design are more tactical. What you focus on depends on whether you 
+are concerned with the architecture or with the components that are part of that 
+architecture.
+Analysis and design are performed at multiple levels of abstraction throughout 
+the development lifecycle. The number of levels cannot be specified a priori. This 
+depends primarily on the size of your system. In fact, you may at times discover, 
+Figure 6–5 The Varying Focus of Analysis and Design, Depending on Perspective
+Focus: Establish the initial
+architectural framework of
+the system that will guide
+and provide context for
+architectural design.
+Focus: Fine-tune the
+architecture articulated during
+architectural analysis by
+identifying the major design
+elements of the system,
+including the common
+mechanisms that must be
+adhered to.
+Focus: Understand the
+current set of requirements.
+Produce an initial version of
+the solution by allocating the
+requirements to elements of
+the solution.
+Focus: Refine the design
+elements to produce a 
+specification that can be
+efficiently implemented using
+specific implementation
+technologies.
+Analysis
+Design
+Concern:
+Architectural
+Component
+Levels of Abstraction
+Discipline: 
+276
+SECTION II
+METHOD
+for example, that the component you were trying to analyze is too large. You may 
+have to take a step back and perform another round of architectural analysis on 
+that component in order to partition it into further components (or subcompo-
+nents) that are more manageable and can be better analyzed.
+Now let’s look at the activities performed during the micro process and the work 
+products they produce.
+Activities
+The micro process consists of the following set of activities, which are performed 
+for a specific scope and at a specific level of abstraction. 
+■Identify the elements:9 Discover (or invent) the elements to work with. 
+Define the object-oriented decomposition.
+■Define the collaborations between the elements: Describe how the identified 
+elements collaborate to provide the system’s behavioral requirements.
+■Define the relationships between the elements: Define the relationships 
+between the elements that support the element collaborations.
+■Define the semantics of the elements: Establish the behavior and attributes 
+of the identified elements. Prepare the elements for the next level of 
+abstraction.
+These micro process activities are shown in Figure 6–6.
+While these activities are shown as being performed sequentially, in practice they 
+are performed in parallel. For example, you may identify the elements and their 
+9. Throughout this chapter, we will use the term element to refer to the “things” we are 
+working with at the current level of abstraction. Thus, an element may be an analysis class, 
+a component, a design class, and so on. For more information on the elements identified 
+during analysis and design, see Table 6–2.
+Figure 6–6 The Micro Process Activities
+Micro
+Process
+Activities
+Identify
+Elements
+Define Element
+Collaborations
+Define Element
+Relationships
+Detail Element
+Semantics
+CHAPTER 6
+PROCESS
+277
+collaborations at the same time. You may also identify behaviors and attributes 
+when defining the element collaborations. The ability to do this comes with expe-
+rience. Think of performing the micro process in a series of passes through the 
+activities for the current scope; however, you can minimize the number of passes 
+as you become more experienced at applying the process.
+We will discuss each of the micro process activities in more detail later in this 
+chapter. Now let’s take a look at the products of the micro process.
+Products
+As you would expect, the primary products of the micro process reflect the differ-
+ent analysis and design concerns.
+■The architecture description describes the system’s architecture, including 
+descriptions of common mechanisms. The description includes the architec-
+turally significant aspects of the analysis/design model. 
+■The analysis/design model includes the analysis and design elements of the 
+software solution and their organization, as well as the realizations that 
+describe how the system’s behavioral requirements are realized in terms of 
+those elements.
+As with the analysis/design model, choosing to what level of detail the architec-
+ture is described depends on the system being developed and what type of devel-
+opment process you have selected. Once documented, the architecture needs to be 
+communicated to the development team. After all, it describes the system’s archi-
+tectural vision, whose importance we discussed in an earlier subsection, Strong 
+Architectural Vision. For recommendations on how to document the software 
+architecture, see the Documenting the Software Architecture sidebar.
+There are essential benefits to creating an analysis/design model as part of the 
+micro process. First, maintaining an analysis/design model helps to establish a 
+common and consistent vocabulary that can be used throughout the project. The 
+analysis/design model serves as the central repository for the elements, their 
+semantics, and their relationships as development progresses. Over time, the anal-
+ysis/design model is refined by adding new elements, eliminating irrelevant ele-
+ments, and consolidating similar elements. In this way, the team continues to 
+evolve a consistent language of expression. Also, having a central repository for 
+the elements in a system not only ensures that those elements are consistent but 
+also can serve as an efficient vehicle for browsing through all the elements of a 
+project in arbitrary ways. This feature is particularly useful when new members of 
+the development team must quickly orient themselves to the solution already 
+under development. An analysis/design model also permits architects to take a 
+278
+SECTION II
+METHOD
+global view of the project, which may lead to the discovery of commonalities that 
+otherwise might be missed. As you can probably guess, the use of the UML to 
+represent the analysis/design model enhances these benefits even more. Not only 
+do you realize the typical benefit of “a picture is worth a thousand words,” but 
+visually representing the analysis/design model helps to uncover inconsistencies 
+between the elements. (For information on using the UML to represent object-
+oriented analysis and design elements, see Chapter 5.)
+The choice of whether to maintain separate analysis and design models depends 
+on the system being developed and what type of development process you have 
+chosen.10 A separate analysis model may be useful if the system being developed 
+will live for decades, will have multiple variants, or is designed for multiple target 
+environments, each with its own design architecture. In such cases, the analysis 
+model is maintained as an abstraction (platform-independent representation) of 
+the individual (platform-specific) design models. In fact, this is one of the founda-
+tion principles of Model Driven Architecture (MDA) as espoused by the Object 
+Management Group [48]. A separate analysis model may also be maintained to 
+provide a conceptual overview of a complex system; however, a well-documented 
+architecture can serve this same purpose. It can be very costly to maintain a high 
+degree of fidelity between the analysis model and the design model. When decid-
+ing whether a separate analysis model is needed, keep in mind the extra work 
+required to ensure that the analysis and design models remain consistent and bal-
+ance that cost against the benefits of having a separate model that provides a con-
+ceptual view of the system. Alternatively, the analysis model can be considered a 
+temporary artifact that evolves into a design model (in such cases, the analysis 
+model is considered an “initial” design model).
+10. For more information on the software development process, see the Toward a Rational 
+Development Process section.
+Documenting the Software Architecture 
+Documenting the architecture of a system has considerable value to the 
+architects themselves and to the system’s stakeholders. The value is not 
+only in the resulting documentation but also in the documenting process 
+itself. The architecture is the part of design that is shared across many 
+stakeholders, not just the development team. Deployment designers, net-
+work designers, application support and operations personnel, help desk 
+staff, and even project managers will read the software architecture docu-
+mentation, but few if any of these folks will read the detailed software 
+design notes. The software architecture documentation provides an excel-
+lent overview of the key aspects of the system and supports the confirma-
+tion that the system meets its requirements. Documenting the architecture 
+CHAPTER 6
+PROCESS
+279
+forces you to consider very carefully the different aspects of the architec-
+ture. In this sidebar, we provide some suggestions for how to think about 
+and document the software architecture.
+As we discussed earlier, architecture describes a set of key design decisions, 
+rules, and patterns, as well as a set of constraints that define a framework 
+in which the design and implementation of the system takes place. Soft-
+ware architecture involves multiple perspectives, so the architecture 
+description should also include multiple perspectives. As described in IEEE 
+1471 [42], an architect can define his or her own viewpoints and views to 
+communicate the architecture of the system, where a viewpoint describes:
+■One or more system models and views (projections) of those models
+■The stakeholders interested in the views
+■The stakeholders’ concerns that should be addressed through the 
+views
+The software architecture should be represented by using a set of relevant 
+views defined by viewpoints, where a viewpoint serves as a guide for a 
+view. These architectural views include those development artifacts that 
+are considered architecturally significant from a particular viewpoint. 
+The following is a simple set of views that can be used to describe a soft-
+ware architecture. This set of views, first proposed by Kruchten [43], is 
+known as the 4+1 architecture view model.
+■Requirements View (also known as the Use Case View): The 
+Requirements View describes the architecturally significant require-
+ments, both functional and nonfunctional. The architecturally signifi-
+cant functional requirements tend to drive the definition of the 
+architecturally significant use case scenarios that are analyzed early 
+in the software lifecycle. The architecturally significant nonfunctional 
+requirements include any system-wide architectural qualities (e.g., 
+usability, resilience, performance, size, scalability, security, privacy, 
+comprehensibility) and economic and technology constraints (e.g., 
+use of off-the-shelf products, integration with legacy software, reuse 
+strategy, required development tools, team structure and schedule), 
+as well as regulatory constraints (e.g., adherence to specific stan-
+dards and controls). It is these nonfunctional requirements that tend 
+to be the most architecturally significant, and they drive the definition 
+of the architectural mechanisms documented in the Logical View.
+■Logical View: The Logical View contains the architecturally significant 
+analysis and design elements, their relationships, and their organiza-
+tion into components, packages, and layers, as well as a few selected 
+realizations that illustrate how these architecturally significant elements 
+work together to provide the architecturally significant scenarios 
+described in the Requirements View. The Logical View also describes 
+the key mechanisms and patterns that shape the system structure. 
+280
+SECTION II
+METHOD
+■Implementation View: The Implementation View describes the key 
+implementation elements (executables, directories) and their relation-
+ships. This view is important because the structure of the implemen-
+tation has a major impact on concurrent development, configuration 
+management, and integration and testing.
+■Process View: The Process View describes the independent threads 
+of control in the system and what logical elements participate in these 
+threads.
+■Deployment View: The Deployment View describes the various sys-
+tem nodes (such as computers, routers, and virtual machines/con-
+tainers) and the allocation of the architecturally significant logical, 
+implementation, or process elements to these nodes.
+The “4+1” name of this set of views refers to the debate over whether 
+requirements should be considered an architectural view. The Require-
+ments View is included in the architectural description in order to describe 
+the subset of the requirements that shape the architecture and to allow the 
+qualities of the architecture to be expressed. Thus, requirements are criti-
+cal to the architecture, and it is recommended that you call out the architec-
+turally significant ones as part of the architecture description and trace 
+those requirements to the other architectural views.
+As Booch, Rumbaugh, and Jacobson point out, each of the architectural 
+views can stand alone so that different stakeholders can focus on the archi-
+tectural areas that most concern them [39]. These five architectural views 
+also interact with one another (e.g., nodes from the Deployment View hold 
+elements from the Implementation View that, in turn, represent the physical 
+realization of the elements from the Logical and Process Views).
+An architect should feel free to add as many views as needed to describe 
+the software architecture (e.g., a Data View or a User Experience View) 
+and to remove views that do not apply. 
+Numerous other architecture frameworks, both simple and complex, have 
+the common characteristic of using views and viewpoints. Some of the 
+more notable are the Zachman framework [32], the Department of Defense 
+Architecture Framework (DoDAF) [33], and the Federal Enterprise Archi-
+tecture (FEA) [34].
+In some cases, depending on your project and the process you are using, it 
+may make sense to collect all architectural information into an actual soft-
+ware architecture document (SAD). The SAD becomes the primary artifact 
+where the architecture of a system is described, and it contains references 
+to all other architecturally significant artifacts. If someone wants to understand 
+the architecture of a system, the SAD is the place to start. The SAD should 
+show how the key architectural concerns are addressed, so it is best orga-
+nized to follow the architectural views just discussed. The SAD should be 
+reviewed with the entire team and updated as the architecture evolves.
+CHAPTER 6
+PROCESS
+281
+The Micro Process and Levels of Abstraction
+The micro process applies equally to the project architect and to the application 
+engineer, the difference being the level of abstraction considered. From the per-
+spective of the architect, the micro process offers a framework for evolving the 
+architecture and exploring alternative designs; from the perspective of the engi-
+neer, the micro process offers guidance in making the myriad tactical decisions 
+that are part of the daily fabrication and adaptation of the architecture. 
+The details of what is performed during the micro process activities depend on the 
+current concern (i.e., architectural or component; refer to Figure 6–5). The fol-
+lowing list further describes the focus of the micro process activities for each of 
+the concerns defined earlier.
+■When performing architectural analysis, the micro process activities focus 
+on creating an initial version of the architecture that leverages any existing 
+reference architectures or architectural frameworks, as well as identifying 
+other existing assets that could be used as the building blocks. This includes 
+the overall structure of the system, its key abstractions, and its mechanisms. 
+In fact, it’s not a bad idea to develop a high-level understanding of each of 
+the architectural views. The results of architectural analysis are used to 
+drive architectural design.
+■During architectural design, the initial architecture developed from the 
+architectural analysis is refined based on what was learned during architec-
+tural analysis. The micro process activities focus on refining the identified 
+analysis elements, the design elements, and their responsibilities and inter-
+actions. The design elements defined at this level represent the key building 
+blocks of the overall architectural framework, and their relationships deter-
+mine the overall structure of the system. The analysis mechanisms are also 
+refined into design mechanisms that leverage specific technologies, and the 
+impact of concurrency and distribution on the architecture are considered 
+much more closely. Reuse also plays an important role, as the opportunity 
+and impact of incorporating existing design elements (and their associated 
+implementation) are explored.
+■In component analysis, the micro process activities focus on identifying the 
+analysis elements and their responsibilities and interactions. These analysis 
+elements represent the first approximation of the system components that 
+are then used during component design to identify the design elements. It is 
+important to remember that the nature of the micro process analysis activi-
+ties are to provide us with an analysis perspective of the component, and 
+you should avoid the temptation to design the component at this stage, since 
+this entails additional concerns that will be addressed during design.
+■During component design, the micro process activities focus on refining the 
+design of the component by defining it in terms of design classes that can be 
+282
+SECTION II
+METHOD
+directly implemented by the selected implementation technology. During 
+detailed design, you continue refining the design classes by working out the 
+details of their content, behavior, and relationships. The refinement should 
+stop when there is enough detail for the design classes to be implemented. 
+This is followed by implementation, which is part of the macro process.
+While it may appear that the micro process is a clean, full-breadth walk down a 
+path from high-level abstractions to lower-level abstractions, that is not the really 
+the case. 
+As shown earlier in Figure 6–4, you start the micro process with a set of require-
+ments from the macro process (e.g., use cases, scenarios, function points, user 
+stories, and supplementary specifications).11 You then execute several iterations 
+of the micro process, with each iteration taking its inputs that are at some level 
+of abstraction and producing a realization of these inputs at the next level of 
+abstraction. The end result of the micro process iterations is a detailed design 
+realization of the original requirements that is fed back into the macro process for 
+implementation.
+During the micro process iterations, the selection of what elements to take to a 
+lower level of abstraction at any point in time is opportunistic and risk-based. For 
+example, when performing architectural design, for a certain scope, you may “go 
+deep” (e.g., perform component design) for a set of elements that you don’t know 
+much about, in order to reduce risk, and then pop back up again to continue your 
+architecture design work. Let’s take a closer look at an example and see if we can 
+clarify what we mean.
+Imagine that we are in an Elaboration phase iteration of the macro process, and 
+the architecturally significant requirements that are in scope for that iteration are 
+ready to be taken through the analysis and design process (the micro process). 
+The following scenario describes what may happen during the micro process.
+1. Architectural analysis is performed for all of the architecturally significant 
+scenarios. The result is a set of architecturally significant analysis elements.
+2. Architectural design occurs, using all of the architectural analysis elements 
+as input. During this iteration, a design element is discovered that is not that 
+well understood, so component analysis and design is executed for that ele-
+ment. As a result, some refinements are needed to the element at the archi-
+tectural design level. The result of these iterations is a set of architecturally 
+significant design elements.
+11. No matter which type of requirements representation is used, it is important that the 
+requirements accurately document what the system needs to do from the perspective of the 
+user, including both functional and nonfunctional requirements. In this chapter, we use the 
+term scenario to refer to this user-focused view of the requirements.
+CHAPTER 6
+PROCESS
+283
+3. Component analysis is performed for each of the architecturally significant 
+scenarios, using the architectural design elements as input. The result of 
+these iterations is a set of design elements that support the architecturally 
+significant scenarios.
+4. Component design is executed for each of the architecturally significant ele-
+ments from component analysis.
+5. Additional micro process iterations are executed at lower levels of abstrac-
+tion (e.g., moving from the enterprise level to system, subsystem, compo-
+nent, and subcomponent levels, and so forth).
+The result of these iterations is a set of detailed design elements that are ready for 
+implementation in the macro process. Figure 6–7 summarizes the relationship 
+between the macro process, the micro process, and the micro process iterations.
+Now that we have completed our discussion of the micro process and levels of 
+abstraction, we can examine each of the micro process activities in more detail 
+and discuss what is performed, what is produced, and how to assess the quality of 
+what is produced. 
+Identifying Elements
+The identification of elements is a key activity when devising an object-oriented 
+decomposition of a system. Thus, the purpose of this first micro process activity 
+is to identify the key elements that will be used to describe the solution at a partic-
+ular level of abstraction. We use the word identify rather loosely here. The activity 
+is really an evolution of elements from one level of abstraction to the next. Identi-
+fying elements at one level of abstraction involves evolving the previous level, 
+which results in new and different elements. The elements identified at one level 
+of abstraction are then used as the primary inputs to the identification of elements 
+at the next level.
+While performing this activity, it is important to maintain a delicate balance 
+between identifying the elements and refining their semantics. This element iden-
+Figure 6–7 Micro Process Iterations
+Micro
+Process
+Activities
+Identify
+Elements
+Define Element
+Collaborations
+Requirements
+(from the macro process)
+Define Element
+Relationships
+Detail Element
+Semantics
+Design Specifications
+(to the macro process)
+284
+SECTION II
+METHOD
+tification activity should focus just on identifying the elements and describing 
+them at a high level (a brief description). The micro process activities that follow 
+will progressively refine the semantics of the identified elements.
+Products
+The primary product of this micro process activity is the analysis/design model, 
+which includes the identified elements and their basic description at a particular 
+level of abstraction. Table 6–2 summarizes the elements identified during the dif-
+ferent analysis and design activities.  
+Table 6–2 Elements Identified During Analysis and Design Activities
+Focus
+Identified
+Elements
+Purpose and Comments
+Architectural
+analysis
+Key abstractions
+■To form the vocabulary of the problem domain. 
+Identifying key abstractions up front reduces the possibility 
+that key concepts will be defined in conflicting ways later, 
+when elements are identified from individual requirements.
+Architectural
+partitions
+■To represent separate areas of concern within the system 
+and to cluster analysis elements (i.e., components).
+■To represent the high-level logical organization of the 
+system. Partitions can be based on an existing architec-
+tural framework.
+In a layered architecture, the architectural partitions are 
+the layers.
+Analysis
+mechanisms
+■To represent the key services, infrastructure, and common 
+policies you might need going forward. 
+Some of these are foundational, meaning that they 
+address domain-independent issues such as memory man-
+agement, error detection and handling, persistence, inter-
+process communication, transaction management, and 
+security. Others are domain-specific and include idioms 
+and mechanisms that are germane to that domain, such as 
+control policies in real-time systems or transaction and 
+database management in information systems.
+Analysis mechanisms are described in broad terms that 
+are not implementation-specific. 
+■To support consistency across the analysis activities (as 
+opposed to having one analyst come up with one solution 
+while another analyst comes up with a different solution).
+Identifying common mechanisms early on mitigates the 
+risk that a poor tactical design decision about common 
+policies will be made that could negatively affect the 
+overall architecture.
+CHAPTER 6
+PROCESS
+285
+Steps
+In Chapter 4, we described specific classification techniques for identifying 
+object-oriented elements (i.e., classical object-oriented analysis, behavior analy-
+sis, domain analysis, use case analysis, CRC cards, informal English description, 
+and structured analysis). As described in that chapter, the identification of 
+object-oriented elements usually involves two activities: discovery and invention. 
+During analysis, identification is mostly driven by discovery, whereas in design, 
+invention plays a bigger part. During analysis, designers work in conjunction with 
+domain experts to identify the elements. They must be good at discovering abstrac-
+tions, capable of looking at the problem domain and finding meaningful analysis 
+elements. During design, architects and designers identify elements and must be 
+skilled in crafting new design elements that derive from the solution domain.
+During design, some elements identified during analysis may turn out to be 
+actual classes, and others may turn out to be simply attributes of, or synonyms for, 
+other abstractions. In addition, some of the analysis elements you identify early in 
+the lifecycle may be wrong, but that is not necessarily a bad thing. During analy-
+sis, it is important to keep such decisions open to refinement as development 
+Focus
+Identified
+Elements
+Purpose and Comments
+Architectural
+design
+Architecturally
+significant 
+design elements 
+■To encapsulate business behavior and/or to provide access 
+to and management of system data.
+■To represent specifications that can be efficiently imple-
+mented by using specific implementation technologies.
+Architectural
+partitions
+■To refine the original architectural logical partitions 
+defined during architectural analysis.
+■To cluster design elements.
+Design
+mechanisms
+■To refine the analysis mechanisms to specific 
+technologies.
+Component
+analysis
+Analysis
+classesa
+■To represent the initial object-oriented composition of the 
+desired solution that provides the desired behavior.
+■To describe separate elements with cohesive responsibility.
+Component
+design
+Design classes
+■Same purposes as for architectural design, except here we 
+work at a lower level of abstraction (i.e., component 
+design elements vs. architectural design elements). These 
+design elements are refined and specified to a level of 
+detail that enables implementation.
+a. Some may disagree with the use of the word classes in this context. However, the important idea is not what 
+they are called but what they represent.
+286
+SECTION II
+METHOD
+progresses. Many of the tangible things and roles that you encounter early in the 
+lifecycle will carry through all the way to implementation because they are so 
+fundamental to your conceptual model of the problem. As you learn more about 
+the problem, you will probably change the boundaries of certain elements by real-
+locating responsibilities, combining similar elements, and—quite often—dividing 
+larger elements into groups of collaborating ones, thus forming some of the 
+mechanisms of your solution. In summary, analysis elements are often quite fluid 
+and changeable, and they can evolve greatly before they solidify during design.
+The overall approach for identifying elements is generally the same for all levels 
+of abstraction; what differs is your starting point (what abstractions you already 
+have), what you concentrate on (architecturally significant elements or not), and 
+how far you go (whether you look inside a design element and identify the elements 
+that comprise it). For example, when performing architectural design, you use the 
+results of architectural analysis as a starting point, you concentrate on the archi-
+tecturally significant design elements, and you may also consider the elements 
+that comprise those architecturally significant elements to make sure that you 
+understand each element’s behavior well enough to reduce risk. When performing 
+component analysis and design, you use the results of architectural analysis and 
+design as a starting point, and you identify any remaining design elements needed 
+to specify the implementation, including more fine-grained design elements that 
+comprise the more coarse-grained elements (e.g., the classes that will provide the 
+behavior of a component). 
+The identification of elements is then repeated recursively in order to invent more 
+fine-grained abstractions that you can use to construct higher-level ones and to 
+discover commonality among existing abstractions, which you can then exploit to 
+simplify the system’s architecture. When identifying design elements, the design 
+elements with the largest granularity are usually identified first because they 
+define the core of the logical structure of the system and are composed of the 
+smaller granularity elements. However, in reality, design elements at different lev-
+els of granularity may be identified at the same time, though there are obvious 
+sequential dependencies (e.g., you cannot identify classes that specify the imple-
+mentation of a particular component until that component has been identified).
+The following analysis classes are excellent candidates for being refined into 
+design elements.
+■Analysis classes with a nontrivial set of responsibilities.
+■Groups of analysis classes that represent information that should be man-
+aged together. Elements whose information should be managed together 
+should belong to the same design element, and the responsibilities that 
+involve manipulating that information should belong to that design element.
+■Groups of analysis classes that collaborate to provide a specific behavioral 
+requirement or related behavioral requirements (e.g., the analysis classes 
+CHAPTER 6
+PROCESS
+287
+participating in the same or related realizations). Collaborating elements 
+should belong to the same design element.
+■Groups of analysis classes that have the same responsibilities. Similar (or 
+related) responsibilities should belong to the same design element.
+In addition to looking at the analysis elements as inspiration for the design ele-
+ments, the refinement of analysis elements into design elements is also driven by 
+the application of selected architectural and/or design patterns (especially those 
+that reflect your selected architectural style), as well as general design principles. 
+Some examples of patterns include IBM’s patterns for eBusiness [52], architec-
+ture patterns [53], and design patterns [55]. Some examples of design principles 
+include the enterprise component design principles described in Cheesman and 
+Daniels [54] and the best practices of developing business components described 
+in Herzum and Sims [56]. 
+When identifying elements, it is always wise to investigate similar systems at 
+similar levels of abstraction. In this way, you benefit from the experience of other 
+projects that had to make similar development decisions. In general, during the 
+element identification step, it is important to identify the opportunity and the 
+impact of incorporating (reusing) existing elements, making sure that the 
+intended context for a potential reusable asset is consistent with your context.
+The logical partitions identified during architectural analysis are usually based on 
+the selection of a specific architectural pattern. These partitions are refined during 
+design as design elements are identified and clustered. Some partitioning guide-
+lines include clustering elements that support the same function. Functions that 
+build on one another should fall into different partitions; functions that collabo-
+rate to yield behaviors at a similar level of abstraction should fall into partitions, 
+which represent peer services. These decisions have strategic implications. In 
+some cases, this clustering is done from the top down, by taking a global view of 
+the system and partitioning it into abstractions that denote major system services 
+that are logically cohesive and/or likely to change independently. This architec-
+ture may also be refined from the bottom up, as clusters of classes that are seman-
+tically close are identified. As existing design partitions become bloated, or as 
+new clusters become evident, you may choose to introduce a new design partition 
+or reorganize the allocation of existing ones. Such refactoring is a key practice in 
+agile processes.
+The mechanisms identified during architectural analysis are considered place-
+holders for the common policies and infrastructure that are needed to support all 
+elements of the system. These analysis mechanisms are identified by looking at 
+the key services that might be needed, and are characterized in broad terms. (For 
+more information on how to identify mechanisms, see Chapter 4.) During archi-
+tectural design, you make decisions on how the analysis mechanisms will be 
+288
+SECTION II
+METHOD
+designed and implemented. Thus, analysis mechanisms are refined into design 
+mechanisms, and their descriptions become more detailed. Specifically, design 
+mechanisms are described in terms of specific abilities provided by the selected 
+implementation technology.
+If elements are to be maintained at different levels of abstraction (i.e., separate 
+analysis and design elements), as opposed to the elements at one level of detail 
+just morphing into elements at the next level, it is wise, from the viewpoint of 
+requirements management and change management, to maintain traceability 
+between the different levels of abstraction. Establishing and maintaining trace-
+ability is critical to effective and accurate impact assessment.
+Milestones and Measures
+You successfully complete the micro process activity of identifying elements for a 
+specific scope at a specific level of abstraction when you have an ample set of 
+abstractions, consistently named and described. Another measure of goodness is 
+that you have a reasonably stable analysis/design model for that scope at that level 
+of abstraction. In other words, the analysis/design model is not changing wildly 
+each time you iterate through the micro process. For example, the discovery of 
+architecturally significant design elements late in the project’s lifecycle indicates 
+a flaw in requirements, analysis, or the discussed aspects of the design. A rapidly 
+changing analysis/design model is a sign either that the development team has not 
+yet achieved focus or that the architecture is in some way flawed. As development 
+proceeds, you can track stability in lower-level parts of the architecture by follow-
+ing the local changes in collaborative abstractions.
+Defining Element Collaborations
+The purpose of the second micro process activity, defining element collabora-
+tions, is to describe how the identified elements work together to provide the sys-
+tem’s behavioral requirements. In this activity, we refine the identified elements 
+through an intelligent and measurable distribution of responsibilities.
+Products
+The primary products of this micro process activity are the realizations that 
+indicate how the identified elements collaborate to perform the behavioral 
+requirements that are in scope. Realizations describe how a set of behavioral 
+requirements are realized in terms of elements at a specific level of abstraction 
+collaborating with one another. Realizations reflect an explicit distribution of 
+responsibilities among the collaborating elements and provide the link between 
+CHAPTER 6
+PROCESS
+289
+the behavioral requirements and the software solution. Realizations are initially 
+described in terms of analysis elements and then later in terms of design elements. 
+The realizations and the supporting element responsibilities are documented in 
+the analysis/design model. The level of detail and the representation used depend 
+on the level of abstraction with which you are working. During analysis, you 
+might use freeform descriptions for the responsibilities. Usually a phrase or a sin-
+gle sentence is sufficient; anything more suggests that a given responsibility is 
+overly complex and ought to be divided into smaller parts. During design, you 
+may create specifications for each element that state the named operations that 
+form the protocol of each element. During detailed design, these operations are 
+formally captured as interfaces with complete signatures in the selected imple-
+mentation language. The collaborations themselves may be documented by using 
+simple diagrams that show which elements collaborate with each other. UML 
+interaction diagrams (specifically, sequence and communication diagrams) are 
+very effective for representing these collaborations. In addition, for those ele-
+ments whose states drive how they collaborate with other elements, you may 
+include state machine diagrams that capture the key state changes. UML state 
+machine diagrams are very effective for representing these state machines. For 
+more information on specifying an element’s semantics, see the upcoming Detail-
+ing Element Semantics section. For more information on using the UML, see 
+Chapter 5.
+Steps
+Analyzing behavioral requirements is an excellent technique for allocating the 
+work to be performed to the identified elements. The following steps describe an 
+approach for defining the semantics of a set of elements at a specific level of 
+abstraction.
+1. Analyze the behavior, allocating responsibilities to the elements that partici-
+pate in providing the behavior (i.e., the elements identified during the 
+previous micro process step). Consider exceptional behavior as well as 
+expected behavior. Where the lifecycle of certain elements is significant or 
+essential, develop a state machine for the element. The result of this step is a 
+realization of the behavior in terms of the participating elements and their 
+collaborations.
+2. Scavenge for patterns among the realizations, and express these patterns in 
+terms of more abstract, generalized realizations.
+This approach applies equally well at all levels of abstraction, whether you are 
+analyzing the system’s behavior expressed as use cases/scenarios (analysis), ana-
+lyzing a component’s behavior expressed as responsibilities/interfaces (design), 
+290
+SECTION II
+METHOD
+or analyzing the behavior of an architectural mechanism expressed in a textual 
+description (analysis and design).
+Now let’s look at each of these steps in a little more detail.
+Behavior Analysis
+Behavior analysis can be used to understand how a set 
+of behavioral requirements are provided by the elements of the solution. The pri-
+mary product of scenario analysis is a set of realizations. A realization can be 
+developed by using the techniques of use case analysis (highly recommended), 
+behavior analysis, or CRC cards, as described in Chapter 4.
+A typical order of events when analyzing a scenario can be summarized as follows.
+1. Select a scenario or a set of scenarios from the behavioral requirements to 
+be considered.
+2. Identify the elements relevant to the scenario. (The elements themselves 
+may have already been identified during the previous micro process activity.)
+3. Walk through the scenario, assigning responsibilities to each element in 
+order to accomplish the desired behavior. As needed, assign attributes that 
+represent structural elements required to carry out certain responsibilities. 
+Note: In this step it is important to focus on behavior, not structure. 
+Attributes represent structural elements, so there is a danger, especially 
+early in analysis, of binding implementation decisions too early by requir-
+ing the presence of certain attributes. Attributes should be identified at this 
+point only insofar as they are essential to building a conceptual model of the 
+scenario.
+4. As scenario analysis proceeds, reallocate responsibilities so that there is a 
+reasonably balanced distribution of behavior. Where possible, reuse or 
+adapt existing responsibilities. Splitting large responsibilities into smaller 
+ones is a very common action; less often, but still possible, trivial responsi-
+bilities are assembled into larger behaviors. The analysis of individual sce-
+narios may result in disparate responsibilities being allocated to the same 
+element. Split such elements into multiple elements, each with a consistent 
+and cohesive set of responsibilities.
+5. During design, concurrency and distribution must also be considered in 
+these realizations; where there are opportunities for concurrency, you must 
+specify the actors, agents, and servers, as well as the means of synchroniza-
+tion among them. Along the way, you may discover the need to introduce 
+new paths among objects and to eliminate or consolidate unused or redun-
+dant ones.
+When analyzing a scenario, you may find that the state (or lifecycle) of one or 
+more of the elements plays a significant role in affecting the overall flow of the 
+scenario. In such cases, it is worth the time to take a closer look at the externally 
+CHAPTER 6
+PROCESS
+291
+visible state changes that the element may experience and to make sure that the 
+scenario flow can accommodate those state changes. An accurate way to capture 
+the element’s key states and state transitions is to use a state machine diagram. 
+Pattern Scavenging
+This step recognizes the importance of commonality. 
+As you identify the semantics of your elements, you must be sensitive to patterns 
+of behavior, which represent opportunities for reuse. 
+A typical order of events for scavenging patterns may be the following.
+1. Given the complete set of realizations at this level of abstraction, look for 
+patterns of interaction among the participating elements. Such collabora-
+tions may represent implicit idioms or mechanisms, which should be exam-
+ined to ensure there are no gratuitous differences. Nontrivial patterns of 
+collaboration should be explicitly documented as strategic decisions so that 
+they can be reused rather than reinvented. This activity preserves the integ-
+rity of the architectural vision.
+2. Given the set of responsibilities generated at this level of abstraction, look 
+for patterns of behavior. Common roles and responsibilities should be uni-
+fied in the form of common elements with common responsibilities. 
+3. When working at lower levels of abstraction, as concrete operations are 
+being specified, look for patterns within operation signatures. Remove any 
+gratuitous differences, and introduce common classes when such signatures 
+are found to be repetitious.
+When you find patterns of collaboration, express them in terms of more abstract, 
+generalized realizations.
+Milestones and Measures
+You successfully complete the micro process activity of defining element collabo-
+rations when you have a consistent set of elements and responsibilities that pro-
+vide the required functional behavior of the system within a particular scope at a 
+specific level of abstraction and that offer a sensible and balanced separation of 
+responsibilities between those elements.
+As a result of this activity, you should have developed and validated realizations 
+that represent the fundamental behaviors considered in scope. By fundamental,
+we mean behaviors that are central to the application’s purpose. Measures of 
+goodness with regard to the realizations include completeness and simplicity. 
+Each realization must accurately reflect the semantics of the individual elements 
+participating in the realization. A good set of realizations will cover all primary 
+scenarios and a statistically interesting set of secondary ones. We neither expect 
+nor desire a realization for every scenario. It is sufficient to consider only primary 
+292
+SECTION II
+METHOD
+and some secondary scenarios. In addition, a good set of realizations will also dis-
+cover patterns of behavior, ultimately yielding a solution structure that exploits all 
+that is common among different scenarios.
+With regard to the individual element responsibilities, keep in mind that the focus 
+of this activity is on the collaboration and on the identification of “who does 
+what.” At this point, it is enough to just capture the element responsibilities. At 
+the higher levels of abstraction, you may use an informal statement of responsibil-
+ities. At the lower levels of abstraction, you may want to use more precisely stated 
+semantics, but don’t go into too much detail here as the explicit definition of the 
+semantics of the individual elements is the purpose of the fourth micro process 
+activity, as described in the upcoming Detailing Element Semantics section.
+The following list gives a few simple and useful checkpoints for evaluating the 
+results of this activity.
+■Elements should have balanced responsibilities. A single element should 
+not be “doing it all.”
+■Elements should have consistent responsibilities. When an element’s 
+responsibilities are disjoint, it should be split into two or more elements.
+■There should not be two elements with identical or very similar 
+responsibilities.
+■The responsibilities defined for each element should support the flows in 
+which the element participates.
+■Responsibilities that are neither simple nor clear suggest that the given 
+abstraction is not yet well defined.
+At this point, we have identified the elements and have defined how those ele-
+ments collaborate to provide the required behavior. Now it is time for us to turn 
+our attention to the relationships between the elements that enable and support 
+those collaborations.
+Defining Element Relationships
+The purpose of the third micro process activity is to define the relationships 
+between the elements that support the element collaborations defined in the previ-
+ous micro process activity. Defining the element relationships establishes the 
+shape of the solution. Specifically, at the architectural levels of abstraction, the 
+relationships between the key elements and the key partitions define the overall 
+structure of the system and form the basis for all other relationships between sys-
+tem elements. Identifying the relationships is done to solidify the boundaries of 
+each element and to clearly represent which elements collaborate with each other. 
+CHAPTER 6
+PROCESS
+293
+This activity formalizes the separation of concerns among elements that was ini-
+tially established when defining the element collaborations.
+Products
+The primary products of this micro process activity are the relationships between 
+the elements at the current level of abstraction. The defined relationships are 
+added to the evolving analysis/design model. 
+Even though these relationships will ultimately be expressed in a concrete form 
+(namely, through programming languages), we recommend that you represent 
+them visually, using either UML diagrams or freeform diagrams. Visual diagrams 
+offer a broader view of the architecture and let you express relationships that are 
+not enforced by the linguistics of programming languages. These diagrams help 
+you visualize and reason about relationships that may cross entities that are con-
+ceptually and physically distant. As a result of producing these diagrams, you 
+may discover previously hidden patterns of interaction, which you could seek to 
+exploit. This may also lead to a local tweaking of the inheritance lattice. 
+It is not desirable, nor is it possible, to produce a comprehensive set of diagrams 
+that express every conceivable view of the relationships among elements. Rather, 
+we recommend that you focus on the interesting ones, where our measure of 
+interesting encompasses any set of related elements whose relationships are an 
+expression of some fundamental architectural decision or that express a detail 
+necessary to complete a blueprint for implementation. One set of diagrams that 
+you may want to consider developing are diagrams associated with the realiza-
+tions produced as part of the previous micro process activity of defining element 
+collaborations. Such diagrams would contain the elements participating in the 
+realization, along with their relationships, and would represent the structural 
+aspects of the realization. 
+Steps
+In general, there are two steps associated with defining element relationships:
+1. Identification of associations, the initial identification of a semantic connec-
+tion between elements
+2. Refinement of associations into more semantically rich relationships (e.g., 
+aggregations, dependencies, and so on)
+The identification of associations is primarily an analysis and early design 
+activity. During architectural analysis, you define the relationships between the 
+294
+SECTION II
+METHOD
+high-level architectural partitions and between the key abstractions. During archi-
+tectural design, you perform this activity in order to specify the relationships 
+between the key components, as well as the high-level clustering of design ele-
+ments into design partitions. During component analysis, you perform this activ-
+ity in order to specify the relationships among analysis elements (including 
+associations and certain important inheritance and aggregation relationships). 
+A typical order of events for identifying element associations might be the 
+following.
+1. Collect a set of elements that exist at a given level of abstraction or are asso-
+ciated with a particular scenario/realization.
+2. Consider the presence of a semantic relationship between any two elements, 
+and establish an association if such a dependency exists. The need for navi-
+gation from one element to another and/or the need to elicit some behavior 
+from an element are both cause for introducing associations. If two ele-
+ments must collaborate between each other, there should be a relationship 
+between them. 
+3. For each association, if not redundant with the element names, specify the 
+role of each participant, as well as any relevant multiplicity or other kind of 
+constraint. Include such details only if they are obvious, as refining of these 
+relationships is the purpose of the next step.
+4. Validate your decisions by walking through scenarios and ensuring that the 
+associations in place are necessary and sufficient to provide the navigation 
+and behavior among elements participating in each scenario.
+As we explained in Chapter 3, associations are the most semantically weak rela-
+tionship: They represent only some sort of general dependency. However, during 
+analysis and early design, this is often sufficient, for it captures enough interest-
+ing details about the relationship between two abstractions, yet prevents us from 
+making premature statements of detailed design. 
+The refinement of associations is both an analysis and a design activity. During 
+analysis, you may evolve certain associations into other, more semantically precise 
+and concrete relationships to reflect your increasing understanding of the problem 
+domain. During design, you similarly transform associations as well as add new 
+concrete relationships in order to provide a blueprint for implementation. Aggre-
+gation, composition, and dependency are the main kinds of relationships of interest, 
+together with additional properties such as names, roles, multiplicity, and so on. 
+A typical order of events for refining the element relationships might be the 
+following.
+1. Look for a collection of elements already clustered by some set of associa-
+tions (e.g., the elements participating in a specific realization), and consider 
+CHAPTER 6
+PROCESS
+295
+the semantics of each of those relationships, refining the type of relationship 
+as necessary. Does the relationship represent a simple usage of another 
+object? If so, the association should be refined into a dependency relation-
+ship. Does the association represent a particular structural relationship 
+between the respective elements? If so, the association should be refined 
+into an aggregation or a composition relationship. Each of the existing rela-
+tionships should be examined with the goal of identifying and documenting 
+the nature of these relationships. 
+2. Look for patterns of structure among the elements. If found, consider creat-
+ing new elements that capture this common structure, and introduce them 
+either through inheritance (place the classes in the context of an existing 
+inheritance lattice, or fabricate a lattice if an appropriate one does not 
+already exist) or through aggregation. 
+3. Look for patterns of behavior among the elements. If found, consider the 
+possibility of introducing common parameterized elements that perform the 
+common behavior.
+4. Consider the navigability of existing associations, and constrain them if 
+possible. Use unidirectional relationships if bidirectional navigation is not a 
+desired property.
+5. As development proceeds, introduce details such as statements of role, mul-
+tiplicity, and so on. It is not desirable to state every detail; just include infor-
+mation that represents an important analysis or design position or that is 
+necessary for implementation.
+Milestones and Measures
+You successfully complete the micro process activity of defining element relation-
+ships when you have specified the relationships among the elements at a specific 
+level of abstraction.
+One thing to look for at this phase is the consistency of the relationships between 
+the elements participating in a realization. Specifically, for each realization, the 
+relationships between the participating elements and the required collaborations 
+between elements must be consistent (if there is collaboration, there must be a 
+relationship).
+Measures of goodness include cohesion, coupling, and completeness. In review-
+ing the relationships you identify during this activity, you seek to have logically 
+cohesive and loosely coupled elements. In addition, you seek to identify all of the 
+important relationships at a given level of abstraction, so that the next level of 
+abstraction does not require you to introduce new significant relationships or per-
+form unnatural acts to use the ones you have already specified. If you find that 
+your elements and relationships are awkward to specify, that is an indication that 
+you have not yet devised a meaningful set of relationships among your elements.
+296
+SECTION II
+METHOD
+Detailing Element Semantics
+Up to this point, we have focused mainly on how the elements collaborate. Now 
+we will take a closer look at the semantics of the individual elements from the 
+bottom up, making sure that they are consistent and well understood.
+The purpose of this fourth micro process activity is to clarify the behavior and 
+attributes of each identified element at a specific level of abstraction, to define 
+semantics that are consistent across all scenarios the element participates in, and 
+to make sure that sufficient information is provided for each element in order to 
+take that element to the next level of abstraction. In this activity, the element 
+semantics are refined at the current level of abstraction in sufficient enough detail 
+to enable the identification of elements at the next level of abstraction. For exam-
+ple, during analysis, the purpose of detailing the element semantics is to refine the 
+analysis elements’ semantics to include enough information to enable the identifi-
+cation of design elements. During design, the purpose of detailing the element 
+semantics is to refine the design elements’ semantics to include enough detail to 
+support implementation.
+The placement of this activity as the last activity in the micro process is inten-
+tional: The micro process focuses first on behavior and collaboration between ele-
+ments and defers decisions about the detailed semantics of the individual 
+elements until as late as possible. This strategy avoids premature decisions that 
+can ruin opportunities for smaller, simpler architectures and also allows for the 
+freedom to change internal representations as needed for reasons of efficiency, 
+while limiting the disruption to the existing architecture. Whereas the first three 
+activities of the micro process focus on an outside view of the elements and how 
+they collaborate, this final activity focuses on each of the elements individually, 
+clearly specifying each element’s external view and providing additional details 
+that will drive the development of the internal view.
+Products
+The primary product of this micro process activity is a refined analysis/design 
+model that includes more detailed semantics for the elements. Both the level of 
+detail and the representation used to document the element’s semantics depend on 
+the level of abstraction you are working in.
+During analysis, the results of this activity are relatively abstract. You are not so 
+concerned about making representation decisions; rather, you are more interested 
+in discovering new abstractions to which you can delegate responsibility. Detail-
+ing the semantics at the analysis level may involve developing more detailed 
+descriptions of those responsibilities in the form of activity diagrams that describe 
+CHAPTER 6
+PROCESS
+297
+the overall flow. For those elements whose responsibilities involve event-driven 
+or state-ordered behavior, you may want to include state machines that capture 
+the dynamic semantics of each element’s protocols.12
+During design, and especially in later stages of detailed design, you must increas-
+ingly make concrete decisions regarding representation. As you begin to refine 
+the protocol of individual elements, you may name specific operations, ignoring 
+their full signatures. As soon as practical, you may attach full signatures for each 
+operation. During design, you may also specify that certain algorithms should be 
+used. When working at the lower levels of abstraction, and as you make further 
+bindings to the given implementation language (i.e., during detailed design), the 
+detailed semantics may even include pseudocode or executable code. Once you 
+produce formal class interfaces, you can begin to use programming tools to test 
+and enforce the design decisions. The primary benefit of the more formal prod-
+ucts of this step is that they force the developer to consider the pragmatics of each 
+abstraction’s protocol. The inability to specify clear semantics is a sign that the 
+abstractions themselves are flawed.
+Steps
+Detailing an element’s semantics involves the selection of the structures and algo-
+rithms that describe the structure and the behavior of the element. A typical order 
+of events for detailing an element’s semantics might be the following.
+1. Enumerate the element’s roles and responsibilities. Collect and consolidate 
+the results from the individual realizations produced earlier while defining 
+element collaborations (the second micro process activity). Use these real-
+izations to help you identify the responsibilities of the participating ele-
+ments. Determine the responsibilities of an element by looking at all of the 
+incoming collaborations to that element in the realizations. (The responsi-
+bilities of an element are all the things that other elements can ask it to do.)
+2. Describe each responsibility in more detail. Produce activity or sequence 
+diagrams to describe overall flow, produce state machine diagrams to 
+describe state behavior, and so on. Wherever possible, recommend a suit-
+able algorithm for each responsibility/operation. During design, consider 
+introducing helper operations to divide complex algorithms into less com-
+plicated, reusable parts. Consider the trade-offs of storing versus calculating 
+certain states of an element.
+12. A protocol specifies that certain operations are to be invoked in a specific order. For 
+all but the most trivial classes, operations rarely stand alone; each has preconditions that 
+must be satisfied, often by invoking other operations.
+298
+SECTION II
+METHOD
+3. During design, consider inheritance. Select the appropriate abstract classes 
+(or create new ones, if the problem is sufficiently general), and adjust the 
+inheritance lattice as required. Consider the elements to which you might 
+delegate responsibility. For an optimal fit, this may require a minor readjust-
+ment of the responsibilities and/or protocol of the lower-level elements. If 
+the element’s semantics cannot be provided through inheritance, instantia-
+tion, or delegation, consider a suitable representation at the next level of 
+abstraction (e.g., if you are at the design level, this may include primitives in 
+the implementation language). Keep in mind the importance of operations 
+from the perspective of the element’s clients, and select a representation that 
+optimizes for the expected patterns of use. Remember that it is not possible 
+to optimize for every use, however. As you gain empirical information from 
+successive releases, you can identify which elements are not time and/or 
+space efficient, and alter their implementation locally, with little concern 
+that you will violate the assumptions clients make about your abstraction.
+4. As responsibilities are defined for each element, consider the attributes that 
+the element must have in order to fulfill these responsibilities.
+5. During design, devise a sufficient set of operations that satisfy these respon-
+sibilities. Where possible, try to reuse operations for conceptually similar 
+roles and responsibilities. In the case of an individual class, responsibilities 
+are documented as operations on the class; in the case of a component, 
+responsibilities represent the services provided by the component and are 
+documented as operations on the component’s interface.
+■Consider each operation in turn, and ensure that it is primitive. If not, iso-
+late and expose its more primitive operations. Composite operations may 
+be retained in the element itself (if the operation is sufficiently common, 
+or for reasons of efficiency) or migrated to a common class (especially if 
+the operation is likely to change often). Decomposing operations enables 
+you to potentially find more commonality.
+■Consider the needs for construction, copying, and destruction [13]. It is 
+better to have a common strategic policy for these behaviors, rather than 
+allowing individual classes to follow their own idiom, unless there is a 
+compelling reason to do so.
+■Consider the need for completeness. Add other primitive operations that 
+are not necessarily required for the immediate clients but whose presence 
+rounds out the element and therefore would probably be used by future 
+clients. Realizing that it is impossible to have perfect completeness, lean 
+more toward simplicity than complexity.
+While detailing the responsibilities of the element, you may discover new ele-
+ments that support the detailed descriptions (e.g., when more fully describing an 
+element’s responsibility, you may find that you missed a key piece of information, 
+so you might identify a new element to represent that information). Document 
+those elements and their responsibilities, and repeat the steps just described for 
+those elements.
+CHAPTER 6
+PROCESS
+299
+When defining the semantics of individual elements during analysis, commonal-
+ity among elements may become apparent, and it may be very tempting to start 
+defining very elaborate inheritance relationships among the elements in order to 
+reflect common behavior and common structure. However, it is important to 
+avoid looking for inheritance relationships too soon: Introducing inheritance pre-
+maturely often leads to loss of type integrity. The use of inheritance is generally 
+considered a design activity because at that point you have a more detailed under-
+standing of the semantics of the design elements and thus are in a better position 
+to place them in an inheritance lattice. During design, commonality encountered 
+among classes can be represented in a generalization/specialization hierarchy. 
+When defining this inheritance lattice, be sensitive to balance (the lattice should 
+not be too tall or too short, neither too wide nor too skinny). Where patterns of 
+structure or behavior appear among these classes, reorganize the lattice to maxi-
+mize commonality (but not at the expense of simplicity). For additional consider-
+ations when constructing an inheritance hierarchy, see Chapter 3.
+In the early stages of development, before inheritance has been used, document-
+ing the semantics of the individual elements is isolated. However, once you have 
+inheritance lattices in place, documenting an element’s semantics must also 
+address placement of operations in the hierarchy. When considering the opera-
+tions associated with a given element, it is important to decide at what level in the 
+inheritance hierarchy the operation is best placed. Operations that may be used by 
+a set of peer classes should be refactored to a common superclass, possibly by 
+introducing a new intermediate class. 
+When detailing an element’s semantics, be sure to stay at the current level of 
+abstraction. Identifying elements at the next level of abstraction occurs during the 
+first activity in the next iteration of the micro process (or during implementation 
+in the macro process).
+Milestones and Measures
+You successfully complete the micro process activity of detailing the element 
+semantics when you have a more complete understanding of the semantics of the 
+elements at a specific level of abstraction (i.e., you have provided enough detail to 
+move to the next level of abstraction) and when you have specified those seman-
+tics in a form that is consistent with that level of abstraction. As the last activity in 
+the micro process, the ultimate objective is to have a set of crisp abstractions that 
+are tightly cohesive and loosely coupled.
+Evaluating the success of this activity involves looking at the semantics of the 
+individual elements. As a result of this activity, you should have a reasonably suf-
+ficient, primitive, and complete set of semantics for each element at a specific 
+level of abstraction. You should have provided enough detail for each of the 
+300
+SECTION II
+METHOD
+elements to enable the identification of elements at the next level of abstraction. 
+For example, during analysis, you successfully complete this activity when you 
+have an informal statement of responsibilities and attributes of the analysis ele-
+ments and you know enough to move to design. During design, you successfully 
+complete this activity when you have more precisely stated semantics (e.g., oper-
+ations and attributes) that are detailed enough to be implemented and tested 
+(meaning their structure and use can be defined by the selected implementation 
+language). This does not necessarily mean that the elements must be expressed in 
+vivid detail, just that there is sufficient information for a competent implementer 
+to be able to do their job.
+The primary measure of goodness for this activity is simplicity. Element seman-
+tics that are complex, awkward, or inefficient are an indication that the element 
+itself is lacking or that you have chosen a poor representation.
+This completes our discussion of the micro process activities and also completes 
+this chapter on the software development process. It is our hope that you now 
+have an appreciation for the separation of concerns between the overall software 
+development lifecycle (the macro process) and the analysis and design activities 
+(the micro process), as well as an understanding of how these processes support 
+each other. It is crucial to the success of your software development project that 
+you choose a specific development process and configure it to meet the specific 
+needs of your project, at both the macro and the micro process levels.
+Summary
+■Successful projects are usually characterized by the existence of a strong 
+architectural vision and the application of a well-managed iterative and 
+incremental development lifecycle.
+■Architecture describes the significant decisions that have been made with 
+regard to both structure and behavior and usually reflects an architectural 
+style. A strong architectural vision enables the construction of systems that 
+are simpler, are more robust and resilient, enable more effective reuse, and 
+are easier to maintain.
+■Iterative and incremental development occurs when the functionality of the 
+system is delivered in a successive series of releases (either internal or 
+external) of increasing completeness, with each release being an iteration. 
+The selection of what functionality is developed in each iteration is driven 
+by the mitigation of project risks; the most critical risks are addressed first. 
+The iterative and incremental approach is at the heart of most modern soft-
+ware development methods, including agile methods, as it is a very effective 
+technique for managing risk and change. 
+CHAPTER 6
+PROCESS
+301
+■All software development processes exist somewhere on a process contin-
+uum, with agile methods on one end and plan-driven techniques on the 
+other. The choice of the right software development process for a particular 
+project is driven by the project’s (and the organization’s) characteristics and 
+involves configuring a development process that reflects a balance between 
+agile and plan-driven processes that matches the project’s position on that 
+continuum.
+■In this chapter, the software development process framework is described 
+from two perspectives—the overall software development lifecycle (the 
+macro process) and the analysis and design process (the micro process). The 
+choice of lifecycle style (e.g., waterfall, iterative, agile, plan-driven, and so 
+on) affects the macro process, and the choice of analysis and design tech-
+niques (e.g., structured, object-oriented, and so on) affects the micro pro-
+cess. Whether you choose an agile or a plan-driven process as your macro 
+process, the object-oriented analysis and design tips and techniques 
+described in the micro process section can be applied equally well.
+■The purpose of the micro process is to take the requirements provided by 
+the macro process (and possibly the analysis and design specifications pro-
+duced by previous iterations of the micro process) and produce analysis and 
+design specifications that are fed back into the macro process. Ultimately, 
+the micro process produces specifications for the implementation that are 
+built, tested, and deployed in the macro process. 
+■The micro process is comprised of four key activities (identify elements, 
+define element collaborations, define element relationships, and detail ele-
+ment semantics). Each iteration of the micro process involves iterating 
+through these activities for a set of behavioral requirements at a specific 
+level of abstraction. The basic steps and the resulting products are about the 
+same for all levels of abstraction; what differs is the level of detail (lower 
+levels of abstraction result in more detailed products).
+This page intentionally left blank 
