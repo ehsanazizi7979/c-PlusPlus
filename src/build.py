@@ -111,6 +111,9 @@ PARTS = [
     "part93.html",                # pointers: divider, K.1 the census, demo 81
     "part94.html",                # pointers: K.2 direction, demo 82
     "part95.html",                # pointers: K.3 unnamed figures, code, recap, index end
+    "part96.html",                # voice: divider, L.1 the corpus, demo 83
+    "part97.html",                # voice: L.2 pronouns and modals, demo 84
+    "part98.html",                # voice: L.3 punctuation, code, recap, index end
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -495,6 +498,10 @@ def main() -> int:
     sb_out = (ROOT / "demo/sidebar_census-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_SB}}", highlight_cpp(sb_code))
     doc = doc.replace("{{CODE_SB_OUT}}", html.escape(sb_out, quote=False))
+    pr_code = (ROOT / "demo/prose.cpp").read_text(encoding="utf-8")
+    pr_out = (ROOT / "demo/prose-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_PR}}", highlight_cpp(pr_code))
+    doc = doc.replace("{{CODE_PR_OUT}}", html.escape(pr_out, quote=False))
     cr_code = (ROOT / "demo/crefs.cpp").read_text(encoding="utf-8")
     cr_out = (ROOT / "demo/crefs-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_CR}}", highlight_cpp(cr_code))
