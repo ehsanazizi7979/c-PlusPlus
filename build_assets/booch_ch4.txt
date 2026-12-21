@@ -1,0 +1,912 @@
+
+===== PDF PAGE 146 =====
+121
+C h a p t e r 4
+Classification
+Classification is the means whereby we order knowledge. In object-
+oriented design, recognizing the sameness among things allows us to 
+expose the commonality within key abstractions and mechanisms and 
+eventually leads us to smaller applications and simpler architectures. 
+Unfortunately, there is no golden path to classification. To the reader 
+accustomed to finding cookbook answers, we unequivocally state that 
+there are no simple recipes for identifying classes and objects. There is no 
+such thing as the “perfect” class structure, nor the “right” set of objects. As 
+in any engineering discipline, our design choices are a compromise 
+shaped by many competing factors.
+Fortunately, there exists a vast legacy of experience with classification in 
+other disciplines. From more classical approaches, techniques of object-
+oriented analysis have emerged that offer several useful recommended 
+practices and rules of thumb for identifying the classes and objects rele-
+vant to a particular problem. These heuristics are the focus of this chapter.
+4.1 The Importance of Proper Classification
+The identification of classes and objects is a challenging part of object-oriented 
+analysis and design. Our experience shows that identification involves both dis-
+covery and invention. Through discovery, we come to recognize the key abstrac-
+tions and mechanisms that form the vocabulary of our problem domain. Through 
+invention, we devise generalized abstractions as well as new mechanisms that 
+specify how objects collaborate. Ultimately, discovery and invention are both 
+
+===== PDF PAGE 147 =====
+122
+SECTION I
+CONCEPTS
+problems of classification, and classification is fundamentally a problem of find-
+ing sameness. When we classify, we seek to group things that have a common 
+structure or exhibit a common behavior. 
+Intelligent classification is actually a part of all good science. As Michalski and 
+Stepp observe, “An omnipresent problem in science is to construct meaningful 
+classifications of observed objects or situations. Such classifications facilitate 
+human comprehension of the observations and the subsequent development of a 
+scientific theory” [2]. The same philosophy applies to engineering. In the domain 
+of building architecture and city planning, Alexander notes that, for the architect, 
+“his act of design, whether humble, or gigantically complex, is governed entirely 
+by the patterns he has in his mind at that moment, and his ability to combine these 
+patterns to form a new design” [3]. Not surprisingly, then, classification is rele-
+vant to every aspect of object-oriented design. 
+Classification helps us to identify generalization, specialization, and aggregation 
+hierarchies among classes. By recognizing the common patterns of interaction 
+among objects, we come to invent the mechanisms that serve as the soul of our 
+implementation. Classification also guides us in making decisions about modular-
+ization. We may choose to place certain classes and objects together in the same 
+module or in different modules, depending on the sameness we find among these 
+declarations. Coupling and cohesion also indicate a type of sameness. Classifica-
+tion also plays a role in allocating processes to processors. We place certain pro-
+cesses together in the same processor or different processors, depending on 
+packaging, performance, or reliability concerns.
+The Difficulty of Classification
+In the previous chapter, we defined an object as something that has a crisply 
+defined boundary. However, the boundaries that distinguish one object from 
+another are often quite fuzzy. For example, look at your leg. Where does your 
+knee begin, and where does it end? In recognizing human speech, how do we 
+know that certain sounds connect to form a word and are not instead a part of any 
+surrounding words? Consider also the design of a word processing system. Do 
+characters constitute a class, or are whole words a better choice? How do we treat 
+arbitrary, noncontiguous selections of text? Also, what about sentences, para-
+graphs, or even whole documents: Are these classes of objects relevant to our 
+problem?
+The fact that intelligent classification is difficult is hardly new information. Since 
+there are parallels to the same problems in object-oriented design, consider for a 
+moment the problems of classification in two other scientific disciplines: biology 
+and chemistry.
+
+===== PDF PAGE 148 =====
+CHAPTER 4
+CLASSIFICATION
+123
+Until the eighteenth century, the prevailing scientific thought was that all living 
+organisms could be arranged from the most simple to the most complex, with the 
+measure of complexity being highly subjective (not surprisingly, humans were 
+usually placed at the top of this list). In the mid-1700s, however, the Swedish bot-
+anist Carolus Linnaeus suggested a more detailed taxonomy for categorizing 
+organisms, according to what he called genus and species.
+A century later, Darwin proposed the theory that natural selection was the mecha-
+nism of evolution, whereby present-day species evolved from older ones. Dar-
+win’s theory depended on an intelligent classification of species. As Darwin 
+himself states, naturalists “try to arrange the species, genera, and families in each 
+class, on what is called the natural system. But what is meant by this system? 
+Some authors look at it merely as a scheme for arranging together those living 
+objects which are most alike, and for separating those which are most unlike” [4]. 
+In contemporary biology, classification denotes “the establishment of a hierarchi-
+cal system of categories on the basis of presumed natural relationships among 
+organisms” [5]. The most general category in a biological taxonomy is the king-
+dom, followed in order of increasing specialization, by phylum, subphylum, class, 
+order, family, genus, and, finally, species. 
+To a computer scientist, biology may seem to be a stodgily mature discipline, 
+with well-defined criteria for classifying organisms. This is simply not the case. 
+“Surprisingly, scientists have a better understanding of how many stars there are 
+Classification is the means whereby we order knowledge.
+
+===== PDF PAGE 149 =====
+124
+SECTION I
+CONCEPTS
+in the galaxy than how many species there are on Earth. Estimates of global spe-
+cies diversity have varied from 2 million to 100 million species, with a best esti-
+mate of somewhere near 10 million, and only 1.4 million have actually been 
+named” [65]. Furthermore, different criteria for classifying the same organisms 
+yield different results. Martin suggests that “it all depends on what you want clas-
+sification to do. If you want it to reflect precisely the genetic relatedness among 
+species, that will give you one answer. But if you want it instead to say something 
+about levels of adaptation, then you will get another” [8]. The moral here is that 
+even in scientifically rigorous disciplines, classification is highly dependent on 
+the reason for the classification.
+Similar lessons may be learned from chemistry [9]. In ancient times, all sub-
+stances were thought to be some combination of earth, air, fire, and water. By 
+today’s standards (unless you are an alchemist), these do not represent very good 
+classifications. In the mid-1600s, the chemist Robert Boyle proposed that ele-
+ments were the primitive abstractions of chemistry, from which more complex 
+compounds could be made. It wasn’t until over a century later, in 1789, that the 
+chemist Lavoisier published the first list of elements, containing some 23 items, 
+some of which were later discovered not to be elements at all. The discovery of 
+new elements continued and the list grew, but finally, in 1869, the chemist 
+Mendeleyev proposed the periodic law that gave a precise criteria for organizing 
+all known elements and could predict the properties of those yet undiscovered. 
+The periodic law was not the final story in the classification of the elements. In 
+the early 1900s, elements with similar chemical properties but different atomic 
+weights were discovered, leading to the idea of isotopes of elements.
+The lesson here is simple: As Descartes states, “The discovery of an order is no 
+easy task. . . . yet once the order has been discovered there is no difficulty at all in 
+knowing it” [10]. The best software designs look simple, but as experience shows, 
+it takes a lot of hard work to design a simple architecture.
+The Incremental and Iterative Nature of 
+Classification
+We have not said all this to defend lengthy software development schedules, 
+although to the manager or end user, it does sometimes seem that software engi-
+neers need centuries to complete their work. Rather, we have told these stories to 
+point out that intelligent classification is intellectually hard work and that it best 
+comes about through an incremental and iterative process. As Shaw has observed, 
+in software engineering, “The development of individual abstractions often fol-
+lows a common pattern. First, problems are solved ad hoc. As experience accu-
+mulates, some solutions turn out to work better than others, and a sort of folklore 
+is passed informally from person to person. Eventually, the useful solutions are 
+
+===== PDF PAGE 150 =====
+CHAPTER 4
+CLASSIFICATION
+125
+understood more systematically, and they are codified and analyzed. This enables 
+the development of models that support automatic implementation and theories 
+that allow the generalization of the solution. This in turn enables a more sophisti-
+cated level of practice and allows us to tackle harder problems—which we often 
+approach ad hoc, starting the cycle over again” [11].
+The incremental and iterative nature of classification directly impacts the con-
+struction of class and object hierarchies in the design of a complex software sys-
+tem. In practice, it is common to assert a certain class structure early in a design 
+and then revise this structure over time. At later stages in the design, once clients 
+have been built that use this structure, we will obtain insights as to the quality of 
+our classification. On the basis of this experience, we may decide to create new 
+subclasses from existing ones (derivation). We may split a large class into several 
+smaller ones (factorization), or create one larger class by uniting smaller ones 
+(composition). Occasionally, we may even discover previously unrecognized 
+commonality and proceed to devise a new class (abstraction) [12].
+Why, then, is classification so hard? We suggest that there are two important rea-
+sons. First, there is no such thing as a “perfect” classification, although certainly 
+some classifications are better than others. As Coombs, Raiffa, and Thrall state, 
+“There are potentially at least as many ways of dividing up the world into object 
+systems as there are scientists to undertake the task” [13]. Any classification is 
+relative to the perspective of the observer doing the classification. Second, intelli-
+gent classification requires a tremendous amount of creative insight. Birtwistle, 
+Dahl, Myhrhaug, and Nygard observe that “sometimes the answer is evident, 
+Different observers will classify the same object in different ways.
+
+===== PDF PAGE 151 =====
+126
+SECTION I
+CONCEPTS
+sometimes it is a matter of taste, and at other times, the selection of suitable com-
+ponents is a crucial point in the analysis” [15]. This fact recalls the riddle, “Why 
+is a laser beam like a goldfish? . . . because neither one can whistle” [16]. Only a 
+creative mind can find sameness among such otherwise unrelated things.
+4.2 Identifying Classes and Objects
+The problem of classification has been the concern of countless philosophers, 
+linguists, cognitive scientists, and mathematicians since before the time of Plato. 
+It is reasonable to study their experiences and apply what we learn to object-
+oriented design. 
+Classical and Modern Approaches
+Historically, there have been only three general approaches to classification:
+1. Classical categorization
+2. Conceptual clustering
+3. Prototype theory [17]
+Classical Categorization 
+In the classical approach to categorization, “All the entities that have a given 
+property or collection of properties in common form a category. Such properties 
+are necessary and sufficient to define the category” [18]. For example, married 
+people constitute a category: One is either married or not, and the value of this 
+property is sufficient to decide to which group a particular person belongs. On the 
+other hand, tall people do not form a category, unless we can agree to some abso-
+lute criteria for what distinguishes the property of tall from short.
+Classical categorization comes to us first from Plato, and then from Aristotle 
+through his classification of plants and animals, in which he uses a technique 
+much akin to the contemporary children’s game of Twenty Questions (Is it an 
+animal, mineral, or vegetable? Does it have fur or feathers? Can it fly? Does it 
+smell?) [20]. Later philosophers, most notably Aquinas, Descartes, and Locke, 
+adopted this approach. As Aquinas stated, “We can name a thing according to the 
+knowledge we have of its nature from its properties and effects” [21].
+The classical approach to categorization is also reflected in modern theories of 
+child development. Piaget observed that around the age of one, a child typically 
+
+===== PDF PAGE 152 =====
+CHAPTER 4
+CLASSIFICATION
+127
+develops the concept of object permanence; shortly thereafter, the child acquires 
+skills in classifying these objects, first using basic categories such as dogs, cats, 
+and toys [22]. Later, the child discovers more general categories (such as animals) 
+and more specific ones (such as beagles) [23].
+To summarize, the classical approach uses related properties as the criteria for 
+sameness among objects. Specifically, one can divide objects into disjoint sets 
+depending on the presence or absence of a particular property. Minsky suggests 
+that “the most useful sets of properties are those whose members do not interact 
+too much. This explains the universal popularity of that particular combination of 
+properties: size, color, shape, and substance. Because these attributes scarcely 
+interact at all with one another, you can put them together in any combination 
+whatsoever to make an object that is either large or small, red or green, wooden or 
+glass, and having the shape of a sphere or a cube” [24]. In a general sense, proper-
+ties may denote more than just measurable characteristics; they may also encom-
+pass observable behaviors. For example, the fact that a bird can fly but a fish 
+cannot is one property that distinguishes an eagle from a salmon. 
+The particular properties that should be considered in a given situation are highly 
+domain-specific. For instance, the color of a car may be important for the pur-
+poses of inventory control in an automobile manufacturing plant, but it is not at 
+all relevant to the software that controls the traffic lights within a metropolitan 
+area. This is in fact why we say that there are no absolute measures of classifica-
+tion, although a given class structure may be better suited to one application than 
+another. As James suggests, “No one scheme of classification, more than any 
+other, represents the real structure or order of nature. Nature indifferently submits 
+to any and all divisions which we wish to make among existing things. Some clas-
+sifications may be more significant than others, but only by reference to our inter-
+ests, not because they represent reality more accurately or adequately” [25].
+Classical categorization permeates much of contemporary Western thought, but, 
+as our earlier example of classifying tall and short people suggests, this approach 
+is not always satisfactory. Kosko observes that “natural categories tend to be 
+messy: Most birds fly, but some do not. Chairs can consist of wood, plastic, or 
+metal and can have almost any number of legs, depending on the whim of the 
+designer. It seems practically impossible to come up with a property list for any 
+natural category that excludes all examples that are not in the category and 
+includes all examples that are in the category” [26]. These are indeed fundamen-
+tal problems for classical categorization, which conceptual clustering and proto-
+type theory attempt to resolve.
+Conceptual Clustering 
+Conceptual clustering is a more modern variation of the classical approach and 
+largely derives from attempts to explain how knowledge is represented. As Stepp 
+
+===== PDF PAGE 153 =====
+128
+SECTION I
+CONCEPTS
+and Michalski state, “In this approach, classes (clusters of entities) are generated 
+by first formulating conceptual descriptions of these classes and then classifying 
+the entities according to the descriptions” [27]. For example, we may state a 
+concept such as “a love song.” This is a concept more than a property, for the 
+“love songness” of any song is not something that may be measured empirically. 
+However, if we decide that a certain song is more of a love song than not, we 
+place it in this category. Thus, conceptual clustering represents more of a probabi-
+listic clustering of objects.
+Conceptual clustering is closely related to fuzzy (multivalue) set theory, in which 
+objects may belong to one or more groups, in varying degrees of fitness. Concep-
+tual clustering makes absolute judgments of classification by focusing on the 
+“best fit.”
+A Problem of Classification
+Figure 4–1 contains ten items, labeled A to J, each of which represents a 
+train. Each train includes an engine (on the right) and from two to four cars, 
+each shaped differently and holding different loads. Before reading further, 
+spend the next few minutes arranging these trains into any number of 
+groups you deem meaningful. For example, you might create three groups: 
+one for trains whose engines have all black wheels, one for trains whose 
+engines have all white wheels, and one for trains whose engines have 
+black and white wheels.
+This problem comes from the work by Stepp and Michalski on conceptual 
+clustering [19]. As in real life, there is no “right” answer. In their experi-
+ments, subjects came up with 93 different classifications. The most popular 
+classification was by the length of the train, forming three groups (trains 
+with two, three, and four cars). The second most popular classification was 
+by engine wheel color, as we suggested. Of these 93 classifications, about 
+40 of them were totally unique.
+Our use of this example confirms Stepp and Michalski’s study. Most of our 
+subjects have used the two most popular classifications, although we have 
+encountered some rather creative groupings. For example, one subject 
+arranged these trains into two groups: one group represented trains 
+labeled by letters containing straight lines (A, E, F, H, and I ) and the other 
+group represented trains labeled by letters containing curved lines. This is 
+truly an example of nonlinear thinking: creative, albeit bizarre.
+Once you have completed this task, let’s change the requirements (again, 
+as in real life). Suppose that circles represent toxic chemicals, rectangles 
+represent lumber, and all other shapes of loads represent passengers. Try 
+classifying the trains again, and see how this new knowledge changes your 
+classification.
+
+===== PDF PAGE 154 =====
+CHAPTER 4
+CLASSIFICATION
+129
+Among our subjects, the clustering of trains changed significantly. Most 
+subjects classified trains according to whether or not they carried toxic 
+loads. We conclude from this simple experiment that more knowledge 
+about a domain makes it easier to achieve an intelligent classification.
+Figure 4–1 A Problem of Classification
+A.
+B.
+C.
+D.
+E.
+F.
+G.
+H.
+I.
+J.
+
+===== PDF PAGE 155 =====
+130
+SECTION I
+CONCEPTS
+Prototype Theory 
+Classical categorization and conceptual clustering are sufficiently expressive to 
+account for most of the classifications we need in the design of complex software 
+systems. However, there are still some situations in which these approaches to 
+classification are inadequate. This leads us to prototype theory, which derives 
+primarily from the work of Rosch and her colleagues in the field of cognitive 
+psychology [28]. 
+There are some abstractions that have neither clearly bounded properties nor con-
+cepts. As Lakoff explains the problem, “Wittgenstein pointed out that a category 
+like game does not fit the classical mold, since there are no common properties 
+shared by all games. . . . Though there is no single collection of properties that all 
+games share, the category of games is united by what Wittgenstein calls family 
+resemblances. . . . Wittgenstein also observed that there was no fixed boundary to 
+the category game. The category could be extended and new kinds of games 
+introduced, provided that they resembled previous games in appropriate ways” 
+[29]. This is why the approach is called prototype theory: a class of objects is rep-
+resented by a prototypical object, and an object is considered to be a member of 
+this class if and only if it resembles this prototype in significant ways.
+Lakoff and Johnson apply prototype theory to the earlier problem of classifying 
+chairs. They observe that “we understand beanbag chairs, barber chairs, and con-
+tour chairs as being chairs, not because they share some fixed set of defining 
+properties with the prototype, but rather because they bear a sufficient family 
+resemblance to the prototype. . . . There need be no fixed core of properties of 
+prototypical chairs that are shared by both beanbag and barber chairs, yet they are 
+both chairs because each, in its different way, is sufficiently close to the proto-
+type. Interactional properties are prominent among the kinds of properties that 
+count in determining sufficient family resemblance” [30].
+This notion of interactional properties is central to the idea of prototype theory. In 
+conceptual clustering, we group things according to distinct concepts. In proto-
+type theory, we group things according to the degree of their relationship to con-
+crete prototypes.
+Applying Classical and Modern Theories 
+To the developer in the trenches fighting changing requirements amidst limited 
+resources and tight schedules, our discussion may seem to be far removed from 
+the battlefields of reality. Actually, these three approaches to classification have 
+direct application to object-oriented design.
+
+===== PDF PAGE 156 =====
+CHAPTER 4
+CLASSIFICATION
+131
+In our experience, we identify classes and objects first according to the properties 
+relevant to our particular domain. Here, we focus on identifying the structures and 
+behavior that are part of the vocabulary of our problem space. Many such abstrac-
+tions are usually available for the picking [31]. If this approach fails to yield a 
+satisfactory class structure, we next consider clustering objects by concepts (or 
+refining our initial domain-based classification by concepts). Here, we focus 
+our attention on the behavior of collaborating objects. If either of these two 
+approaches fails to capture our understanding of the problem domain, we con-
+sider classification by association, through which clusters of objects are defined 
+according to how closely each resembles some prototypical object.
+More directly, these three approaches to classification provide the theoretical 
+foundation of object-oriented analysis, which offers a number of pragmatic prac-
+tices and rules of thumb that we may apply to identify classes and objects in the 
+design of a complex software system.
+Object-Oriented Analysis
+The boundaries between analysis and design are fuzzy, although the focus of each 
+is quite distinct. In analysis, the focus is to fully analyze the problem at hand and 
+to model the world by discovering the classes and objects that form the vocabu-
+lary of the problem domain. In design, we invent the abstractions and mecha-
+nisms in our models that provide the design of the solution to be built.
+In the following sections, we examine a number of proven approaches for analy-
+sis that are relevant to object-oriented systems.
+Classical Approaches 
+A number of methodologists have proposed various sources of classes and 
+objects, derived from the requirements of the problem domain. We call these 
+approaches classical because they derive primarily from the principles of classi-
+cal categorization.
+For example, Shlaer and Mellor suggest that candidate classes and objects usually 
+come from one of the following sources [32]:
+■Tangible things
+Cars, telemetry data, pressure sensors
+■Roles
+Mother, teacher, politician
+■Events
+Landing, interrupt, request
+■Interactions
+Loan, meeting, intersection
+
+===== PDF PAGE 157 =====
+132
+SECTION I
+CONCEPTS
+From the perspective of database modeling, Ross offers a similar list [33]:
+■People
+Humans who carry out some function
+■Places
+Areas set aside for people or things
+■Things
+Physical objects, or groups of objects, that are 
+tangible
+■Organizations
+Formally organized collections of people, resources, 
+facilities, and capabilities having a defined mission, 
+whose existence is largely independent of individuals
+■Concepts
+Principles or ideas not tangible per se; used to 
+organize or keep track of business activities and/or 
+communications
+■Events
+Things that happen, usually to something else at a 
+given date and time, or as steps in an ordered 
+sequence
+Coad and Yourdon suggest yet another set of sources of potential objects [34]:
+■Structure
+“Is a” and “part of” relationships
+■Other systems
+External systems with which the application 
+interacts
+■Devices
+Devices with which the application interacts
+■Events remembered
+A historical event that must be recorded
+■Roles played
+The different roles users play in interacting with the 
+application
+■Locations
+Physical locations, offices, and sites important to the 
+application
+■Organizational units
+Groups to which users belong
+At a higher level of abstraction, Coad introduces the idea of subject areas, which 
+are basically logical groups of classes that relate to some higher-level system 
+function.
+Behavior Analysis 
+Whereas these classical approaches focus on tangible things in the problem 
+domain, another school of thought in object-oriented analysis focuses on dynamic 
+behavior as the primary source of classes and objects.1 These approaches are 
+1. Shlaer and Mellor extended their earlier work to focus on behavior as well. In particular, 
+they studied the lifecycle of each object as a means of understanding the boundaries [35].
+
+===== PDF PAGE 158 =====
+CHAPTER 4
+CLASSIFICATION
+133
+more akin to conceptual clustering: We form classes based on groups of objects 
+that exhibit similar behavior.
+Wirfs-Brock, Wilkerson, and Wiener, for example, emphasize responsibilities, 
+which denote “the knowledge an object maintains and the actions an object can 
+perform. Responsibilities are meant to convey a sense of the purpose of an object 
+and its place in the system. The responsibilities of an object are all the services it 
+provides for all of the contracts it supports” [36]. In this manner, we group things 
+that have common responsibilities, and we form hierarchies of classes involving 
+superclasses that embody general responsibilities and subclasses that specialize 
+their behavior.
+Rubin and Goldberg offer an approach to identifying classes and objects derived 
+from system functions. As they suggest, “the approach we use emphasizes first 
+understanding what takes place in the system. These are the system behaviors. We 
+next assign these behaviors to parts of the system, and try to understand who ini-
+tiates and who participates in these behaviors. . . . Initiators and participants that 
+play significant roles are recognized as objects, and are assigned the behavioral 
+responsibilities for these roles” [37].
+Rubin’s concept of system behavior is closely related to the idea of function 
+points, first suggested in 1979 by Albrech. A function point is “defined as one 
+end-user business function” [38]. A business function represents some kind of 
+output, inquiry, input, file, or interface. Although the information-system roots of 
+this definition show through, the idea of a function point generalizes to all kinds 
+of automated systems: A function point is any relevant outwardly visible and test-
+able behavior of the system.
+Domain Analysis
+The principles we have discussed thus far are typically applied to the develop-
+ment of single, specific applications. Domain analysis, on the other hand, seeks to 
+identify the classes and objects that are common to all applications within a given 
+domain, such as patient record tracking, bond trading, compilers, or missile avi-
+onics systems. If you are in the midst of a design and stuck for ideas as to the key 
+abstractions that exist, a narrow domain analysis can help by pointing you to the 
+key abstractions that have proven useful in other related systems. Domain analy-
+sis works well because, except for special situations, there are very few truly 
+unique kinds of software systems.
+The idea of domain analysis was first suggested by Neighbors. We define domain 
+analysis as “an attempt to identify the objects, operations, and relationships [that] 
+
+===== PDF PAGE 159 =====
+134
+SECTION I
+CONCEPTS
+domain experts perceive to be important about the domain” [39]. Moore and 
+Bailin suggest the following steps in domain analysis.
+■Construct a strawman generic model of the domain by consulting with domain 
+experts.
+■Examine existing systems within the domain and represent this understanding 
+in a common format.
+■Identify similarities and differences between the systems by consulting with 
+domain experts.
+■Refine the generic model to accommodate existing systems. [40]
+Domain analysis may be applied across similar applications (vertical domain 
+analysis), as well as to related parts of the same application (horizontal domain 
+analysis). For example, when starting to design a new patient-monitoring system, 
+it is reasonable to survey the architecture of existing systems to understand what 
+key abstractions and mechanisms were previously employed and to evaluate 
+which were useful and which were not. Similarly, an accounting system must pro-
+vide many different kinds of reports. By considering these reports within the same 
+application as a single domain, a domain analysis can lead the developer to an 
+understanding of the key abstractions and mechanisms that serve all the different 
+kinds of reports. The resulting classes and objects reflect a set of key abstractions 
+and mechanisms generalized to the immediate report generation problem; there-
+fore, the resulting design is likely to be simpler than if each report had been ana-
+lyzed and designed separately.
+Who exactly is a domain expert? Often, a domain expert is simply a user, such as 
+a train engineer or dispatcher in a railway system, or a nurse or doctor in a hospi-
+tal. A domain expert typically will not be a software developer; more commonly, 
+he or she is simply a person who is intimately familiar with all the elements of a 
+particular problem. A domain expert speaks the vocabulary of the problem 
+domain.
+Some managers may be concerned with the idea of direct communication 
+between developers and end users (for some, even more frightening is the pros-
+pect of letting an end user see a developer!). For highly complex systems, domain 
+analysis may involve a formal process, using the resources of multiple domain 
+experts and developers over a period of many months. Such a formal analysis is 
+not necessary on all projects, particularly smaller projects. Often, all it takes to 
+clear up a design problem is a brief meeting between a domain expert and an 
+architect or developer. It is truly amazing to see what a little bit of domain knowl-
+edge can do to enable intelligent design decisions. Indeed, we find it highly useful 
+to have many such meetings throughout the design of a system. Domain analysis 
+is rarely a monolithic activity; it is better focused if we consciously choose to ana-
+lyze a little and then design a little.
+
+===== PDF PAGE 160 =====
+CHAPTER 4
+CLASSIFICATION
+135
+Use Case Analysis 
+In isolation, the practices of classical analysis, behavior analysis, and domain 
+analysis all depend on a large measure of personal experience on the part of the 
+analyst. For the majority of development projects, this is unacceptable because 
+such a process is neither deterministic nor predictably successful.
+However, there is one practice that can be coupled with all three of these earlier 
+approaches, to drive the process of analysis in a meaningful way. That practice is 
+use case analysis, first formalized by Jacobson. Jacobson et al. define a use case 
+as “A behaviourally related sequence of transactions performed by an actor in a 
+dialogue with the system to provide some measurable value to the actor” [41].
+Briefly, we can apply use case analysis as early as requirements analysis, at which 
+time end users, other domain experts, and the development team enumerate the 
+scenarios that are fundamental to the system’s operation. (We need not elaborate 
+on these scenarios at first; we can simply enumerate them.) These scenarios col-
+lectively describe the system functions of the application. Analysis then proceeds 
+by a study of each scenario, possibly using storyboarding techniques similar to 
+practices in the television and movie industry [42]. As the team walks through 
+each scenario, they must identify the objects that participate in the scenario, the 
+responsibilities of each object, and the ways those objects collaborate with other 
+objects, in terms of the operations each invokes on the other. In this manner, the 
+team is forced to craft a clear separation of concerns among all abstractions. As 
+the development process continues, these initial scenarios are expanded to con-
+sider exceptional conditions as well as secondary system behaviors. The results 
+from these secondary scenarios introduce new abstractions or add, modify, or 
+reassign the responsibilities of existing abstractions. Scenarios also serve as the 
+basis of system tests.
+CRC Cards
+CRC cards emerged as a simple yet marvelously effective way to analyze 
+scenarios.2 First proposed by Beck and Cunningham as a tool for teaching object-
+oriented programming [44], CRC cards have proven to be a useful development 
+tool that facilitates brainstorming and enhances communication among develop-
+ers. A CRC card is nothing more than a 3u5 index card,3 on which the analyst 
+writes—in pencil—the name of a class (at the top of the card), its responsibilities 
+2. CRC stands for Class/Responsibilities/Collaborators. 
+3. If your software development budget can handle it, buy 5u7 cards. Cards with lines are 
+nice, and a sprinkling of colored cards shows that you are a very cool developer.
+
+===== PDF PAGE 161 =====
+136
+SECTION I
+CONCEPTS
+(on one half of the card), and its collaborators (on the other half of the card). One 
+card is created for each class identified as relevant to the scenario. As the team 
+members walk through the scenario, they may assign new responsibilities to an 
+existing class, group certain responsibilities to form a new class, or (most com-
+monly) divide the responsibilities of one class into more fine-grained ones and 
+perhaps distribute these responsibilities to a different class.
+CRC cards can be spatially arranged to represent patterns of collaboration. As 
+viewed from the dynamic semantics of the scenario, the cards are arranged to 
+show the flow of messages among prototypical instances of each class; as viewed 
+from the static semantics of the scenario, the cards are arranged to represent gen-
+eralization/specialization or aggregation hierarchies among the classes.
+Informal English Description 
+A radical alternative to classical object-oriented analysis was first proposed by 
+Abbott, who suggests writing an English description of the problem (or a part of a 
+problem) and then underlining the nouns and verbs [45]. The nouns represent 
+candidate objects, and the verbs represent candidate operations on them. 
+Abbott’s approach is useful because it is simple and because it forces the devel-
+oper to work in the vocabulary of the problem space. However, it is by no means a 
+rigorous approach, and it definitely does not scale well to anything beyond fairly 
+trivial problems. Human language is a terribly imprecise vehicle of expression, so 
+the quality of the resulting list of objects and operations depends on the writing 
+skill of its author. Furthermore, any noun can be verbed, and any verb can be 
+nouned; therefore, it is easy to skew the candidate list to emphasize either objects 
+or operations.
+Structured Analysis
+Some organizations have tried to use the products of structured analysis as a front 
+end to object-oriented design. This technique appears appealing only because a 
+large number of analysts are skilled in structured analysis, and computer-aided 
+software engineering (CASE) tools exist that support the automation of these 
+methods. Personally, we discourage the use of structured analysis as a front end to 
+object-oriented design.
+This approach starts with an essential model of the system, as described by data 
+flow diagrams and the other products of structured analysis. These diagrams pro-
+vide a reasonably formal model of the problem. From this model, we may pro-
+ceed to identify the meaningful classes and objects in our problem domain in 
+three different ways.
+
+===== PDF PAGE 162 =====
+CHAPTER 4
+CLASSIFICATION
+137
+McMenamin and Palmer suggest starting with an analysis of the data dictionary 
+and proceeding to analyze the model’s context diagram. As they state, “With your 
+list of essential data elements, think about what they tell you or what they 
+describe. If they were adjectives in a sentence, for instance, what nouns would 
+they modify? The answers to this question make up the list of candidate objects” 
+[47]. These candidate objects typically derive from the surrounding environment, 
+from the essential inputs and outputs, and from the products, services, and other 
+resources managed by the system.
+The next two techniques involve analyzing individual data flow diagrams. Given 
+a particular data flow diagram (using the terminology of Ward and Mellor [48]), 
+candidate objects may be derived from the following:
+■External entities
+■Data stores
+■Control stores
+■Control transformations
+Candidate classes derive from two sources:
+■Data flows
+■Control flows
+This leaves us with data transformations, which we assign either as operations on 
+existing objects or as the behavior of an object we invent to serve as the agent 
+responsible for this transformation.
+Seidewitz and Stark suggest another technique, which they call abstraction 
+analysis. Abstraction analysis focuses on the identification of central entities, 
+which are similar in nature to central transforms in structured design. As they 
+state, “In structured analysis, input and output data are examined and followed 
+inwards until they reach the highest level of abstraction. The processes between 
+the inputs and the outputs form the central transform. In abstraction analysis a 
+designer does the same, but also examines the central transform to determine 
+which processes and states represent the best abstract model of what the system 
+does” [49]. After identifying the central entity in a particular data flow diagram, 
+abstraction analysis proceeds to identify all the supporting entities by following 
+the afferent and efferent data flows from the central entity and grouping the pro-
+cesses and states encountered along the way. In practice, Seidewitz and Stark 
+have found abstraction analysis a difficult technique to apply successfully, and as 
+an alternative they recommend object-oriented analysis methods [50].
+We must strongly emphasize that structured design, as normally coupled with 
+structured analysis, is entirely orthogonal to the principles of object-oriented 
+
+===== PDF PAGE 163 =====
+138
+SECTION I
+CONCEPTS
+design. Our experience indicates that using structured analysis as a front end to 
+object-oriented design often fails when the developer is unable to resist the urge 
+to fall back into the abyss of the structured design mindset. Another very real dan-
+ger is the fact that many analysts tend to write data flow diagrams that reflect a 
+design rather than an essential model of the problem. It is tremendously difficult 
+to build an object-oriented system from a model that is so obviously biased 
+toward algorithmic decomposition. This is why we prefer object-oriented analysis 
+as the front end to object-oriented design: There is simply less danger of polluting 
+the design with preconceived algorithmic notions.
+If you must use structured analysis as a front end, for whatever honorable rea-
+sons,4 we suggest that you stop writing data flow diagrams as soon as they start to 
+smell of a design instead of an essential model. Also, it is a healthy practice to 
+walk away from the products of structured analysis once the design is fully under 
+way. Remember that the products of development, including data flow diagrams, 
+are not ends in themselves; they should be viewed simply as tools along the way 
+that aid the developer’s intellectual comprehension of the problem and its imple-
+mentation. One typically writes a data flow diagram and then invents the mecha-
+nisms that implement the desired behavior. Practically speaking, the very act of 
+design changes the developer’s understanding of the problem. Thus, only the 
+products of structured analysis that are at a sufficiently high level of abstraction 
+should be retained. They capture an essential model of the problem and so lend 
+themselves to any number of different designs.
+4.3 Key Abstractions and Mechanisms
+A key abstraction is a class or object that forms part of the vocabulary of the prob-
+lem domain. The primary value of identifying such abstractions is that they give 
+boundaries to our problem; they highlight the things that are in the system and 
+therefore relevant to our design, and they suppress the things that are outside the 
+system and therefore superfluous.
+In the previous chapter, we used the term mechanism to describe any structure 
+whereby objects collaborate to provide some behavior that satisfies a requirement 
+of the problem. Whereas the design of a class embodies the knowledge of how 
+individual objects behave, a mechanism is a design decision about how collec-
+tions of objects cooperate. Mechanisms thus represent patterns of behavior.
+Let us now discuss the identification and refinement of these key abstractions and 
+mechanisms.
+4. Political and historical reasons are distinctly not honorable.
+
+===== PDF PAGE 164 =====
+CHAPTER 4
+CLASSIFICATION
+139
+Identifying Key Abstractions
+The identification of key abstractions is highly domain-specific. As Goldberg 
+states, the “appropriate choice of objects depends, of course, on the purposes 
+to which the application will be put and the granularity of information to be 
+manipulated” [51].
+As we mentioned earlier, the identification of key abstractions involves two pro-
+cesses: discovery and invention. Through discovery, we come to recognize the 
+abstractions used by domain experts; if the domain expert talks about it, the 
+abstraction is usually important [52]. Through invention, we create new classes 
+and objects that are not necessarily part of the problem domain but are useful arti-
+facts in the design or implementation. For example, a customer using an auto-
+mated teller speaks in terms of accounts, deposits, and withdrawals; these words 
+are part of the vocabulary of the problem domain. A developer of such a system 
+uses these same abstractions but must also introduce new ones, such as databases, 
+screen managers, lists, queues, and so on. These key abstractions are artifacts of 
+the particular design, not of the problem domain.
+Refining Key Abstractions 
+Once we identify a certain key abstraction as a candidate, we must evaluate it 
+according to the metrics described in the previous chapter. As Stroustrup suggests, 
+“Often this means that the programmer must focus on the questions: how are 
+objects of this class created? Can objects of this class be copied and/or destroyed? 
+What operations can be done on such objects? If there are no good answers to 
+such questions, the concept probably wasn’t ‘clean’ in the first place, and it might 
+be a good idea to think a bit more about the problem and the proposed solution 
+instead of immediately starting to ‘code around’ the problems” [53].
+Given a new abstraction, we must place it in the context of the existing class and 
+object hierarchies we have designed. Practically speaking, this is neither a top-
+down nor a bottom-up activity. As Halbert and O’Brien observe, “You do not 
+always design types in a type hierarchy by starting with a supertype and then cre-
+ating the subtypes. Frequently, you create several seemingly disparate types, real-
+ize they are related, and then factor out their common characteristics into one or 
+more supertypes. . . . several passes up and down are usually required to produce 
+a complete and correct program design” [54]. This is not a license to hack, but an 
+observation, based on experience, that object-oriented design is both incremental 
+and iterative. Stroustrup makes a similar observation when he notes that “the most 
+common reorganizations of a class hierarchy are factoring the common part of 
+two classes into a new class and splitting a class into two new ones” [55]. 
+
+===== PDF PAGE 165 =====
+140
+SECTION I
+CONCEPTS
+Placing classes and objects at the right levels of abstraction is difficult. Some-
+times we may find a general subclass and so may choose to move it up in the class 
+structure, thus increasing the degree of sharing. This is called class promotion
+[56]. Similarly, we may find a class to be too general, thus making inheritance by 
+a subclass difficult because of the large semantic gap. This is called a grainsize 
+conflict [57]. In either case, we strive to identify cohesive and loosely coupled 
+abstractions, so as to mitigate these two situations.
+Naming Key Abstractions
+Naming things properly—so that they reflect their semantics—is often treated 
+lightly by most developers yet is important in capturing the essence of the 
+abstractions we are describing. Software should be written as carefully as English 
+prose, with consideration given to the reader as well as to the computer [58]. 
+Consider for a moment all the names we may need just to identify a single object: 
+We have the name of the object itself, the name of its class, and the name of the 
+module in which that class is declared. Multiply this by thousands of objects and 
+possibly hundreds of classes, and you have a very real problem.
+We offer the following suggestions.
+■Objects should be named with proper noun phrases, such as theSensor
+or just simply shape.
+Classes and objects should be at the right level of abstraction: 
+neither too high nor too low.
+
+===== PDF PAGE 166 =====
+CHAPTER 4
+CLASSIFICATION
+141
+■Classes should be named with common noun phrases, such as Sensor or 
+Shape.
+■The names chosen should reflect the names used and recognized by the 
+domain experts, whenever possible.
+■Modifier operations should be named with active verb phrases, such as 
+draw or moveLeft.
+■Selector operations should imply a query or be named with verbs of the 
+form “to be,” such as extentOf or isOpen.
+■The use of underscores and styles of capitalization are largely matters of 
+personal taste. No matter which cosmetic style you use, at least have your 
+programs be self-consistent.
+Identifying Mechanisms
+Consider a system requirement for an automobile: Pushing the accelerator should 
+cause the engine to run faster, and releasing the accelerator should cause the 
+engine to run slower. How this actually comes about is absolutely immaterial to 
+the driver. Any mechanism may be employed as long as it delivers the required 
+behavior, and thus which mechanism is selected is largely a matter of design 
+choice. More specifically, any of the following designs might be considered.
+■A mechanical linkage connects the accelerator directly to the fuel injectors.
+■An electronic mechanism connects a pressure sensor below the accelerator 
+to a computer that controls the fuel injectors (a drive-by-wire mechanism).
+■No linkage exists. The gas tank is placed on the roof of the car, and gravity 
+causes fuel to flow to the engine. Its rate of flow is regulated by a clip 
+around the fuel line; pushing on the accelerator pedal eases tension on the 
+clip, causing the fuel to flow faster (a low-cost mechanism).
+Which mechanism a developer chooses from a set of alternatives is most often a 
+result of other factors, such as cost, reliability, manufacturability, and safety.
+Just as it is rude for a client to violate the interface of another object, so it is 
+socially unacceptable for objects to step outside the boundaries of the rules of 
+behavior dictated by a particular mechanism. Indeed, it would be surprising for a 
+driver if stepping on an accelerator turned on the car’s lights instead of causing 
+the engine to run faster.
+Whereas key abstractions reflect the vocabulary of the problem domain, mecha-
+nisms are the soul of the design. During the design process, the developer must 
+consider not only the design of individual classes but also how instances of these 
+classes work together. Again, the use of scenarios drives this analysis process. 
+
+===== PDF PAGE 167 =====
+142
+SECTION I
+CONCEPTS
+Once a developer decides on a particular pattern of collaboration, the work is dis-
+tributed among many objects by defining suitable methods in the appropriate 
+classes. Ultimately, the protocol of an individual class encompasses all the opera-
+tions required to implement all the behavior and all the mechanisms associated 
+with each of its instances.
+Mechanisms thus represent strategic design decisions, as does the design of a 
+class structure. In contrast, however, the interface of an individual class is more of 
+a tactical design decision. These strategic decisions must be made explicitly; 
+otherwise, we will end up with a mob of relatively uncooperative objects, all 
+pushing and shoving to do their work with little regard for other objects. The most 
+elegant, lean, and fast programs embody carefully engineered mechanisms.
+Mechanisms as Patterns
+Mechanisms are actually one in a spectrum of patterns we find in well-structured 
+software systems. At the low end of the food chain, we have idioms. An idiom is 
+an expression peculiar to a certain programming language or application culture, 
+representing a generally accepted convention for use of the language.5 For exam-
+Mechanisms are the means whereby objects collaborate to 
+provide some higher-level behavior.
+5. One defining characteristic of an idiom is that ignoring or violating the idiom has imme-
+diate social consequences: You are branded as a yahoo or, worse, an outsider, unworthy of 
+respect.
+
+===== PDF PAGE 168 =====
+CHAPTER 4
+CLASSIFICATION
+143
+ple, in CLOS, no programmer would use underscores in function or variable 
+names, although this is common practice in Ada [59]. Part of the effort in learning 
+a programming language is learning its idioms, which are usually passed down 
+as folklore from programmer to programmer. However, as Coplien points out, 
+idioms play an important role in codifying low-level patterns. He notes that 
+“many common programming tasks [are] idiomatic” and therefore identifying 
+such idioms allows “using C++ constructs to express functionality outside the 
+language proper, while giving the illusion of being part of the language” [60].
+Whereas idioms are part of a programming culture, at the high end of the food 
+chain, we have frameworks. A framework is a collection of classes that provides a 
+set of services for a particular domain; a framework thus exports a number of 
+individual classes and mechanisms that clients can use or adapt. Frameworks rep-
+resent reuse in the large. They are often the product of commercial ventures, such 
+as Microsoft’s .NET Framework, or open source efforts such as Apache Software 
+Foundation’s Struts framework and the JUnit testing framework (Erich Gamma 
+and Kent Beck), among many others.
+Examples of Mechanisms
+Consider the drawing mechanism commonly used in graphical user interfaces. 
+Several objects must collaborate to present an image to a user: a window, a view, 
+the model being viewed, and some client that knows when (but not how) to dis-
+play this model. The client first tells the window to draw itself. Since it may 
+encompass several subviews, the window next tells each of its subviews to draw 
+themselves. Each subview in turn tells its model to draw itself, ultimately result-
+ing in an image shown to the user. In this mechanism, the model is entirely decou-
+pled from rendering of the window and view in which it is presented. This is the 
+model-view-controller paradigm (MVC pattern) [61]. A similar mechanism is 
+employed in almost every object-oriented graphical user interface framework.
+Mechanisms thus represent a level of reuse that is higher than the reuse of indi-
+vidual classes. For example, the MVC paradigm is used extensively in the Small-
+talk user interface. The MVC paradigm in turn builds on another mechanism, the 
+dependency mechanism, which is embodied in the behavior of the Smalltalk base 
+class Model and thus pervades much of the Smalltalk class library.
+Examples of mechanisms and patterns may be found in virtually every domain. 
+For example, the structure of an operating system may be described at the highest 
+level of abstraction according to the mechanism used to dispatch programs. In 
+artificial intelligence, a variety of mechanisms have been explored for the design 
+of reasoning systems. One of the most widely used paradigms is the blackboard 
+mechanism, in which individual knowledge sources independently update a 
+blackboard. There is no central control in such a mechanism, but any change to 
+
+===== PDF PAGE 169 =====
+144
+SECTION I
+CONCEPTS
+the blackboard may trigger an agent to explore some new problem-solving path 
+[63]. Coad has similarly identified a number of common mechanisms in object-
+oriented systems, including patterns of time association, event logging, and 
+broadcasting [64]. In each case, these mechanisms manifest themselves not as 
+individual classes but as the structure of collaborating classes.
+This completes our study of classification and of the concepts that serve as the 
+foundation of object-oriented design. The next three chapters focus on notation, 
+process, and pragmatics. 
+Summary
+■The identification of classes and objects is a fundamental issue in object-
+oriented analysis and design; identification involves both discovery and 
+invention.
+■Classification is fundamentally a problem of clustering.
+■Classification is an incremental and iterative process, made difficult because 
+a given set of objects may be classified in many equally proper ways.
+■The three approaches to classification include classical categorization (clas-
+sification by properties), conceptual clustering (classification by concepts), 
+and prototype theory (classification by association with a prototype).
+■Scenarios are a powerful tool of object-oriented analysis and can be used in 
+approaches such as classical analysis, behavior analysis, domain analysis, 
+and use case analysis.
+■Key abstractions reflect the vocabulary of the problem domain and may 
+either be discovered from the problem domain or invented as part of the 
+design.
+■Mechanisms denote strategic design decisions regarding the collaborative 
+activity of many different kinds of objects.

@@ -1,0 +1,1632 @@
+
+===== PDF PAGE 100 =====
+75
+C h a p t e r 3
+Classes and Objects
+Both the engineer and the artist must be intimately familiar with the 
+materials of their trade. Oils versus watercolors, steel versus aluminum, 
+bolts versus nails, object versus classes—each of these materials serves 
+similar functions (e.g., bolts and nails are both fasteners), yet each has 
+its own specific properties and uses. The architect may not know the most 
+efficient way to drive a nail (that is a specific skill of the carpenter), but the 
+architect must understand when it is appropriate to use nails or bolts or 
+glue or welds. To ignore such fundamental considerations can yield disas-
+trous results.
+When we use object-oriented methods to analyze or design a complex 
+software system, our basic building blocks are classes and objects. Since 
+we have thus far provided only informal definitions of these two elements, 
+in this chapter we turn to a detailed study of the nature of classes, objects, 
+and their relationships, and along the way we provide several rules of 
+thumb for crafting quality abstractions and mechanisms.
+3.1 The Nature of an Object
+The ability to recognize physical objects is a skill that humans learn at a very 
+early age. A brightly colored ball will attract an infant’s attention, but typically, if 
+you hide the ball, the child will not try to look for it; when the object leaves her 
+field of vision, as far as she can determine, it ceases to exist. It is not until near the 
+age of one that a child normally develops what is called the object concept, a skill 
+that is of critical importance to future cognitive development. Show a ball to a 
+one-year-old and then hide it, and she will usually search for it even though it is 
+
+===== PDF PAGE 101 =====
+76
+SECTION I
+CONCEPTS
+not visible. Through the object concept, a child comes to realize that objects have 
+a permanence and identity apart from any operations on them [1]. 
+What Is and What Isn’t an Object
+In Chapter 1, we informally defined an object as a tangible entity that exhibits 
+some well-defined behavior. From the perspective of human cognition, an object 
+is any of the following:
+■A tangible and/or visible thing
+■Something that may be comprehended intellectually
+■Something toward which thought or action is directed
+We add to our informal definition the idea that an object models some part of real-
+ity and is therefore something that exists in time and space. In software, the term 
+object was first formally applied in the Simula language; objects typically existed 
+in Simula programs to simulate some aspect of reality [2]. 
+Real-world objects are not the only kinds of objects that are of interest to us dur-
+ing software development. Other important kinds of objects are inventions of the 
+design process whose collaborations with other such objects serve as the mecha-
+nisms that provide some higher-level behavior [3]. Jacobson et al. define control 
+objects as “the ones that unite courses of events and thus will carry on communi-
+cation with other objects” [62]. This leads us to the more refined definition of 
+Smith and Tockey, who suggest that “an object represents an individual, identifi-
+able item, unit, or entity, either real or abstract, with a well-defined role in the 
+problem domain” [4]. 
+Consider for a moment a manufacturing plant that processes composite materials 
+for making such diverse items as bicycle frames and airplane wings. Manufactur-
+ing plants are often divided into separate shops: mechanical, chemical, electrical, 
+and so forth. Shops are further divided into cells, and in each cell we have some 
+collection of machines, such as die stamps, presses, and lathes. Along a manufac-
+turing line, we might find vats containing raw materials, which are used in a 
+chemical process to produce blocks of composite materials, and which in turn are 
+formed and shaped to produce bicycle frames, airplane wings, and other end 
+items. Each of the tangible things we have mentioned thus far is an object. A lathe 
+has a crisply defined boundary that separates it from the block of composite mate-
+rial it operates on; a bicycle frame has a crisply defined boundary that distin-
+guishes it from the cell of machines that produced the frame itself.
+Some objects may have crisp conceptual boundaries yet represent intangible 
+events or processes. For example, a chemical process in a manufacturing plant 
+
+===== PDF PAGE 102 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+77
+may be treated as an object because it has a crisp conceptual boundary, interacts 
+with certain other objects through a well-ordered collection of operations that 
+unfolds over time, and exhibits a well-defined behavior. Similarly, consider a 
+CAD/CAM system for modeling solids. Where two solids such as a sphere and a 
+cube intersect, they may form an irregular line of intersection. Although it does 
+not exist apart from the sphere or cube, this line is still an object with crisply 
+defined conceptual boundaries.
+Some objects may be tangible yet have fuzzy physical boundaries. Objects such 
+as rivers, fog, and crowds of people fit this definition.1 Just as the person holding 
+a hammer tends to see everything in the world as a nail, so the developer with an 
+object-oriented mindset begins to think that everything in the world is an object. 
+This perspective is a little naive because some things are distinctly not objects. 
+For example, attributes such as beauty or color are not objects, nor are emotions 
+such as love and anger. On the other hand, these things are all potentially proper-
+ties of other objects. For example, we might say that a man (an object) loves his 
+wife (another object), or that a particular cat (yet another object) is gray.
+An object has state, exhibits some well-defined behavior, 
+and has a unique identity.
+1. This is true only at a sufficiently high level of abstraction. To a person walking through 
+a fog bank, it is generally futile to distinguish “my fog” from “your fog.” However, consid-
+er a weather map: A fog bank over San Francisco is a distinctly different object than a fog 
+bank over London.
+
+===== PDF PAGE 103 =====
+78
+SECTION I
+CONCEPTS
+Thus, it is useful to say that an object is something that has crisply defined bound-
+aries, but this is not enough to guide us in distinguishing one object from another, 
+nor does it allow us to judge the quality of our abstractions. Our experience there-
+fore suggests the following definition.
+An object is an entity that has state, behavior, and identity. The structure and 
+behavior of similar objects are defined in their common class. The terms instance
+and object are interchangeable.
+We will consider the concepts of state, behavior, and identity in more detail in the 
+sections that follow.
+State
+Consider a vending machine that dispenses soft drinks. The usual behavior of 
+such objects is that when someone puts money in a slot and pushes a button to 
+make a selection, a drink emerges from the machine. What happens if a user first 
+makes a selection and then puts money in the slot? Most vending machines just sit 
+and do nothing because the user has violated the basic assumptions of their oper-
+ation. Stated another way, the vending machine was in a state (of waiting for 
+money) that the user ignored (by making a selection first). Similarly, suppose that 
+the user ignores the warning light that says, “Correct change only,” and puts in 
+extra money. Most machines are user-hostile; they will happily swallow the 
+excess money.
+In each of these circumstances, we see how the behavior of an object is influenced 
+by its history: The order in which one operates on the object is important. The 
+reason for this event- and time-dependent behavior is the existence of state within 
+the object. For example, one essential state associated with the vending machine 
+is the amount of money currently entered by a user but not yet applied to a selec-
+tion. Other important properties include the amount of change available and the 
+quantity of soft drinks on hand. 
+From this example, we may form the following low-level definition.
+The state of an object encompasses all of the (usually static) properties of the 
+object plus the current (usually dynamic) values of each of these properties.
+Another property of a vending machine is that it can accept money. This is a static 
+(i.e., fixed) property, meaning that it is an essential characteristic of a vending 
+machine. In contrast, the actual quantity of money accepted at any given moment 
+represents the dynamic value of this property and is affected by the order of oper-
+ations on the machine. This quantity increases as a user inserts money and then 
+decreases when a product is vended. We say that values are “usually dynamic” 
+
+===== PDF PAGE 104 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+79
+because in some cases values are static. For example, the serial number of a vend-
+ing machine is a static property and value.
+A property is an inherent or distinctive characteristic, trait, quality, or feature that 
+contributes to making an object uniquely that object. For example, one essential 
+property of an elevator is that it is constrained to travel up and down and not 
+horizontally. Properties are usually static because attributes such as these are 
+unchanging and fundamental to the nature of the object. We say “usually static” 
+because in some circumstances the properties of an object may change. For exam-
+ple, consider an autonomous robot that can learn about its environment. It may 
+first recognize an object that appears to be a fixed barrier, only to learn later that 
+this object is in fact a door that can be opened. In this case, the object created by 
+the robot as it builds its conceptual model of the world gains new properties as 
+new knowledge is acquired.
+All properties have some value. This value might be a simple quantity, or it might 
+denote another object. For example, part of the state of an elevator might have the 
+value 3, denoting the current floor on which the elevator is located. In the case of 
+the vending machine, its state encompasses many other objects, such as a collec-
+tion of soft drinks. The individual drinks are in fact distinct objects; their proper-
+ties are different from those of the machine (they can be consumed, whereas a 
+vending machine cannot), and they can be operated on in distinctly different 
+ways. Thus, we distinguish between objects and simple values: Simple quantities 
+such as the number 3 are “atemporal, unchangeable, and non-instantiated,” 
+whereas objects “exist in time, are changeable, have state, are instantiated, and 
+can be created, destroyed, and shared” [6].
+The fact that every object has state implies that every object takes up some 
+amount of space, be it in the physical world or in computer memory. 
+We may say that all objects within a system encapsulate some state and that all of 
+the state within a system is encapsulated by objects. Encapsulating the state of an 
+object is a start, but it is not enough to allow us to capture the full intent of the 
+abstractions we discover and invent during development (refer to Example 3–1, 
+which shows how a simple abstraction may evolve). For this reason, we must also 
+consider how objects behave.
+Example 3–1
+Consider an abstraction of an employee record. Figure 3–1 depicts this 
+abstraction using the Unified Modeling Language notation for a class. (For 
+more on the UML notation, see Chapter 5.)
+Each part of this abstraction denotes a particular property of our abstraction of 
+an employee. This abstraction is not an object because it does not represent a 
+
+===== PDF PAGE 105 =====
+80
+SECTION I
+CONCEPTS
+specific instance. When made specific, we may have, for example, two distinct 
+objects: Tom and Kaitlyn, each of which takes up some amount of space in 
+memory (see Figure 3–2).
+None of these objects shares its space with any other object, although each of 
+them has the same properties; thus, their states have a common representation.
+It is good engineering practice to encapsulate the state of an object rather 
+than expose it. For example, we might change the abstraction (class) as 
+shown in Figure 3–3.
+Figure 3–1 Employee Class with Attributes
+Figure 3–2 Employee Objects Tom and Kaitlyn
+Figure 3–3 Employee Class with Protected Attributes and Public Operations
+
+===== PDF PAGE 106 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+81
+This abstraction is slightly more complicated than the previous one, but it is 
+superior for a number of reasons. Specifically, its internal representation is 
+hidden (protected, indicated by #) from all other outside clients. If we change 
+its representation, we will have to recompile some code, but semantically, no 
+outside client will be affected by this change (in other words, existing code will 
+not break). 
+Also, we have captured certain decisions about the problem space by explic-
+itly stating some of the operations (responsibilities) that clients may perform 
+on objects of this class. In particular, we grant all clients the (public, indicated 
+by +) right to retrieve the name, social security number, and department of an 
+employee. We will discuss visibility (i.e., public, protected, private, and pack-
+age) later in this chapter.
+Behavior
+No object exists in isolation. Rather, objects are acted on and themselves act on 
+other objects. Thus, we may say the following:
+Behavior is how an object acts and reacts, in terms of its state changes and mes-
+sage passing.
+In other words, the behavior of an object represents its outwardly visible activity.
+An operation is some action that one object performs on another in order to elicit 
+a reaction. For example, a client might invoke the operations append and pop to 
+grow and shrink a queue object, respectively. A client might also invoke the oper-
+ation length, which returns a value denoting the size of the queue object but 
+does not alter the state of the queue itself. 
+In Java, operations that clients may perform on an object are typically declared as 
+methods. In languages such as C++, which derive from more procedural ances-
+tors, we speak of one object invoking the member function of another. In pure 
+object-oriented languages such as Smalltalk, we speak of one object passing a 
+message to another. Generally, a message is simply an operation that one object 
+performs on another, although the underlying dispatch mechanisms are different. 
+For our purposes, the terms operation and message are interchangeable.
+Message passing is one part of the equation that defines the behavior of an object; 
+our definition for behavior also notes that the state of an object affects its behavior 
+as well. Consider again the vending machine example. We may invoke some 
+operation to make a selection, but the vending machine will behave differently 
+depending on its state. If we do not deposit change sufficient for our selection, the 
+machine will probably do nothing. If we provide sufficient change, the machine 
+
+===== PDF PAGE 107 =====
+82
+SECTION I
+CONCEPTS
+will take our change and then give us our selection (thereby altering its state). 
+Thus, we may say that the behavior of an object is a function of its state as well as 
+the operation performed on it, with certain operations having the side effect of 
+altering the object’s state. This concept of side effect thus leads us to refine our 
+definition of state.
+The state of an object represents the cumulative results of its behavior.
+Most interesting objects do not have state that is static; rather, their state has prop-
+erties whose values are modified and retrieved as the object is acted on. The 
+behavior of an object is embodied in the sum of its operations. Next we will dis-
+cuss operations, how they relate to an object’s roles, and how they enable objects 
+to meet their responsibilities. 
+Operations
+An operation denotes a service that a class offers to its clients. In practice, we 
+have found that a client typically performs five kinds of operations on an object.2
+The three most common kinds of operations are the following:
+■Modifier: an operation that alters the state of an object
+■Selector: an operation that accesses the state of an object but does not alter 
+the state
+■Iterator: an operation that permits all parts of an object to be accessed in 
+some well-defined order
+Two other kinds of operations are common; they represent the infrastructure nec-
+essary to create and destroy instances of a class.
+■Constructor: an operation that creates an object and/or initializes its state
+■Destructor: an operation that frees the state of an object and/or destroys the 
+object itself
+In C++, constructors and destructors are declared as part of the definition of a 
+class, whereas in Java there are constructors, but no destructors. In Smalltalk, 
+such operations are typically part of the protocol of a metaclass (i.e., the class of a 
+class).
+2. Lippman suggests a slightly different categorization: manager functions, implementer 
+functions, helping functions (all kinds of modifiers), and access functions (equivalent to se-
+lectors) [7].
+
+===== PDF PAGE 108 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+83
+Roles and Responsibilities 
+Collectively, all of the methods associated with a particular object comprise its 
+protocol. The protocol of an object thus defines the envelope of an object’s allow-
+able behavior and so comprises the entire static and dynamic view of the object. 
+For most nontrivial abstractions, it is useful to divide this larger protocol into log-
+ical groupings of behavior. These collections, which thus partition the behavior 
+space of an object, denote the roles that an object can play. A role is a mask that 
+an object wears [8] and so defines a contract between an abstraction and its 
+clients.
+“Responsibilities are meant to convey a sense of the purpose of an object and its 
+place in the system. The responsibilities of an object are all the services it pro-
+vides for all of the contracts it supports” [9]. In other words, we may say that the 
+state and behavior of an object collectively define the roles that an object may 
+play in the world, which in turn fulfill the abstraction’s responsibilities.
+Indeed, most interesting objects play many different roles during their lifetime. 
+Consider the following examples [10].
+■A bank account may have the role of a monetary asset to which the account 
+owner may deposit or withdraw money. However, to a taxing authority, the 
+account may play the role of an entity whose dividends must be reported on 
+annually.
+Objects can play many different roles.
+
+===== PDF PAGE 109 =====
+84
+SECTION I
+CONCEPTS
+■To a trader, a share of stock represents an entity with value that may be 
+bought or sold; to a lawyer, the same share denotes a legal instrument to 
+which are attached certain rights.
+■In the course of one day, the same person may play the role of mother, doc-
+tor, gardener, and movie critic.
+The roles played by objects are dynamic yet can be mutually exclusive. In the 
+case of the share of stock, its roles overlap slightly, but each role is static relative 
+to the client that interacts with the share. In the case of the person, her roles are 
+quite dynamic and may change from moment to moment.
+As we will discuss further in later chapters, we often start our analysis of a prob-
+lem by examining the various roles that an object plays. During design, we refine 
+these roles by inventing the particular operations that carry out each role’s 
+responsibilities.
+Objects as Machines 
+The existence of state within an object means that the order in which operations 
+are invoked is important. This gives rise to the idea that each object is like a tiny, 
+Objects play many different roles during their lifetimes.
+
+===== PDF PAGE 110 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+85
+independent machine [11]. Indeed, for some objects, this event and time ordering 
+of operations is so pervasive that we can best formally characterize the behavior 
+of such objects in terms of an equivalent finite state machine. In Chapter 5, we 
+will show a particular notation for hierarchical finite state machines that we may 
+use for expressing these semantics.
+Continuing the machine metaphor, we may classify objects as either active or pas-
+sive. An active object is one that encompasses its own thread of control, whereas 
+a passive object does not. Active objects are generally autonomous, meaning that 
+they can exhibit some behavior without being operated on by another object. 
+Passive objects, on the other hand, can undergo a state change only when explic-
+itly acted on. In this manner, the active objects in our system serve as the roots of 
+control. If our system involves multiple threads of control, we will usually have 
+multiple active objects. Sequential systems, on the other hand, usually have 
+exactly one active object, such as a main object responsible for managing an event 
+loop that dispatches messages. In such architectures, all other objects are passive, 
+and their behavior is ultimately triggered by messages from the one active object. 
+In other kinds of sequential system architectures (such as transaction-processing 
+systems), there is no obvious central active object, so control tends to be distrib-
+uted throughout the system’s passive objects.
+Identity
+Khoshafian and Copeland offer the following definition for identity: “Identity is 
+that property of an object which distinguishes it from all other objects” [12].
+They go on to note that “most programming and database languages use variable 
+names to distinguish temporary objects, mixing addressability and identity. Most 
+database systems use identifier keys to distinguish persistent objects, mixing data 
+value and identity.” The failure to recognize the difference between the name of 
+an object and the object itself is the source of many kinds of errors in object-
+oriented programming.
+Example 3–2 demonstrates the importance of maintaining the identity of the 
+objects you create and shows how easily the identity can be irrecoverably lost.
+Example 3–2
+Consider a class that denotes a display item. A display item is a common 
+abstraction in all GUI-centric systems: It represents the base class of all 
+objects that have a visual representation on some window and so captures 
+the structure and behavior common to all such objects. Clients expect to be 
+able to draw, select, and move display items, as well as query their selection 
+
+===== PDF PAGE 111 =====
+86
+SECTION I
+CONCEPTS
+state and location. Each display item has a location designated by the coordi-
+nates x and y.
+Let us assume we instantiate a number of DisplayItem classes as indi-
+cated in Figure 3–4a. Specifically, the manner in which we instantiate these 
+classes sets aside four locations in memory whose names are item1,
+item2, item3, and item4, respectively. Here, item1 is the name of a dis-
+tinct DisplayItem object, but the other three names each denote a pointer 
+to a DisplayItem object. Only item2 and item3 actually point to distinct 
+DisplayItem objects (because in their declarations we allocated a new 
+DisplayItem object); item4 designates no such object. Furthermore, the 
+names of the objects pointed to by item2 and item3 are anonymous: We 
+can refer to these distinct objects only indirectly, via their pointer value. 
+Figure 3–4 Object Identity
+item2
+a)
+item1
+0
+item3
+item4
+X=0
+Y=0
+X=75
+Y=75
+X=100
+Y=100
+item2
+b)
+item1
+item3
+item4
+X=75
+Y=75
+X=75
+Y=75
+X=38
+Y=100
+item2
+c)
+item1
+item3
+item4
+X=75
+Y=75
+X=75
+Y=75
+X=38
+Y=100
+
+===== PDF PAGE 112 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+87
+The unique identity (but not necessarily the name) of each object is preserved 
+over the lifetime of the object, even when its state is changed. This is like the 
+Zen question about a river: Is a river the same river from one day to the next, 
+even though the same water never flows through it? For example, let’s move 
+item1. We can access the object designated by item2, get its location, and 
+move item1 to that same location.
+Also, if we equate item4 to item3, we can now reference the object desig-
+nated by item3 by using item4 also. Using item4 we can then move that 
+object to a new location, say, X=38, Y=100. Figure 3–4b illustrates these 
+results. Here we see that item1 and the object designated by item2 both 
+have the same location state and that item4 now also designates the same 
+object as does item3. Notice that we use the phrase “the object designated 
+by item2” rather than saying “the object item2.” The first phrase is more pre-
+cise, although we will sometimes use these phrases interchangeably.
+Although item1 and the object designated by item2 have the same state, 
+they represent distinct objects. Also, note that we have changed the state of 
+the object designated by item3 by operating on it through its new indirect 
+name, item4. This is a situation we call structural sharing, meaning that a 
+given object can be named in more than one way; in other words, there are 
+aliases to the object. Structural sharing is the source of many problems in 
+object-oriented programming. Failure to recognize the side effects of operat-
+ing on an object through aliases often leads to memory leaks, memory-
+access violations, and, even worse, unexpected state changes. For example, 
+if we destroyed the object designated by item3, then item4’s pointer value 
+would be meaningless; this is a situation we call a dangling reference.
+Consider also Figure 3–4c, which illustrates the results of modifying the value 
+of the item2 pointer to point to item1. Now item2 designates the same 
+object as item1. Unfortunately, we have introduced a memory leak: The 
+object originally designated by item2 can no longer be named, either directly 
+or indirectly, and so its identity is lost. In languages such as Smalltalk and 
+Java, such objects will be garbage-collected and their storage reclaimed auto-
+matically, but in languages such as C++, their storage will not be reclaimed 
+until the program that created them finishes. Especially for long-running pro-
+grams, memory leaks such as this are either bothersome or disastrous.3
+3. Consider the effects of a memory leak in software controlling a satellite or a pacemaker. 
+Restarting the computer in a satellite several million miles away from earth is quite incon-
+venient. Similarly, the unpredictable occurrence of automatic garbage collection in a pace-
+maker’s software is likely to be fatal. For these reasons, real-time system developers often 
+steer away from the unrestrained allocation of objects on the heap.
+
+===== PDF PAGE 113 =====
+88
+SECTION I
+CONCEPTS
+3.2 Relationships among Objects
+An object by itself is intensely uninteresting. Objects contribute to the behavior of 
+a system by collaborating with one another. “Instead of a bit-grinding processor 
+raping and plundering data structures, we have a universe of well-behaved objects 
+that courteously ask each other to carry out their various desires” [13]. For 
+example, consider the object structure of an airplane, which has been defined as 
+“a collection of parts having an inherent tendency to fall to earth, and requiring 
+constant effort and supervision to stave off that outcome” [14]. Only the collabo-
+rative efforts of all the component objects of an airplane enable it to fly.
+The relationship between any two objects encompasses the assumptions that each 
+makes about the other, including what operations can be performed and what 
+behavior results. We have found that two kinds of object relationships are of par-
+ticular interest in object-oriented analysis and design, namely:
+1. Links
+2. Aggregation
+Links
+The term link derives from Rumbaugh et al., who define it as a “physical or con-
+ceptual connection between objects” [16]. An object collaborates with other 
+objects through its links to these objects. Stated another way, a link denotes the 
+specific association through which one object (the client) applies the services of 
+another object (the supplier), or through which one object may navigate to 
+another.
+Figure 3–5 illustrates several different links. In this figure, a line between two 
+object icons represents the existence of a link between the two and means that 
+messages may pass along this path. Messages are shown as small directed lines 
+representing the direction of the message, with a label naming the message itself. 
+For example, in Figure 3–5 we show part of a simplified flow control system. 
+This may be controlling the flow of water through a pipe in a manufacturing 
+plant. You can see that the FlowController object has a link to a Valve
+object. The Valve object has a link to the DisplayPanel object in which its 
+status will be displayed. Only across these links may one object send messages to 
+another. 
+Message passing between two objects is typically unidirectional, although it may 
+occasionally be bidirectional. In our example, the FlowController object 
+
+===== PDF PAGE 114 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+89
+invokes operations on the Valve object (to change its setting) and the 
+DisplayPanel (to change what it displays), but these objects do not them-
+selves operate on the FlowController object. This separation of concerns is 
+quite common in well-structured object-oriented systems. Notice also that 
+although message passing is initiated by the client (such as FlowController)
+and is directed toward the supplier (such as the Valve object), data may flow in 
+either direction across a link. For example, when FlowController invokes 
+the operation adjust on the Valve object, data (i.e., the setting to change to) 
+flows from the client to the supplier. However, if FlowController invokes a 
+different operation, isClosed, on the Valve object, the result (i.e., whether 
+the valve is in the fully closed position) passes from the supplier to the client.
+As a participant in a link, an object may play one of three roles.
+1. Controller: This object can operate on other objects but is not operated on 
+by other objects. In some contexts, the terms active object and controller are 
+interchangeable.
+2. Server: This object doesn’t operate on other objects; it is only operated on 
+by other objects. 
+3. Proxy: This object can both operate on other objects and be operated on by 
+other objects. A proxy is usually created to represent a real-world object in 
+the domain of the application.
+In the context of Figure 3–5, FlowController acts as a controller object, 
+DisplayPanel acts as a server object, and Valve acts as a proxy. Example 3–3 
+illustrates how responsibilities can be properly separated across a group of collab-
+orating objects.
+Figure 3–5 Links
+
+===== PDF PAGE 115 =====
+90
+SECTION I
+CONCEPTS
+Example 3–3
+In many different kinds of industrial processes, certain reactions require a 
+temperature ramp, wherein we raise the temperature of some substance, hold 
+it at that temperature for a fixed period, and then let it cool to ambient temper-
+ature. Different processes require different profiles: Some objects (such as 
+telescope mirrors) must be cooled slowly, whereas other materials (such as 
+steel) must be cooled rapidly. This abstraction of a temperature ramp has a 
+sufficiently well-defined behavior that it warrants the creation of a class. Thus 
+we provide the class TemperatureRamp, which is conceptually a time/tem-
+perature mapping (see Figure 3–6).
+Actually, the behavior of this abstraction is more than just a literal time/
+temperature mapping. For example, we might set a temperature ramp that 
+requires the temperature to be 250°F at time 60 (one hour into the tempera-
+ture ramp) and 150°F at time 180 (three hours into the process), but then we 
+would like to know what the temperature should be at time 120. This requires 
+linear interpolation, which is therefore another behavior (i.e., interpolate) we 
+expect of this abstraction.
+One behavior we explicitly do not require of this abstraction is the control of a 
+heater to carry out a particular temperature ramp. Rather, we prefer a greater 
+separation of concerns, wherein this behavior is achieved through the collabo-
+ration of three objects: a temperature ramp instance, a heater, and a tempera-
+ture controller (see Figure 3–6). The operation process provides the central 
+behavior of this abstraction; its purpose is to carry out the given temperature 
+ramp for the heater at the given location. 
+A comment regarding our style: At first glance, it may appear that we have 
+devised an abstraction whose sole purpose is to wrap a functional decompo-
+sition inside a class to make it appear noble and object-oriented. The opera-
+tion schedule suggests that this is not the case. Objects of the class 
+TemperatureController have sufficient knowledge to determine when a 
+particular profile should be scheduled, so we expose this operation as an 
+additional behavior of our abstraction. In some high-energy industrial pro-
+cesses (such as steel making), heating a substance is a costly event, and it is 
+important to take into account any lingering heat from a previous process, as 
+well as the normal cool-down of an unattended heater. The operation sched-
+ule exists so that clients can query a TemperatureController object to 
+determine the next optimal time to process a particular temperature ramp.
+Visibility
+Consider two objects, A and B, with a link between the two. In order for A to send 
+a message to B, B must be visible to A in some manner. During our analysis of a 
+problem, we can largely ignore issues of visibility, but once we begin to devise 
+
+===== PDF PAGE 116 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+91
+concrete implementations, we must consider the visibility across links because 
+our decisions here dictate the scope and access of the objects on each side of a 
+link. We will discuss this further later in this chapter.
+Synchronization
+Whenever one object passes a message to another across a link, the two objects 
+are said to be synchronized. For objects in a completely sequential application, 
+this synchronization is usually accomplished by simple method invocation. How-
+ever, in the presence of multiple threads of control, objects require more sophisti-
+cated message passing in order to deal with the problems of mutual exclusion that 
+can occur in concurrent systems. As we described earlier, active objects embody 
+their own thread of control, so we expect their semantics to be guaranteed in the 
+presence of other active objects. However, when one active object has a link to a 
+passive one, we must choose one of three approaches to synchronization.
+1. Sequential: The semantics of the passive object are guaranteed only in the 
+presence of a single active object at a time.
+2. Guarded: The semantics of the passive object are guaranteed in the presence 
+of multiple threads of control, but the active clients must collaborate to 
+achieve mutual exclusion.
+3. Concurrent: The semantics of the passive object are guaranteed in the pres-
+ence of multiple threads of control, and the supplier guarantees mutual 
+exclusion.
+Aggregation
+Whereas links denote peer-to-peer or client/supplier relationships, aggregation 
+denotes a whole/part hierarchy, with the ability to navigate from the whole (also 
+called the aggregate) to its parts. In this sense, aggregation is a specialized kind of 
+association. For example, as shown in Figure 3–6, the object Temperature-
+Controller has a link to the object TemperatureRamp as well as to 
+Heater. The object TemperatureController is thus the whole, and 
+Heater is one of its parts. The notation shown for an aggregation relationship 
+will be further explained in Chapter 5.
+By implication, an object that is a part of another object has a link to its aggregate. 
+Across this link, the aggregate may send messages to its parts. Given the object 
+TemperatureController, it is possible to find its corresponding Heater.
+Given an object such as Heater, it is possible to navigate to its enclosing object 
+(also called its container) if and only if this knowledge is a part of the state of 
+Heater.
+
+===== PDF PAGE 117 =====
+92
+SECTION I
+CONCEPTS
+Aggregation may or may not denote physical containment. For example, an air-
+plane is composed of wings, engines, landing gear, and so on: This is a case of 
+physical containment. On the other hand, the relationship between a shareholder 
+and his or her shares is an aggregation relationship that does not require physical 
+containment. The shareholder uniquely owns shares, but the shares are by no 
+means a physical part of the shareholder. Rather, this whole/part relationship is 
+more conceptual and therefore less direct than the physical aggregation of the 
+parts that form an airplane.
+There are clear trade-offs between links and aggregation. Aggregation is some-
+times better because it encapsulates parts as secrets of the whole. Links are 
+sometimes better because they permit looser coupling among objects. Intelligent 
+engineering decisions require careful weighing of these two factors.
+3.3 The Nature of a Class
+The concepts of a class and an object are tightly interwoven, for we cannot talk 
+about an object without regard for its class. However, there are important differ-
+ences between these two terms. 
+What Is and What Isn’t a Class
+Whereas an object is a concrete entity that exists in time and space, a class repre-
+sents only an abstraction, the “essence” of an object, as it were. Thus, we may 
+speak of the class Mammal, which represents the characteristics common to all 
+mammals. To identify a particular mammal in this class, we must speak of “this 
+mammal” or “that mammal.”
+Figure 3–6
+Aggregation
+
+===== PDF PAGE 118 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+93
+In everyday terms, Webster’s Third New International Dictionary defines a class 
+as “a group, set, or kind marked by common attributes or a common attribute; a 
+group division, distinction, or rating based on quality, degree of competence, or 
+condition” [17].
+In the context of object-oriented analysis and design, we define a class as follows:
+A class is a set of objects that share a common structure, common behavior, and 
+common semantics.
+A single object is simply an instance of a class.
+What isn’t a class? An object is not a class. Objects that share no common struc-
+ture and behavior cannot be grouped in a class because, by definition, they are 
+unrelated except by their general nature as objects.
+It is important to note that the class—as defined by most programming languages—
+is a necessary but insufficient vehicle for decomposition. Sometimes abstractions 
+are so complex that they cannot be conveniently expressed in terms of a single 
+class declaration. For example, at a sufficiently high level of abstraction, a GUI 
+framework, a database, and an entire inventory system are all conceptually 
+A class represents a set of objects that share a common 
+structure and a common behavior.
+
+===== PDF PAGE 119 =====
+94
+SECTION I
+CONCEPTS
+individual objects, none of which can be expressed as a single class.4 Instead, 
+it is far better for us to capture these abstractions as a cluster of classes whose 
+instances collaborate to provide the desired structure and behavior. Stroustrup 
+calls such a cluster a component [18]. 
+Interface and Implementation
+Meyer [19] and Snyder [20] have both suggested that programming is largely a 
+matter of “contracting”: The various functions of a larger problem are decom-
+posed into smaller problems by subcontracting them to different elements of the 
+design. Nowhere is this idea more evident than in the design of classes.
+Whereas an individual object is a concrete entity that performs some role in the 
+overall system, the class captures the structure and behavior common to all 
+related objects. Thus, a class serves as a sort of binding contract between an 
+abstraction and all of its clients. By capturing these decisions in the interface of a 
+class, a strongly typed programming language can detect violations of this con-
+tract during compilation. 
+This view of programming as contracting leads us to distinguish between the out-
+side view and the inside view of a class. The interface of a class provides its 
+outside view and therefore emphasizes the abstraction while hiding its structure 
+and the secrets of its behavior. This interface primarily consists of the declara-
+tions of all the operations applicable to instances of this class, but it may also 
+include the declaration of other classes, constants, variables, and exceptions as 
+needed to complete the abstraction. By contrast, the implementation of a class is 
+its inside view, which encompasses the secrets of its behavior. The implementa-
+tion of a class primarily consists of the implementation of all of the operations 
+defined in the interface of the class.
+We can further divide the interface of a class into four parts:
+1. Public: a declaration that is accessible to all clients
+2. Protected: a declaration that is accessible only to the class itself and its sub-
+classes
+4. One might be tempted to express such abstractions in a single class, but the granularity 
+for reuse and change is too coarse. Having a “fat” interface is bad practice because most 
+clients will want to reference only a small subset of the services provided. Furthermore, 
+changing one part of a huge interface obsolesces every client, even those that don’t care 
+about the parts that changed. Nesting classes doesn’t eliminate these problems; it only de-
+fers them.
+
+===== PDF PAGE 120 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+95
+3. Private: a declaration that is accessible only to the class itself
+4. Package: a declaration that is accessible only by classes in the same package
+The detailed semantics of these forms of visibility can vary based on the imple-
+mentation language used.
+The constants and variables that form the representation of a class are known by 
+various terms, depending on the particular language we use. For example, Small-
+talk uses the term instance variable, Object Pascal and Java use the term field,
+C++ uses the term data member. We will use these terms interchangeably to 
+denote the parts of a class that serve as the representation of its instance’s state.
+The state of an object must have some representation in its corresponding class 
+and so is typically expressed as constant and variable declarations placed in the 
+protected or private part of a class’s interface. In this manner, the representation 
+common to all instances of a class is encapsulated, and changes to this representa-
+tion do not functionally affect any outside clients.5
+Visibility and Friendship
+Different programming languages provide different mixtures of public, pro-
+tected, private, and package parts, which developers can choose among to 
+establish specific access rights for each part of a class’s interface and 
+thereby exercise control over what clients can see and what they can’t see 
+(i.e., visibility).
+In particular, C++ allows a developer to make explicit distinctions among all 
+four of these different parts.5 The C++ friendship mechanism permits a 
+class to distinguish certain privileged classes that are given the rights to 
+see the class’s protected and private parts. Friendships break a class’s 
+encapsulation and so, as in life, must be chosen carefully. Java does not 
+have friendship. Instead, Java has a somewhat similar type of visibility 
+called package access, where all classes in the same package can access 
+each other. Aside from friendship, public, protected, and private access 
+operate in Java as they do in C++. By contrast, Ada permits declarations to 
+be public or private but not protected. In Smalltalk, all instance variables 
+are private, and all methods are public. In Object Pascal, both fields and 
+operations are public and hence unencapsulated. 
+5. The C++ struct is a special case, in the sense that a struct is a kind of class with 
+all of its elements public.
+
+===== PDF PAGE 121 =====
+96
+SECTION I
+CONCEPTS
+Class Lifecycle
+We may come to understand the behavior of a simple class just by understanding 
+the semantics of its distinct public operations in isolation. However, the behavior 
+of more interesting classes (such as moving an instance of the class DisplayItem
+or scheduling an instance of the class TemperatureController) involves 
+the interaction of their various operations over the lifetime of each of their 
+instances. As described earlier in this chapter, the instances of such classes act 
+as little machines, and since all such instances embody the same behavior, 
+we can use the class to capture these common event- and time-ordered semantics. 
+As we discuss in Chapter 5, we may describe such dynamic behavior for certain 
+interesting classes by using finite state machines.
+3.4 Relationships among Classes
+Consider for a moment the similarities and differences among the following 
+classes of objects: flowers, daisies, red roses, yellow roses, petals, and ladybugs. 
+We can make the following observations.
+■A daisy is a kind of flower.
+■A rose is a (different) kind of flower.
+■Red roses and yellow roses are both kinds of roses.
+■A petal is a part of both kinds of flowers.
+■Ladybugs eat certain pests such as aphids, which may be infesting certain 
+kinds of flowers.
+From this simple example we conclude that classes, like objects, do not exist in 
+isolation. Rather, for a particular problem domain, the key abstractions are usu-
+ally related in a variety of interesting ways, forming the class structure of our 
+design [21].
+We establish relationships between two classes for one of two reasons. First, a 
+class relationship might indicate some sort of sharing. For example, daisies and 
+roses are both kinds of flowers, meaning that both have brightly colored petals, 
+both emit a fragrance, and so on. Second, a class relationship might indicate some 
+kind of semantic connection. Thus, we say that red roses and yellow roses are 
+more alike than are daisies and roses, and daisies and roses are more closely 
+related than are petals and flowers. Similarly, there is a symbiotic connection 
+between ladybugs and flowers: Ladybugs protect flowers from certain pests, 
+which in turn serve as a food source for the ladybug.
+
+===== PDF PAGE 122 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+97
+In all, there are three basic kinds of class relationships [22]. The first of these is 
+generalization/specialization, denoting an “is a” relationship. For instance, a rose 
+is a kind of flower, meaning that a rose is a specialized subclass of the more gen-
+eral class, flower. The second is whole/part, which denotes a “part of” relation-
+ship. Thus, a petal is not a kind of a flower; it is a part of a flower. The third is 
+association, which denotes some semantic dependency among otherwise unre-
+lated classes, such as between ladybugs and flowers. As another example, roses 
+and candles are largely independent classes, but they both represent things that we 
+might use to decorate a dinner table.
+Association
+Of these different kinds of class relationships, associations are the most general 
+but also the most semantically weak. The identification of associations among 
+classes is often an activity of analysis and early design, at which time we begin to 
+discover the general dependencies among our abstractions. As we continue our 
+design and implementation, we will often refine these weak associations by turn-
+ing them into one of the other more concrete class relationships.
+Semantic Dependencies 
+As Example 3–4 suggests, an association only denotes a semantic dependency 
+and does not state the direction of this dependency (unless otherwise stated, an 
+association implies bidirectional navigation, as in our example), nor does it state 
+the exact way in which one class relates to another (we can only imply these 
+semantics by naming the role each class plays in relationship with the other). 
+However, these semantics are sufficient during the analysis of a problem, at which 
+time we need only to identify such dependencies. Through the creation of associ-
+ations, we come to capture the participants in a semantic relationship, their roles, 
+and their cardinality.
+Example 3–4
+For a vehicle, two of our key abstractions include the vehicle and wheels. As 
+shown in Figure 3–7, we may show a simple association between these two 
+classes: the class Wheel and the class Vehicle. (Arguably, an aggregation 
+would be better.) By implication, this association suggests bidirectional navi-
+gation. Given an instance of Wheel, we should be able to locate the object 
+denoting its Vehicle, and given an instance of Vehicle, we should be able 
+to locate all the wheels.
+
+===== PDF PAGE 123 =====
+98
+SECTION I
+CONCEPTS
+Here we show a one-to-many association: Each instance of Wheel relates to 
+one Vehicle, and each instance of Vehicle may have many Wheels
+(noted by the *).
+Multiplicity
+Our example introduced a one-to-many association, meaning that for each 
+instance of the class Vehicle, there are zero (a boat, which is a vehicle, has no 
+wheels) or more instances of the class Wheel, and for each Wheel, there is 
+exactly one Vehicle. This denotes the multiplicity of the association. In prac-
+tice, there are three common kinds of multiplicity across an association:
+1. One-to-one
+2. One-to-many
+3. Many-to-many
+A one-to-one relationship denotes a very narrow association. For example, in 
+retail telemarketing operations, we would find a one-to-one relationship between 
+the class Sale and the class CreditCardTransaction: Each sale has 
+exactly one corresponding credit card transaction, and each such transaction cor-
+responds to one sale. Many-to-many relationships are also common. For example, 
+each instance of the class Customer might initiate a transaction with several 
+instances of the class SalesPerson, and each such salesperson might interact 
+with many different customers. As we will discuss further in Chapter 5, there are 
+variations on these three common forms of multiplicity.
+Inheritance
+Inheritance, perhaps the most semantically interesting of these concrete relation-
+ships, exists to express generalization/specialization relationships. In our experi-
+ence, however, inheritance is an insufficient means of expressing all of the rich 
+relationships that may exist among the key abstractions in a given problem 
+domain. An alternate approach to inheritance involves a language mechanism 
+called delegation, in which objects delegate their behavior to related objects.
+Figure 3–7 Association
+
+===== PDF PAGE 124 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+99
+Example 3–5
+After space probes are launched, they report back to ground stations with 
+information regarding the status of important subsystems (such as electrical 
+power and propulsion systems) and different sensors (such as radiation sen-
+sors, mass spectrometers, cameras, micrometeorite collision detectors, and 
+so on). Collectively, this relayed information is called telemetry data. Teleme-
+try data is commonly transmitted as a bitstream consisting of a header, which 
+includes a timestamp and some keys identifying the kind of information that 
+follows, plus several frames of processed data from the various subsystems 
+and sensors. This appears to be a straightforward aggregation of different 
+kinds of data.
+This critical data needs to be encapsulated. Otherwise, there is nothing to pre-
+vent a client from changing the value of important data such as timestamp
+or currentPower. Likewise, the representation of this data is exposed, so if 
+we were to change the representation (e.g., by adding new elements or chang-
+ing the bit alignment of existing ones), every client would be affected. At the very 
+least, we would certainly have to recompile every reference to this structure. 
+More importantly, such changes might violate the assumptions that clients had 
+made about this representation and cause the logic in our program to break. 
+Lastly, suppose our analysis of the system’s requirements reveals the need for 
+several hundred different kinds of telemetry data, including electrical data that 
+encompassed the preceding information and also included voltage readings 
+from various test points throughout the system. We would find that declaring 
+these additional structures would create a considerable amount of redun-
+dancy, in terms of both replicated structures and common functions.
+A subclass may inherit the structure and behavior of its superclass.
+
+===== PDF PAGE 125 =====
+100
+SECTION I
+CONCEPTS
+A slightly better way to capture our decisions would be to declare one class for 
+each kind of telemetry data. In this manner, we could hide the representation 
+of each class and associate its behavior with its data. Still, this approach does 
+not address the problem of redundancy.
+A far better solution, therefore, is to capture our decisions by building a hierar-
+chy of classes, in which specialized classes inherit the structure and behavior 
+defined by more generalized classes, as shown in Figure 3–8.
+As for the class ElectricalData, this class inherits the structure and behav-
+ior of the class TelemetryData but adds to its structure (the additional voltage 
+data), redefines its behavior (the function transmit) to transmit the addi-
+tional data, and can even add to its behavior (the function currentPower, a 
+function to provide the current power level).
+Single Inheritance 
+Simply stated, inheritance is a relationship among classes wherein one class 
+shares the structure and/or behavior defined in one (single inheritance) or more 
+(multiple inheritance) other classes. We call the class from which another class 
+inherits its superclass. In Example 3–5, TelemetryData is a superclass of 
+ElectricalData. Similarly, we call a class that inherits from one or more 
+classes a subclass; ElectricalData is a subclass of TelemetryData.
+Inheritance therefore defines an “is a” hierarchy among classes, in which a subclass 
+inherits from one or more superclasses. This is in fact the litmus test for inheritance. 
+Given classes A and B, if A is not a kind of B, then A should not be a subclass of B.
+In this sense, ElectricalData is a specialized kind of the more generalized 
+class TelemetryData. The ability of a language to support this kind of inherit-
+ance distinguishes object-oriented from object-based programming languages.
+Figure 3–8 ElectricalData Inherits from the Superclass 
+TelemetryData
+
+===== PDF PAGE 126 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+101
+A subclass typically augments or restricts the existing structure and behavior of 
+its superclasses. A subclass that augments its superclasses is said to use inherit-
+ance for extension. For example, the subclass GuardedQueue might extend the 
+behavior of its superclass Queue by providing extra operations that make 
+instances of this class safe in the presence of multiple threads of control. In con-
+trast, a subclass that constrains the behavior of its superclasses is said to use inherit-
+ance for restriction. For example, the subclass UnselectableDisplayItem
+might constrain the behavior of its superclass, DisplayItem, by prohibiting 
+clients from selecting its instances in a view. In practice, it is not always so clear 
+whether or not a subclass augments or restricts its superclass; in fact, it is com-
+mon for a subclass to do both.
+Figure 3–9 illustrates the single inheritance relationships deriving from the super-
+class TelemetryData. Each directed line denotes an “is a” relationship. For 
+example, CameraData “is a” kind of SensorData, which in turn “is a” kind 
+of TelemetryData.
+This is identical to the hierarchy one finds in a semantic net, a tool often used by 
+researchers in cognitive science and artificial intelligence to organize knowledge 
+about the world [25]. Indeed, as we discuss further in Chapter 4, designing a suit-
+able inheritance hierarchy among abstractions is largely a matter of intelligent 
+classification.
+We expect that some of the classes in Figure 3–9 will have instances and some will 
+not. For example, we expect to have instances of each of the most specialized classes 
+(also known as leaf classes or concrete classes), such as ElectricalData
+and SpectrometerData. However, we are not likely to have any instances of 
+the intermediate, more generalized classes, such as SensorData or even 
+TelemetryData. Classes with no instances are called abstract classes. An 
+abstract class is written with the expectation that its subclasses will add to its 
+structure and behavior, usually by completing the implementation of its (typi-
+cally) incomplete methods. 
+There is a very real tension between inheritance and encapsulation. To a large 
+degree, the use of inheritance exposes some of the secrets of an inherited class. 
+Practically, this means that to understand the meaning of a particular class, you 
+must often study all of its superclasses, sometimes including their inside views.
+Inheritance means that subclasses inherit the structure of their superclass. Thus, 
+in Example 3–5, the instances of the class ElectricalData include the data 
+members of the superclass (such as id and timestamp), as well as those of the 
+more specialized classes (such as fuelCell1Voltage, fuelCell2Voltage,
+fuelCell1Amperes, and fuelCell2Amperes).
+
+===== PDF PAGE 127 =====
+102
+SECTION I
+CONCEPTS
+Subclasses also inherit the behavior of their superclasses. Thus, instances of the 
+class ElectricalData may be acted on with the operations currentTime
+(inherited from its superclass), currentPower (defined in the class itself), and 
+transmit (redefined in the subclass). 
+Polymorphism 
+For the class TelemetryData, the function transmit may transmit the iden-
+tifier of the telemetry stream and its timestamp. But the same function for the 
+class ElectricalData may invoke the TelemetryData transmit func-
+tion and also transmit its voltage and current values.
+This behavior is due to polymorphism. In a generalization, such operations are 
+called polymorphic. Polymorphism is a concept in type theory wherein a name 
+may denote instances of many different classes as long as they are related by 
+some common superclass. Any object denoted by this name is thus able to 
+respond to some common set of operations in different ways. With polymor-
+phism, an operation can be implemented differently by the classes in the hierar-
+chy. In this manner, a subclass can extend the capabilities of its superclass or 
+override the parent’s operation, as ElectricalData does in Example 3–5.
+Figure 3–9 Single Inheritance 
+
+===== PDF PAGE 128 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+103
+The concept of polymorphism was first described by Strachey [29], who spoke 
+of ad hoc polymorphism, by which symbols such as + could be defined to mean 
+different things. We call this concept overloading. In C++, one may declare 
+functions having the same names, as long as their invocations can be distin-
+guished by their signatures, consisting of the number and types of their arguments 
+(in C++, unlike Ada, the type of a function’s returned value is not considered in 
+overload resolution). By contrast, Java does not permit overloaded operators. 
+Strachey also spoke of parametric polymorphism, which today we simply call 
+polymorphism.
+Without polymorphism, the developer ends up writing code consisting of large 
+case or switch statements.6 Without it, we cannot create a hierarchy of classes for 
+the various kinds of telemetry data; rather, we have to define a single, monolithic 
+variant record encompassing the properties associated with all the kinds of data. 
+To distinguish one variant from another, we have to examine the tag associated 
+with the record. 
+To add another kind of telemetry data, we would have to modify the variant 
+record and add it to every case statement that operated on instances of this record. 
+This is particularly error-prone and, furthermore, adds instability to the design.
+In the presence of inheritance, there is no need for a monolithic type since we 
+may separate different kinds of abstractions. As Kaplan and Johnson note, “Poly-
+morphism is most useful when there are many classes with the same protocols” 
+[30]. With polymorphism, large case statements are unnecessary because each 
+object implicitly knows its own type. 
+Inheritance without polymorphism is possible, but it is certainly not very useful. 
+Polymorphism and late binding go hand in hand. In the presence of polymor-
+phism, the binding of a method to a name is not determined until execution. In 
+C++, the developer may control whether a member function uses early or late 
+binding. Specifically, if the method is declared as virtual, then late binding is 
+employed, and the function is considered to be polymorphic. If this virtual decla-
+ration is omitted, then the method uses early binding and thus can be resolved at 
+the time of compilation. Java simply performs late binding without the need for 
+an explicit declaration such as virtual. How an implementation selects a par-
+ticular method for execution is described in the sidebar, Invoking a Method.
+6. This is in fact the litmus test for polymorphism. The existence of a switch statement that 
+selects an action based on the type of an object is often a warning sign that the developer 
+has failed to apply polymorphic behavior effectively.
+
+===== PDF PAGE 129 =====
+104
+SECTION I
+CONCEPTS
+Invoking a Method
+In traditional programming languages, invoking a subprogram is a completely 
+static activity. In Pascal, for example, for a statement that calls the subprogram 
+P, a compiler will typically generate code that creates a new stack frame, 
+places the proper arguments on the stack, and then changes the flow of 
+control to begin executing the code associated with P. However, in languages 
+that support some form of polymorphism, such as Smalltalk and C++, invok-
+ing an operation may require a dynamic activity because the class of the 
+object being operated on may not be known until runtime. Matters are even 
+more interesting when we add inheritance to the situation. The semantics of 
+invoking an operation in the presence of inheritance without polymorphism 
+is largely the same as for a simple static subprogram call, but in the pres-
+ence of polymorphism, we must use a much more sophisticated technique.
+Consider the class hierarchy in Figure 3–10, which shows the base class 
+DisplayItem along with three subclasses named Circle, Triangle, and 
+Rectangle. Rectangle also has one subclass, named SolidRectangle.
+In the class DisplayItem, suppose that we define the instance variable 
+theCenter (denoting the coordinates for the center of the displayed item), 
+along with the following operations as in our earlier example:
+■draw
+Draw the item.
+■move
+Move the item.
+■location
+Return the location of the item.
+The operation location is common to all subclasses and therefore need 
+not be redefined, but we expect the operations draw and move to be rede-
+fined since only the subclasses know how to draw and move themselves.
+Figure 3–10 DisplayItem Class Diagram
+
+===== PDF PAGE 130 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+105
+The class Circle must include the instance variable theRadius and 
+appropriate operations to set and retrieve its value. For this subclass, 
+the redefined operation draw draws a circle of the given radius, centered 
+on theCenter. Similarly, the class Rectangle must include the instance 
+variables theHeight and theWidth, along with appropriate operations to 
+set and retrieve their values. For this subclass, the operation draw
+draws a rectangle with the given height and width, again centered on 
+theCenter. The subclass SolidRectangle inherits all characteristics of 
+the class Rectangle but again redefines the behavior of the operation draw.
+Specifically, the implementation of draw for the class SolidRectangle
+first calls draw as defined in its superclass Rectangle (to draw the outline 
+of the rectangle) and then fills in the shape. The invocation of draw
+demands polymorphic behavior. 
+Suppose now that we have some client object that wishes to draw all of the 
+subclasses. In this situation, the compiler cannot statically generate code 
+to invoke the proper draw operation because the class of the object being 
+operated on is not known until runtime. Let’s consider how various object-
+oriented programming languages deal with this situation.
+Because Smalltalk is a typeless language, method dispatch is completely 
+dynamic. When the client sends the message draw to an item found in the 
+list, here is what happens.
+■The item object looks up the message in its class’s message 
+dictionary.
+■If the message is found, the code for that locally defined method is 
+invoked.
+■If the message is not found, the search for the method continues in 
+the superclass.
+This process continues up the superclass hierarchy until the message is 
+found or until we reach the topmost base class, Object, without finding the 
+message. In the latter case, Smalltalk ultimately passes the message 
+doesNotUnderstand to signal an error.
+The key to this algorithm is the message dictionary, which is part of each 
+class’s representation and is therefore hidden from the client. This dictio-
+nary is created when the class is created and contains all the methods to 
+which instances of this class may respond. Searching for the message is 
+time-consuming; method lookup in Smalltalk takes about 1.5 times as long 
+as a simple subprogram call. All production-quality Smalltalk implementa-
+tions optimize method dispatch by supplying a cached message dictionary, 
+so that commonly passed messages may be invoked quickly. Caching typi-
+cally improves performance by 20% to 30% [31].
+The operation draw defined in the subclass SolidRectangle poses a 
+special case. We said that its implementation of draw first calls draw as
+
+===== PDF PAGE 131 =====
+106
+SECTION I
+CONCEPTS
+Multiple Inheritance 
+With single inheritance, each subclass has exactly one superclass. However, as 
+Vlissides and Linton point out, although single inheritance is very useful, “it often 
+forces the programmer to derive from one of two equally attractive classes. This 
+limits the applicability of predefined classes, often making it necessary to dupli-
+cate code. For example, there is no way to derive a graphic that is both a circle 
+and a picture; one must derive from one or the other and reimplement the func-
+tionality of the class that was excluded” [40]. 
+defined in the superclass Rectangle. In Smalltalk, we specify a super-
+class method by using the keyword super. Then, when we pass the mes-
+sage draw to super, Smalltalk uses the same method-dispatch algorithm 
+as mentioned earlier, except that the search begins in the superclass of the 
+object instead of its class.
+Studies by Deutsch suggest that polymorphism is not needed about 85% of 
+the time, so message passing can often be reduced to simple procedure 
+calls [32]. Duff notes that in such cases, the developer often makes implicit 
+assumptions that permit an early binding of the object’s class [33]. Unfortu-
+nately, typeless languages such as Smalltalk have no convenient means for 
+communicating these implicit assumptions to the compiler. 
+More strongly typed languages such as C++ do let the developer assert such 
+information. Because we want to avoid method dispatch wherever possible 
+but must still allow for the occurrence of polymorphic dispatch, invoking a 
+method in these languages proceeds a little differently than in Smalltalk.
+In C++, the developer can decide whether a particular operation is to be 
+bound late by declaring it to be virtual; all other methods are considered 
+to be bound early, and thus the compiler can statically resolve the method 
+call to a simple subprogram call. 
+To handle virtual member functions, most C++ implementations use the 
+concept of a vtable, which is defined for each object requiring polymorphic 
+dispatch, when the object is created (and thus when the class of the object 
+is fixed). This table typically consists of a list of pointers to virtual functions. 
+For example, if we create an object of the class Rectangle, then the 
+vtable will have an entry for the virtual function draw, pointing to the closest 
+implementation of draw. If, for example, the class DisplayItem included 
+the virtual function Rotate, which was not redefined in the class Rectan-
+gle, then the vtable entry for Rotate would point to the implementation of 
+Rotate in the class DisplayItem. In this manner, runtime searching is 
+eliminated: Referring to a virtual member function of an object is just an 
+indirect reference through the appropriate pointer, which immediately 
+invokes the correct code without searching [34]. 
+
+===== PDF PAGE 132 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+107
+Consider for a moment how one might organize various assets such as savings 
+accounts, real estate, stocks, and bonds. Savings accounts and checking accounts 
+are both kinds of assets typically managed by a bank, so we might classify both of 
+them as kinds of bank accounts, which in turn are kinds of assets. Stocks and 
+bonds are managed quite differently than bank accounts, so we might classify 
+stocks, bonds, mutual funds, and the like as kinds of securities, which in turn are 
+also kinds of assets.
+However, there are many other equally satisfactory ways to classify savings 
+accounts, real estate, stocks, and bonds. For example, in some contexts, it may be 
+useful to distinguish insurable items such as real estate and certain bank accounts 
+(which, in the United States, are insured up to certain limits by the Federal 
+Deposit Insurance Corporation). It may also be useful to identify assets that return 
+a dividend or interest, such as savings accounts, checking accounts, and certain 
+stocks and bonds.
+Unfortunately, single inheritance is not expressive enough to capture this 
+lattice of relationships, so we must turn to multiple inheritance.7 Figure 3–11 
+illustrates such a class structure. Here we see that the class Security is a kind 
+of Asset as well as a kind of InterestBearingItem. Similarly, the class 
+BankAccount is a kind of Asset, as well as a kind of InsurableItem and 
+InterestBearingItem.
+Designing a suitable class structure involving inheritance, and especially 
+involving multiple inheritance, is a difficult task. This is often an incremental and 
+iterative process. Two problems present themselves when we have multiple inher-
+itance: How do we deal with name collisions from different superclasses, and 
+how do we handle repeated inheritance?
+Name collisions are possible when two or more different superclasses use the 
+same name for some element of their interfaces, such as instance variables and 
+methods. For example, suppose that the classes InsurableItem and Asset
+both have attributes named presentValue, denoting the present value of the 
+item. Since the class RealEstate inherits from both of these classes, what does 
+7. In fact, this is the litmus test for multiple inheritance. If we encounter a class lattice 
+wherein the leaf classes can be grouped into sets denoting orthogonal behavior (such as in-
+surable and interest-bearing items), and these sets overlap, this is an indication that, within 
+a single inheritance lattice, no intermediate classes exist to which we can cleanly attach 
+these behaviors without violating our abstraction of certain leaf classes by granting them 
+behaviors that they should not have. We can remedy this situation by using multiple inher-
+itance to mix in these behaviors only where we want them.
+
+===== PDF PAGE 133 =====
+108
+SECTION I
+CONCEPTS
+it mean to inherit two operations with the same name? This in fact is the key 
+difficulty with multiple inheritance: Clashes may introduce ambiguity in the 
+behavior of the multiply inherited subclass.
+There are three basic approaches to resolving this kind of clash. First, the lan-
+guage semantics might regard such a clash as illegal and reject the compilation of 
+the class. Second, the language semantics might regard the same name introduced 
+by different classes as referring to the same attribute. Third, the language seman-
+Figure 3–11 Multiple Inheritance 
+
+===== PDF PAGE 134 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+109
+tics might permit the clash but require that all references to the name fully qualify 
+the source of its declaration. 
+The second problem is repeated inheritance, which Meyer describes as follows: 
+“One of the delicate problems raised by the presence of multiple inheritance is 
+what happens when a class is an ancestor of another in more than one way. If you 
+allow multiple inheritance into a language, then sooner or later someone is going 
+to write a class D with two parents B and C, each of which has a class A as a par-
+ent—or some other situation in which D inherits twice (or more) from A. This sit-
+uation is called repeated inheritance and must be dealt with properly” [41]. As an 
+example, suppose that we define the (ill-conceived) MutualFund class as a sub-
+class of the classes Stock and Bond. This class introduces repeated inheritance 
+of the class Security, which is a superclass of both Stock and Bond (see
+Figure 3–11).
+There are various approaches to dealing with the problem of repeated inheritance. 
+First, we can treat occurrences of repeated inheritance as illegal. Second, we can 
+permit duplication of superclasses but require the use of fully qualified names to 
+refer to members of a specific copy. Third, we can treat multiple references to the 
+same class as denoting the same class. Different languages handle this approach 
+differently.
+The existence of multiple inheritance gives rise to a style of classes called mixins.
+Mixins derive from the programming culture surrounding the language Flavors: 
+One would combine (mix in) little classes to build classes with more sophisticated 
+behavior. “A mixin is syntactically identical to a regular class, but its intent is dif-
+ferent. The purpose of such a class is solely to . . . [add] functions to other flavors 
+[classes]—one never creates an instance of a mixin” [44]. In Figure 3–11, the 
+classes InsurableItem and InterestBearingItem are mixins. Neither 
+of these classes can stand alone; rather, they are used to augment the meaning of 
+some other class. Thus, we may define a mixin as a class that embodies a single, 
+focused behavior and is used to augment the behavior of some other class via 
+inheritance. The behavior of a mixin is usually completely orthogonal to the 
+behavior of the classes with which it is combined. A class that is constructed pri-
+marily by inheriting from mixins and does not add its own structure or behavior is 
+called an aggregate class.
+Aggregation
+We also need aggregation relationships, which provide the whole/part relation-
+ships manifested in the class’s instances. Aggregation relationships among 
+classes have a direct parallel to aggregation relationships among the objects 
+corresponding to these classes.
+
+===== PDF PAGE 135 =====
+110
+SECTION I
+CONCEPTS
+As we show in Figure 3–12, the class TemperatureController denotes the 
+whole, and the class Heater is one of its parts. This corresponds exactly to the 
+aggregation relationship among the instances of these classes illustrated earlier in 
+Figure 3–6.
+Physical Containment 
+In the case of the class TemperatureController, we have aggregation as 
+containment by value, a kind of physical containment meaning that the Heater
+object does not exist independently of its enclosing TemperatureController
+instance. Rather, the lifetimes of these two objects are intimately connected: 
+When we create an instance of TemperatureController, we also create an 
+instance of the class Heater. When we destroy our TemperatureController
+object, by implication we also destroy the corresponding Heater object. 
+A less direct kind of aggregation is also possible, called composition, which is 
+containment by reference. In this case, the class TemperatureController
+still denotes the whole, and an instance of the class Heater is still one of its 
+parts, although that part must now be accessed indirectly. Hence, the lifetimes of 
+these two objects are not so tightly coupled as before: We may create and destroy 
+instances of each class independently. 
+Aggregation asserts a direction to the whole/part relationship. For example, the 
+Heater object is a part of the TemperatureController object, and not 
+vice versa. Of course, as we described in an earlier example, aggregation need not 
+require physical containment. For example, although shareholders own stocks, a 
+shareholder does not physically contain the owned stocks. Rather, the lifetimes of 
+these objects may be completely independent, although there is still conceptually 
+a whole/part relationship (each share is always a part of the shareholder’s assets). 
+Representation of this aggregation can be very indirect. 
+This is still aggregation, although not physical containment. Ultimately, the lit-
+mus test for aggregation is this: If and only if there exists a whole/part relation-
+ship between two objects, we must have an aggregation relationship between their 
+corresponding classes.
+Figure 3–12 Aggregation
+
+===== PDF PAGE 136 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+111
+Multiple inheritance is often confused with aggregation. When considering inher-
+itance versus aggregation, remember to apply the litmus test for each. If you can-
+not honestly affirm that there is an “is a” relationship between two classes, 
+aggregation or some other relationship should be used instead of inheritance. 
+Dependencies
+Aside from inheritance, aggregation, and association, there is another group of 
+relationships called dependencies. A dependency indicates that an element on one 
+end of the relationship, in some manner, depends on the element on the other end 
+of the relationship. This alerts the designer that if one of these elements changes, 
+there could be an impact to the other. There are many different kinds of depen-
+dency relationships (refer to the Object Management Group’s latest UML specifi-
+cation for the full list [45]). You will often see dependencies used in architectural 
+models (one system component, or package, is dependent on another) or at the 
+implementation level (one module is dependent on another).
+3.5 The Interplay of Classes and Objects
+Classes and objects are separate yet intimately related concepts. Specifically, 
+every object is the instance of some class, and every class has zero or more 
+instances. For practically all applications, classes are static; therefore, their exist-
+ence, semantics, and relationships are fixed prior to the execution of a program. 
+Similarly, the class of most objects is static, meaning that once an object is cre-
+ated, its class is fixed. In sharp contrast, however, objects are typically created and 
+destroyed at a furious rate during the lifetime of an application. 
+Relationships between Classes and Objects
+For example, consider the classes and objects in the implementation of an air traf-
+fic control system. Some of the more important abstractions include planes, flight 
+plans, runways, and air spaces. By their very definition, the meanings of these 
+classes and objects are relatively static. They must be static, for otherwise one 
+could not build an application that embodied knowledge of such commonsense 
+facts as that planes can take off, fly, and then land, and that two planes should not 
+occupy the same space at the same time. Conversely, the instances of these classes 
+are dynamic. At a fairly slow rate, new runways are built, and old ones are deacti-
+vated. Faster yet, new flight plans are filed, and old ones are filed away. With 
+great frequency, new planes enter a particular air space, and old ones leave.
+
+===== PDF PAGE 137 =====
+112
+SECTION I
+CONCEPTS
+The Role of Classes and Objects in Analysis 
+and Design
+During analysis and the early stages of design, the developer has two primary 
+tasks:
+1. Identify the classes that form the vocabulary of the problem domain
+2. Invent the structures whereby sets of objects work together to provide the 
+behaviors that satisfy the requirements of the problem
+Collectively, we call such classes and objects the key abstractions of the problem, 
+and we call these cooperative structures the mechanisms of the implementation.
+During these phases of development, the developer must focus on the outside 
+view of these key abstractions and mechanisms. This view represents the logical 
+framework of the system and therefore encompasses the class structure and object 
+structure of the system. In the later stages of design and then moving into imple-
+mentation, the task of the developer changes: The focus is on the inside view of 
+these key abstractions and mechanisms, involving their physical representation. 
+3.6 On Building Quality Classes and Objects
+Ingalls suggests that “a system should be built with a minimum set of unchange-
+able parts; those parts should be as general as possible; and all parts of the system 
+should be held in a uniform framework” [51]. With object-oriented development, 
+these parts are the classes and objects that make up the key abstractions of the 
+system, and the framework is provided by its mechanisms. 
+In our experience, the design of classes and objects is an incremental, iterative 
+process. Frankly, except for the most trivial abstractions, we have never been able 
+to define a class exactly right the first time. It takes time to smooth the conceptual 
+jagged edges of our initial abstractions. Of course, there is a cost to refining these 
+abstractions, in terms of recompilation, understandability, and the integrity of the 
+fabric of our system design. Therefore, we want to come as close as we can to 
+being right the first time.
+Measuring the Quality of an Abstraction
+How can one know if a given class or object is well designed? We suggest five 
+meaningful metrics:
+
+===== PDF PAGE 138 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+113
+1. Coupling
+2. Cohesion
+3. Sufficiency
+4. Completeness
+5. Primitiveness
+Coupling is a notion borrowed from structured design, but with a liberal interpre-
+tation it also applies to object-oriented design. Stevens, Myers, and Constantine 
+define coupling as “the measure of the strength of association established by a 
+connection from one module to another. Strong coupling complicates a system 
+since a module is harder to understand, change, or correct by itself if it is highly 
+interrelated with other modules. Complexity can be reduced by designing systems 
+with the weakest possible coupling between modules” [52]. A counterexample to 
+good coupling is given by Page-Jones in his description of a modular stereo sys-
+tem in which the power supply is located in one of the speaker cabinets [53]. 
+Coupling with regard to modules still applies to object-oriented analysis and 
+design, but coupling with regard to classes and objects is equally important. How-
+ever, there is tension between the concepts of coupling and inheritance because 
+inheritance introduces significant coupling. On the one hand, weakly coupled 
+classes are desirable; on the other hand, inheritance—which tightly couples 
+superclasses and their subclasses—helps us to exploit the commonality among 
+abstractions.
+The idea of cohesion also comes from structured design. Simply stated, cohesion 
+measures the degree of connectivity among the elements of a single module (and 
+for object-oriented design, a single class or object). The least desirable form of 
+cohesion is coincidental cohesion, in which entirely unrelated abstractions are 
+thrown into the same class or module. For example, consider a class comprising 
+the abstractions of dogs and spacecraft, whose behaviors are quite unrelated. The 
+most desirable form of cohesion is functional cohesion, in which the elements of 
+a class or module all work together to provide some well-bounded behavior. 
+Thus, the class Dog is functionally cohesive if its semantics embrace the behavior 
+of a dog, the whole dog, and nothing but the dog.
+Closely related to the ideas of coupling and cohesion are the criteria that a class or 
+module should be sufficient, complete, and primitive. By sufficient, we mean that 
+the class or module captures enough characteristics of the abstraction to permit 
+meaningful and efficient interaction. To do otherwise renders the component use-
+less. For example, if we are designing the class Set, it is wise to include an oper-
+ation that removes an item from the set, but our wisdom is futile if we neglect an 
+operation that adds an item. In practice, violations of this characteristic are 
+detected very early; such shortcomings rise up almost every time we build a client 
+that must use this abstraction. 
+
+===== PDF PAGE 139 =====
+114
+SECTION I
+CONCEPTS
+By complete, we mean that the interface of the class or module captures all of the 
+meaningful characteristics of the abstraction. Whereas sufficiency implies a mini-
+mal interface, a complete interface is one that covers all aspects of the abstraction. 
+A complete class or module is thus one whose interface is general enough to be 
+commonly usable to any client. Completeness is a subjective matter, and it can be 
+overdone. Providing all meaningful operations for a particular abstraction over-
+whelms the user and is generally unnecessary since many high-level operations 
+can be composed from low-level ones. For this reason, we also suggest that 
+classes and modules be primitive. 
+Primitive operations are those that can be efficiently implemented only if given 
+access to the underlying representation of the abstraction. Thus, adding an item to 
+a set is primitive because to implement this operation Add, the underlying repre-
+sentation must be visible. On the other hand, an operation that adds four items to 
+a set is not primitive because it can be implemented just as efficiently on the more 
+primitive Add operation, without having access to the underlying representation. 
+Of course, efficiency is also a subjective measure. An operation is indisputably 
+primitive if we can implement it only through access to the underlying representa-
+tion. An operation that could be implemented on top of existing primitive opera-
+tions, but at the cost of significantly more computational resources, is also a 
+candidate for inclusion as a primitive operation.
+Choosing Operations
+Crafting the interface of a class or module is plain hard work. Typically, we make 
+a first attempt at the design of a class, and then, as we and others create clients, 
+we find it necessary to augment, modify, and further refine this interface. Eventu-
+ally, we may discover patterns of operations or patterns of abstractions that lead 
+us to invent new classes or to reorganize the relationships among existing ones.
+We often can identify patterns of abstraction, structure, or behavior.
+
+===== PDF PAGE 140 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+115
+Functional Semantics 
+Within a given class, it is our style to keep all operations primitive, so that each 
+exhibits a small, well-defined behavior. We call such methods fine-grained. We 
+also tend to separate methods that do not communicate with one another. In this 
+manner, it is far easier to construct subclasses that can meaningfully redefine the 
+behavior of their superclasses. The decision to contract out a behavior to one ver-
+sus many methods may be made for two competing reasons: Lumping a particular 
+behavior in one method leads to a simpler interface but larger, more complicated 
+methods; spreading a behavior across methods leads to a more complicated inter-
+face but simpler methods. As Meyer observes, “A good designer knows how to 
+find the appropriate balance between too much contracting, which produces frag-
+mentation, and too little, which yields unmanageably large modules” [54].
+It is common in object-oriented development to design the methods of a class as a 
+whole because all these methods cooperate to form the entire protocol of the 
+abstraction. Thus, given some desired behavior, we must decide in which class to 
+place it. Halbert and O’Brien offer the following criteria to be considered when 
+making such a decision [55].
+■Reusability: Would this behavior be more useful in more than one context?
+■Complexity: How difficult is it to implement the behavior?
+■Applicability: How relevant is the behavior to the type in which it might be 
+placed?
+■Implementation knowledge: Does the behavior’s implementation depend on 
+the internal details of a type?
+We usually choose to declare the meaningful operations that we may perform on 
+an object as methods in the definition of that object’s class (or superclass). 
+Time and Space Semantics 
+Once we have established the existence of a particular operation and defined its 
+functional semantics, we must decide on its time and space semantics. This 
+means that we must specify our decisions about the amount of time it takes to 
+complete an operation and the amount of storage it needs. Such decisions are 
+often expressed in terms of best, average, and worst cases, with the worst case 
+specifying an upper limit on what is acceptable. 
+Earlier, we also mentioned that whenever one object passes a message to another 
+across a link, the two objects must be synchronized in some manner. In the pres-
+ence of multiple threads of control, this means that message passing is much more 
+than a subprogram-like dispatch. In most of the languages we use, synchronization 
+
+===== PDF PAGE 141 =====
+116
+SECTION I
+CONCEPTS
+among objects is simply not an issue because our programs contain exactly one 
+thread of control, meaning that all objects are sequential. We speak of message 
+passing in such situations as simple because its semantics are most akin to simple 
+subprogram calls. However, in languages that support concurrency, we must con-
+cern ourselves with more sophisticated forms of message passing, so as to avoid 
+the problems created if two threads of control act on the same object in unre-
+strained ways. As we described earlier, objects whose semantics are preserved in 
+the presence of multiple threads of control are either guarded or synchronized 
+objects.
+Choosing Relationships
+Choosing the relationships among classes and among objects is linked to the 
+selection of operations. If we decide that object X sends message M to object Y,
+then either directly or indirectly, Y must be accessible to X; otherwise, we could 
+not name the operation M in the implementation of X. By accessible, we mean the 
+ability of one abstraction to see another and reference resources in its outside 
+view. Abstractions are accessible to one another only where their scopes overlap 
+and only where access rights are granted (e.g., private parts of a class are accessi-
+ble only to the class itself and its friends). Coupling is thus a measure of the 
+degree of accessibility.
+The Law of Demeter
+One useful guideline in choosing the relationships among objects is called the 
+Law of Demeter, which states that “the methods of a class should not depend in 
+any way on the structure of any class, except the immediate (top-level) structure 
+of their own class. Further, each method should send messages to objects belong-
+ing to a very limited set of classes only” [56]. The basic effect of applying this 
+law is the creation of loosely coupled classes, whose implementation secrets are 
+encapsulated. Such classes are fairly unencumbered, meaning that to understand 
+the meaning of one class, you need not understand the details of many other 
+classes.
+In looking at the class structure of an entire system, we may find that its inherit-
+ance hierarchy is wide and shallow, narrow and deep, or balanced. Class struc-
+tures that are wide and shallow usually represent forests of free-standing classes 
+that can be mixed and matched [57]. Class structures that are narrow and deep 
+represent trees of classes that are related by a common ancestor [58]. There are 
+advantages and disadvantages to each approach. Forests of classes are more 
+loosely coupled, but they may not exploit all the commonality that exists. Trees of 
+classes exploit this commonality, so that individual classes are smaller than in for-
+ests. However, to understand a particular class, it is usually necessary to under-
+
+===== PDF PAGE 142 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+117
+stand the meaning of all the classes it inherits from or uses. The proper shape of a 
+class structure is highly problem-dependent.
+We must make similar trade-offs among inheritance, aggregation, and depen-
+dency relationships. For example, should the class Car inherit, contain, or use the 
+classes named Engine and Wheel? In this case, we suggest that an aggregation 
+relationship is more appropriate than an inheritance relationship. Meyer states 
+that between the classes A and B, “inheritance is appropriate if every instance of B
+may also be viewed as an instance of A. The client relationship is appropriate 
+when every instance of B simply possesses one or more attributes of A” [59]. 
+From another perspective, if the behavior of an object is more than the sum of its 
+individual parts, creating an aggregation relationship rather than an inheritance 
+relationship between the appropriate classes is probably superior.
+Mechanisms and Visibility 
+Deciding on the relationship among objects is mainly a matter of designing the 
+mechanisms whereby these objects interact. The question the developer must ask 
+is simply this: Where does certain knowledge go? For example, in a manufactur-
+ing plant, materials (called lots) enter manufacturing cells to be processed. As 
+they enter certain cells, we must notify the room’s manager to take appropriate 
+action. We now have a design choice: Is the entry of a lot into a room an operation 
+on the room, an operation on the lot, or an operation on both? If we decide that it 
+is an operation on the room, the room must be visible to the lot. If we decide that 
+it is an operation on the lot, the lot must be visible to the room because the lot 
+must know what room it is in. Lastly, if we consider this to be an operation on 
+both the room and the lot, we must arrange for mutual visibility. We must also 
+decide on some visibility relationship between the room and the manager (and not 
+the lot and the manager); either the manager must know the room it manages, or 
+the room must know of its manager.
+Choosing Implementations
+Only after we stabilize the outside view of a given class or object do we turn to its 
+inside view. This perspective involves two different decisions: a choice of repre-
+sentation for a class or object and the placement of the class or object in a module.
+Representation
+The representation of a class or object should almost always be one of the encap-
+sulated secrets of the abstraction. This makes it possible to change the representa-
+tion (e.g., to alter the time and space semantics) without violating any of the 
+
+===== PDF PAGE 143 =====
+118
+SECTION I
+CONCEPTS
+functional assumptions that clients may have made. As Wirth wisely states, “The 
+choice of representation is often a fairly difficult one, and it is not uniquely deter-
+mined by the facilities available. It must always be taken in light of the operations 
+that are to be performed upon the data” [60]. For example, given a class whose 
+objects denote a set of flight-plan information, do we optimize the representation 
+for fast searching or for fast insertion and deletion? We cannot optimize for both, 
+so our choice must be based on the expected use of these objects. Sometimes it is 
+not easy to choose, and we end up with families of classes whose interfaces are 
+virtually identical but whose implementations are radically different, in order to 
+provide different time and space behavior.
+One of the more difficult trade-offs when selecting the implementation of a class 
+is between computing the value of an object’s state versus storing it as a field. For 
+example, suppose we have the class Cone, which includes the method Volume.
+Invoking this method returns the volume of the object. As part of the representa-
+tion of this class, we are likely to use fields for the height of the cone and the 
+radius of its base. Should we have an additional field in which we store the vol-
+ume of the object, or should the method Volume just calculate it every time [61]? 
+If we want this method to be fast, we should store the volume as a field. If space 
+efficiency is more important to us, we should calculate the value. Which represen-
+tation is better depends entirely on the particular problem. In any case, we should 
+be able to choose an implementation independently of the class’s outside view; 
+indeed, we should even be able to change this representation without its clients 
+caring.
+Packaging 
+Similar issues apply to the declaration of classes and objects within modules. The 
+competing requirements of visibility and information hiding usually guide our 
+design decisions about where to declare classes and objects. Generally, we seek to 
+build functionally cohesive, loosely coupled modules. Many nontechnical factors 
+influence these decisions, such as matters of reuse, security, and documentation. 
+Like the design of classes and objects, module design is not to be taken lightly. As 
+Parnas, Clements, and Weiss note with regard to information hiding, “Applying 
+this principle is not always easy. It attempts to minimize the expected cost of soft-
+ware over its period of use and requires that the designer estimate the likelihood 
+of changes. Such estimates are based on past experience and usually require 
+knowledge of the application area as well as an understanding of hardware and 
+software technology” [63].
+
+===== PDF PAGE 144 =====
+CHAPTER 3
+CLASSES AND OBJECTS
+119
+Summary
+■An object has state, behavior, and identity.
+■The structure and behavior of similar objects are defined in their common 
+class.
+■The state of an object encompasses all of the (usually static) properties of 
+the object plus the current (usually dynamic) values of each of these 
+properties.
+■Behavior is how an object acts and reacts in terms of its state changes and 
+message passing.
+■Identity is the property of an object that distinguishes it from all other 
+objects.
+■A class is a set of objects that share a common structure and a common 
+behavior.
+■The three kinds of relationships include association, inheritance, and 
+aggregation.
+■Key abstractions are the classes and objects that form the vocabulary of the 
+problem domain.
+■A mechanism is a structure whereby a set of objects work together to pro-
+vide a behavior that satisfies some requirement of the problem.
+■The quality of an abstraction may be measured by its coupling, cohesion, 
+sufficiency, completeness, and primitiveness.
+
+===== PDF PAGE 145 =====
+This page intentionally left blank 
