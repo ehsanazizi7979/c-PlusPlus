@@ -9172,6 +9172,130 @@ var FM_TOC = [
     show(1);
   })();
 
+  // ---------- The page: a book measured in points ----------
+  var PG_FACES=[["Times-Roman",1114911],["Helvetica",111918],["Times-Italic",57562],["Courier",38542],
+    ["Helvetica-Bold",32955],["Helvetica-BoldOblique",1979],["Times-Bold",1606],["Minion-Regular",1216],
+    ["four minor faces",3796]];
+  var PG_SIZES=[[10.5,1156908],[10.0,98844],[9.0,52497],[9.5,25506],[7.2,12141],[16.0,8130],[12.0,2908],[18.0,1776],[6.6,592]];
+
+  // ---------- demo 89 · the page, anatomically ----------
+  (function () {
+    var svg = document.getElementById("pgSvg");
+    var seg = document.getElementById("pgSeg");
+    var side = document.getElementById("pgSide");
+    if (!svg || !seg) return;
+    var margins = document.getElementById("pgMargins");
+    var gridG = document.getElementById("pgGrid");
+    var headG = document.getElementById("pgHeadG");
+    var headT = document.getElementById("pgHeadText");
+    var folio = document.getElementById("pgFolio");
+    var readHead = document.getElementById("pgReadHead");
+    var read = document.getElementById("pgRead");
+
+    // the grid: 45 baselines at 12 pt inside the type area
+    var g = "";
+    for (var i = 0; i <= 44; i++) {
+      var y = 73.6 + i * 12;
+      g += '<line x1="89.4" y1="' + y.toFixed(1) + '" x2="431.8" y2="' + y.toFixed(1) + '"' +
+           ' stroke="#c9bda6" stroke-width="0.5"' + (i % 1 === 0 ? "" : ' opacity="0.6"') + "/>";
+    }
+    gridG.innerHTML = g;
+    gridG.style.display = "none";
+
+    var LAYERS = {
+      margins: { el: margins, on: true, head: "Margins",
+        text: "Left 89.4 pt (1.24 in), right 41.2 pt (0.57 in), top 73.6 pt (1.02 in), bottom 50.4 pt (0.70 in). The left margin is 2.2 times the right and never changes side: the type block does not mirror, so the wide margin is always the inner one." },
+      grid: { el: gridG, on: false, head: "Baseline grid",
+        text: "45 baselines at exactly 12 pt for 10.5-pt type — 14.3% extra leading. A full page sets 40 of the 45 lines, so the grid runs about 89% full; the first baseline sits at 73.6 pt and the last at 601.6." },
+      head: { el: headG, on: true, head: "Running head and folio",
+        text: "The verso names the part at 89.4 pt with its folio at 44.4; the recto names the chapter at 285.8 pt with its folio at 426.4. Both folios sit on the outer edge. 674 pages carry a head; 35 carry no folio." }
+    };
+
+    function show(layerKey) {
+      var L = LAYERS[layerKey];
+      readHead.textContent = L.head;
+      read.textContent = L.text;
+    }
+
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-l]") : null;
+      if (!b) return;
+      var k = b.getAttribute("data-l");
+      var L = LAYERS[k];
+      L.on = !L.on;
+      L.el.style.display = L.on ? "" : "none";
+      b.setAttribute("aria-pressed", L.on ? "true" : "false");
+      show(k);
+    });
+
+    side.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-s]") : null;
+      if (!b) return;
+      var k = b.getAttribute("data-s");
+      Array.prototype.forEach.call(side.querySelectorAll("button"), function (btn) {
+        btn.setAttribute("aria-pressed", btn === b ? "true" : "false");
+      });
+      if (k === "verso") {
+        headT.setAttribute("x", "89.4"); headT.setAttribute("text-anchor", "start");
+        headT.textContent = "SECTION I \u00b7 CONCEPTS";
+        folio.setAttribute("x", "44.4"); folio.setAttribute("text-anchor", "start");
+        folio.textContent = "12";
+        readHead.textContent = "Verso (even page)";
+        read.textContent = "The part is named at 89.4 pt, flush with the left edge of the type block, and the folio precedes it at 44.4 \u2014 the outer edge of a left-hand page. 260 of the book's heads name a part this way: SECTION I CONCEPTS on 70 pages, SECTION II METHOD on 89, SECTION III APPLICATIONS on 101.";
+      } else {
+        headT.setAttribute("x", "338.3"); headT.setAttribute("text-anchor", "end");
+        headT.textContent = "CHAPTER 1 \u00b7 COMPLEXITY";
+        folio.setAttribute("x", "426.4"); folio.setAttribute("text-anchor", "start");
+        folio.textContent = "13";
+        readHead.textContent = "Recto (odd page)";
+        read.textContent = "The chapter is named at 285.8 pt, ending at 338.3, with the folio following at 426.4 \u2014 the outer edge of a right-hand page. 266 heads name a chapter; 164 name the back matter instead, among them CLASSIFIED BIBLIOGRAPHY on 72 pages.";
+      }
+    });
+
+    show("margins");
+  })();
+
+  // ---------- demo 90 · the type census ----------
+  (function () {
+    var bars = document.getElementById("pgBars");
+    var seg = document.getElementById("pgTypeSeg");
+    if (!bars || !seg) return;
+    var head = document.getElementById("pgTypeHead");
+    var note = document.getElementById("pgTypeNote");
+
+    var NOTE = {
+      face: "Times carries 81.7% of the book and Helvetica 10.8%: the serif argues, the sans labels. Courier's 2.8% is not all code \u2014 only 52% of it sits on the 24 listing pages; the rest sets class names inside 190 pages of prose.",
+      size: "One size carries 84.8% of every character: 10.5 point. The next three (10.0, 9.0, 9.5) are headings, captions and notes; 7.2 point sets figure labels; 16 and 18 point set chapter and part titles in 8,130 and 1,776 characters; 6.6 point is the smallest type in the book, 592 characters."
+    };
+
+    function fmt(n) { return n.toLocaleString("en-US"); }
+
+    function draw(mode) {
+      var rows = mode === "face" ? PG_FACES : PG_SIZES;
+      var max = rows[0][1];
+      bars.innerHTML = rows.map(function (r) {
+        var label = mode === "face" ? r[0] : r[0].toFixed(1) + " pt";
+        var pct = Math.max(0.8, r[1] / max * 100);
+        return '<div class="bar-row"><span>' + label + "</span>" +
+          '<div class="bar-track"><div class="bar-fill ' + (mode === "face" ? "a" : "b") +
+          '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+          '<span class="bar-val">' + fmt(r[1]) + "</span></div>";
+      }).join("");
+      head.textContent = mode === "face" ? "Characters by face" : "Characters by size";
+      note.textContent = NOTE[mode];
+    }
+
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-m]") : null;
+      if (!b) return;
+      Array.prototype.forEach.call(seg.querySelectorAll("button"), function (btn) {
+        btn.setAttribute("aria-pressed", btn === b ? "true" : "false");
+      });
+      draw(b.getAttribute("data-m"));
+    });
+    draw("face");
+  })();
+
   rebuild();
 })();
 </script>
