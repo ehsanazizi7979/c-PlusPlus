@@ -108,6 +108,9 @@ PARTS = [
     "part90.html",                # concordance: divider, J.1 the join, demo 79
     "part91.html",                # concordance: J.2 distribution, demo 80
     "part92.html",                # concordance: J.3 limits, code, recap
+    "part93.html",                # pointers: divider, K.1 the census, demo 81
+    "part94.html",                # pointers: K.2 direction, demo 82
+    "part95.html",                # pointers: K.3 unnamed figures, code, recap, index end
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -492,6 +495,10 @@ def main() -> int:
     sb_out = (ROOT / "demo/sidebar_census-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_SB}}", highlight_cpp(sb_code))
     doc = doc.replace("{{CODE_SB_OUT}}", html.escape(sb_out, quote=False))
+    cr_code = (ROOT / "demo/crefs.cpp").read_text(encoding="utf-8")
+    cr_out = (ROOT / "demo/crefs-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_CR}}", highlight_cpp(cr_code))
+    doc = doc.replace("{{CODE_CR_OUT}}", html.escape(cr_out, quote=False))
     cc_code = (ROOT / "demo/concordance.cpp").read_text(encoding="utf-8")
     cc_out = (ROOT / "demo/concordance-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_CC}}", highlight_cpp(cc_code))
