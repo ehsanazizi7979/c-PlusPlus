@@ -116,7 +116,10 @@ PARTS = [
     "part98.html",                # voice: L.3 punctuation, code, recap
     "part99.html",                # listings: divider, M.1 the census, demo 85
     "part100.html",               # listings: M.2 one program three ways, demo 86
-    "part101.html",               # listings: M.3 the holes, code, recap, index end
+    "part101.html",               # listings: M.3 the holes, code, recap
+    "part102.html",               # apparatus: divider, N.1 ten instruments, demo 87
+    "part103.html",               # apparatus: N.2 where the machinery sits
+    "part104.html",               # apparatus: N.3 twelve checks, demo 88, code, recap, end
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -505,6 +508,11 @@ def main() -> int:
     ls_out = (ROOT / "demo/listings-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_LS}}", highlight_cpp(ls_code))
     doc = doc.replace("{{CODE_LS_OUT}}", html.escape(ls_out, quote=False))
+
+    ap_code = (ROOT / "demo/apparatus.cpp").read_text(encoding="utf-8")
+    ap_out = (ROOT / "demo/apparatus-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_AP}}", highlight_cpp(ap_code))
+    doc = doc.replace("{{CODE_AP_OUT}}", html.escape(ap_out, quote=False))
     pr_code = (ROOT / "demo/prose.cpp").read_text(encoding="utf-8")
     pr_out = (ROOT / "demo/prose-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_PR}}", highlight_cpp(pr_code))
