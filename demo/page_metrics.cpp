@@ -125,14 +125,18 @@ int main() {
     struct Size { double pt; int chars; const char* what; };
     const std::vector<Size> sizes = {
         {10.5, 1156908, "the text"},
-        {10.0,   98844, "small headings, tables, some captions"},
+        {10.0,   98844, "tables and small text"},
         {9.0,    52497, "captions and running heads"},
-        {9.5,    25506, "footnotes and notes"},
-        {7.2,    12141, "figure labels and the smallest type"},
-        {16.0,    8130, "chapter titles"},
-        {12.0,    2908, "second-level headings"},
-        {18.0,    1776, "part titles"},
+        {9.5,    25506, "footnotes and the notes"},
+        {7.2,    12141, "figure labels"},
+        {16.0,    8130, "unnumbered subsection heads"},
+        {12.0,    2908, "topic heads in bold oblique"},
+        {18.0,    1776, "numbered section heads and part titles"},
+        {6.6,      592, "the smallest type in the book"},
+        {32.0,     379, "the twelve chapter titles"},
+        {20.0,     220, "the words Chapter 1 to Chapter 12"},
     };
+
     std::printf("\n  %-6s %9s %7s  %s\n", "size", "chars", "share", "work");
     int sizeTotal = 0;
     for (const auto& s : sizes) sizeTotal += s.chars;
@@ -141,11 +145,14 @@ int main() {
                     100.0 * s.chars / kChars, s.what);
     }
     std::printf("  %-6s %9d %6.1f%%  %s\n", "other", kChars - sizeTotal,
-                100.0 * (kChars - sizeTotal) / kChars, "eight sizes below 6.6 point");
+                100.0 * (kChars - sizeTotal) / kChars, "sizes below 6.6 point");
     std::printf("  one size -- 10.5 point Times -- carries %.1f%% of every character in the book\n",
                 100.0 * 1156908 / kChars);
     std::printf("  and Helvetica carries %.1f%%: the sans face never argues, it only labels\n",
                 100.0 * (111918 + 32955 + 1979) / kChars);
+    std::printf("  the largest type in the book is 32-point Times, and there are only 379\n");
+    std::printf("  characters of it: twelve chapter titles. The smallest is 6.6-point\n");
+    std::printf("  Helvetica, 592 characters of figure labels\n");
 
     // ---------------------------------------------------------------- 4
     rule("4. The split in Courier");

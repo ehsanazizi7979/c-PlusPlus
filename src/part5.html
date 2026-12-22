@@ -9176,7 +9176,8 @@ var FM_TOC = [
   var PG_FACES=[["Times-Roman",1114911],["Helvetica",111918],["Times-Italic",57562],["Courier",38542],
     ["Helvetica-Bold",32955],["Helvetica-BoldOblique",1979],["Times-Bold",1606],["Minion-Regular",1216],
     ["four minor faces",3796]];
-  var PG_SIZES=[[10.5,1156908],[10.0,98844],[9.0,52497],[9.5,25506],[7.2,12141],[16.0,8130],[12.0,2908],[18.0,1776],[6.6,592]];
+  var PG_SIZES=[[10.5,1156908],[10.0,98844],[9.0,52497],[9.5,25506],[7.2,12141],[16.0,8130],[12.0,2908],
+    [18.0,1776],[6.6,592],[32.0,379],[20.0,220]];
 
   // ---------- demo 89 · the page, anatomically ----------
   (function () {
@@ -9265,7 +9266,7 @@ var FM_TOC = [
 
     var NOTE = {
       face: "Times carries 81.7% of the book and Helvetica 10.8%: the serif argues, the sans labels. Courier's 2.8% is not all code \u2014 only 52% of it sits on the 24 listing pages; the rest sets class names inside 190 pages of prose.",
-      size: "One size carries 84.8% of every character: 10.5 point. The next three (10.0, 9.0, 9.5) are headings, captions and notes; 7.2 point sets figure labels; 16 and 18 point set chapter and part titles in 8,130 and 1,776 characters; 6.6 point is the smallest type in the book, 592 characters."
+      size: "One size carries 84.8% of every character: 10.5 point. The next three (10.0, 9.0, 9.5) are tables, captions and notes; 16 point sets 8,130 characters of unnumbered subheads and 18 point 1,776 of numbered section heads. At the bottom: 6.6 point on 592 characters of figure labels. At the top: 32-point chapter titles, only 379 characters, and the words Chapter 1 to Chapter 12 in 20 point, 220 characters."
     };
 
     function fmt(n) { return n.toLocaleString("en-US"); }
@@ -9294,6 +9295,107 @@ var FM_TOC = [
       draw(b.getAttribute("data-m"));
     });
     draw("face");
+  })();
+
+  // ---------- The frame: twelve openings, seven summaries ----------
+var FR_OPEN=[[1, "Complexity", 351, "The Structure of Complex Systems", "A", "A physician, a civil engineer, and a computer scientist were arguing about what was the oldest profession in the world."], [2, "The Object Model", 108, "The Evolution of the Object Model", "Object-oriented", "Object-oriented technology is built on a sound engineering foundation, whose elements we collectively call the object model of development or simply the object model."], [3, "Classes and Objects", 166, "The Nature of an Object", "Both", "Both the engineer and the artist must be intimately familiar with the materials of their trade."], [4, "Classification", 151, "The Importance of Proper Classification", "Classification", "Classification is the means whereby we order knowledge."], [5, "Notation", 92, "The Unified Modeling Language", "The", "The act of drawing a diagram does not constitute analysis or design."], [6, "Process", 202, "First Principles", "The", "The amateur software engineer is always in search of magic, some sensational method or tool whose application promises to render software development trivial."], [7, "Pragmatics", 344, "Management and Planning", "Software", "Software development today is a multibillion-dollar, competitive, worldwide business, stretching from North America through Western and Eastern Europe and into Asia and the Pacific Rim."], [8, "System Architecture", 327, "Inception", "The", "The object-oriented analysis and design principles and process presented earlier in this book, as well as the UML 2.0 notation discussed in Chapter 5, apply just as well to the development of the highest-level system architecture as to the development of software."], [9, "Control System", 408, "Inception", "The", "The economics of software development have progressed to the point where many more kinds of applications are now automated than ever before, ranging from embedded microcomputers that control a myriad of automobile functions to tools that eliminate much of the drudgery associated with producing an animated film to systems that manage"], [10, "Artificial Intelligence", 441, "Inception", "Sentient", "Sentient creatures exhibit a vastly complex set of behaviors that spring from the mind through mechanisms that we only poorly understand."], [11, "Data Acquisition", 215, "Inception", "For", "For many scientific systems, the automatic collection of data is usually acquired through the use of sensors or devices."], [12, "Web Application", 303, "Inception", "For", "For many businesses today, the independence of workers has been ever increasing."]];
+var FR_SUM=[[1, 7, 169, "Software is inherently complex; the complexity of software systems often exceeds the human intellectual capacity.", "Object-oriented analysis and design is the method that leads us to an objectoriented decomposition; object-oriented design uses a notation and process for constructing complex software systems and offers a rich set of models with which we may reason about different aspects of the system under consideration."], [2, 9, 189, "The maturation of software engineering has led to the development of object-oriented analysis, design, and programming methods, all of which address the issues of programming-in-the-large.", "Persistence is the property of an object through which its existence transcends time and/or space."], [3, 10, 157, "An object has state, behavior, and identity.", "The quality of an abstraction may be measured by its coupling, cohesion, sufficiency, completeness, and primitiveness."], [4, 7, 142, "The identification of classes and objects is a fundamental issue in objectoriented analysis and design; identification involves both discovery and invention.", "Mechanisms denote strategic design decisions regarding the collaborative activity of many different kinds of objects."], [5, 16, 622, "Designing is not the act of drawing a diagram; a diagram simply captures a design.", "A communication diagram is a type of interaction diagram that focuses on how objects are linked and the messages they pass, as they participate in a specific interaction."], [6, 7, 465, "Successful projects are usually characterized by the existence of a strong architectural vision and the application of a well-managed iterative and incremental development lifecycle.", "The micro process is comprised of four key activities (identify elements, define element collaborations, define element relationships, and detail element semantics). Each iteration of the micro process involves iterating through these activities for a set of behavioral requirements at a specific level of abstraction. The basic steps and the resulting products are about the same for all levels of abstraction; what differs is the level of detail (lower levels of abstraction result in more detailed products)."], [7, 10, 205, "The successful development and deployment of a complex software system involves much more than just generating code.", "There are many benefits to object-oriented technology as well as risks; good risk management can assist in realizing the former while minimizing the latter."]];
+var FR_NONE=[8,9,10,11,12];
+
+  // ---------- demo 91 · twelve openings ----------
+  (function () {
+    var list = document.getElementById("frList");
+    if (!list) return;
+    var head = document.getElementById("frHead");
+    var secEl = document.getElementById("frSec");
+    var quote = document.getElementById("frQuote");
+    var bar = document.getElementById("frBar");
+    var words = document.getElementById("frWords");
+    var note = document.getElementById("frNote");
+    var max = 441;
+
+    function rows() {
+      list.innerHTML = FR_OPEN.map(function (r) {
+        return '<button type="button" data-n="' + r[0] + '" aria-pressed="false">' +
+          '<span class="n">' + r[0] + "</span>" +
+          '<span class="nm">' + r[1] + "</span>" +
+          '<span class="w">' + r[2] + "</span></button>";
+      }).join("");
+    }
+
+    function show(n) {
+      var r = FR_OPEN[n - 1];
+      head.textContent = "Chapter " + r[0] + " \u00b7 " + r[1];
+      secEl.textContent = "Opens with \u201c" + r[4] + "\u201d \u00b7 " + r[2] + " words \u00b7 ends at " + r[3];
+      quote.textContent = "\u201c" + r[5] + "\u201d";
+      bar.style.width = (r[2] / max * 100).toFixed(1) + "%";
+      words.textContent = String(r[2]);
+      var msg;
+      if (r[0] === 1) msg = "The only chapter that opens with a joke, and the longest opening in the first seven chapters: 351 words before section 1.1 begins.";
+      else if (r[0] === 5) msg = "The shortest opening in the book. The notation chapter has no argument to make at the front \u2014 it has thirteen diagrams to show.";
+      else if (r[0] === 10) msg = "The longest opening: 441 words about sentience and errands before the cryptanalysis system is mentioned.";
+      else if (r[3].indexOf("Inception") >= 0) msg = "One of the five application chapters that end their opening at a section called Inception \u2014 the same starting point, five times.";
+      else if (r[0] === 4) msg = "The only chapter that names its own subject in its first word: \u201cClassification is the means whereby we order knowledge.\u201d";
+      else msg = "Set in 10.5-point Helvetica, like every other opening, and stopped where the first numbered section begins.";
+      note.textContent = msg;
+      Array.prototype.forEach.call(list.querySelectorAll("button"), function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-n") === String(n) ? "true" : "false");
+      });
+    }
+
+    list.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-n]") : null;
+      if (b) show(parseInt(b.getAttribute("data-n"), 10));
+    });
+    rows();
+    show(1);
+  })();
+
+  // ---------- demo 92 · the summaries ----------
+  (function () {
+    var bars = document.getElementById("frBars");
+    var seg = document.getElementById("frSeg");
+    if (!bars || !seg) return;
+    var head = document.getElementById("frBarsHead");
+    var note = document.getElementById("frBarsNote");
+    var none = document.getElementById("frNone");
+    var TITLES = {};
+    FR_OPEN.forEach(function (r) { TITLES[r[0]] = r[1]; });
+
+    var NOTE = {
+      bullets: "66 bullets across seven chapters. Chapter 5 carries 16 of them because the notation chapter has thirteen diagrams and each needs a claim; chapters 1, 4 and 6 carry seven apiece.",
+      words: "1,949 words in total. Chapter 5's summary alone is 622 of them, and Chapter 6 packs 66.4 words into each of its seven bullets \u2014 the densest summary in the book."
+    };
+
+    function draw(mode) {
+      var idx = mode === "bullets" ? 1 : 2;
+      var max = 0;
+      FR_SUM.forEach(function (r) { if (r[idx] > max) max = r[idx]; });
+      bars.innerHTML = FR_SUM.map(function (r) {
+        var v = r[idx];
+        var pct = Math.max(1.5, v / max * 100);
+        return '<div class="bar-row"><span>Ch ' + r[0] + " \u00b7 " + TITLES[r[0]] + "</span>" +
+          '<div class="bar-track"><div class="bar-fill ' + (mode === "bullets" ? "a" : "b") +
+          '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+          '<span class="bar-val">' + v + "</span></div>";
+      }).join("");
+      head.textContent = mode === "bullets" ? "Bullets per summary" : "Words per summary";
+      note.textContent = NOTE[mode];
+    }
+
+    none.innerHTML = FR_NONE.map(function (n) {
+      return '<span class="z">Ch ' + n + " \u00b7 " + TITLES[n] + " \u2014 no summary</span>";
+    }).join("");
+
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-m]") : null;
+      if (!b) return;
+      Array.prototype.forEach.call(seg.querySelectorAll("button"), function (btn) {
+        btn.setAttribute("aria-pressed", btn === b ? "true" : "false");
+      });
+      draw(b.getAttribute("data-m"));
+    });
+    draw("bullets");
   })();
 
   rebuild();
