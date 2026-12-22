@@ -9696,6 +9696,99 @@ var GR_WORDS=[["system", 992, [79, 46, 23, 32, 142, 103, 71, 180, 159, 11, 82, 6
     spread.parentNode.insertBefore(lbl, spread.nextSibling);
   })();
 
+  // ---------- The cross-references ----------
+var XR_DIST={"labels": ["same page", "1 page", "2 pages", "3–5", "6–10", "11–20", "21–38"], "counts": [131, 145, 9, 9, 15, 8, 7], "samples": {"1": [[1, 1, 16, 15, 1], [1, 2, 17, 16, 1], [2, 1, 33, 32, 2], [2, 2, 34, 33, 2], [2, 3, 35, 34, 2]], "0": [[1, 3, 19, 19, 1], [1, 4, 20, 20, 1], [2, 7, 48, 48, 2], [2, 8, 49, 49, 2], [2, 10, 61, 61, 2]], "5": [[8, 3, 341, 361, 8], [11, 4, 460, 480, 11], [3, 6, 92, 110, 3], [11, 12, 471, 487, 11], [11, 14, 475, 487, 11]], "3": [[5, 9, 164, 169, 5], [5, 11, 166, 170, 5], [9, 5, 389, 393, 9], [5, 5, 158, 161, 5], [5, 56, 223, 226, 5]], "2": [[5, 9, 164, 166, 5], [5, 67, 230, 228, 5], [8, 3, 341, 343, 8], [8, 6, 346, 344, 8], [8, 7, 356, 354, 8]], "4": [[5, 33, 192, 202, 5], [8, 3, 341, 351, 8], [11, 14, 475, 485, 11], [6, 4, 273, 282, 6], [8, 5, 345, 354, 8]], "6": [[5, 39, 200, 238, 5], [8, 1, 337, 361, 8], [8, 3, 341, 364, 8], [10, 1, 419, 441, 10]]}};
+var XR_DIAG=[[1, 5, 2, 2], [2, 13, 1, 1], [3, 11, 5, 3], [4, 0, 0, 0], [5, 140, 35, 6], [6, 10, 3, 2], [7, 0, 0, 0], [8, 35, 3, 7], [9, 25, 2, 4], [10, 18, 1, 2], [11, 37, 12, 3], [12, 30, 2, 2]];
+var XR_MATRIX=[[1, [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [2, [0, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [3, [0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [4, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [5, [0, 0, 0, 0, 140, 0, 0, 0, 0, 0, 0, 0]], [6, [0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0]], [7, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [8, [0, 0, 0, 0, 0, 0, 0, 35, 0, 0, 0, 0]], [9, [0, 0, 0, 0, 0, 0, 0, 0, 25, 0, 0, 0]], [10, [0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0]], [11, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 0]], [12, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30]]];
+
+  // ---------- demo 99 · how far a reference reaches ----------
+  (function () {
+    var hist = document.getElementById("xrHist");
+    if (!hist) return;
+    var head = document.getElementById("xrHead");
+    var note = document.getElementById("xrNote");
+    hist.style.gridTemplateColumns = "repeat(7,1fr)";
+    var max = Math.max.apply(null, XR_DIST.counts);
+
+    function render(sel) {
+      hist.innerHTML = XR_DIST.counts.map(function (n, k) {
+        var h = Math.round(100 * n / max);
+        return '<div class="col" style="cursor:pointer" data-k="' + k + '">' +
+          '<span class="n">' + n + "</span>" +
+          '<span class="bar" style="height:' + Math.max(2, h) + "%;background:" +
+          (k === sel ? "#c9772f,#e2a76b" : "#3d9a97,#7fc3bf") + '"></span></div>';
+      }).join("");
+    }
+
+    function show(k) {
+      var n = XR_DIST.counts[k];
+      head.textContent = XR_DIST.labels[k] + " \u00b7 " + n + (n === 1 ? " reference" : " references");
+      var s = XR_DIST.samples[String(k)] || [];
+      var parts = s.map(function (x) {
+        return "Figure " + x[0] + "\u2013" + x[1] + " (p. " + x[2] + ") named on p. " + x[3];
+      });
+      var extra = n > s.length ? " and " + (n - s.length) + " more." : ".";
+      note.textContent = parts.length ? parts.join("; ") + extra : "No references in this band.";
+      render(k);
+    }
+
+    hist.addEventListener("click", function (e) {
+      var c = e.target.closest ? e.target.closest(".col") : null;
+      if (c) show(parseInt(c.getAttribute("data-k"), 10));
+    });
+    show(1);
+    var axis = document.createElement("div");
+    axis.className = "pr-axis";
+    axis.style.gridTemplateColumns = "repeat(7,1fr)";
+    axis.innerHTML = XR_DIST.labels.map(function (l) { return "<span>" + l + "</span>"; }).join("");
+    hist.parentNode.insertBefore(axis, hist.nextSibling);
+  })();
+
+  // ---------- demo 100 · the diagonal ----------
+  (function () {
+    var grid = document.getElementById("xrGrid");
+    if (!grid) return;
+    var head = document.getElementById("xrCellHead");
+    var note = document.getElementById("xrCellNote");
+    var byCh = {};
+    XR_DIAG.forEach(function (r) { byCh[r[0]] = r; });
+
+    var out = '<div class="hd"></div>';
+    for (var c = 1; c <= 12; c++) out += '<div class="hd">' + c + "</div>";
+    XR_MATRIX.forEach(function (row) {
+      var r = row[0], cells = row[1];
+      out += '<div class="rl">ch ' + r + "</div>";
+      cells.forEach(function (n, i) {
+        var col = i + 1;
+        var onDiag = col === r;
+        var alpha = n === 0 ? 0 : Math.min(0.85, 0.18 + n / 40);
+        out += '<button type="button" data-r="' + r + '" data-c="' + col + '"' +
+          ' style="background:rgba(61,154,151,' + alpha.toFixed(2) + ');' +
+          (onDiag ? "" : "opacity:.55;") + '">' + (n || "") + "</button>";
+      });
+    });
+    grid.innerHTML = out;
+
+    function show(r, c) {
+      var d = byCh[r];
+      if (r === c) {
+        head.textContent = "Chapter " + r + " cites itself";
+        note.textContent = d[1] + " figure references, " + (d[3] ? "most often Figure " + r + "\u2013" +
+          d[2] + " (" + d[3] + " times)." : "and no figure is cited at all.") +
+          (r === 4 ? " Chapter 4 has a single figure and never names it." : "") +
+          (r === 7 ? " Chapter 7 has no figures." : "");
+      } else {
+        head.textContent = "Chapter " + r + " \u2192 chapter " + c;
+        note.textContent = "Nothing. No chapter in this book cites another chapter's figures.";
+      }
+    }
+    grid.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-r]") : null;
+      if (b) show(parseInt(b.getAttribute("data-r"), 10), parseInt(b.getAttribute("data-c"), 10));
+    });
+    show(5, 5);
+  })();
+
   rebuild();
 })();
 </script>
