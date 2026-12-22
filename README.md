@@ -1,0 +1,31 @@
+# C++ Move Semantics — Chapter 1 summary
+
+**Book:** *C++ Move Semantics — The Complete Guide* (First Edition, 2022) by Nicolai M. Josuttis
+(PDF in this repository).
+
+## 📖 Start here
+
+[`chapter-01-move-semantics.html`](chapter-01-move-semantics.html) — a single, self-contained HTML file
+(no external resources; works offline) summarising **Chapter 1, “The Power of Move Semantics”**
+(book pp. 3–24). It contains:
+
+- the motivating `createAndInsert()` example and the C++03 vs. C++11 walkthroughs (§1.1.1–1.1.2),
+  with **all 21 unique stack/heap figures from the book embedded** (`data:` URIs),
+- the book's code listings (§1.2.1 copy constructor, §1.2.2 move constructor, §1.3 fallback, §1.4 `const`),
+- a **live, interactive simulator** — step or play through the same statements in C++03 mode
+  (10 allocations, 6 wasted frees) or C++11 mode (4 allocations, 0 wasted frees),
+- real, compiled-and-run C++ output, a distilled §1.5 summary checklist, and a 3-question self-test.
+
+Open it in any browser, or serve the folder, e.g. `python3 -m http.server 8000`.
+
+## ⌨ Runnable demos (`demo/`)
+
+| File | What it is | Run |
+|---|---|---|
+| `demo/motiv03.cpp` | Book §1.1.1 program (C++03 style, no `std::move`) | `g++ -std=c++11 -O2 demo/motiv03.cpp -o motiv03 && ./motiv03` |
+| `demo/motiv11.cpp` | Book §1.1.2 program (one change: `std::move(s)`) | `g++ -std=c++11 -O2 demo/motiv11.cpp -o motiv11 && ./motiv11` |
+| `demo/string_copy_move_demo.cpp` | Naive `string` from §1.2.1/§1.2.2 with logging — prints every alloc/copy/move/free | `g++ -std=c++11 -O2 -fno-elide-constructors demo/string_copy_move_demo.cpp -o string_demo && ./string_demo` |
+
+Expected result of both book programs: `[data] [datadata] [data]`.
+The instrumented demo ends with `allocations=4  frees(so far)=0  copies=1  moves=3` —
+only the first `push_back(s)` copies; everything no longer needed is moved by stealing its buffer.
