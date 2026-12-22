@@ -1,0 +1,176 @@
+    <section id="s1112">
+      <h3>The rest of the boundary classes, and a hierarchy that invents itself</h3>
+      <p>
+        The temperature sensor raised one question the book pauses on, because a novice will ask it:
+        <em>why a class, when there is exactly one temperature sensor in the system?</em> The answer is
+        that the count is not part of the abstraction. “The number of temperature sensors monitored by a
+        particular system is largely immaterial to our architecture, and by devising a class, we make it
+        simple for other programs in this family of systems to manipulate any number of sensors.” The
+        class is the unit of reuse; a single instance is a coincidence of this installation.
+      </p>
+
+      <p>
+        Pressure follows the same shape as temperature — <code>currentPressure</code> plus
+        <code>setLowPressure</code> and <code>setHighPressure</code> — and then the requirements
+        re-enter and change the design. Both temperature and pressure must report a <em>trend</em>,
+        expressed as “floating-point numbers between –1 and 1, representing the slope of a line fitting a
+        number of values over some interval of time.” Since the behaviour is identical for both, the
+        analysis invents a superclass to hold it:
+      </p>
+
+      <div class="grid two">
+        <div class="card">
+          <h4>Trend Sensor</h4>
+          <p class="name">Report a trend as the slope of a fitted line</p>
+          <p>Operation: <code>trend</code>. Class comment: 0 is stable, 0.1 a modest rise, −0.3 rapidly
+            declining values, and “a value approaching –1 or 1 suggests an environmental cataclysm,
+            which is beyond the scope of the scenarios our system is expected to handle properly.”</p>
+        </div>
+        <div class="card">
+          <h4>The road not taken</h4>
+          <p class="name">An external agent that computes trends</p>
+          <p>“We could have decided to make this behavior a part of some external agent that
+            periodically queried the particular sensor and calculated its trend, but we rejected this
+            approach because it was unnecessarily complex.” The sensor already has the knowledge; a
+            superclass is the cheapest way to share it.</p>
+        </div>
+      </div>
+
+      <p>
+        Humidity is next, expressed as “a percentage of saturation from 0% to 100%”, with
+        <code>currentHumidity</code> and its two calibration setters — and with an explicit negative:
+        “The <code>Humidity Sensor</code> has no responsibility for calculating its trend and is
+        therefore not a subclass of <code>Trend Sensor</code>.” Inheritance here is not a decoration
+        applied to every sensor; it follows behaviour. The same reasoning then fires a second time when
+        the 24-hour requirement arrives: temperature, pressure and humidity all owe a
+        <code>highValue</code>, <code>lowValue</code>, <code>timeOfHighValue</code> and
+        <code>timeOfLowValue</code>, so a second superclass appears above them,
+        <code>Historical Sensor</code>.
+      </p>
+
+      <p>
+        Wind speed is the one sensor whose value is not read but computed. “We cannot detect the current
+        wind speed directly; rather, we must calculate its value by taking the number of revolutions of
+        the cups on the boom, dividing by the interval over which those revolutions were counted, and
+        then applying a scaling value appropriate to the particular boom assembly.” That computation is a
+        secret: clients “could care less how <code>currentSpeed</code> is calculated, as long as this
+        operation satisfies its contract and delivers meaningful values.”
+      </p>
+
+      <p>
+        Four concrete sensor classes now have two things in common — a pair of calibration points and the
+        interpolation between them — so a third layer appears: <code>Calibrating Sensor</code>, with
+        <code>currentValue</code>, <code>setHighValue</code> and <code>setLowValue</code>. Wind direction
+        is the exception that proves the rule, because it needs “neither calibration nor history”: a vane
+        reports one of sixteen compass points, so the class needs only <code>currentDirection</code>.
+        Above all of them the analysis places the abstract <code>Sensor</code>, which unifies the two
+        immediate subclasses and gives every sensor a polymorphic <code>currentValue</code>.
+      </p>
+
+      <figure>
+        <img id="fig1104" src="{{FIG_11_4}}" alt="Figure 11-4 the hierarchy of the sensor class" width="641" height="889">
+        <figcaption><span class="fig-tag">Figure 11–4</span><b>The Hierarchy of the Sensor Class.</b>
+          Three layers of abstraction and six leaves. <code>Calibrating Sensor</code> supplies
+          interpolation, <code>Historical Sensor</code> supplies the 24-hour window,
+          <code>Trend Sensor</code> supplies the slope — and <code>WindDirection Sensor</code> hangs
+          directly off <code>Sensor</code> because it needs none of the three. The book tests the
+          hierarchy explicitly: “a <code>Temperature Sensor</code> is a kind of <code>Trend Sensor</code>,
+          which is also a kind of <code>Historical Sensor</code>, which in turn is a kind of
+          <code>Calibrating Sensor</code>.”</figcaption>
+      </figure>
+
+      <div class="demo" id="demo-hierarchy">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Who is what, and who is a kind of what</span>
+          <span class="sub">Demo 48 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Click any class in the hierarchy. The panel shows its superclass chain, the operations it
+            adds, and what a client may rely on without knowing which concrete class it holds. The
+            post-transition rain gauge is included, because the chapter inserts it into exactly this
+            tree.
+          </p>
+          <div class="ws-tree" id="hTree"></div>
+          <div class="ws-detail">
+            <h4 id="hName">Sensor</h4>
+            <div class="kv">
+              <b>superclass</b><span id="hSuper">—</span>
+              <b>adds</b><span id="hAdds">currentValue, rawValue, name, id</span>
+              <b>inherits</b><span id="hChain">Sensor</span>
+              <b>why</b><span id="hWhy">The abstract root: every sensor can be asked for its current value, its raw value, its name and its identifier.</span>
+            </div>
+          </div>
+          <p class="verdict" id="hVerdict">A Temperature Sensor is a kind of Trend Sensor, which is a kind of Historical Sensor, which is a kind of Calibrating Sensor.</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The litmus test is behaviour, not similarity: humidity gets history but no trend, wind
+            direction gets neither, and wind chill gets its own root because it is not a sensor at all.
+          </p>
+        </div>
+      </div>
+
+      <p>
+        Two boundary classes remain, and both are exercises in knowing nothing. The <code>Keypad</code>
+        keeps track of the last user input — one operation, <code>lastKeyPress</code>, one attribute —
+        and “has no knowledge of the meaning of any particular key: Instances of this class know only
+        that one of several keys was pressed.” Interpretation is somebody else's job, and that somebody
+        will be found when the scenarios are walked.
+      </p>
+
+      <p>
+        The display is treated the same way, but only after the analysis does something unusual: it
+        <em>prototypes</em> the panel. Figure 11–5 is that prototype, and it is deliberately incomplete —
+        wind chill and dew point are missing, as are the details of how a 24-hour high or low would be
+        shown — because its purpose is to reveal the primitive operations the hardware must supply.
+        Reading it off the sketch: text in two sizes and two styles, circles and lines of varying
+        thickness, some elements static (<code>TEMP</code>) and some dynamic (the compass needle). And a
+        decision: both static and dynamic elements are drawn by software, “to lessen the burden on our
+        hardware by eliminating the need for special labels on the LCD itself.”
+      </p>
+
+      <figure>
+        <img id="fig1105" src="{{FIG_11_5}}" alt="Figure 11-5 the display for the weather monitoring system" width="520" height="226">
+        <figcaption><span class="fig-tag">Figure 11–5</span><b>The Display for the Weather Monitoring
+          System.</b> A prototype, not a specification: date, time, temperature, pressure, humidity, and
+          a compass rose with the speed in the middle. From it the analysis derives exactly six
+          primitives — <code>drawText</code>, <code>drawLine</code>, <code>drawCircle</code>,
+          <code>setTextSize</code>, <code>setTextStyle</code>, <code>setPenSize</code> — and no
+          semantics at all.</figcaption>
+      </figure>
+
+      <p>
+        So <code>LCD Device</code> “knows only how to display text and lines; they do not know what these
+        figures represent.” That is the right separation, and it leaves a gap: somebody must sit between
+        the sensors and the glass and know what the numbers mean and where they go. The chapter names
+        that gap but refuses to fill it yet — “we defer the invention of this new abstraction until we
+        study some scenarios.”
+      </p>
+
+      <p>
+        The last boundary class is the timer, and the book calls its subject “a particularly grungy
+        detail” that should be hidden from everything else. The timer interrupts the processor every
+        1/60 second; the class wraps that interrupt in a callback and exports only static members, which
+        constrains the system to exactly one timer. Figure 11–6 shows the protocol: the client hands over
+        a function, the timer calls it forever.
+      </p>
+
+      <figure>
+        <img id="fig1106" src="{{FIG_11_6}}" alt="Figure 11-6 the Timer interaction diagram" width="781" height="390">
+        <figcaption><span class="fig-tag">Figure 11–6</span><b>The Timer Interaction Diagram.</b>
+          <code>setCallback</code> once, then one call every 1/60 s. The client need not know how timed
+          events are intercepted; the timer need not know what to do with them. The bill comes in one
+          line: “the execution of its callback function must always take less than 1/60 of a second;
+          otherwise, the timer will miss an event.”</figcaption>
+      </figure>
+
+      <p>
+        That sentence is the only hard constraint in the whole chapter, and everything in §11.3 is
+        shaped by it. It is also the reason the architecture question cannot be settled here: whether
+        the callback's work is cheap enough depends on what the callback has to do, which depends on the
+        architecture. The chapter therefore stops the boundary analysis at this point and goes looking
+        for scenarios instead.
+      </p>
+    </section>

@@ -1,0 +1,233 @@
+    <section id="s43">
+      <div class="sec-head"><span class="sec-num">§ 4.3</span><h2>Key Abstractions and Mechanisms</h2></div>
+      <p class="lede">
+        A <strong>key abstraction</strong> is a class or object that forms part of the vocabulary of
+        the problem domain. Its value is that it draws a boundary: it highlights what is in the system
+        and relevant, and suppresses what is outside and superfluous. A
+        <strong>mechanism</strong> is any structure whereby objects collaborate to provide behaviour
+        that satisfies a requirement. Classes embody how individual objects behave; mechanisms are
+        decisions about how collections of objects cooperate.
+      </p>
+      <p>
+        Identification involves both discovery and invention. Discovery recognises the abstractions
+        domain experts already use — “if the domain expert talks about it, the abstraction is usually
+        important”. Invention creates abstractions that are not in the problem domain at all but are
+        useful artifacts of the design. A customer at an ATM speaks of accounts, deposits and
+        withdrawals; the developer of that ATM must also invent databases, screen managers, lists and
+        queues. Goldberg's caution applies throughout: the appropriate choice of objects “depends, of
+        course, on the purposes to which the application will be put and the granularity of
+        information to be manipulated”.
+      </p>
+
+      <h3>Refining a candidate abstraction</h3>
+      <p>
+        A candidate is not a class yet. Stroustrup's test is the one to apply: how are objects of this
+        class created? Can they be copied, and destroyed? What operations can be done on them? “If
+        there are no good answers to such questions, the concept probably wasn't ‘clean’ in the first
+        place, and it might be a good idea to think a bit more about the problem … instead of
+        immediately starting to ‘code around’ the problems.”
+      </p>
+      <p>
+        Placement is neither top-down nor bottom-up. Halbert and O'Brien: “You do not always design
+        types in a type hierarchy by starting with a supertype and then creating the subtypes.
+        Frequently, you create several seemingly disparate types, realize they are related, and then
+        factor out their common characteristics into one or more supertypes … several passes up and
+        down are usually required.” Stroustrup names the two commonest reorganisations: factoring the
+        common part of two classes into a new class, and splitting a class into two.
+      </p>
+      <div class="grid two">
+        <div class="card">
+          <h4>Class promotion</h4>
+          <p class="name">Move a general subclass up</p>
+          <p>If a subclass turns out to be more general than its position implies, move it up the
+             structure: sharing increases and duplication falls. The companion program's
+             <code>ElectricMotor</code> and <code>DieselEngine</code> are factored this way.</p>
+        </div>
+        <div class="card">
+          <h4>Grainsize conflict</h4>
+          <p class="name">A superclass that is too general</p>
+          <p>If a class is too general, the semantic gap to its subclasses makes inheritance hard:
+             the child must either accept irrelevant behaviour or override most of it. Both problems
+             are mitigated by cohesive, loosely coupled abstractions.</p>
+        </div>
+      </div>
+
+      <h3>Naming</h3>
+      <p>
+        Naming is usually treated lightly and is usually important: “Software should be written as
+        carefully as English prose, with consideration given to the reader as well as to the
+        computer.” A single object needs three names — the object, its class, and the module that
+        declares the class — and a large system needs thousands of the first and hundreds of the
+        second. The chapter's rules:
+      </p>
+      <ul>
+        <li><strong>Objects</strong> take proper noun phrases — <code>theSensor</code>, or just <code>shape</code>.</li>
+        <li><strong>Classes</strong> take common noun phrases — <code>Sensor</code>, <code>Shape</code>.</li>
+        <li>Names should match the vocabulary of the <strong>domain experts</strong> wherever possible.</li>
+        <li><strong>Modifier</strong> operations take active verb phrases — <code>draw</code>, <code>moveLeft</code>.</li>
+        <li><strong>Selector</strong> operations imply a query or use “to be” — <code>extentOf</code>, <code>isOpen</code>.</li>
+        <li>Underscores and capitalisation styles are taste; <strong>self-consistency is not</strong>.</li>
+      </ul>
+
+      <h3>Identifying mechanisms</h3>
+      <p>
+        Take a requirement: pushing the accelerator should make the engine run faster, releasing it
+        should make it run slower. How that happens is immaterial to the driver. Any mechanism that
+        delivers the behaviour will do, so the choice is a design decision — a mechanical linkage, a
+        drive-by-wire sensor-and-computer, or a roof-mounted tank whose flow is regulated by a clip on
+        the fuel line. Which one you choose usually falls out of cost, reliability, manufacturability
+        and safety, not out of the requirement.
+      </p>
+      <p>
+        Mechanisms carry obligations as strong as interfaces: “Just as it is rude for a client to
+        violate the interface of another object, so it is socially unacceptable for objects to step
+        outside the boundaries of the rules of behavior dictated by a particular mechanism.” A driver
+        would be startled if the accelerator turned on the lights. Mechanisms are
+        <strong>strategic</strong> design decisions; a single class's interface is
+        <strong>tactical</strong>. Skip the strategic decisions and you get “a mob of relatively
+        uncooperative objects, all pushing and shoving to do their work with little regard for other
+        objects”.
+      </p>
+
+      <div class="demo" id="demo-mechanism">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Mechanism chooser — one promise, three implementations</span>
+          <span class="sub">Demo 11 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 12px">
+            All three mechanisms deliver the same observable behaviour — push the pedal, the engine
+            runs faster. Choose what the project cares about and watch the winner change.
+          </p>
+          <div class="mechs" id="mechCards"></div>
+          <div class="controls" style="margin-top:14px">
+            <button class="btn" data-priority="cheap" type="button">cheapest first</button>
+            <button class="btn" data-priority="safe" type="button">safest first</button>
+            <button class="btn" data-priority="build" type="button">easiest to build</button>
+            <button class="btn ghost" data-priority="balanced" type="button">balanced</button>
+          </div>
+          <div class="verdict ok" id="mechVerdict" role="status" aria-live="polite"></div>
+          <div class="code-mini" id="mechOut"></div>
+        </div>
+        <div class="demo-foot">
+          The companion program implements the same three mechanisms behind one
+          <code>Accelerator</code> interface, shows that all three return an identical fuel flow for
+          the same pedal position, and then ranks them under three sets of priorities.
+        </div>
+      </div>
+
+      <h3>Mechanisms as patterns</h3>
+      <p>
+        Mechanisms sit in the middle of a spectrum of patterns. At the low end are
+        <strong>idioms</strong> — expressions peculiar to a language or culture, such as never using
+        underscores in CLOS (though it is common in Ada). Idioms are folklore, and violating one has
+        immediate social consequences; Coplien notes that identifying them lets you “use C++ constructs
+        to express functionality outside the language proper, while giving the illusion of being part
+        of the language”. At the high end are <strong>frameworks</strong>: a collection of classes that
+        provides services for a domain — .NET, Struts, JUnit — and exports classes and mechanisms for
+        clients to use or adapt. Frameworks are reuse in the large.
+      </p>
+      <p>
+        The drawing mechanism of a graphical user interface is the canonical mechanism: a client tells
+        a window to draw itself; the window tells its subviews; each subview tells its model to draw
+        itself. The model stays entirely decoupled from the rendering, which is why the same pattern —
+        model–view–controller — appears in almost every object-oriented GUI framework. It builds in
+        turn on the dependency mechanism of Smalltalk's <code>Model</code> base class. The pattern
+        generalises far beyond GUIs: an operating system can be described at the highest level by its
+        program-dispatch mechanism; AI has the <em>blackboard</em>, in which independent knowledge
+        sources update a shared surface and any change may trigger an agent to explore a new path;
+        Coad lists time association, event logging and broadcasting. In each case the mechanism is not
+        a class but the structure of collaborating classes — a level of reuse higher than the reuse of
+        individual classes.
+      </p>
+
+      <h3>Companion program</h3>
+      <p>
+        Chapter 4 contains no code listings either. The program below was written for this page: one
+        section per chapter section, in the chapter's order, compiled with
+        <code>-std=c++17 -Wall -Wextra</code> and run to produce the second tab. It groups the ten
+        trains three ways and prints the Bell number for ten items; walks the three schools of
+        classification; builds CRC cards for one scenario; tags Abbott's nouns and verbs; checks a
+        handful of names against the chapter's rules; implements three accelerator mechanisms behind
+        one interface and ranks them by priority; and shows an abstraction being factored into a
+        superclass.
+      </p>
+
+      <div class="code-card" id="code4">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="c4-src" data-path="demo/classification.cpp" data-lang="c++17">classification.cpp</button>
+          <button role="tab" aria-selected="false" data-tab="c4-out" data-path="demo/classification-output.txt" data-lang="text">captured run output</button>
+          <button role="tab" aria-selected="false" data-tab="c4-build" data-path="shell" data-lang="bash">build &amp; run</button>
+        </div>
+        <div class="code-head">
+          <span class="path" data-path>demo/classification.cpp</span>
+          <span class="lang" data-lang>c++17</span>
+          <span class="spacer"></span>
+          <button data-copy type="button">Copy</button>
+          <button data-wrap type="button">Wrap</button>
+        </div>
+        <div class="code-scroll" data-scroll>
+          <div class="tab-panel" id="c4-src" role="tabpanel">
+            <pre><code id="ch4Code">{{CODE_OBJ4}}</code></pre>
+          </div>
+          <div class="tab-panel" id="c4-out" role="tabpanel" hidden>
+            <pre class="plain">{{CODE_OBJ4_OUT}}</pre>
+          </div>
+          <div class="tab-panel" id="c4-build" role="tabpanel" hidden>
+            <pre class="plain">$ g++ -std=c++17 -O2 -Wall -Wextra -o classification classification.cpp
+$ ./classification
+# the output tab shows what this actually printed in the sandbox</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recap4">
+      <div class="sec-head"><span class="sec-num">Recap</span><h2>Recap &amp; glossary</h2></div>
+      <h3>The chapter's own summary</h3>
+      <ul class="checklist">
+        <li>The identification of classes and objects is a fundamental issue in object-oriented analysis and design; identification involves both <b>discovery</b> and <b>invention</b>.</li>
+        <li>Classification is fundamentally a problem of <b>clustering</b>.</li>
+        <li>Classification is an <b>incremental and iterative</b> process, made difficult because a given set of objects may be classified in many equally proper ways.</li>
+        <li>The three approaches to classification include <b>classical categorization</b> (by properties), <b>conceptual clustering</b> (by concepts), and <b>prototype theory</b> (by association with a prototype).</li>
+        <li><b>Scenarios</b> are a powerful tool of object-oriented analysis and can be used in classical analysis, behavior analysis, domain analysis, and use case analysis.</li>
+        <li><b>Key abstractions</b> reflect the vocabulary of the problem domain and may either be discovered from the problem domain or invented as part of the design.</li>
+        <li><b>Mechanisms</b> denote strategic design decisions regarding the collaborative activity of many different kinds of objects.</li>
+      </ul>
+
+      <h3>Key terms</h3>
+      <dl class="glossary">
+        <div><dt>Classification</dt><dd>The means whereby we order knowledge; in OOAD, the act of finding sameness among things and so identifying classes, objects and mechanisms.</dd></div>
+        <div><dt>Discovery and invention</dt><dd>Recognising the abstractions the domain already uses, versus devising new ones (databases, lists, queues) that the design needs.</dd></div>
+        <div><dt>Classical categorization</dt><dd>Membership by necessary and sufficient properties; crisp boundaries; Plato, Aristotle, Aquinas, Piaget.</dd></div>
+        <div><dt>Conceptual clustering</dt><dd>Classes generated from conceptual descriptions, with membership a matter of degree and a decision by best fit (a “love song”).</dd></div>
+        <div><dt>Prototype theory</dt><dd>A class represented by a prototypical member; membership by sufficient family resemblance, as with Wittgenstein's games and Lakoff's chairs.</dd></div>
+        <div><dt>Family resemblance</dt><dd>The overlap that holds a category together without a shared defining property.</dd></div>
+        <div><dt>Interactional property</dt><dd>A property that counts because of how we interact with the object, not because of what it is made of.</dd></div>
+        <div><dt>Derivation, factorization, composition, abstraction</dt><dd>The four revisions of a class structure: new subclasses; splitting a class; uniting classes; a new class for newly recognised commonality.</dd></div>
+        <div><dt>Behaviour analysis</dt><dd>Deriving classes from dynamic behaviour, responsibilities and system functions rather than from tangible things.</dd></div>
+        <div><dt>Function point</dt><dd>Albrecht's “one end-user business function”; generalised, any outwardly visible and testable behaviour of the system.</dd></div>
+        <div><dt>Domain analysis</dt><dd>Identifying the classes, operations and relationships that domain experts find important across all applications in a domain.</dd></div>
+        <div><dt>Vertical / horizontal domain analysis</dt><dd>Across similar applications, versus across related parts (such as all report kinds) of one application.</dd></div>
+        <div><dt>Use case</dt><dd>“A behaviourally related sequence of transactions performed by an actor in a dialogue with the system to provide some measurable value to the actor.”</dd></div>
+        <div><dt>Scenario / storyboard</dt><dd>A concrete walk-through of a use case, used to assign responsibilities, discover objects and, later, to test the system.</dd></div>
+        <div><dt>CRC card</dt><dd>A 3×5 index card holding a class name, its responsibilities and its collaborators; arranged on a table to show message flow or hierarchy.</dd></div>
+        <div><dt>Abbott's method</dt><dd>Write the problem in English, underline nouns (candidate objects) and verbs (candidate operations). Simple, unscalable, and vocabulary-preserving.</dd></div>
+        <div><dt>Abstraction analysis</dt><dd>Mining a data flow diagram for a central entity and its supporting entities; found difficult in practice.</dd></div>
+        <div><dt>Key abstraction</dt><dd>A class or object in the vocabulary of the problem domain; it bounds the problem by saying what is in the system.</dd></div>
+        <div><dt>Mechanism</dt><dd>A structure whereby objects collaborate to provide behaviour satisfying a requirement; a strategic design decision, not an interface.</dd></div>
+        <div><dt>Class promotion / grainsize conflict</dt><dd>Moving a too-general subclass up the hierarchy; and the gap that makes inheritance hard when a superclass is too abstract.</dd></div>
+        <div><dt>Idiom / framework</dt><dd>A convention of a programming culture; and a collection of classes exporting services for a domain — reuse in the large.</dd></div>
+        <div><dt>Model–view–controller</dt><dd>The canonical mechanism: a client asks a window to draw, the window asks its views, each view asks its model; rendering stays decoupled from the model.</dd></div>
+        <div><dt>Blackboard</dt><dd>An AI mechanism in which independent knowledge sources update a shared surface, with no central control.</dd></div>
+      </dl>
+
+      <h3>If you remember four things</h3>
+      <div class="grid four">
+        <div class="card"><h4>1</h4><p class="name">There is no perfect class structure</p><p>Ten trains have 115,975 possible partitions and 93 recorded answers. Any classification is relative to an observer's purpose — so optimise for your purpose, and expect to revise.</p></div>
+        <div class="card"><h4>2</h4><p class="name">Properties, then concepts, then prototypes</p><p>Try classical categorization first, fall back to conceptual clustering, and use resemblance when the boundary genuinely refuses to be defined.</p></div>
+        <div class="card"><h4>3</h4><p class="name">Scenarios are the engine</p><p>Use cases and CRC cards make analysis deterministic: walk the scenario, name the participants, assign responsibilities, move them until the walk is clean.</p></div>
+        <div class="card"><h4>4</h4><p class="name">Mechanisms are the soul of the design</p><p>Classes are tactics; how objects collaborate is strategy. Choose mechanisms deliberately, and make every object stay inside its mechanism's rules.</p></div>
+      </div>
+    </section>

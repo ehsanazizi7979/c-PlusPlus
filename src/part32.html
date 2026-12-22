@@ -1,0 +1,216 @@
+    <section id="s83">
+      <div class="sec-head"><span class="sec-num">§ 8.3</span><h2>Construction</h2></div>
+      <p class="lede">
+        At the end of Elaboration a stable architecture should exist. Modifications required during
+        Construction are “likely limited to those of lower-level architectural elements, not the
+        segments and subsystems” — so this chapter, whose subject is the segment level, has nothing to
+        add here.
+      </p>
+      <p>
+        That one paragraph is the payoff of the whole chapter. If the architecture were still moving in
+        Construction, every subsystem team would be reworking already-built code and interfaces, which
+        is exactly the failure Chapter 6's gate — “architecture is stable” — exists to prevent.
+      </p>
+    </section>
+
+    <section id="s84">
+      <div class="sec-head"><span class="sec-num">§ 8.4</span><h2>Post-Transition</h2></div>
+      <p class="lede">
+        Two of the original nonfunctional requirements — extensibility and long service life — were
+        included precisely so that this section could be interesting. A long service life means new uses
+        will appear that nobody anticipated, and the architecture has to absorb them.
+      </p>
+
+      <h3>Adding new functionality</h3>
+      <p>
+        First change: use the position transmissions of <em>other</em> systems — GPS, GLONASS, Galileo —
+        as well as our own, which would greatly improve availability and accuracy worldwide. The impact
+        is isolated to the User segment, and even there it is an upgrade rather than a redesign: change
+        the <code>Receiver</code> subsystem and update firmware in <code>Processor</code>. “This is
+        indeed quite common in well-structured object-oriented systems: a significant addition to the
+        requirements can be dealt with fairly easily by building new applications on existing
+        mechanisms.”
+      </p>
+      <p>
+        Second change, much more radical: support search-and-rescue by receiving distress beacons. Now
+        the largest impact is on the Satellite segment, with some on Ground. Had the requirement been
+        anticipated, the receivers would have been specified with the range of signals needed and the
+        impact would be operational only. Unanticipated, the segment needs another subsystem — but even
+        the worst case can be confined to satellites built in future, with minimal impact on the
+        existing architecture. The Ground impact is relaying beacon receptions to civil authorities:
+        minor software or operational changes in <code>ControlCenter</code> and <code>TT&amp;C</code>.
+      </p>
+
+      <h3>Changing the target hardware</h3>
+      <p>
+        Hardware technology still moves faster than the ability to generate software, and political and
+        historical reasons will cause choices early in a program that are regretted later — so target
+        hardware becomes obsolete long before its software does. Suppose, after years of operation, the
+        whole <code>ControlCenter</code> subsystem must be replaced. If subsystem interfaces have been
+        kept at a high level of abstraction, the effect on software is minimal, because all decisions
+        about the specifics of <code>ControlCenter</code> were encapsulated inside it: no other
+        subsystem was ever defined to depend on the characteristics of a particular workstation.
+      </p>
+      <div class="pull">
+        <p>“This means that the behavior of workstations is hidden in the <code>ControlCenter</code>
+        subsystem. Thus, this subsystem acts as an <b>abstraction firewall</b>, which shields all other
+        clients from the intricacies of our particular computing technology.”</p>
+      </div>
+      <p>
+        The same holds for a radical change in telecommunications standards: only the
+        <code>Gateway</code> subsystem knows about network communications, so a fundamental change in
+        networking “would never affect any higher-level client; the <code>Gateway</code> subsystem
+        shields them from the perversity of the real world.” The chapter's verdict on all of it:
+        “None of the changes we have introduced rends the fabric of our existing architecture. This is
+        indeed the ultimate mark of a well-architected, object-oriented system.”
+      </p>
+
+      <div class="demo" id="demo-impact">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Send a change through the architecture</span>
+          <span class="sub">Demo 34 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Four post-transition changes from §8.4, plus one each for the Launch and Ground segments.
+            Red subsystems must change; amber ones are touched operationally. Count the blast radius.
+          </p>
+          <div class="seg" id="impSeg" role="group" aria-label="change request" style="margin-bottom:4px"></div>
+          <div class="imp-grid" id="impGrid"></div>
+          <p class="verdict" id="impVerdict">—</p>
+          <p class="small" id="impDetail" style="margin:6px 0 0"></p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The point is not that nothing changes — the point is that the change stops at a boundary
+            somebody chose in advance.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="code-card" id="code8">
+      <div class="code-head">
+        <span class="path">demo/architecture.cpp — a companion program, not a book listing</span>
+        <span class="lang">C++17</span>
+        <span class="spacer"></span>
+        <button type="button" data-copy="c8src">copy</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="c8-src">source</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="c8-out">output</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="c8-build">build</button>
+      </div>
+      <div class="code-scroll tab-panel" id="c8-src" role="tabpanel">
+        <pre><code id="c8src">{{CODE_OBJ8}}</code></pre>
+      </div>
+      <div class="code-scroll tab-panel" id="c8-out" role="tabpanel" hidden>
+        <pre><code class="tok-out">{{CODE_OBJ8_OUT}}</code></pre>
+      </div>
+      <div class="code-scroll tab-panel" id="c8-build" role="tabpanel" hidden>
+        <pre><code>g++ -std=c++17 -Wall -Wextra -O2 demo/architecture.cpp -o demo/architecture
+./demo/architecture | tee demo/architecture-output.txt</code></pre>
+      </div>
+    </div>
+    <p class="small" style="margin-top:-8px">
+      Chapter 8 contains no code listings, so this program is companion code written for this summary.
+      It checks the context boundary against six actors, allocates the eight system use cases to the
+      four segments through white-box rules and scores the result, builds the 168-hour schedule from
+      Table 8–3 with a precedence graph and computes the critical path, prices four redundancy
+      strategies, and pushes five change requests through the architecture to see where each stops.
+    </p>
+
+    <section id="recap8">
+      <div class="sec-head"><span class="sec-num">Recap</span><h2>What Chapter 8 Actually Tells You</h2></div>
+      <div class="grid three">
+        <div class="card"><p class="name">The same method, a bigger object</p><p>Principles, process and
+          UML apply unchanged at the system level; the objects are just segments and subsystems.</p></div>
+        <div class="card"><p class="name">The boundary is a choice</p><p>Operators inside or outside
+          decides what you are building. Write the choice down and keep it.</p></div>
+        <div class="card"><p class="name">Black box before white box</p><p>Analyse required behaviour
+          without assuming the segments, then allocate that behaviour to them.</p></div>
+        <div class="card"><p class="name">Secondary scenarios are the iceberg</p><p>Most functionality in
+          real-time systems lives in the paths nobody draws. Here they are deferred, deliberately.</p></div>
+        <div class="card"><p class="name">Coupling and cohesion, again</p><p>The measures for a good
+          class are the measures for a good segment: loose connections, one well-bounded purpose.</p></div>
+        <div class="card"><p class="name">Nonfunctional requirements need apportioning</p><p>168 hours has
+          to be divided among use cases, and the division has to be visible to be argued about.</p></div>
+        <div class="card"><p class="name">Parallelism buys the schedule</p><p>80 hours of allocated work
+          fits in 48 hours of clock time only because the actions overlap.</p></div>
+        <div class="card"><p class="name">Validate before decomposing</p><p>A macro-level prototype
+          catches a bad architecture while it is still cheap — and then gets thrown away.</p></div>
+        <div class="card"><p class="name">Redundancy is an architectural decision</p><p>Hot spares,
+          dispersed sites, constellation spares, or replaceable units: one answer per segment.</p></div>
+        <div class="card"><p class="name">Decompose horizontally</p><p>Complete each architectural level
+          across all its elements before going down a level.</p></div>
+        <div class="card"><p class="name">Segments are management units</p><p>One owner each — the unit of
+          work assignment, configuration management and version control.</p></div>
+        <div class="card"><p class="name">Count the blast radius</p><p>A good architecture stops a change
+          at a boundary somebody chose: ControlCenter and Gateway are abstraction firewalls.</p></div>
+      </div>
+
+      <h3 style="margin-top:26px">The chapter in one paragraph</h3>
+      <p>
+        Start from whatever the customer gave you. Draw the context so the boundary is explicit. Name
+        the mission use cases from domain expertise. Analyse one of them as a black box with an activity
+        diagram, and turn its actions into system use cases. Propose a high-level logical architecture —
+        here four segments — and then earn it: allocate every action to a segment on a white-box
+        diagram, judge the result by coupling and cohesion, apportion the nonfunctional requirements
+        across the resulting use cases, and check the whole thing with a prototype you will later
+        discard. Only then decompose each segment into subsystems, horizontally, level by level, so that
+        every level is complete and can be validated. The result should survive its own future: new
+        signals, new missions, new hardware and new telecom standards, each stopping at a boundary
+        somebody chose in advance.
+      </p>
+
+      <h3 style="margin-top:26px">Glossary</h3>
+      <dl class="glossary">
+        <div><dt>system architecture</dt><dd>INCOSE: “the arrangement of elements and subsystems and the
+          allocation of functions to them to meet system requirements.”</dd></div>
+        <div><dt>systems engineering</dt><dd>“An interdisciplinary approach and means to enable the
+          realization of successful systems,” in INCOSE's definition.</dd></div>
+        <div><dt>context diagram</dt><dd>A use case diagram whose actors are the external entities — people,
+          systems and environment — around a system boundary.</dd></div>
+        <div><dt>mission use case</dt><dd>A use case describing one major goal of the system as a whole, at
+          the highest level of abstraction; e.g. Initialize Operations.</dd></div>
+        <div><dt>system use case</dt><dd>A use case derived from a mission use case's actions, still
+          black-box with respect to the system's internal structure; e.g. Launch Satellite.</dd></div>
+        <div><dt>segment use case</dt><dd>A use case allocated to one segment by white-box analysis of the
+          system use cases; e.g. GroundSegment's Control Launch.</dd></div>
+        <div><dt>success (primary) scenario</dt><dd>The path through a use case in which the goal is
+          achieved without exception.</dd></div>
+        <div><dt>secondary scenario</dt><dd>A path that branches off the primary one to handle a problem
+          and rejoins it; in real-time systems, where most of the functionality hides.</dd></div>
+        <div><dt>black-box analysis</dt><dd>Analysing required behaviour without presuming internal
+          structure — only the interactions across the system boundary.</dd></div>
+        <div><dt>white-box analysis</dt><dd>Allocating that behaviour to internal elements, using the
+          architecture as the set of partitions.</dd></div>
+        <div><dt>segment</dt><dd>A first-level element of the system architecture: Ground, Launch,
+          Satellite, User.</dd></div>
+        <div><dt>subsystem</dt><dd>A second-level element inside a segment; e.g. GroundSegment's
+          ControlCenter or TT&amp;C.</dd></div>
+        <div><dt>allocation of functionality</dt><dd>Assigning required behaviour to elements at any level —
+          system, segment, subsystem or component — and eventually to hardware, software or manual
+          operation.</dd></div>
+        <div><dt>cohesion</dt><dd>The degree of connectivity among the elements inside one segment; from
+          coincidental (unrelated) to functional (one well-bounded behaviour).</dd></div>
+        <div><dt>coupling</dt><dd>The number and strength of connections between segments; lower is
+          better, since loose coupling is what lets the pieces stand alone.</dd></div>
+        <div><dt>hot-swappable</dt><dd>Primary and backup both active, with the backup able to take over
+          immediately when the primary fails.</dd></div>
+        <div><dt>multiplicity</dt><dd>A UML constraint on how many instances participate; here the 2 on
+          GroundSite and LaunchSite, and {1..*} on the satellites in the constellation.</dd></div>
+        <div><dt>ball-and-socket</dt><dd>UML 2.0 assembly-connector notation: a provided interface (ball)
+          fitted to a required interface (socket).</dd></div>
+        <div><dt>abstraction firewall</dt><dd>A subsystem that encapsulates a technology so completely
+          that no client depends on its specifics — ControlCenter for workstations, Gateway for
+          networking.</dd></div>
+        <div><dt>behavioral prototype</dt><dd>The macro-level model built to validate architectural
+          decisions; discarded once it has served that purpose.</dd></div>
+        <div><dt>analysis paralysis</dt><dd>The failure mode the authors warn about in a footnote: if
+          analysis outlasts the business window of opportunity, you will go out of business.</dd></div>
+        <div><dt>4+1 views</dt><dd>Kruchten's Use Case, Logical, Implementation, Process and Deployment
+          views; “Augmented 4+1” redefines them from a systems-engineering perspective.</dd></div>
+      </dl>
+    </section>

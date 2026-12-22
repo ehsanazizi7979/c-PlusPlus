@@ -1,0 +1,327 @@
+<div class="part-divider" id="chapter3">
+  <div class="pnum">Chapter Three · pages 75–120</div>
+  <h2>Classes and Objects</h2>
+  <p>
+    Chapter 1 argued that complex software must be decomposed around objects; Chapter 2 named the
+    principles that make such a decomposition work. Chapter 3 finally walks down to the two things
+    everything else is built from: <em>objects</em> — entities with state, behaviour and identity —
+    and the <em>classes</em> that give a set of them a common structure, behaviour and semantics.
+    Relationships come next, among objects and then among classes, and the chapter closes with the
+    five measures by which a designer may judge an abstraction.
+  </p>
+  <div class="pmeta">
+    <span>12 book figures</span><span>46 pages</span><span>3 live demos</span>
+    <span>third C++ program</span>
+  </div>
+</div>
+
+    <section id="s31">
+      <div class="sec-head"><span class="sec-num">§ 3.1</span><h2>The Nature of an Object</h2></div>
+      <p class="lede">
+        Booch builds the chapter on one sentence: <em>“An object is an entity that has state,
+        behavior, and identity. The structure and behavior of similar objects are defined in their
+        common class.”</em> Everything else in the chapter — operations, roles, links, classes,
+        inheritance — is an elaboration of those three words.
+      </p>
+
+      <h3>State</h3>
+      <p>
+        A vending machine explains the idea better than a definition. Put in money, then press a
+        button, and a drink appears; press the button first and the machine sits there, mute,
+        because the user has violated the order its behaviour assumes. That event- and
+        time-dependent behaviour exists because the machine <em>has state</em>: how much money has
+        been entered but not yet applied to a selection, how much change is on hand, how many drinks
+        remain. The state of an object is therefore not a list of fields; it is the thing that makes
+        the <strong>order</strong> of operations matter.
+      </p>
+      <div class="pull">
+        <p>The state of an object encompasses all of the (usually static) properties of the object
+           plus the current (usually dynamic) values of each of these properties.</p>
+        <cite>§ 3.1 — the low-level definition of state</cite>
+      </div>
+      <p>
+        A <strong>property</strong> is an inherent or distinctive characteristic that contributes to
+        making an object uniquely that object — an elevator's property is that it travels up and
+        down and not sideways. Properties are <em>usually</em> static: an autonomous robot that
+        learns that an apparent barrier is in fact a door gains a property it did not have before.
+        Every property has a value, and that value may itself be another object: the state of a
+        vending machine includes a collection of soft drinks, each of them a distinct object with
+        properties of its own.
+      </p>
+      <p>
+        That distinction matters. Simple quantities such as the number 3 are “atemporal,
+        unchangeable, and non-instantiated”, whereas objects “exist in time, are changeable, have
+        state, are instantiated, and can be created, destroyed, and shared”. And because state takes
+        up space, every object takes up space too — in the world or in memory. Booch's summary is
+        symmetrical: <em>all objects encapsulate some state, and all the state in a system is
+        encapsulated by objects</em>.
+      </p>
+
+      <h3>Behaviour</h3>
+      <p>
+        No object exists in isolation; objects are acted on and themselves act on other objects.
+        Behaviour is how an object acts and reacts, expressed in terms of its state changes and
+        message passing — its <em>outwardly visible activity</em>. An operation is an action one
+        object performs on another to elicit a reaction; in Java we call these methods, in C++ we
+        invoke member functions, in Smalltalk we pass messages, but for the purpose of analysis the
+        terms operation and message are interchangeable.
+      </p>
+      <p>
+        Behaviour is a function of state as well as of the operation performed, and some operations
+        have the side effect of changing that state — which invites a second, sharper definition:
+        <strong>the state of an object is the cumulative result of its behaviour</strong>. A vending
+        machine that has already accepted money is a different machine from one that has not, even
+        though both are the same object with the same identity.
+      </p>
+
+      <h3>Operations: five kinds</h3>
+      <p>
+        Booch observes that clients perform five kinds of operation on an object. The first three
+        describe what an object does; the last two are the infrastructure of existence:
+      </p>
+      <div class="grid four">
+        <div class="card"><span class="idx">1</span><p class="name">Modifier</p><p>Alters the state of the object — <code>promote()</code>, <code>append()</code>, <code>adjust()</code>.</p></div>
+        <div class="card"><span class="idx">2</span><p class="name">Selector</p><p>Reads state without changing it — <code>length()</code>, <code>isEmpty()</code>, <code>salary()</code>. Const in C++.</p></div>
+        <div class="card"><span class="idx">3</span><p class="name">Iterator</p><p>Gives access to all parts of an object in some well-defined order — <code>begin()</code>/<code>end()</code>, <code>next()</code>.</p></div>
+        <div class="card"><span class="idx">4</span><p class="name">Constructor</p><p>Creates an object and initialises its state. Part of the class in C++ and Java; in Smalltalk it lives on the metaclass.</p></div>
+        <div class="card"><span class="idx">5</span><p class="name">Destructor</p><p>Frees the state and destroys the object. C++ has them; Java does not — and that asymmetry changes how one designs.</p></div>
+      </div>
+
+      <h3>Roles and responsibilities</h3>
+      <p>
+        All the methods of an object together form its <strong>protocol</strong>: the envelope of its
+        allowable behaviour, and thus its entire static and dynamic view. For any non-trivial
+        abstraction that envelope is too big to reason about at once, so we partition it into
+        <strong>roles</strong> — “a mask that an object wears”, a contract between the abstraction and
+        one kind of client. A bank account is a monetary asset to its owner and a taxable entity to
+        the tax authority; a share of stock is a traded value to a trader and a legal instrument to a
+        lawyer; the same person is mother, doctor, gardener and film critic in one day.
+      </p>
+      <p>
+        <strong>Responsibilities</strong> are “all the services [an object] provides for all of the
+        contracts it supports”: the purpose of the object and its place in the system. State and
+        behaviour define the roles, and the roles discharge the responsibilities. Analysis often
+        begins by asking what roles an object plays; design refines those roles into the particular
+        operations that carry them out.
+      </p>
+
+      <h3>Objects as machines — active and passive</h3>
+      <p>
+        Because order matters, each object is like a tiny independent machine; for some objects the
+        event- and time-ordering is so pervasive that their semantics can be given formally as a
+        finite state machine. The machine metaphor yields the chapter's most useful architectural
+        distinction:
+      </p>
+      <div class="grid two">
+        <div class="card">
+          <h4>Active object</h4>
+          <p class="name">Encompasses its own thread of control</p>
+          <p>Autonomous: it can exhibit behaviour without being operated on. Active objects are the
+             <em>roots of control</em> in a design. A system with several threads has several active
+             objects; a sequential system usually has exactly one, such as a main object running an
+             event loop that dispatches messages to everything else.</p>
+        </div>
+        <div class="card">
+          <h4>Passive object</h4>
+          <p class="name">Changes state only when acted on</p>
+          <p>Every object that is not a root of control. In transaction-processing architectures
+             there is no obvious central active object, so control is distributed across the passive
+             objects instead. Chapter 3.2 then asks what the three synchronisation choices are when
+             an active object holds a link to a passive one.</p>
+        </div>
+      </div>
+
+      <h3>Identity</h3>
+      <p>
+        Khoshafian and Copeland's definition is the one Booch adopts: <em>“Identity is that property
+        of an object which distinguishes it from all other objects.”</em> They add a warning that
+        names are not identity — variable names distinguish temporary objects by mixing
+        addressability with identity, and identifier keys distinguish persistent objects by mixing
+        data value with identity. Confusing an object's name with the object itself is, in Booch's
+        words, “the source of many kinds of errors in object-oriented programming”.
+      </p>
+      <p>
+        A class diagram says what a class is; an object diagram says which objects exist. The first
+        two figures below separate those views — Figure 3–1 gives the class its name and its
+        attributes, Figure 3–2 shows two instances whose attribute <em>values</em> differ while the
+        structure stays common.
+      </p>
+
+      <div class="fig-row">
+        <figure>
+          <img id="fig31" src="{{FIG_3_1}}" alt="Figure 3-1 the Employee class with its attributes" width="607" height="265">
+          <figcaption><span class="fig-tag">Figure 3–1</span><b>Employee Class with Attributes.</b>
+            The class names the structure: <code>Name</code>, <code>Social Security Number</code>,
+            <code>Department</code>, <code>Salary</code>. No values appear — a class has none.</figcaption>
+        </figure>
+        <figure>
+          <img id="fig32" src="{{FIG_3_2}}" alt="Figure 3-2 two Employee objects, Tom and Kaitlyn" width="399" height="413">
+          <figcaption><span class="fig-tag">Figure 3–2</span><b>Employee Objects Tom and Kaitlyn.</b>
+            Two instances, two identities, two sets of values. <code>Tom</code> is not “the employee
+            class with a name”; it is an object that happens to be an instance of it.</figcaption>
+        </figure>
+      </div>
+
+      <figure>
+        <img id="fig33" src="{{FIG_3_3}}" alt="Figure 3-3 Employee class with protected attributes and public operations" width="748" height="321">
+        <figcaption><span class="fig-tag">Figure 3–3</span><b>Employee Class with Protected Attributes
+          and Public Operations.</b> The representation (<code>#</code>, protected) has moved behind
+          a public interface (<code>+</code>) of selectors — <code>Get Employee Name()</code> and
+          friends. The companion program implements exactly this shape in C++, with private data
+          members reached only through const selectors.</figcaption>
+      </figure>
+
+      <p>
+        Figure 3–4 is the chapter's cautionary tale, and it is worth tracing panel by panel. In (a)
+        four pointer variables designate four distinct display items. In (b) <code>item1</code> has
+        been moved to the location of the object <em>designated by</em> <code>item2</code>, and
+        <code>item4</code> has been equated with <code>item3</code> — so two names now designate one
+        object. That is <strong>structural sharing</strong>: aliases to the same object. Move through
+        <code>item4</code> and <code>item3</code>'s state changes; destroy through one name and the
+        other becomes a <strong>dangling reference</strong>. In (c) <code>item2</code> is redirected
+        at <code>item1</code>, and the object it used to designate can no longer be named at all —
+        its identity is lost, and in C++ its storage is lost with it. That is a <strong>memory
+        leak</strong>, and in a satellite or a pacemaker it is not a nuisance but a catastrophe.
+      </p>
+
+      <figure>
+        <img id="fig34" src="{{FIG_3_4}}" alt="Figure 3-4 object identity shown in three panels a, b and c" width="808" height="953">
+        <figcaption><span class="fig-tag">Figure 3–4</span><b>Object Identity.</b> (a) four names, four
+          objects; (b) <code>item4</code> aliases <code>item3</code>, and <code>item1</code> has been
+          moved to <code>item2</code>'s location — equal state, different identity; (c)
+          <code>item2</code> is redirected, and the object it named is unreachable: identity and
+          storage are irretrievably lost. Booch's Zen question for (b): is a river the same river from
+          one day to the next, though the same water never flows through it?</figcaption>
+      </figure>
+
+      <div class="demo" id="demo-identity">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Identity lab — state is not identity</span>
+          <span class="sub">Demo 6 of 102</span>
+        </div>
+        <div class="demo-body">
+          <div class="ids" id="idCards"></div>
+          <div class="controls" style="margin-top:16px">
+            <button class="btn primary" id="idModify" type="button">promote Tom (+400)</button>
+            <button class="btn" id="idTwin" type="button">make a twin of Kaitlyn</button>
+            <button class="btn" id="idCompare" type="button">compare Tom &amp; Kaitlyn</button>
+            <button class="btn ghost" id="idReset" type="button">reset</button>
+          </div>
+          <div class="code-mini" id="idLog" role="status" aria-live="polite"></div>
+          <p class="small" style="margin:12px 0 0">
+            Every card carries a serial number that no amount of state change will alter. A twin
+            gets a <em>new</em> serial: equal state, different identity — and a copy is a new object,
+            never the same one.
+          </p>
+        </div>
+        <div class="demo-foot">
+          The companion program prints the same experiment, including the real addresses of
+          <code>tom</code> and <code>tomTwin</code> in memory.
+        </div>
+      </div>
+    </section>
+
+    <section id="s32">
+      <div class="sec-head"><span class="sec-num">§ 3.2</span><h2>Relationships among Objects</h2></div>
+      <p class="lede">
+        “An object by itself is intensely uninteresting.” Objects contribute to a system by
+        collaborating, and every collaboration rests on a relationship that records what each side
+        may assume about the other — which operations may be performed, and what behaviour results.
+      </p>
+
+      <h3>Links</h3>
+      <p>
+        A <strong>link</strong> is Rumbaugh's “physical or conceptual connection between objects”:
+        the path along which one object — the client — applies the services of another — the
+        supplier — or along which it may navigate to another. Messages travel only along links, and
+        they are usually unidirectional. In Figure 3–5 a <code>FlowController</code> invokes
+        operations on a <code>Valve</code> and on a <code>DisplayPanel</code>, but neither of those
+        operates on the controller: a separation of concerns that Booch calls quite common in
+        well-structured designs. Note that data may flow either way even when messages do not —
+        <code>adjust</code> carries a setting to the valve, while <code>isClosed</code> brings a
+        Boolean back.
+      </p>
+
+      <figure>
+        <img id="fig35" src="{{FIG_3_5}}" alt="Figure 3-5 links between a FlowController, a Valve and a DisplayPanel" width="760" height="436">
+        <figcaption><span class="fig-tag">Figure 3–5</span><b>Links.</b> Line: a link exists, so
+          messages may pass. Small arrows: the direction of each message. <code>FlowController</code>
+          is the controller, <code>DisplayPanel</code> a server, <code>Valve</code> a proxy — an
+          object that may both operate and be operated on.</figcaption>
+      </figure>
+
+      <p>As a participant in a link an object may play one of three roles:</p>
+      <div class="grid four">
+        <div class="card"><span class="idx">1</span><p class="name">Controller</p><p>May operate on other objects but is not operated on. In many contexts “active object” and “controller” are interchangeable.</p></div>
+        <div class="card"><span class="idx">2</span><p class="name">Server</p><p>Never operates on other objects; is only operated on. The <code>DisplayPanel</code> is one.</p></div>
+        <div class="card"><span class="idx">3</span><p class="name">Proxy</p><p>Both operates and is operated on — usually standing in for a real-world object in the problem domain, such as a valve.</p></div>
+        <div class="card" style="background:#f6fbfa"><span class="idx">✓</span><p class="name">Separation of concerns</p><p>Roles are about <em>who may act on whom</em>. Getting them right is what keeps a controller from being a server by accident.</p></div>
+      </div>
+
+      <h3>Visibility</h3>
+      <p>
+        For A to send a message to B across a link, B must be <em>visible</em> to A. During analysis
+        visibility can be largely ignored; once implementation begins it decides scope and access
+        rights on each side of every link, and it is the reason a design that reads beautifully on a
+        whiteboard can fail to compile. Booch returns to this at the end of the chapter: coupling is
+        a measure of the degree of accessibility.
+      </p>
+
+      <h3>Synchronization</h3>
+      <p>
+        Whenever one object passes a message to another across a link, the two are said to be
+        <em>synchronized</em>. In a single-threaded program that is just a method call. With several
+        threads, an active object holding a link to a passive one forces a choice:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Approach</th><th>Semantics of the passive object</th><th>Who guarantees mutual exclusion</th></tr></thead>
+          <tbody>
+            <tr><td><b>Sequential</b></td><td>Guaranteed only with one active object at a time</td><td>Nobody needs to; there is no race by construction</td></tr>
+            <tr><td><b>Guarded</b></td><td>Guaranteed in the presence of several threads</td><td>The active <em>clients</em> collaborate — a mutex, a monitor, a protocol</td></tr>
+            <tr><td><b>Concurrent</b></td><td>Guaranteed in the presence of several threads</td><td>The <em>supplier</em> guarantees it; clients need not collaborate</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">
+        The third C++ program below contains a guarded thermometer: four threads record twenty
+        thousand samples and the object's invariant survives, because the supplier holds the lock.
+      </p>
+
+      <h3>Aggregation</h3>
+      <p>
+        Where links denote peer-to-peer or client/supplier relationships, <strong>aggregation</strong>
+        denotes a whole/part hierarchy that can be navigated from the whole (the aggregate) to its
+        parts. It is a specialised association. An object that is a part of another has a link to its
+        aggregate, so the whole may send messages to its parts; a part can navigate back to its
+        container <em>if and only if</em> that knowledge is part of its own state.
+      </p>
+      <p>
+        Aggregation need not mean physical containment. An aeroplane is physically composed of
+        wings, engines and landing gear; a shareholder <em>owns</em> shares without containing them,
+        and the lifetimes of shareholder and share may be entirely independent. The trade-off is
+        crisp: aggregation encapsulates parts as secrets of the whole, while links permit looser
+        coupling. In Figure 3–6 the whole is a <code>TemperatureController</code>, one part is a
+        <code>Heater</code>, and the controller also holds a link to a <code>TemperatureRamp</code>
+        server that knows how to interpolate a profile.
+      </p>
+
+      <figure>
+        <img id="fig36" src="{{FIG_3_6}}" alt="Figure 3-6 an object diagram showing TemperatureController aggregating a Heater and linked to a TemperatureRamp" width="876" height="408">
+        <figcaption><span class="fig-tag">Figure 3–6</span><b>Aggregation.</b>
+          <code>TemperatureController</code> regulates a <code>Heater</code> using a
+          <code>TemperatureRamp</code>. The ramp deliberately does <em>not</em> control the heater:
+          separation of concerns puts that behaviour in the collaboration of the three objects, and
+          <code>interpolate()</code> is what the ramp is for.</figcaption>
+      </figure>
+
+      <div class="note">
+        <b>Why a class and not just a function?</b> A temperature ramp looks like a time/temperature
+        mapping, so one could be forgiven for wrapping a functional decomposition in a class and
+        calling it object-oriented. Booch answers with the <code>schedule</code> operation: a
+        controller knows enough to decide <em>when</em> a profile should run — in steel making,
+        residual heat from the previous process matters — so the abstraction has real state and real
+        responsibilities of its own.
+      </div>
+    </section>

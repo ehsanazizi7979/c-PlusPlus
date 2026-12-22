@@ -1,0 +1,178 @@
+    <section id="s1034">
+      <div class="sec-head"><span class="sec-num">§ 10.3</span><h2>Integrating the Blackboard Framework</h2></div>
+      <p class="lede">
+        The pattern's parts now exist as classes. Integration is the same discipline the two previous
+        chapters used: a vertical slice first, then one mechanism at a time.
+      </p>
+
+      <h3>Integrating the topmost objects</h3>
+      <p>
+        Figure 10–13 is a composite structure diagram of the topmost object, and it deliberately mirrors
+        Figure 10–1's generic framework. It shows the physical containment of blackboard objects by the
+        collection <code>theBlackboard</code> and of knowledge sources by
+        <code>theKnowledgeSources</code>, using the shorthand for nested classes. It also introduces one
+        class the framework never named:
+      </p>
+      <div class="pull">
+        <p>“The intent of this class is to serve as an aggregate encompassing the blackboard, the
+          knowledge sources, and the controller. In this manner, our application might provide several
+          instances of this class and thus have several blackboards running simultaneously.”</p>
+        <cite>— Chapter 10, on <code>Cryptographer</code></cite>
+      </div>
+      <p>
+        <code>Cryptographer</code> has two primary operations, <code>reset</code> and
+        <code>decipher</code>. Its constructor creates the dependencies between blackboard and knowledge
+        sources and between sources and controller; <code>reset</code> does the same work in reverse,
+        returning all three to a stable initial state. And <code>decipher</code> takes the ciphertext as a
+        string — which makes the root of the main program “embarrassingly simple, as is common in
+        well-designed object-oriented systems.”
+      </p>
+
+      <figure>
+        <img id="fig1013" src="{{FIG_10_13}}" alt="Figure 10-13 the cryptanalysis composite structure diagram" width="798" height="655">
+        <figcaption><span class="fig-tag">Figure 10–13</span><b>The Cryptanalysis Composite Structure
+          Diagram.</b> <code>Cryptographer</code> aggregates <code>theBlackboard</code> (holding
+          <code>BlackboardObject</code>s), <code>theKnowledgeSources</code> (holding
+          <code>KnowledgeSource</code>s) and <code>theController</code> — the three parts of Figure 10–1,
+        now named and owned.</figcaption>
+      </figure>
+
+      <p>
+        <code>decipher</code> itself is only slightly harder: call <code>assertProblem</code> to set the
+        problem up, start the knowledge sources on it, then loop “telling the controller to process the
+        next hint at each new pass, either until the problem is solved or until all the knowledge sources
+        are unable to proceed.” Figure 10–14 shows it as a sequence.
+      </p>
+
+      <figure>
+        <img id="fig1014" src="{{FIG_10_14}}" alt="Figure 10-14 the decipher sequence diagram" width="736" height="543">
+        <figcaption><span class="fig-tag">Figure 10–14</span><b>The <code>decipher</code> Sequence
+          Diagram.</b> <code>assertProblem</code>; give each knowledge source its starting conditions;
+          then <code>loop [while (isSolved or unableToProceed) is false] processNextHint()</code>.
+          “Complete enough of the relevant architectural interfaces so that we could complete this
+          algorithm and execute it” — a vertical slice, again.</figcaption>
+      </figure>
+
+      <h3>Two of the key operations</h3>
+      <p>
+        <code>assertProblem</code> is interesting because it must generate an entire set of blackboard
+        objects. The book writes the algorithm out as pseudocode rather than leaving it implied:
+      </p>
+      <div class="code-card pseudo" style="margin:22px 0">
+        <div class="code-head">
+          <span class="path">Chapter 10, p. 443 — the book's pseudocode for assertProblem</span>
+          <span class="lang">pseudocode</span>
+        </div>
+        <div class="code-scroll">
+          <pre><code>trim all leading and trailing blanks from the string
+return if the resulting string is empty
+create a sentence object
+add the sentence to the blackboard
+create a word object (this will be the leftmost word in the sentence)
+add the word to the blackboard
+add the word to the sentence
+for each character in the string, from left to right
+  if the character is a space
+    make the current word the previous word
+      create a word object
+      add the word to the blackboard
+      add the word to the sentence
+    else
+      create a cipher-letter object
+      add the letter to the blackboard
+      add the letter to the word</code></pre>
+        </div>
+      </div>
+      <p>
+        “The purpose of design is simply to provide a blueprint for implementation. This script supplies
+        a sufficiently detailed algorithm, so we need not show its complete implementation.”
+        <code>retrieveSolution</code> is far simpler — return the value of the sentence on the
+        blackboard — and, again, calling it before <code>isSolved</code> yields partial solutions.
+      </p>
+
+      <h3 id="s1035">Implementing the assumption mechanism</h3>
+      <p>
+        With values settable and retrievable, the next function point is the mechanism for making
+        assumptions, “a particularly significant issue because assumptions are dynamic (meaning that they
+        are routinely created and destroyed during the process of forming a solution), and their creation
+        or retraction triggers controller events.”
+      </p>
+
+      <figure>
+        <img id="fig1015" src="{{FIG_10_15}}" alt="Figure 10-15 the assumption mechanism" width="801" height="329">
+        <figcaption><span class="fig-tag">Figure 10–15</span><b>The Assumption Mechanism.</b> The
+          knowledge source creates an <code>Assumption</code>; the <code>Blackboard</code> makes it for
+          its <code>Alphabet</code> and then for each affected <code>BlackboardObject</code>; through the
+          dependency mechanism those objects notify any dependent <code>KnowledgeSource</code>.</figcaption>
+      </figure>
+
+      <p>
+        Retraction has a naive implementation and a better one. Naively, you undo the work: “to retract an
+        assumption about a cipher letter, we just pop its collection of assumptions, up to and including
+        the assumption we are retracting. In this manner, the given assumption and all assumptions that
+        built on it are undone.”
+      </p>
+      <p>
+        But that is blunt. Suppose a source assumed a one-letter word was I, and later assumed a
+        double-letter word was NN; if the first assumption must go, “we probably don't have to retract the
+        second one.” The smarter mechanism needs each <code>Assumption</code> to record what depends on
+        other assumptions — and the chapter is explicit that this can wait: “we can reasonably defer this
+        enhancement until much later in the evolution of this system because adding this behavior has no
+        architectural impact.”
+      </p>
+
+      <div class="demo" id="demo-assume">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Retract an assumption — naively, then with dependencies</span>
+          <span class="sub">Demo 45 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Three assumptions have been made, the last two independent of the first. Retract the first
+            under each policy and count what survives.
+          </p>
+          <div class="asm-stack" id="asmStack"></div>
+          <div class="controls" style="margin:10px 0 0">
+            <button class="btn" id="asmNaive" type="button">naive retraction (pop to the mark)</button>
+            <button class="btn primary" id="asmSmart" type="button">dependency-tracking retraction</button>
+            <button class="btn ghost" id="asmReset" type="button">reset</button>
+          </div>
+          <p class="verdict" id="asmVerdict">—</p>
+          <p class="small" id="asmWhy" style="margin:6px 0 0"></p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            Both policies are correct; the second is just cheaper in assumptions. That is why the book
+            files it as an enhancement rather than a redesign — it adds state to
+            <code>Assumption</code> and leaves every other class alone.
+          </p>
+        </div>
+      </div>
+
+      <h3>Adding new knowledge sources</h3>
+      <p>
+        Once the assumption mechanism works, the <code>InferenceEngine</code> comes next, “since all
+        knowledge sources depend on it.” Then the sources go in one at a time, for two stated reasons:
+      </p>
+      <ol class="checklist">
+        <li>“For a given knowledge source, it is not clear what rules are really important until we apply
+          them to real problems.”</li>
+        <li>“Debugging the knowledge base is far easier if we implement and test smaller related sets of
+          rules, rather than trying to test them all at once.”</li>
+      </ol>
+      <p>
+        Implementing each source is “largely a problem of knowledge engineering”: confer with an expert,
+        decide which rules are meaningful, then test and revise — some rules turn out useless, some too
+        specific, some too general, some missing. And testing reveals structure: the word-structure and
+        sentence-structure sources both need to know how to evaluate rules about the legal ordering of
+        constructs (letters in one case, words in the other), so a new abstract class
+        <b>StructureKnowledgeSource</b> collects that shared behaviour.
+      </p>
+      <p>
+        The general lesson is stated at the end of the section: “evaluating a set of rules is dependent
+        on both the kind of knowledge source as well as the kind of blackboard object.” A given source may
+        run forward on one kind of object and backward on another, and a given object is evaluated
+        differently depending on which source is applied to it.
+      </p>
+    </section>

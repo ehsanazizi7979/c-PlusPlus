@@ -1,0 +1,363 @@
+    <section id="s33">
+      <div class="sec-head"><span class="sec-num">§ 3.3</span><h2>The Nature of a Class</h2></div>
+      <p class="lede">
+        A class and an object are tightly interwoven — one cannot talk about an object without
+        regard for its class — but they are not the same kind of thing. An object is a concrete
+        entity that exists in time and space; a class is only an abstraction, “the essence of an
+        object, as it were”.
+      </p>
+
+      <h3>What is, and what isn't, a class</h3>
+      <p>
+        We may speak of the class <code>Mammal</code>, which represents what all mammals have in
+        common, but to identify a particular one we must say “this mammal” or “that mammal”. In the
+        context of object-oriented analysis and design:
+      </p>
+      <div class="pull">
+        <p>A class is a set of objects that share a common structure, common behavior, and common
+           semantics. A single object is simply an instance of a class.</p>
+        <cite>§ 3.3 — what a class is</cite>
+      </div>
+      <p>
+        <em>An object is not a class</em>, and objects that share no common structure and behaviour
+        cannot be grouped into one, because by definition they are unrelated except by their general
+        nature as objects. Nor is a class always enough: Booch notes that in most programming
+        languages the class is a <strong>necessary but insufficient</strong> vehicle for
+        decomposition. A GUI framework, a database, an inventory system are each, at a high enough
+        level of abstraction, a single conceptual object that no single class declaration can
+        express. It is better to capture such an abstraction as a cluster of collaborating
+        classes — what Stroustrup calls a <strong>component</strong>. The temptation to write one
+        “fat” class must be resisted: most clients want a small subset of a fat interface, and any
+        change to one part obsolesces every client, including those that never used that part.
+      </p>
+
+      <h3>Interface and implementation</h3>
+      <p>
+        Meyer and Snyder both describe programming as <strong>contracting</strong>: the functions of
+        a large problem are subcontracted to elements of the design, and nowhere is that clearer
+        than in a class. The class is a binding contract between an abstraction and all of its
+        clients, and a strongly typed language can detect violations of the contract at compile
+        time.
+      </p>
+      <p>
+        That view splits a class into an <strong>outside view</strong> and an <strong>inside
+        view</strong>. The interface is the outside view: the declarations of the operations
+        applicable to instances, plus whatever classes, constants, variables and exceptions are
+        needed to complete the abstraction — emphasising the abstraction while hiding its structure
+        and the secrets of its behaviour. The implementation is the inside view: the secrets, and
+        primarily the bodies of the operations declared in the interface. The interface itself has
+        four parts:
+      </p>
+      <div class="grid four">
+        <div class="card"><span class="idx">+</span><p class="name">Public</p><p>Accessible to all clients. The contract, and nothing that is not a promise.</p></div>
+        <div class="card"><span class="idx">#</span><p class="name">Protected</p><p>Accessible to the class itself and its subclasses. Inheritance makes this part a promise to descendants.</p></div>
+        <div class="card"><span class="idx">−</span><p class="name">Private</p><p>Accessible only to the class itself. Where the representation belongs.</p></div>
+        <div class="card"><span class="idx">~</span><p class="name">Package</p><p>Accessible only to classes in the same package. Java's default; C++ has no exact equivalent, only namespaces and friends.</p></div>
+      </div>
+      <p>
+        The constants and variables that form the representation are called instance variables in
+        Smalltalk, fields in Java and Object Pascal, and data members in C++. They normally sit in
+        the protected or private part, so that the representation common to all instances is
+        encapsulated and changes to it do not functionally affect any client. In C++ the keyword
+        <code>struct</code> is only a class whose members are public by default — a convenience, not
+        a different abstraction.
+      </p>
+
+      <h3>Visibility and friendship</h3>
+      <p>
+        Languages mix these four parts differently. C++ distinguishes all four and adds
+        <strong>friendship</strong>, which grants named classes or functions the right to see the
+        protected and private parts. Friendship breaks encapsulation and “so, as in life, must be
+        chosen carefully”. Java has no friendship but has package access, where all classes in a
+        package may see each other. Ada allows public and private but not protected. In Smalltalk
+        all instance variables are private and all methods public. In Object Pascal fields and
+        operations are all public, and hence unencapsulated.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Language</th><th>Public</th><th>Protected</th><th>Private</th><th>Package</th><th>Friend</th></tr></thead>
+          <tbody>
+            <tr><td><b>C++</b></td><td>yes</td><td>yes</td><td>yes</td><td>— (approximated by namespaces)</td><td>yes, per class or function</td></tr>
+            <tr><td><b>Java</b></td><td>yes</td><td>yes</td><td>yes</td><td>yes (default access)</td><td>—</td></tr>
+            <tr><td><b>Ada</b></td><td>yes</td><td>—</td><td>yes</td><td>—</td><td>—</td></tr>
+            <tr><td><b>Smalltalk</b></td><td>all methods</td><td>—</td><td>all instance variables</td><td>—</td><td>—</td></tr>
+            <tr><td><b>Object Pascal</b></td><td>everything</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">Reconstructed from the chapter's comparison; C++ <code>struct</code> is the all-public special case.</p>
+
+      <h3>Class lifecycle</h3>
+      <p>
+        For a simple class it is enough to understand each public operation in isolation. For an
+        interesting one — moving a <code>DisplayItem</code>, scheduling a
+        <code>TemperatureController</code> — behaviour lies in the <em>interaction</em> of operations
+        over the lifetime of an instance. Instances of such classes are little machines, and since
+        all instances of a class embody the same behaviour, the class is the right place to capture
+        those event- and time-ordered semantics. Chapter 5 gives the notation: hierarchical finite
+        state machines.
+      </p>
+    </section>
+
+    <section id="s34">
+      <div class="sec-head"><span class="sec-num">§ 3.4</span><h2>Relationships among Classes</h2></div>
+      <p class="lede">
+        Flowers, daisies, red roses, yellow roses, petals and ladybugs. A daisy <em>is a</em> kind
+        of flower; a red rose and a yellow rose are both kinds of rose; a petal <em>is part of</em> a
+        flower; ladybugs eat the aphids that infest flowers, which is neither — it is an
+        <em>association</em>. Three kinds of class relationship, and one small bouquet explains
+        all of them.
+      </p>
+      <p>
+        Relationships are established for one of two reasons: to indicate <strong>sharing</strong>
+        (daisies and roses both have bright petals and a fragrance) or to indicate a
+        <strong>semantic connection</strong> (red and yellow roses are more alike than either is to
+        a daisy; ladybugs and flowers are symbiotic). Booch's trio is
+        generalization/specialization (“is a”), whole/part (“part of”), and association
+        (semantic dependency among otherwise unrelated classes, such as roses and candles at a
+        dinner table).
+      </p>
+
+      <h3>Association and multiplicity</h3>
+      <p>
+        Associations are the most general and the most semantically weak relationship. They state a
+        dependency but not its direction — unless otherwise noted, navigation is bidirectional — nor
+        the exact way the classes relate, which can only be implied by naming the role each class
+        plays. That weakness is a feature during analysis: it is enough to record the participants
+        and their cardinality, and the association gets refined into something more concrete during
+        design.
+      </p>
+      <p>
+        Figure 3–7 shows a one-to-many association between <code>Vehicle</code> and <code>Wheel</code>:
+        each wheel relates to exactly one vehicle, each vehicle to zero (a boat has no wheels) or
+        more wheels. Booch concedes in passing that an aggregation would arguably be the better
+        model. The three common multiplicities are one-to-one (a sale and its credit-card
+        transaction), one-to-many (vehicle and wheels), and many-to-many (customers and salespeople).
+      </p>
+
+      <figure>
+        <img id="fig37" src="{{FIG_3_7}}" alt="Figure 3-7 a one-to-many association between Vehicle and Wheel" width="751" height="144">
+        <figcaption><span class="fig-tag">Figure 3–7</span><b>Association.</b> The <code>*</code>
+          marks the many end: one vehicle may have many wheels, each wheel belongs to exactly one
+          vehicle.</figcaption>
+      </figure>
+
+      <h3>Inheritance</h3>
+      <p>
+        Inheritance expresses generalization/specialization: one class shares the structure and
+        behaviour defined in one (<strong>single inheritance</strong>) or more
+        (<strong>multiple inheritance</strong>) other classes. The class inherited from is the
+        <strong>superclass</strong>; the inheriting class the <strong>subclass</strong>. The litmus
+        test is blunt: <em>if A is not a kind of B, A should not be a subclass of B.</em> A class
+        can augment its superclasses (<strong>inheritance for extension</strong>, as
+        <code>GuardedQueue</code> extends <code>Queue</code> with thread-safe operations) or
+        constrain them (<strong>inheritance for restriction</strong>, as
+        <code>UnselectableDisplayItem</code> forbids selection) — and often does both at once.
+      </p>
+      <p>
+        Figure 3–8 is the telemetry example. A probe transmits a bitstream of header and frames;
+        the naive design is a C struct, which exposes the representation, lets any client change the
+        timestamp, and must be recompiled everywhere when a field is added. One class per kind of
+        telemetry hides the representation but multiplies redundancy. The better answer is a
+        hierarchy: <code>ElectricalData</code> inherits the structure and behaviour of
+        <code>TelemetryData</code>, <em>adds</em> structure (the fuel-cell voltage readings),
+        <em>redefines</em> behaviour (<code>transmit</code> now sends the extra data) and
+        <em>extends</em> behaviour (<code>currentPower</code>).
+      </p>
+
+      <figure>
+        <img id="fig38" src="{{FIG_3_8}}" alt="Figure 3-8 ElectricalData inherits from the superclass TelemetryData" width="824" height="352">
+        <figcaption><span class="fig-tag">Figure 3–8</span><b>ElectricalData Inherits from the
+          Superclass TelemetryData.</b> The arrow points at the superclass and carries the only
+          sentence that matters: <em>is a</em>. The subclass reuses <code>timestamp</code> and
+          <code>id</code>, keeps <code>currentTime()</code>, and overrides
+          <code>transmit()</code>.</figcaption>
+      </figure>
+
+      <p>
+        Figure 3–9 extends the hierarchy into a tree, with <code>ElectricalData</code>,
+        <code>SensorData</code> and <code>PropulsionData</code> below <code>TelemetryData</code>, and
+        camera, spectrometer and radiation data below <code>SensorData</code>. Not every class in a
+        hierarchy is meant to have instances: the leaf, concrete classes do, while
+        <code>SensorData</code> — and quite possibly <code>TelemetryData</code> — will not. Classes
+        with no instances are <strong>abstract classes</strong>, written on the expectation that
+        subclasses will complete them. Note also the tension Booch names here: inheritance exposes
+        some of the secrets of the inherited class, so understanding one class may require studying
+        every one of its superclasses, inside views included.
+      </p>
+
+      <figure>
+        <img id="fig39" src="{{FIG_3_9}}" alt="Figure 3-9 single inheritance hierarchy rooted at TelemetryData" width="758" height="706">
+        <figcaption><span class="fig-tag">Figure 3–9</span><b>Single Inheritance.</b> Each directed
+          line is an “is a”. <code>CameraData</code> is a kind of <code>SensorData</code>, which is a
+          kind of <code>TelemetryData</code>. The intermediate classes are abstract; the leaves are
+          concrete.</figcaption>
+      </figure>
+
+      <h3>Polymorphism and late binding</h3>
+      <p>
+        The telemetry tree gains nothing from inheritance unless operations can behave differently
+        depending on the <em>actual</em> class of the object at run time. Figure 3–10 supplies the
+        canonical example. <code>DisplayItem</code> holds the centre of a displayable item and
+        declares <code>draw</code>, <code>move</code> and <code>location</code>. Only the
+        subclasses know how to draw themselves, so <code>draw</code> is redefined by
+        <code>Circle</code>, <code>Triangle</code> and <code>Rectangle</code>;
+        <code>location</code> is common and need not be. <code>SolidRectangle</code> inherits from
+        <code>Rectangle</code> and redefines <code>draw</code> to call the superclass version first,
+        then fill the outline in.
+      </p>
+
+      <figure>
+        <img id="fig310" src="{{FIG_3_10}}" alt="Figure 3-10 the DisplayItem class diagram with Circle, Triangle, Rectangle and SolidRectangle" width="1140" height="600">
+        <figcaption><span class="fig-tag">Figure 3–10</span><b>DisplayItem Class Diagram.</b> A client
+          draws a heterogeneous collection through a <code>DisplayItem*</code>; which
+          <code>draw</code> runs is decided by the object, not by the compiler.</figcaption>
+      </figure>
+
+      <p>
+        The difference between languages is not whether dispatch happens but how it is chosen. In
+        typeless Smalltalk dispatch is completely dynamic: the object looks the message up in its
+        class's message dictionary, walks up the superclass chain on a miss, and eventually sends
+        <code>doesNotUnderstand</code>. Lookup costs about 1.5 times a simple call, and caching the
+        dictionary buys 20–30% back. In C++ the developer decides: declare an operation
+        <code>virtual</code> to bind it late, leave it alone and the compiler resolves the call
+        statically. Implementations put a <strong>vtable</strong> of function pointers in each object
+        that needs dynamic dispatch, so a virtual call is an indirect reference with no searching at
+        all. Deutsch's finding that polymorphism is unnecessary about 85% of the time is what makes
+        that choice worth having.
+      </p>
+      <div class="note">
+        <b>The litmus test for polymorphism:</b> a <code>switch</code> statement that selects an
+        action on the basis of an object's type is often a warning sign that the developer has
+        failed to apply polymorphic behaviour effectively.
+      </div>
+
+      <div class="demo" id="demo-dispatch">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Dispatch lab — one message, four behaviours</span>
+          <span class="sub">Demo 7 of 102</span>
+        </div>
+        <div class="demo-body">
+          <div class="lab">
+            <div class="lab-nav" role="tablist" aria-label="Choose a DisplayItem subclass">
+              <button role="tab" aria-selected="true" data-shape="Circle"><span class="k">is a</span>Circle</button>
+              <button role="tab" aria-selected="false" data-shape="Triangle"><span class="k">is a</span>Triangle</button>
+              <button role="tab" aria-selected="false" data-shape="Rectangle"><span class="k">is a</span>Rectangle</button>
+              <button role="tab" aria-selected="false" data-shape="SolidRectangle"><span class="k">is a</span>SolidRectangle</button>
+            </div>
+            <div class="lab-panel">
+              <div class="def" id="dspCall">item-&gt;draw()</div>
+              <div class="chain" id="dspChain"></div>
+              <table class="vtable" id="dspTable">
+                <thead><tr><th>vtable slot</th><th>points at</th></tr></thead>
+                <tbody id="dspRows"></tbody>
+              </table>
+              <div class="widget">
+                <div class="row">
+                  <label class="switch"><input type="checkbox" id="dspVirtual" checked> virtual <code>draw()</code></label>
+                  <span class="small">turn it off to see early binding</span>
+                </div>
+                <div class="code-mini" id="dspOut" role="status" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          With <code>virtual</code> switched off, <code>DisplayItem::draw</code> is what runs for
+          every object in the collection — which is exactly why a base class declares its operations
+          virtual before a client ever stores a subclass in a base-class container.
+        </div>
+      </div>
+
+      <h3>Multiple inheritance, mixins and repeated inheritance</h3>
+      <p>
+        Single inheritance forces a subclass to pick one of two equally attractive parents, which
+        “limits the applicability of predefined classes, often making it necessary to duplicate
+        code” (Vlissides and Linton). Assets are the standing counterexample: a
+        <code>BankAccount</code> is a kind of <code>Asset</code>, but it is also an
+        <code>InsurableItem</code> and an <code>InterestBearingItem</code>, and so is a
+        <code>Security</code>. Insurance and interest are orthogonal behaviours, and their sets
+        overlap — the litmus test for multiple inheritance, and the reason Figure 3–11 is a lattice
+        rather than a tree.
+      </p>
+
+      <figure>
+        <img id="fig311" src="{{FIG_3_11}}" alt="Figure 3-11 the multiple inheritance lattice of assets, securities and bank accounts" width="984" height="1171">
+        <figcaption><span class="fig-tag">Figure 3–11</span><b>Multiple Inheritance.</b>
+          <code>Security</code> is a kind of <code>Asset</code> and of
+          <code>InterestBearingItem</code>; <code>BankAccount</code> is a kind of
+          <code>Asset</code>, <code>InsurableItem</code> and <code>InterestBearingItem</code>.
+          <code>InsurableItem</code> and <code>InterestBearingItem</code> are mixins — classes whose
+          only purpose is to augment others.</figcaption>
+      </figure>
+
+      <p>Two problems arrive with the lattice:</p>
+      <div class="grid two">
+        <div class="card">
+          <h4>Name collisions</h4>
+          <p class="name">Two superclasses, one name</p>
+          <p>If <code>InsurableItem</code> and <code>Asset</code> both declare
+             <code>presentValue</code>, what does inheriting two operations with one name mean? The
+             three classical resolutions are: reject the class as illegal; treat the names as
+             denoting one attribute; or permit the clash but require fully qualified names. C++
+             takes the third route — <code>Asset::presentValue()</code> and
+             <code>InsurableItem::presentValue()</code> are both reachable, and an unqualified use
+             is ambiguous.</p>
+        </div>
+        <div class="card">
+          <h4>Repeated inheritance</h4>
+          <p class="name">One ancestor, several paths</p>
+          <p>Meyer's problem: a class <code>D</code> with parents <code>B</code> and <code>C</code>,
+             each of which has <code>A</code> as a parent, inherits from <code>A</code> twice. Booch's
+             ill-conceived <code>MutualFund</code>, a subclass of both <code>Stock</code> and
+             <code>Bond</code>, repeats <code>Security</code>. Again: make it illegal, allow
+             duplicate copies with qualified names, or treat all references as the same class — the
+             route C++ takes with <code>virtual</code> bases, giving one shared subobject.</p>
+        </div>
+      </div>
+      <p>
+        A <strong>mixin</strong> is a class that embodies one focused behaviour and is used to
+        augment another class through inheritance; one never creates an instance of it. Its
+        behaviour is usually orthogonal to that of the classes it is combined with. A class
+        assembled primarily from mixins, adding no structure or behaviour of its own, is an
+        <strong>aggregate class</strong>.
+      </p>
+
+      <h3>Aggregation among classes</h3>
+      <p>
+        Aggregation among classes is the class-level image of aggregation among objects: in Figure
+        3–12 the class <code>TemperatureController</code> is the whole and <code>Heater</code> is a
+        part, exactly mirroring Figure 3–6. Two forms matter. <strong>Containment by value</strong>
+        is physical containment: the heater does not exist independently of its controller, so
+        creating the whole creates the part and destroying the whole destroys it.
+        <strong>Composition</strong>, containment by reference, is far less direct: the whole still
+        denotes the part, but the part is reached indirectly and the two lifetimes are decoupled.
+      </p>
+
+      <figure>
+        <img id="fig312" src="{{FIG_3_12}}" alt="Figure 3-12 aggregation between the classes TemperatureController and Heater" width="701" height="144">
+        <figcaption><span class="fig-tag">Figure 3–12</span><b>Aggregation.</b> The diamond marks the
+          whole. The relationship asserts direction: a heater is part of a controller, never the
+          reverse.</figcaption>
+      </figure>
+
+      <p>
+        Aggregation need not require physical containment at all — a shareholder owns shares
+        without containing them, and the lifetimes may be entirely independent. The litmus test
+        survives that looseness: <em>if and only if there is a whole/part relationship between two
+        objects must there be an aggregation relationship between their classes.</em> And because
+        multiple inheritance is often confused with aggregation, keep both tests handy: if you
+        cannot honestly affirm an “is a” between two classes, use aggregation or something weaker.
+      </p>
+
+      <h3>Dependencies</h3>
+      <p>
+        Beyond association, inheritance and aggregation lies a fourth family:
+        <strong>dependencies</strong>. A dependency says that an element on one end depends, in some
+        manner, on the element at the other end, and it exists to warn the designer that a change to
+        one may ripple into the other. UML defines many kinds; in practice they show up in
+        architectural models (one component or package depends on another) and at the
+        implementation level (one module depends on another).
+      </p>
+    </section>

@@ -1,0 +1,209 @@
+    <section id="demolab">
+      <div class="sec-head"><span class="sec-num">Live</span><h2>Demo 3 — Run the Master File update</h2></div>
+      <p class="lede">
+        Figures 1–3 and 1–4 are two designs of one program. Here is that program, running. Both modes
+        read the same cards, compute the same balances, and hit the same deliberately corrupt card.
+        Watch what each decomposition does with the failure.
+      </p>
+
+      <div class="demo" id="demo-pipeline">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Master File update · algorithmic vs object-oriented</span>
+          <span class="sub">Demo 3 of 102</span>
+        </div>
+        <div class="demo-body">
+          <div class="controls">
+            <div class="seg" role="group" aria-label="Decomposition">
+              <button id="modeAlgo" aria-pressed="false">Algorithmic (Fig 1–3)</button>
+              <button id="modeOO" aria-pressed="true">Object-oriented (Fig 1–4)</button>
+            </div>
+            <button class="btn primary" id="runBtn">▶ Run</button>
+            <button class="btn" id="stepBtn">Step</button>
+            <button class="btn ghost" id="resetBtn">Reset</button>
+            <div class="seg" role="group" aria-label="Speed">
+              <button class="spd" data-spd="900" aria-pressed="false">0.5×</button>
+              <button class="spd" data-spd="420" aria-pressed="true">1×</button>
+              <button class="spd" data-spd="170" aria-pressed="false">2×</button>
+            </div>
+          </div>
+
+          <div class="demo-split">
+            <div>
+              <div class="objmap" id="objmap">
+                <svg class="wires" id="wires" aria-hidden="true"></svg>
+                <div class="lanes">
+                  <div class="obj" id="o-algo">
+                    <div class="oname">Update file <span class="small">(procedure)</span></div>
+                    <div class="odesc">Top of the structure chart — the algorithm itself</div>
+                    <div class="ostate" id="s-algo">&nbsp;</div>
+                  </div>
+                  <div class="obj" id="o-file">
+                    <div class="oname">File of Updates</div>
+                    <div class="odesc">Get formatted update → creates Update to Card</div>
+                    <div class="ostate" id="s-file">&nbsp;</div>
+                  </div>
+                  <div class="obj" id="o-card">
+                    <div class="oname">Update to Card</div>
+                    <div class="odesc">Owns its payload and its checksum; can say “not valid”</div>
+                    <div class="ostate" id="s-card">&nbsp;</div>
+                  </div>
+                  <div class="obj" id="o-master">
+                    <div class="oname">Master File</div>
+                    <div class="odesc">Match · Update · Put unmatched · Put new</div>
+                    <div class="ostate" id="s-master">&nbsp;</div>
+                  </div>
+                  <div class="obj" id="o-record">
+                    <div class="oname">Master Record</div>
+                    <div class="odesc">Add / Is Valid / Reformat one account</div>
+                    <div class="ostate" id="s-record">&nbsp;</div>
+                  </div>
+                  <div class="obj" id="o-check">
+                    <div class="oname">Checksum</div>
+                    <div class="odesc">Validates the text of one card</div>
+                    <div class="ostate" id="s-check">&nbsp;</div>
+                  </div>
+                </div>
+              </div>
+              <div class="counters">
+                <div class="counter"><div class="k">applied</div><div class="v" id="cApplied">0</div></div>
+                <div class="counter"><div class="k">rejected</div><div class="v" id="cRejected">0</div></div>
+                <div class="counter"><div class="k">unmatched</div><div class="v" id="cUnmatched">0</div></div>
+                <div class="counter"><div class="k">cards lost</div><div class="v" id="cLost">0</div></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="log" id="log" aria-live="polite" aria-label="Message trace"></div>
+              <div class="field" style="margin-top:14px">
+                <label for="cardsBox">File of updates &nbsp;<span style="text-transform:none">— one <code>ACCOUNT,AMOUNT</code> per line; the checksum is computed for you</span></label>
+                <textarea id="cardsBox" spellcheck="false">ACCT-102,400
+ACCT-205,-75
+ACCT-311,1200
+ACCT-102,50
+ACCT-488,999</textarea>
+              </div>
+              <div class="controls" style="margin:10px 0 0; gap:16px">
+                <label class="switch"><input type="checkbox" id="corrupt3" checked> corrupt the 3rd card's checksum</label>
+                <label class="switch"><input type="checkbox" id="verbose" checked> verbose — show message payloads</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mf" id="mfTable" aria-label="Master file contents">
+            <div class="hdr"><span>master record</span><span>balance</span><span>state</span></div>
+            <div class="rows" id="mfRows"></div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          The engine is a JavaScript port of the companion C++ program below (same rolling checksum,
+          same records, same corrupt card). Reset restores the opening balances:
+          ACCT-102 = 1000, ACCT-205 = 2500, ACCT-311 = 300, ACCT-777 = 42.
+        </div>
+      </div>
+    </section>
+
+    <section id="code">
+      <div class="sec-head"><span class="sec-num">Code</span><h2>Companion C++ code</h2></div>
+      <p class="lede">
+        Chapter 1 contains no code listings — it argues, it does not program. So the two
+        decompositions of § 1.5 were written out instead, once as a structure chart of procedures and
+        once as five collaborating objects, and compiled and run to produce the output shown here.
+      </p>
+      <p>
+        The program is stored in this repository at <code>demo/master_file_update.cpp</code>. It
+        implements both designs over identical input: five cards, one of which carries a bad
+        checksum. The algorithmic version reports the failure up its call chain and aborts; the
+        object-oriented version lets one object declare itself invalid and keeps going.
+      </p>
+
+      <div class="code-card">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="c1-src" data-path="demo/master_file_update.cpp" data-lang="c++17">master_file_update.cpp</button>
+          <button role="tab" aria-selected="false" data-tab="c1-out" data-path="demo/run-output.txt" data-lang="text">captured run output</button>
+          <button role="tab" aria-selected="false" data-tab="c1-build" data-path="shell" data-lang="bash">build &amp; run</button>
+        </div>
+        <div class="code-head">
+          <span class="path" data-path>demo/master_file_update.cpp</span>
+          <span class="lang" data-lang>c++17</span>
+          <span class="spacer"></span>
+          <button data-copy type="button">Copy</button>
+          <button data-wrap type="button">Wrap</button>
+        </div>
+        <div class="code-scroll" data-scroll>
+          <div class="tab-panel" id="c1-src" role="tabpanel">
+            <pre><code id="cppCode">{{CODE_CPP}}</code></pre>
+          </div>
+          <div class="tab-panel" id="c1-out" role="tabpanel" hidden>
+            <pre class="plain" id="outCode">{{CODE_OUT}}</pre>
+          </div>
+          <div class="tab-panel" id="c1-build" role="tabpanel" hidden>
+            <pre class="plain">$ g++ -std=c++17 -O2 -Wall -Wextra -o master_file_update master_file_update.cpp
+$ ./master_file_update
+# the output tab shows what this actually printed in the sandbox</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div class="card">
+          <h4>Where the figure lives in the code</h4>
+          <p><em>Checksum</em> is a class with one responsibility: <code>Checksum::of(text)</code>.
+             <em>Master Record</em> owns a key and a balance and can <code>apply()</code> and
+             <code>reformat()</code> itself. <em>Update to Card</em> parses one line and asks a
+             Checksum whether it is valid. <em>File of Updates</em> hands out Update to Card objects.
+             <em>Master File</em> takes one message, <code>updateFrom(file)</code>, and does the
+             matching.</p>
+        </div>
+        <div class="card">
+          <h4>What the two versions share</h4>
+          <p>Same checksum, same opening balances, same five cards, same final balances for the cards
+             that survive. The difference is purely one of decomposition: in the procedure version,
+             every function needs a pointer to the whole shared state and every error must be
+             propagated; in the object version, the defective card is the only thing that changes
+             state, and the master file simply records a rejection.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="summary">
+      <div class="sec-head"><span class="sec-num">Recap</span><h2>The chapter's own summary</h2></div>
+      <p class="lede">The seven bullets Booch closes Chapter 1 with, lightly annotated:</p>
+      <ul class="checklist">
+        <li>Software is inherently complex; its complexity often exceeds the human intellectual capacity.</li>
+        <li>The task of the software development team is to <b>engineer the illusion of simplicity</b> — shielding users from arbitrary external complexity.</li>
+        <li>Complexity often takes the form of a hierarchy; model both the <b>“is a”</b> and the <b>“part of”</b> hierarchies.</li>
+        <li>Complex systems generally evolve from <b>stable intermediate forms</b> — never correctly on the first attempt.</li>
+        <li>Human cognition has hard limits (7 ± 2 chunks, ~5 seconds per chunk); we address them with <b>decomposition, abstraction and hierarchy</b>.</li>
+        <li>Complex systems can be viewed by focusing on <b>things or processes</b>; the book argues for object-oriented decomposition, where the world is a meaningful collection of collaborating objects.</li>
+        <li>Object-oriented analysis and design is the method that leads to object-oriented decomposition; it offers a notation, a process, and a rich set of models for reasoning about a system.</li>
+      </ul>
+
+      <h3>Key terms</h3>
+      <dl class="glossary">
+        <div><dt>Industrial-strength software</dt><dd>Long-lived, widely depended-on systems whose design no individual can fully comprehend — reactive systems, large information systems, command and control, frameworks, AI.</dd></div>
+        <div><dt>Essential vs. accidental complexity</dt><dd>Essential complexity is inherent in the problem and cannot be removed, only mastered; accidental complexity is the arbitrary complexity software engineers must also absorb (Brooks).</dd></div>
+        <div><dt>Maintenance · evolution · preservation</dt><dd>Correcting errors · responding to changed requirements · keeping a decaying system alive by extraordinary means.</dd></div>
+        <div><dt>Emergent behaviour</dt><dd>Whole-system behaviour greater than the sum of its parts, arising from the cooperation of independent agents rather than a central controller.</dd></div>
+        <div><dt>Hierarchic structure</dt><dd>Systems made of interrelated subsystems which themselves have subsystems, down to elementary components.</dd></div>
+        <div><dt>Relative primitives</dt><dd>What counts as primitive depends on the observer; the same element is elementary at one level and a system at another.</dd></div>
+        <div><dt>Separation of concerns</dt><dd>Intracomponent linkages are stronger than intercomponent linkages, so components can be studied in relative isolation.</dd></div>
+        <div><dt>Common patterns</dt><dd>Few kinds of subsystems, combined and arranged in many ways — the economy of expression of complex systems.</dd></div>
+        <div><dt>Stable intermediate forms</dt><dd>Working simpler systems that a more complex system can evolve from; without them, complexity cannot be grown or patched into existence.</dd></div>
+        <div><dt>Class structure / object structure</dt><dd>The “is a” (generalization) hierarchy and the “part of” (composition) hierarchy; together they are a system's <em>architecture</em>.</dd></div>
+        <div><dt>Canonical form</dt><dd>The shape virtually all complex systems take when class and object structures are shown together with instantiation links.</dd></div>
+        <div><dt>Algorithmic decomposition</dt><dd>Decomposition in which each module is a step in an overall process; the unit is the procedure, as in top-down structured design.</dd></div>
+        <div><dt>Object-oriented decomposition</dt><dd>Decomposition by the key abstractions in the problem domain; the unit is an autonomous object that models a real-world entity and acts on messages.</dd></div>
+        <div><dt>Method vs. methodology</dt><dd>A disciplined procedure for producing models in a defined notation, versus a collection of methods unified by process, practices and philosophy.</dd></div>
+        <div><dt>Notation · process · tools</dt><dd>The three elements every software design methodology shares: the language of models, the activities that produce them, and the artifacts that mechanise and check them.</dd></div>
+        <div><dt>Chunking / abstraction</dt><dd>Raising the semantic content per unit of thought so that fewer chunks carry more meaning — Miller's bottleneck broken by organising information.</dd></div>
+      </dl>
+
+      <h3>If you remember four things</h3>
+      <div class="grid four">
+        <div class="card"><h4>1</h4><p class="name">Complexity is essential</p><p>You can organize it, never eliminate it. Every design decision is a bet about which complexity you will carry.</p></div>
+        <div class="card"><h4>2</h4><p class="name">Structure is the lever</p><p>Hierarchy plus separation of concerns is what makes a system comprehensible — in a plant, a computer, or a codebase.</p></div>
+        <div class="card"><h4>3</h4><p class="name">Objects are the first cut</p><p>Decompose by the abstractions in the problem domain, then express the algorithm inside that structure.</p></div>
+        <div class="card"><h4>4</h4><p class="name">Evolve, don't invent</p><p>Build on stable intermediate forms and models you already trust; a complex system designed from scratch never works.</p></div>
+      </div>
+    </section>

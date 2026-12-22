@@ -1,0 +1,170 @@
+    <section id="s1113">
+      <h3>Scenarios</h3>
+      <p>
+        With the boundary classes named, the analysis turns to what the system does. Six primary use
+        cases, viewed from the client's side:
+      </p>
+
+      <div class="grid four">
+        <div class="card"><h4>1</h4><p class="name">Monitor basic measurements</p><p>Wind speed and
+          direction, temperature, barometric pressure, humidity.</p></div>
+        <div class="card"><h4>2</h4><p class="name">Monitor derived measurements</p><p>Wind chill, dew
+          point, temperature trend, pressure trend.</p></div>
+        <div class="card"><h4>3</h4><p class="name">Display high and low</p><p>The 24-hour extremes of a
+          selected measurement, with the time of each.</p></div>
+        <div class="card"><h4>4</h4><p class="name">Set the time and date</p><p>Through the keypad, field
+          by field.</p></div>
+        <div class="card"><h4>5</h4><p class="name">Calibrate a sensor</p><p>Against known values, high
+          and low, one sensor at a time.</p></div>
+        <div class="card"><h4>6</h4><p class="name">Power on</p><p>Bring every object to a stable initial
+          state, in order.</p></div>
+      </div>
+
+      <p>
+        And two secondary use cases, listed and then deliberately postponed: <b>power failure</b> and
+        <b>sensor failure</b>. The book's reason for postponing them is a process argument rather than a
+        technical one — “at this point, however, we have exposed a sufficient number of the system's
+        function points, and we want to proceed with architectural design, so that we might begin to
+        validate our strategic decisions.”
+      </p>
+
+      <figure>
+        <img id="fig1107" src="{{FIG_11_7}}" alt="Figure 11-7 primary use cases for the weather monitoring system" width="455" height="421">
+        <figcaption><span class="fig-tag">Figure 11–7</span><b>Primary Use Cases for the Weather
+          Monitoring System.</b> One actor — a user — and six ovals. Five of the six require the keypad;
+          the first two require nothing but time.</figcaption>
+      </figure>
+    </section>
+
+    <section id="s112">
+      <div class="sec-head"><span class="sec-num">§ 11.2</span><h2>Elaboration</h2></div>
+      <p class="lede">
+        Walk the scenarios, and three classes fall out that nobody could have listed in advance: a
+        sampler, a display manager, and an input manager. Each one arrives because a scenario asked
+        “and who does <em>that</em>?”
+      </p>
+
+      <h3>The principal function point, and the rate question</h3>
+      <p>
+        Monitoring is the system's reason to exist, and it opens with a constraint and a consolation:
+        “One of our system constraints is that we cannot take measurements any faster than 60 times a
+        second. Fortunately, most interesting weather conditions change much more slowly.” The analysis
+        then picks three rates, and picks them for a reason that is worth noticing — they are justified by
+        the physics of the quantities, not by the hardware:
+      </p>
+
+      <div class="grid four">
+        <div class="card"><h4>0.1 s</h4><p class="name">Wind direction</p><p>The vane swings; a tenth of a
+          second is slow enough to see a direction and fast enough to see a gust change it.</p></div>
+        <div class="card"><h4>0.5 s</h4><p class="name">Wind speed</p><p>Cups integrate over revolutions,
+          so a half second of counting gives a stable number.</p></div>
+        <div class="card"><h4>5 min</h4><p class="name">Temperature, pressure, humidity</p><p>Air
+          temperature does not meaningfully change in less than minutes; sampling faster would only
+          spend power.</p></div>
+      </div>
+
+      <p>
+        Those rates raise the design question the boundary classes deliberately did not answer: the
+        sensors “should have no responsibility for dealing with timed events.” So somebody must decide
+        when each one is read. The analysis invents an agent, and describes what it does:
+      </p>
+
+      <blockquote>
+        “When the agent begins sampling, it polls each sensor in turn but intentionally skips certain
+        sensors in order to sample them at a slower rate. By polling each sensor rather than letting each
+        sensor act as a thread of control, the execution of our system is more predictable because our
+        agent can control the flow of events.”
+        <cite>— §11.2, on the class the chapter names <code>Sampler</code></cite>
+      </blockquote>
+
+      <figure>
+        <img id="fig1108" src="{{FIG_11_8}}" alt="Figure 11-8 a scenario for monitoring basic measurements" width="771" height="266">
+        <figcaption><span class="fig-tag">Figure 11–8</span><b>A Scenario for Monitoring Basic
+          Measurements.</b> One agent, six sensors, five messages. <code>1: sample()</code> at one second
+          is the time and date; then wind direction, wind speed, and the three five-minute sensors. The
+          skipped sensor <em>is</em> the mechanism: the agent decides, the sensor never asks.</figcaption>
+      </figure>
+
+      <div class="demo" id="demo-frames">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Five rates, one clock</span>
+          <span class="sub">Demo 49 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            One second of the sampler's life, drawn as sixty ticks. Step through it and watch which
+            sensors are due; change a rate and see the pattern change. The five-minute sensors do not
+            appear at all in a second — which is the point of the exercise, and the reason §11.3 will
+            count in frames rather than in seconds.
+          </p>
+          <div class="ws-frames" id="fStrip"></div>
+          <div class="controls" style="margin:10px 0 0">
+            <button class="btn primary" id="fStep" type="button">step one tick</button>
+            <button class="btn" id="fSecond" type="button">run a second</button>
+            <button class="btn ghost" id="fReset" type="button">reset</button>
+          </div>
+          <div class="ws-cal" style="margin-top:10px">
+            <label for="fDir">wind direction every <b id="fDirV">6</b> ticks<input type="range" id="fDir" min="1" max="20" value="6"></label>
+            <label for="fSpd">wind speed every <b id="fSpdV">30</b> ticks<input type="range" id="fSpd" min="2" max="60" value="30"></label>
+          </div>
+          <div class="counters">
+            <div class="counter"><p class="k">tick</p><p class="v" id="fTick">0</p></div>
+            <div class="counter"><p class="k">direction</p><p class="v" id="fDirN">0</p></div>
+            <div class="counter"><p class="k">speed</p><p class="v" id="fSpdN">0</p></div>
+            <div class="counter"><p class="k">five-minute set</p><p class="v" id="fEnvN">0</p></div>
+          </div>
+          <p class="verdict" id="fVerdict">Tick 0: nothing is due until tick 1.</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            In seconds: 0.1 s, 0.5 s and 300 s. In ticks at 1/60 s: 6, 30 and 18000. Same schedule,
+            expressed in the unit the timer actually delivers — and the modulo test in
+            <code>Sampler::sample</code> is nothing more than that observation.
+          </p>
+        </div>
+      </div>
+
+      <h3>Who draws the numbers?</h3>
+      <p>
+        The scenario has one more gap in it. The sampler now has values; the <code>LCD Device</code> knows
+        how to draw text and circles; neither knows where anything goes. On the table are the two options
+        the book states plainly: “we can have each sensor be responsible for displaying itself (the common
+        pattern used in MVC-like architectures), or we can have a separate object be responsible for this
+        behavior.” The chapter takes the second, for a reason that is entirely about change:
+      </p>
+
+      <blockquote>
+        “The dominant problem here is where we display each item, not how each item looks. Because this is
+        a decision that is likely to change, it is best for us to encapsulate in one class all the
+        knowledge about where to display each item on the LCD device. Changing our assumptions about
+        front panel layout therefore requires that we touch only one class instead of many.”
+        <cite>— footnote to the <code>Display Manager</code> decision</cite>
+      </blockquote>
+
+      <p>
+        So <code>Display Manager</code> gets a long list of operations — <code>drawStaticItems</code>,
+        <code>displayTime</code>, <code>displayDate</code>, and one <code>display…</code> per measurement,
+        plus <code>displayHighLow</code> — and a second, unadvertised benefit appears at once:
+        internationalization. If the labels <code>TEMP</code> and <code>WIND</code> are the secrets of this
+        one class, translating them is one file.
+      </p>
+
+      <p>
+        That thought leads somewhere the requirements never went. Should temperature be shown in
+        Centigrade or Fahrenheit? Wind speed in kilometres or miles per hour? “Ultimately, our software
+        should not constrain us.” Which means a <code>setMode</code> on <code>Temperature Sensor</code>
+        and on <code>WindSpeed Sensor</code>, a new responsibility for each (an instance must construct
+        itself “in a known stable state”), and a change to the signature of
+        <code>DisplayManager::drawStaticItems</code> so the panel can be redrawn when the unit changes. A
+        seventh scenario joins the list — <b>setting the unit of measurement</b> — and is deferred to the
+        user-interface discussion, which is where it belongs.
+      </p>
+
+      <figure>
+        <img id="fig1109" src="{{FIG_11_9}}" alt="Figure 11-9 the Sampler and Display Manager classes" width="710" height="342">
+        <figcaption><span class="fig-tag">Figure 11–9</span><b>The Sampler and Display Manager Classes.</b>
+          Note the role names on the associations: each sensor is a <em>data source</em> to the sampler and
+          the sampler is <em>data acquisition</em> to the display manager. A class diagram that labels its
+          roles is already an architecture.</figcaption>
+      </figure>

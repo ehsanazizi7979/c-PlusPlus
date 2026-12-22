@@ -1,0 +1,288 @@
+    <section id="s1012">
+      <div class="sec-head"><span class="sec-num">§ 10.1</span><h2>The Architecture of the Blackboard Framework</h2></div>
+      <p class="lede">
+        The pattern is usually introduced with a jigsaw puzzle, and it is worth keeping the picture: a
+        room, a large sticky blackboard, and people holding oversized pieces.
+      </p>
+      <p>
+        Englemore and Morgan's analogy, quoted at length in the chapter, describes everything that
+        matters: volunteers put their most promising pieces on the board; everyone looks at their own
+        pieces to see whether any now fit; those who have a fit go up and add it; additions trigger
+        further fits. “It does not matter whether one person holds more pieces than another. The whole
+        puzzle can be solved in complete silence… Each person is self-activating… The apparent
+        cooperative behavior is mediated by the state of the solution on the blackboard.” And the
+        solution is built “incrementally (one piece at a time) and opportunistically (as an opportunity
+        for adding a piece arises), as opposed to starting, say, systematically from the left top corner
+        and trying each piece.”
+      </p>
+
+      <figure>
+        <img id="fig1001" src="{{FIG_10_1}}" alt="Figure 10-1 a blackboard framework" width="798" height="439">
+        <figcaption><span class="fig-tag">Figure 10–1</span><b>A Blackboard Framework.</b> Three
+          elements and no more: the blackboard holding the solution state, a set of knowledge sources
+          that read it and write to it, and a control component that decides which source acts
+          next.</figcaption>
+      </figure>
+
+      <p>
+        The three elements have definitions worth quoting, because each one becomes a class in §10.2.
+        On the blackboard, Nii: “the purpose of the blackboard is to hold computational and
+        solution-state data needed by and produced by the knowledge sources… The objects on the
+        blackboard are hierarchically organized into levels of analysis. The objects and their
+        properties define the vocabulary of the solution space.”
+      </p>
+      <p>
+        On knowledge sources, Englemore and Morgan: “The domain knowledge needed to solve a problem is
+        partitioned into knowledge sources that are kept separate and independent. The objective of each
+        knowledge source is to contribute information that will lead to a solution to the problem… The
+        knowledge sources are represented as procedures, sets of rules, or logic assertions.”
+      </p>
+      <p>
+        Knowledge sources are domain-specific. In speech recognition they reason about phonemes,
+        morphemes, words and sentences. In image recognition they know about edges and textured regions,
+        and about higher-level objects — houses, roads, fields, cars, people. Their shape generally
+        parallels the levels of the blackboard: “each knowledge source uses objects at one level as its
+        input and then generates and/or modifies objects at another level as its output.”
+      </p>
+      <div class="note">
+        <b>Two directions of reasoning.</b> A source that embodies word knowledge can look at a stream of
+        phonemes to form a word — <b>forward-chaining</b>, specific assertions to a general one. A source
+        that embodies sentence structure can hypothesise the need for a verb and then filter candidate
+        words to verify it — <b>backward-chaining</b>. A blackboard's control is “opportunistic”
+        precisely because either direction may be the right move: “depending on the circumstances, a
+        knowledge source might be selected for activation that uses either forward- or
+        backward-chaining.”
+      </div>
+      <p>
+        Each source has two parts: <b>preconditions</b> — “the state of the blackboard in which the
+        knowledge source shows an interest” — and <b>actions</b>. In an image system a precondition
+        might be the discovery of a relatively linear region of pixels, perhaps a road; triggering it
+        focuses the source on that part of the board, where it then applies its rules. And because
+        preconditions are explicit, “polling is unnecessary: when a knowledge source thinks it has
+        something interesting to contribute, it notifies the blackboard controller. Figuratively
+        speaking, it is as if each knowledge source raises its hand… then, from among eager knowledge
+        sources, the controller calls on the one that looks the most promising.”
+      </p>
+
+      <h3>Analysis of knowledge sources</h3>
+      <p>
+        For a knowledge-engineering problem the recommended method is unglamorous: “sit down with an
+        expert in the domain and record the heuristics that this person applies.” Here that means
+        solving a number of cryptograms and recording the thinking — which is what the nine steps above
+        were. The result is <b>thirteen knowledge sources</b>:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Knowledge source</th><th>The knowledge it embodies</th></tr></thead>
+          <tbody>
+            <tr><td>Common prefixes</td><td>common word beginnings such as re, anti, un</td></tr>
+            <tr><td>Common suffixes</td><td>common word endings such as ly, ing, es, ed</td></tr>
+            <tr><td>Consonants</td><td>nonvowel letters</td></tr>
+            <tr><td>Direct substitution</td><td>hints given as part of the problem statement</td></tr>
+            <tr><td>Double letters</td><td>common double letters such as tt, ll, ss</td></tr>
+            <tr><td>Letter frequency</td><td>probability of the appearance of each letter</td></tr>
+            <tr><td>Legal strings</td><td>legal and illegal letter combinations — qu, not zg</td></tr>
+            <tr><td>Pattern matching</td><td>words matching a specified pattern of letters</td></tr>
+            <tr><td>Sentence structure</td><td>grammar, including noun and verb phrases</td></tr>
+            <tr><td>Small words</td><td>possible matches for one-, two-, three- and four-letter words</td></tr>
+            <tr><td>Solved</td><td>whether the problem is solved, or no further progress is possible</td></tr>
+            <tr><td>Vowels</td><td>nonconsonant letters</td></tr>
+            <tr><td>Word structure</td><td>vowel positions and the shapes of the parts of speech</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        “From an object-oriented perspective, each of these 13 knowledge sources represents a candidate
+        class in our architecture.” Each instance embodies state (its knowledge), exhibits class-specific
+        behaviour (a suffix source reacts to a suspected ending), and is uniquely identifiable (a
+        small-word source exists independently of a pattern-matching source).
+      </p>
+      <p>
+        They also arrange themselves into a hierarchy — some operate on sentences, some on words, some on
+        contiguous groups of letters, and the lowest on individual letters. “Indeed, this hierarchy
+        reflects the objects that may appear on the blackboard: sentences, words, strings of letters, and
+        letters.” That symmetry is not a coincidence; it is the reason the design in §10.3 is so short.
+      </p>
+
+      <div class="demo" id="demo-ks">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Thirteen knowledge sources, four levels</span>
+          <span class="sub">Demo 42 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Pick a source. Each one reads objects at one level of the blackboard and writes at another —
+            which is why the class hierarchy ends up matching the blackboard's own levels.
+          </p>
+          <div class="ks-grid" id="ksCols"></div>
+          <div class="ks-detail" id="ksDetail"></div>
+          <p class="verdict" id="ksVerdict">—</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            Thirteen sources, four intermediate classes, one abstract base. Without the intermediate
+            classes you would have thirteen unrelated components; with them, a new source is a subclass
+            in the right place.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s102">
+      <div class="sec-head"><span class="sec-num">§ 10.2</span><h2>Elaboration</h2></div>
+      <p class="lede">
+        The framework says a blackboard, several knowledge sources and a controller are the highest-level
+        objects. Elaboration is the work of finding the domain-specific classes that specialise them.
+      </p>
+      <p>
+        The blackboard is “an elaborate structure of multiple levels of abstractions,” captured as objects
+        that appear hierarchically on it, and that hierarchy parallels the levels of the knowledge
+        sources. Sources use the blackboard as “a global source of input data, partial solutions,
+        alternatives, final solutions, and control information.” Five classes follow:
+      </p>
+      <div class="grid four">
+        <div class="card"><h4>Blackboard object</h4><p class="name">Sentence</p><p>A complete
+          cryptogram.</p></div>
+        <div class="card"><h4>Blackboard object</h4><p class="name">Word</p><p>A single word in the
+          cryptogram.</p></div>
+        <div class="card"><h4>Blackboard object</h4><p class="name">CipherLetter</p><p>A single letter of
+          a word.</p></div>
+        <div class="card"><h4>Blackboard object</h4><p class="name">Alphabet</p><p>The plaintext
+          alphabet, the ciphertext alphabet, and the mapping between the two.</p></div>
+      </div>
+      <p>
+        Plus a fifth, added a paragraph later because the knowledge sources need somewhere to share what
+        they have guessed: <b>Assumption</b>, “an assumption made by a knowledge source.” The question
+        then is what those five have in common, and the answer is the whole design:
+      </p>
+      <div class="pull">
+        <p>“Each one of these classes represents objects that may be placed on a blackboard, and that
+          very property distinguishes them from, for example, knowledge sources and controllers.”</p>
+        <cite>— Chapter 10, on inventing <code>BlackboardObject</code></cite>
+      </div>
+
+      <figure>
+        <img id="fig1002" src="{{FIG_10_2}}" alt="Figure 10-2 the preliminary blackboard class diagram" width="747" height="313">
+        <figcaption><span class="fig-tag">Figure 10–2</span><b>The Preliminary Blackboard Class Diagram
+          Design.</b> A <code>Blackboard</code> is composed of <code>BlackboardObject</code>s, and the
+          five domain classes inherit from that base. From the outside,
+          <code>BlackboardObject</code> offers exactly two operations.</figcaption>
+      </figure>
+
+      <p>
+        Those two operations are <code>register</code> (add the object to the blackboard) and
+        <code>resign</code> (remove it). Why on the object rather than on the <code>Blackboard</code>?
+        The question is familiar: “this situation is not unlike telling an object to draw itself in a
+        window. The litmus test for deciding where to place these kinds of operations is whether or not
+        the class itself has sufficient knowledge or responsibility to carry out the operation.”
+        <code>BlackboardObject</code> does, and more than that, “it is an important responsibility of
+        this abstraction that each <code>BlackboardObject</code> be self-aware as it is attached to the
+        blackboard because only then can it begin to participate in opportunistically solving the
+        problem.”
+      </p>
+
+      <h3 id="s1022">Dependencies and affirmations</h3>
+      <p>
+        Sentences, words and cipher letters share a second property: certain knowledge sources depend on
+        them. A source may care about one or more such objects, so each object must keep a reference to
+        each interested source, “so that when an assumption about the object changes, the appropriate
+        knowledge sources can be notified.” Hence a small abstract class, <b>Dependent</b>, with a
+        collection <code>references</code> and four operations: <code>add</code>, <code>remove</code>,
+        <code>numberOfDependents</code> and <code>notify</code> — the last having “the semantics of a
+        passive iterator,” since the caller supplies the operation to apply to every dependent.
+      </p>
+      <p>
+        Dependency is deliberately a separate, mixable property: “a <code>CipherLetter</code> is a
+        <code>BlackboardObject</code> as well as a <code>Dependent</code>, so we can combine these two
+        abstractions to achieve the desired behaviour. Using an abstract class in this way increases the
+        reusability and separation of concerns in our architecture.”
+      </p>
+      <p>
+        <code>CipherLetter</code> and <code>Alphabet</code> share a third property: statements can be
+        made about them. “A certain knowledge source might assume that the ciphertext letter K represents
+        the plaintext letter P,” and later, as the solution firms up, “we might make the unchangeable
+        assertion that G represents J.” So a third class, <b>Affirmation</b>, maintains those statements,
+        with <code>make</code>, <code>retract</code>, <code>ciphertext()</code> and
+        <code>plaintext()</code> — the last two because the mapping must be queryable in both
+        directions.
+      </p>
+      <p>
+        Affirmation immediately needs a distinction, because the two roles of a statement differ in
+        principle. An <b>Assumption</b> is a temporary mapping; an <b>Assertion</b> is permanent, “meaning
+        that the mapping is defined and therefore not changeable.” During a solution many assumptions are
+        made and, as the answer nears, they become assertions — so <code>Assumption</code> is refined into
+        a subclass <code>Assertion</code>, and both are managed by <code>Affirmation</code> as well as
+        placed on the blackboard. The signature of <code>make</code> and <code>retract</code> grows an
+        argument, four selectors appear (<code>isPlainLetterAsserted</code>,
+        <code>isCipherLetterAsserted</code>, <code>plainLetterHasAssumption</code>,
+        <code>cipherLetterHasAssumption</code>), and both classes answer <code>isRetractable</code> —
+        <code>true</code> for every assumption, <code>false</code> for every assertion, which after it is
+        made “can neither be restated nor retracted.”
+      </p>
+      <p>
+        <code>Assumption</code> objects carry five members, and one of them exists purely for
+        backtracking:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Member</th><th>Why it is there</th></tr></thead>
+          <tbody>
+            <tr><td><code>target</code></td><td>The blackboard object about which the assumption was
+              made. Needed “because of the problem of backtracking”: reversing an assumption must notify
+              every object it was made about, so that they can alert their own dependents.</td></tr>
+            <tr><td><code>creator</code></td><td>The knowledge source that made the assumption.</td></tr>
+            <tr><td><code>reason</code></td><td>Why it was made — usually which rule fired.</td></tr>
+            <tr><td><code>plainLetter</code></td><td>The plaintext letter the assumption is about.</td></tr>
+            <tr><td><code>cipherLetter</code></td><td>The value assumed for it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure>
+        <img id="fig1003" src="{{FIG_10_3}}" alt="Figure 10-3 dependency and affirmation classes" width="803" height="972">
+        <figcaption><span class="fig-tag">Figure 10–3</span><b>Dependency and Affirmation Classes.</b>
+          <code>Dependent</code> mixed into <code>CipherLetter</code>; <code>Affirmation</code> managing
+          statements; <code>Assumption</code> specialised by <code>Assertion</code>. “Pay particular
+          attention to the roles each abstraction plays in the various associations” — a
+          <code>KnowledgeSource</code> is the <em>creator</em> of an assumption and also the
+          <em>referencer</em> of a letter, and “because a role represents a different view than an
+          abstraction presents to the world, we would expect to see a different protocol” in each
+          case.</figcaption>
+      </figure>
+
+      <div class="demo" id="demo-board">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Put objects on the blackboard, and watch dependents react</span>
+          <span class="sub">Demo 43 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            The board holds a sentence, its words and letters, the alphabet, and whatever assumptions have
+            been made. Register a new object, resign one, or make an assumption and see who is notified.
+          </p>
+          <div class="bb-list" id="bbList"></div>
+          <div class="controls" style="margin:0">
+            <button class="btn" id="bbAddWord" type="button">+ add a word</button>
+            <button class="btn" id="bbAddLetter" type="button">+ add a cipher letter</button>
+            <button class="btn" id="bbAssume" type="button">make an assumption</button>
+            <button class="btn ghost" id="bbReset" type="button">reset the board</button>
+          </div>
+          <div class="counters">
+            <div class="counter"><p class="k">on the board</p><p class="v" id="bbCount">0</p></div>
+            <div class="counter"><p class="k">dependents</p><p class="v" id="bbDeps">0</p></div>
+            <div class="counter"><p class="k">notifications</p><p class="v" id="bbNotes">0</p></div>
+          </div>
+          <p class="verdict" id="bbVerdict">—</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            <code>register</code> and <code>resign</code> live on the object because the object is the
+            only thing that knows how to attach itself — and because a
+            <code>BlackboardObject</code> that is not self-aware cannot take part in opportunistic
+            problem solving at all.
+          </p>
+        </div>
+      </div>
+    </section>

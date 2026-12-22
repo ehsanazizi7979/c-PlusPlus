@@ -1,0 +1,37 @@
+Cards in the file of updates:
+  ACCT-102,400,80
+  ACCT-205,-75,73
+  ACCT-311,1200,21
+  ACCT-102,50,7
+  ACCT-488,999,86
+
+=== Fig 1-3 style: algorithmic decomposition ===
+[algorithmic] Update file (top of the structure chart)
+  !! bad checksum on ACCT-311: status 1 propagates up the call chain (Get sequenced card -> Edit -> Update file)
+  !! Update file ABORTS: the remaining cards are never read
+  master file after the run (4 records):
+    ACCT-102 = 1400
+    ACCT-205 = 2425
+    ACCT-311 = 300
+    ACCT-777 = 42
+  state is left half-updated: the two cards before the bad one landed,
+  the three cards after it were silently lost.
+
+=== Fig 1-4 style: object-oriented decomposition ===
+  Master File << Update(fileOfUpdates)
+  ACCT-102 -> 1400
+  ACCT-205 -> 2425
+  ACCT-311 rejected by its own Update to Card (Is Valid = false); other cards unaffected
+  ACCT-102 -> 1450
+  ACCT-488 unmatched -> written to new master area
+  applied 3, rejected 1, unmatched 1
+  master file after the run (4 records):
+    ACCT-102 -> 1450
+    ACCT-205 -> 2425
+    ACCT-311 -> 300
+    ACCT-777 -> 42
+
+Notice: identical input, identical intent. The algorithmic run stops at
+the first defective card and loses the three good cards behind it;
+the object-oriented run isolates the defect inside one object and
+continues. That difference is what Chapter 1 is about.

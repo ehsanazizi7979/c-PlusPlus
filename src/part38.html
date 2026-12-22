@@ -1,0 +1,202 @@
+    <section id="s94">
+      <div class="sec-head"><span class="sec-num">§ 9.4</span><h2>Post-Transition</h2></div>
+      <p class="lede">
+        The system ships. The chapter's last section is about what happens for the next ten years — and
+        makes two specific change requests to test whether the architecture was worth building.
+      </p>
+      <p>
+        “A safe and useful control system is a work in progress.” That is not a refusal to converge: “we
+        must with every delivery” reach a stable system. But for systems “central to a business such as
+        rail transportation, the hardware and software must adapt as the rules of the business change;
+        otherwise, our system becomes a liability rather than a competitive asset.” The risk in those
+        changes is “dominant” technical — but political and social risks exist too. What a resilient
+        object-oriented architecture buys is “many degrees of freedom in being able to adapt nimbly to the
+        changing regulatory environment and marketplace.”
+      </p>
+
+      <h3>Change 1 — add payroll processing</h3>
+      <p>
+        The company's payroll runs on a piece of hardware that is no longer manufactured, and “a single
+        serious hardware failure would put our accounting system out of action forever.” So the
+        requirements grow: integrate payroll with the TTMS. At first the two problems look unrelated —
+        just run payroll as a background activity.
+      </p>
+      <p>
+        Then the domain analysis pays off: “you may recall from our earlier discussion that, among other
+        things, train plans contain information about crew assignments.” So actual versus planned crew
+        assignments can be tracked, and from that come hours worked, overtime, and so on — “our payroll
+        calculations will be more precise and certainly timelier.”
+      </p>
+      <p>
+        The architectural answer: “very little” changes. Add one more subsystem, representing payroll
+        processing, <b>inside</b> <code>UserApplications</code>. “At this location in the architecture,
+        such a subsystem would have visibility to all the important mechanisms on which it could build.”
+      </p>
+      <div class="pull">
+        <p>“This is indeed quite common in well-structured object-oriented systems: A significant addition
+          in the requirements for the system can be dealt with fairly easily by building new applications
+          on existing mechanisms.”</p>
+        <cite>— Chapter 9, on the payroll subsystem</cite>
+      </div>
+
+      <h3>Change 2 — inject an expert system</h3>
+      <p>
+        A harder one: a dispatcher's assistant that advises on traffic routing and emergency responses.
+        Same verdict — very little impact — but a different placement. The new subsystem goes
+        <b>between</b> <code>TrainPlanDatabase</code> and <code>DispatcherApplications</code>, “because the
+        knowledge base embodied by this expert system parallels the contents of the
+        <code>TrainPlanDatabase</code>; furthermore, the subsystem <code>DispatcherApplications</code> is
+        the sole client of this expert system.” New mechanisms would be needed for how advice is
+        presented — “for example, we might use a blackboard architecture” — but the layering does not move.
+      </p>
+      <p>
+        The chapter closes on the observation that makes architecture worth the trouble:
+      </p>
+      <div class="pull">
+        <p>“One fascinating characteristic of architectures is that — if well engineered — they tend to
+          reach a sort of critical mass of functionality and adaptability… we will find that users soon
+          discover means to evolve the system functionality in ways its designers never imagined or
+          expected.”</p>
+        <cite>— Chapter 9, on critical mass</cite>
+      </div>
+      <p>
+        The discipline that follows from it: as patterns appear in how clients use the system, “it makes
+        sense to codify these patterns by formally making them a part of the architecture. A sign of a
+        well-designed architecture is that we can introduce these new patterns by reusing existing
+        mechanisms and thus preserving its design integrity.”
+      </p>
+    </section>
+
+    <div class="code-card" id="code9">
+      <div class="code-head">
+        <span class="path">demo/control_system.cpp — a companion program, not a book listing</span>
+        <span class="lang">C++17</span>
+        <span class="spacer"></span>
+        <button type="button" data-copy="c9src">copy</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="c9-src">source</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="c9-out">output</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="c9-build">build</button>
+      </div>
+      <div class="code-scroll tab-panel" id="c9-src" role="tabpanel">
+        <pre><code id="c9src">{{CODE_OBJ9}}</code></pre>
+      </div>
+      <div class="code-scroll tab-panel" id="c9-out" role="tabpanel" hidden>
+        <pre><code class="tok-out">{{CODE_OBJ9_OUT}}</code></pre>
+      </div>
+      <div class="code-scroll tab-panel" id="c9-build" role="tabpanel" hidden>
+        <pre><code>g++ -std=c++17 -Wall -Wextra -O2 demo/control_system.cpp -o demo/control_system
+./demo/control_system | tee demo/control_system-output.txt</code></pre>
+      </div>
+    </div>
+    <p class="small" style="margin-top:-8px">
+      Chapter 9 contains no code listings either, so this is companion code. It allocates eight functions
+      to hardware, software or a human and explains each call; pushes four messages through the
+      asynchronous queue–transporter–listener mechanism with a lossy radio link; shows one train plan
+      cloned to four sites, updated by broadcast, and — with the lock removed — diverging; classifies four
+      different sensors into normal, warning and alarm bands with the clients each band notifies; and
+      scores the vertical slice and the three-release sequence against seven architectural interfaces.
+    </p>
+
+    <section id="recap9">
+      <div class="sec-head"><span class="sec-num">Recap</span><h2>What Chapter 9 Actually Tells You</h2></div>
+      <div class="grid three">
+        <div class="card"><p class="name">Size is not the problem</p><p>Complexity is — and for large
+          systems it arrives with an unstable requirements set and a team that never meets.</p></div>
+        <div class="card"><p class="name">Modularity has a definition</p><p>Cohesive and loosely coupled
+          elements. Everything else in the chapter is a consequence of taking that seriously.</p></div>
+        <div class="card"><p class="name">Allocate to three vehicles</p><p>Hardware, software, and human
+          operations. The third one is where safety cases live.</p></div>
+        <div class="card"><p class="name">Four subproblems, three abstractions</p><p>Networking, database,
+          HMI, device control; trains, tracks, plans. The abstractions cross all four.</p></div>
+        <div class="card"><p class="name">Four mechanisms are the soul</p><p>Message passing, train
+          schedule planning, displaying information, sensor acquisition. Staff them with your best
+          architects.</p></div>
+        <div class="card"><p class="name">Design substance, not form</p><p>Pick message roles and
+          responsibilities; leave bit-level representations for later, because they will change and take
+          every client with them.</p></div>
+        <div class="card"><p class="name">One mechanism per subproblem, stacked</p><p>Train plans are
+          broadcast over message passing. Displays sit on utilities that sit on the OS. That stack is the
+          architecture.</p></div>
+        <div class="card"><p class="name">Release by vertical slice</p><p>Three primary scenarios touch
+          nearly every interface. If they run, the strategic assumptions were right.</p></div>
+        <div class="card"><p class="name">Then attack the highest risk</p><p>A stable release every three
+          months, each one chosen for risk and spread across the functional elements.</p></div>
+        <div class="card"><p class="name">Interfaces evolve upward</p><p>Get them roughly right in an
+          object-oriented way, and most later changes will be compatible.</p></div>
+        <div class="card"><p class="name">Buy the undifferentiated parts</p><p>DBMS for backup, recovery,
+          audit and security; graphics libraries for pixels. Do the domain work yourself.</p></div>
+        <div class="card"><p class="name">Well-engineered means adaptable</p><p>Payroll and an expert system
+          each cost one new subsystem, in a place the architecture already had room for.</p></div>
+      </div>
+      <p style="margin-top:18px">
+        If one sentence of this chapter is worth carrying into the next project, it is the one about
+        interfaces, written as a warning rather than an instruction: <em>“At the start, interfaces can be
+        loosely defined, but they must quickly be formalized so that different parts of the system can be
+        developed, tested, and released in parallel.”</em> Everything else — the eight use cases, the
+        thirteen figures, the four mechanisms — is the book showing what “formalized” costs and what it
+        buys.
+      </p>
+
+      <h3 style="margin-top:26px">Glossary</h3>
+      <dl class="glossary">
+        <div><dt>Train Traffic Management System (TTMS)</dt><dd>The fictitious control system of this
+          chapter: train routing plus train systems monitoring across a rail network.</dd></div>
+        <div><dt>train plan</dt><dd>The repository for all information about one train's route and the
+          actions along the way. Each train has exactly one active plan; each plan belongs to exactly one
+          train.</dd></div>
+        <div><dt>traffic plan</dt><dd>Guidance for developing train plans over a time frame and geographic
+          region; the precondition for Route Train.</dd></div>
+        <div><dt>extension point</dt><dd>A named location in a base use case where an «extend» use case's
+          behaviour may be inserted, e.g. Potential Failure in Monitor Train Systems.</dd></div>
+        <div><dt>use case specification</dt><dd>The textual form of a use case: purpose, contacts,
+          preconditions, postconditions, limitations, assumptions, primary scenario and alternates.</dd></div>
+        <div><dt>black-box view</dt><dd>The boundary-level view in which “the internal functioning of the
+          system is not seen externally” — what the system does, not how.</dd></div>
+        <div><dt>white-box view</dt><dd>The view in which internal elements are seen, reached here with
+          activity diagrams that allocate scenario steps to system parts.</dd></div>
+        <div><dt>modularity</dt><dd>“The property of a system that has been decomposed into a set of
+          cohesive and loosely coupled elements.”</dd></div>
+        <div><dt>cohesion / coupling</dt><dd>The two measures behind that definition: group logically
+          related abstractions together, minimise the dependencies between groups.</dd></div>
+        <div><dt>interaction overview diagram</dt><dd>A diagram that flows between interaction occurrences
+          (frames marked <code>ref</code>) rather than between lifelines; useful for long, complicated
+          interactions.</dd></div>
+        <div><dt>allocation of functionality</dt><dd>Deciding what portion of the required behaviour is
+          fulfilled by hardware, by software, or by manual operation.</dd></div>
+        <div><dt>human-in-the-loop</dt><dd>A deliberate allocation of functionality to people, required by
+          law in some safety-critical cases — not a failure to automate.</dd></div>
+        <div><dt>deployment diagram</dt><dd>The physical view: nodes such as trains, wayside computers and
+          dispatch centres, and what runs on them. One computer per train, two per dispatch centre.</dd></div>
+        <div><dt>key abstraction</dt><dd>One of the three domain concepts the whole architecture is
+          organised around: trains, tracks, plans.</dd></div>
+        <div><dt>mechanism</dt><dd>A design pattern of collaborating objects that solves a recurring
+          problem; here four of them carry the system's risk.</dd></div>
+        <div><dt>message (domain sense)</dt><dd>Not a method invocation: an application-level unit of
+          communication such as an order, an indication, or a device activation.</dd></div>
+        <div><dt>canonical form</dt><dd>The single representation a message is reduced to by a
+          <code>Transporter</code> before transmission, and restored from by a
+          <code>Listener</code>.</dd></div>
+        <div><dt>active object</dt><dd>An object with its own thread of control; UML shows it with doubled
+          vertical lines in the object notation.</dd></div>
+        <div><dt>asynchronous send</dt><dd>An operation the client does not wait on — the open arrowhead of
+          Figure 9–9, which hides encoding, transmission and retransmission.</dd></div>
+        <div><dt>synchronous receive</dt><dd>A block at the head of a queue until <code>nextMessage()</code>
+          returns the next message as a parameter.</dd></div>
+        <div><dt>record locking</dt><dd>The device that stops two clients committing conflicting updates to
+          the copies of a train plan.</dd></div>
+        <div><dt>class utility</dt><dd>An intermediate layer of routines shared by many classes —
+          <code>TrainDisplayUtility</code> — so a hardware change is reimplemented once, not per
+          displayable object.</dd></div>
+        <div><dt>sensor mechanism</dt><dd>The frame-based, periodic acquisition of non-discrete sensor
+          values with three bands: normal, warning, alarm — each notifying a different client.</dd></div>
+        <div><dt>vertical slice</dt><dd>An executable product that runs a few scenarios end to end through
+          every architectural layer, used to validate the architecture before building breadth.</dd></div>
+        <div><dt>positive control</dt><dd>The system's ability to actually command and confirm a safe
+          state; tested early here “so that we identify any system control holes early enough that we can
+          do something about them.”</dd></div>
+        <div><dt>critical mass of adaptability</dt><dd>The state a well-engineered architecture reaches
+          where new requirements are met by reusing existing mechanisms, preserving design integrity.</dd></div>
+      </dl>
+    </section>

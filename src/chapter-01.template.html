@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapters 1–12, Appendices A–B, Notes, Glossary &amp; Bibliography — Complexity, The Object Model, Classes and Objects, Classification, Notation, Process, Pragmatics, System Architecture, Control System, Artificial Intelligence, Data Acquisition, Vacation Tracking, Object-Oriented Programming Languages, Further Reading, the Notes, the Glossary &amp; the Bibliography · Booch, Object-Oriented Analysis and Design with Applications</title>
+<meta name="description" content="An illustrated, runnable summary of Chapters 1–12, Appendices A and B, the Notes, the Glossary and the Classified Bibliography of Grady Booch's Object-Oriented Analysis and Design with Applications — Complexity, The Object Model, Classes and Objects, Classification, Notation, Process, Pragmatics, System Architecture, Control System: Traffic Management, Artificial Intelligence: Cryptanalysis, Data Acquisition: A Weather Monitoring Station, Web Application: Vacation Tracking System, the appendix on Object-Oriented Programming Languages, the appendix on Further Reading, the book's 428 endnotes, the 131-term Glossary, the 1230-entry Classified Bibliography, and the Index — with all 219 book figures, thirty-three companion C++ programs, and a hundred and two live demos.">
+<style>
+/* ============================================================
+   Design tokens
+   ============================================================ */
+:root{
+  --ink:#141a24;
+  --ink-soft:#3b4658;
+  --ink-faint:#6b7787;
+  --paper:#f8f6f1;
+  --paper-2:#ffffff;
+  --line:#e2ddd2;
+  --line-strong:#cfc8b9;
+  --amber:#b9761f;
+  --amber-soft:#f6ecd8;
+  --teal:#0e6b70;
+  --teal-soft:#e3f0ef;
+  --red:#a8384a;
+  --red-soft:#fbe9ec;
+  --violet:#5a4b8a;
+  --code-bg:#151b25;
+  --code-key:#e0a45e;
+  --code-str:#9dc98f;
+  --code-com:#7d8a9c;
+  --code-fn:#7fc4dd;
+  --code-num:#d99ac1;
+  --radius:14px;
+  --shadow-sm:0 1px 2px rgba(20,26,36,.06), 0 2px 8px rgba(20,26,36,.05);
+  --shadow-md:0 8px 30px rgba(20,26,36,.10);
+  --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif:"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --mono:"SFMono-Regular", ui-monospace, "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:86px}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--serif);
+  font-size:18px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%; height:auto; display:block}
+a{color:var(--teal); text-underline-offset:3px}
+a:hover{color:var(--amber)}
+button{font-family:inherit}
+
+/* ============================================================
+   Reading progress + top bar
+   ============================================================ */
+#progress{
+  position:fixed; inset:0 auto auto 0; height:3px; width:0%;
+  background:linear-gradient(90deg,var(--amber),var(--teal));
+  z-index:60; transition:width .1s linear;
+}
+.topbar{
+  position:sticky; top:0; z-index:50;
+  display:flex; align-items:center; gap:16px;
+  padding:10px 22px;
+  background:rgba(248,246,241,.88);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  font-family:var(--sans); font-size:13.5px;
+}
+.topbar .brand{display:flex; align-items:center; gap:10px; font-weight:650; letter-spacing:.01em}
+.topbar .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--amber); box-shadow:0 0 0 4px var(--amber-soft)}
+.topbar .spacer{flex:1}
+.topbar .jump{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.topbar .jump a{
+  padding:5px 10px; border-radius:999px; text-decoration:none; color:var(--ink-soft);
+  border:1px solid transparent; white-space:nowrap;
+}
+.topbar .jump a:hover{background:var(--paper-2); border-color:var(--line); color:var(--ink)}
+@media (max-width:900px){ .topbar .jump{display:none} }
+
+/* ============================================================
+   Hero
+   ============================================================ */
+.hero{
+  position:relative; overflow:hidden;
+  padding:64px 24px 52px;
+  background:
+    radial-gradient(1100px 420px at 12% -20%, #223047 0%, transparent 60%),
+    radial-gradient(900px 380px at 92% 0%, #2c4a49 0%, transparent 55%),
+    linear-gradient(160deg,#141a24 0%,#1b2431 55%,#151f2a 100%);
+  color:#f4f1e8;
+}
+.hero::after{
+  content:""; position:absolute; inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.10) 1px, transparent 1px);
+  background-size:22px 22px; opacity:.35; pointer-events:none;
+}
+.hero-inner{position:relative; max-width:1160px; margin:0 auto; display:grid; gap:34px; grid-template-columns:1.45fr .85fr; align-items:center}
+@media (max-width:920px){ .hero-inner{grid-template-columns:1fr} .hero{padding:48px 20px 40px} }
+.eyebrow{
+  font-family:var(--sans); font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+  color:#e9c486; display:flex; align-items:center; gap:10px; margin:0 0 18px;
+}
+.eyebrow::after{content:""; height:1px; flex:1; background:linear-gradient(90deg,rgba(233,196,134,.6),transparent)}
+.hero h1{
+  font-family:var(--serif); font-weight:700; letter-spacing:-.015em;
+  font-size:clamp(2.5rem,5.4vw,4.1rem); line-height:1.02; margin:0 0 6px;
+}
+.hero h1 em{font-style:italic; color:#f0c98d}
+.hero .subtitle{
+  font-family:var(--sans); font-size:15px; color:#b9c3d1; margin:14px 0 0; max-width:46ch; line-height:1.55;
+}
+.hero .subtitle b{color:#e7edf5; font-weight:600}
+.hero .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:26px}
+.chip{
+  font-family:var(--sans); font-size:12px; letter-spacing:.02em;
+  padding:6px 11px; border-radius:999px;
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); color:#dfe6ee;
+}
+.hero blockquote{
+  margin:0; padding:22px 24px; border-left:3px solid var(--amber);
+  background:rgba(255,255,255,.05); border-radius:0 12px 12px 0;
+  font-size:19px; line-height:1.5; color:#f1ece1;
+}
+.hero blockquote cite{display:block; margin-top:10px; font-family:var(--sans); font-size:12.5px; font-style:normal; color:#9fabbc}
+.hero-alt{display:block; font-size:.62em; color:#f0c98d; font-style:italic; margin-top:6px; letter-spacing:-.01em}
+.hero .second-quote{margin-top:14px}
+.hero .second-quote blockquote{font-size:16.5px; padding:16px 20px}
+.hero .joke{
+  margin-top:22px; font-size:14.5px; color:#aab6c6; line-height:1.6; font-family:var(--sans);
+  border-top:1px dashed rgba(255,255,255,.16); padding-top:16px;
+}
+
+/* ============================================================
+   Shell / nav rail
+   ============================================================ */
+.shell{max-width:1160px; margin:0 auto; padding:0 24px 90px; display:grid; grid-template-columns:250px minmax(0,1fr); gap:44px}
+@media (max-width:1000px){ .shell{grid-template-columns:1fr; gap:0; padding:0 18px 70px} }
+nav.rail{position:sticky; top:74px; align-self:start; padding:28px 0 40px; font-family:var(--sans); max-height:calc(100vh - 80px); overflow-y:auto}
+@media (max-width:1000px){ nav.rail{position:static; padding:22px 0 0; border-bottom:1px solid var(--line); margin-bottom:10px} }
+nav.rail .rail-title{font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:12px}
+nav.rail ol{list-style:none; margin:0; padding:0; font-size:13.5px}
+nav.rail li{margin:0}
+nav.rail a{
+  display:flex; gap:9px; align-items:baseline; padding:6px 10px 6px 8px; border-radius:8px;
+  color:var(--ink-soft); text-decoration:none; border-left:2px solid transparent;
+}
+nav.rail a:hover{background:var(--paper-2); color:var(--ink)}
+nav.rail a.active{background:var(--paper-2); color:var(--ink); border-left-color:var(--amber); font-weight:600}
+nav.rail a .num{color:var(--ink-faint); font-variant-numeric:tabular-nums; font-size:12px; min-width:26px}
+nav.rail .rail-group{margin:16px 0 6px 8px; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint)}
+nav.rail .rail-group:first-of-type{margin-top:0}
+nav.rail .rail-note{margin-top:18px; font-size:12px; color:var(--ink-faint); line-height:1.5; padding-left:8px}
+@media (max-width:1000px){ nav.rail ol{display:flex; flex-wrap:wrap; gap:4px; padding-bottom:14px} nav.rail a{border-left:none; border-bottom:2px solid transparent; padding:6px 9px} nav.rail a.active{border-left:none; border-bottom-color:var(--amber)} nav.rail .rail-note{display:none} }
+
+main{min-width:0; padding-top:34px}
+
+/* ============================================================
+   Sections and prose
+   ============================================================ */
+section{scroll-margin-top:90px; padding:26px 0 10px; border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none}
+.sec-head{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:6px}
+.sec-num{
+  font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.08em;
+  color:var(--amber); background:var(--amber-soft); border:1px solid #ecd9b6;
+  padding:3px 9px; border-radius:6px;
+}
+h2{font-family:var(--serif); font-size:clamp(1.6rem,2.7vw,2.15rem); line-height:1.15; margin:0; letter-spacing:-.01em}
+h3{font-family:var(--sans); font-size:1.02rem; letter-spacing:.01em; margin:34px 0 8px; color:var(--ink); scroll-margin-top:90px}
+h4{font-family:var(--sans); font-size:.86rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin:26px 0 6px}
+p{margin:14px 0}
+.lede{font-size:19.5px; color:var(--ink-soft); line-height:1.6}
+ul,ol{padding-left:1.25em}
+li{margin:6px 0}
+strong{font-weight:700}
+.small{font-family:var(--sans); font-size:13px; color:var(--ink-faint)}
+
+.pull{
+  margin:26px 0; padding:20px 24px; background:var(--paper-2); border:1px solid var(--line);
+  border-left:4px solid var(--amber); border-radius:0 var(--radius) var(--radius) 0;
+  font-size:20px; line-height:1.5; box-shadow:var(--shadow-sm);
+}
+.pull p{margin:0}
+.pull cite{display:block; margin-top:10px; font-family:var(--sans); font-size:12.5px; font-style:normal; color:var(--ink-faint)}
+
+.note{
+  margin:22px 0; padding:14px 18px; border-radius:12px; font-family:var(--sans); font-size:14.5px;
+  background:var(--teal-soft); border:1px solid #cbe2e0; color:#134e52; line-height:1.58;
+}
+.note b{color:#0b3f42}
+.note.warn{background:var(--red-soft); border-color:#f0cfd5; color:#7c2733}
+.note.warn b{color:#5f1c26}
+
+/* cards */
+.grid{display:grid; gap:16px; margin:22px 0}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.four{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+@media (max-width:860px){ .grid.two,.grid.four{grid-template-columns:1fr} }
+.card{
+  background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px 18px 16px; box-shadow:var(--shadow-sm);
+}
+.card h4{margin:0 0 6px; font-size:12px; letter-spacing:.1em; color:var(--amber); text-transform:uppercase}
+.card .name{font-family:var(--sans); font-size:15.5px; font-weight:650; margin:0 0 6px; letter-spacing:-.005em}
+.card p{font-size:14.6px; line-height:1.58; margin:0; color:var(--ink-soft)}
+.card .idx{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:24px; height:24px; border-radius:7px; background:var(--amber-soft); color:var(--amber);
+  font-family:var(--sans); font-size:12.5px; font-weight:700; margin-bottom:10px;
+}
+
+/* figure */
+figure{margin:30px 0; background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-sm)}
+figure img{margin:0 auto; border-radius:6px; cursor:zoom-in; background:#fff}
+figure figcaption{margin-top:12px; font-family:var(--sans); font-size:12.8px; color:var(--ink-faint); line-height:1.55; text-align:center}
+figure figcaption b{color:var(--ink-soft)}
+figure .fig-tag{display:inline-block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--amber); border:1px solid #ecd9b6; background:var(--amber-soft); border-radius:5px; padding:1px 6px; margin-right:6px}
+
+/* lightbox */
+#lightbox{
+  position:fixed; inset:0; z-index:100; display:none; place-items:center;
+  background:rgba(10,14,20,.9); padding:24px; cursor:zoom-out;
+}
+#lightbox.open{display:grid}
+#lightbox img{max-width:96vw; max-height:88vh; border-radius:8px; box-shadow:0 20px 60px rgba(0,0,0,.5); background:#fff; padding:10px}
+#lightbox .hint{position:absolute; bottom:16px; left:0; right:0; text-align:center; color:#c7cfd9; font-family:var(--sans); font-size:12.5px}
+
+/* tables */
+.table-wrap{overflow-x:auto; margin:20px 0; border:1px solid var(--line); border-radius:12px; background:var(--paper-2)}
+table{border-collapse:collapse; width:100%; font-family:var(--sans); font-size:14px}
+th,td{text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top}
+th{background:#f3f0e9; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); font-weight:650}
+tr:last-child td{border-bottom:none}
+td code, p code, li code{font-family:var(--mono); font-size:.86em; background:#efece4; border:1px solid #e2ddd2; border-radius:5px; padding:1px 5px; color:#4a3f2f}
+
+/* ============================================================
+   Code blocks
+   ============================================================ */
+.code-card{margin:26px 0; border-radius:var(--radius); overflow:hidden; border:1px solid #26303d; background:var(--code-bg); box-shadow:var(--shadow-md)}
+.code-head{
+  display:flex; align-items:center; gap:10px; padding:10px 14px;
+  background:#1c2430; border-bottom:1px solid #2a3442; font-family:var(--sans); font-size:12.5px; color:#aab6c6;
+}
+.code-head .path{font-family:var(--mono); font-size:12px; color:#c8d3e0}
+.code-head .lang{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; border:1px solid #38465a; border-radius:5px; padding:1px 6px; color:#93a3b8}
+.code-head .spacer{flex:1}
+.code-head button{
+  font-size:12px; padding:4px 10px; border-radius:6px; cursor:pointer;
+  background:#26313f; border:1px solid #38465a; color:#cdd8e5;
+}
+.code-head button:hover{background:#2f3c4d; color:#fff}
+.code-scroll{max-height:560px; overflow:auto}
+.code-scroll pre{margin:0; padding:16px 18px; font-family:var(--mono); font-size:12.9px; line-height:1.62; color:#dfe7f1; tab-size:2}
+.code-scroll pre code{white-space:pre}
+.tok-key{color:var(--code-key)}
+.tok-str{color:var(--code-str)}
+.tok-com{color:var(--code-com); font-style:italic}
+.tok-fn{color:var(--code-fn)}
+.tok-num{color:var(--code-num)}
+.tok-out{color:#cfe0c8}
+pre.plain{margin:0; padding:16px 18px; font-family:var(--mono); font-size:12.9px; line-height:1.6; color:#dfe7f1; overflow:auto}
+
+/* tabs */
+.tabs{display:flex; gap:6px; padding:10px 12px; background:#1c2430; border-bottom:1px solid #2a3442; flex-wrap:wrap}
+.tabs button{
+  font-family:var(--sans); font-size:12.5px; padding:6px 12px; border-radius:8px; cursor:pointer;
+  background:transparent; border:1px solid transparent; color:#9fadbf;
+}
+.tabs button:hover{color:#e8eef6; background:#232d3a}
+.tabs button[aria-selected="true"]{background:#2b3746; border-color:#3d4c60; color:#fff; font-weight:600}
+.tab-panel[hidden]{display:none}
+
+/* ============================================================
+   Live demo panels
+   ============================================================ */
+.demo{
+  margin:30px 0 34px; border-radius:var(--radius); border:1px solid var(--line);
+  background:var(--paper-2); box-shadow:var(--shadow-md); overflow:hidden;
+}
+.demo-head{display:flex; align-items:center; gap:12px; padding:13px 18px; background:#f2eee5; border-bottom:1px solid var(--line); font-family:var(--sans)}
+.demo-head .badge{
+  font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; font-weight:700;
+  color:#fff; background:var(--teal); border-radius:5px; padding:3px 7px;
+  display:inline-flex; align-items:center; gap:6px;
+}
+.demo-head .badge .live{width:6px;height:6px;border-radius:50%;background:#9fe7c6; box-shadow:0 0 0 0 rgba(159,231,198,.7); animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(159,231,198,.6)}70%{box-shadow:0 0 0 7px rgba(159,231,198,0)}100%{box-shadow:0 0 0 0 rgba(159,231,198,0)}}
+.demo-head .title{font-weight:650; font-size:14.5px; letter-spacing:-.005em}
+.demo-head .sub{font-size:12.5px; color:var(--ink-faint); margin-left:auto; text-align:right}
+.demo-body{padding:18px}
+.demo-body > *:first-child{margin-top:0}
+.demo-foot{padding:0 18px 18px; font-family:var(--sans); font-size:12.5px; color:var(--ink-faint); line-height:1.6}
+.controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 16px}
+.btn{
+  font-family:var(--sans); font-size:13px; font-weight:600; padding:8px 14px; border-radius:9px;
+  border:1px solid var(--line-strong); background:#fff; color:var(--ink); cursor:pointer;
+  display:inline-flex; align-items:center; gap:7px; transition:transform .06s ease, background .15s;
+}
+.btn:hover{background:#f7f4ed}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--ink); border-color:var(--ink); color:#fff}
+.btn.primary:hover{background:#232c3a}
+.btn.teal{background:var(--teal); border-color:var(--teal); color:#fff}
+.btn.teal:hover{background:#0b585c}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.btn[aria-pressed="true"]{background:var(--teal-soft); border-color:#9fc9c7; color:#0b4a4d; font-weight:650}
+.seg{display:inline-flex; border:1px solid var(--line-strong); border-radius:9px; overflow:hidden; background:#fff}
+.seg button{
+  font-family:var(--sans); font-size:12.5px; padding:7px 12px; background:transparent; border:0; cursor:pointer; color:var(--ink-soft);
+}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink); color:#fff; font-weight:600}
+.field{display:flex; flex-direction:column; gap:5px; font-family:var(--sans); font-size:12px; color:var(--ink-faint)}
+.field textarea{
+  font-family:var(--mono); font-size:12.5px; line-height:1.7; padding:10px 12px; border-radius:10px;
+  border:1px solid var(--line-strong); background:#fdfcf9; color:var(--ink); resize:vertical; min-height:112px; width:100%;
+}
+.field textarea:focus{outline:2px solid #cfe2e0; border-color:var(--teal)}
+.switch{display:inline-flex; align-items:center; gap:8px; font-family:var(--sans); font-size:12.5px; color:var(--ink-soft); cursor:pointer; user-select:none}
+.switch input{accent-color:var(--teal); width:15px; height:15px}
+.range{display:flex; align-items:center; gap:10px; font-family:var(--sans); font-size:12.5px; color:var(--ink-soft)}
+.range input[type=range]{accent-color:var(--teal); width:150px}
+.range output{font-family:var(--mono); font-size:12.5px; color:var(--ink); min-width:2ch}
+
+/* demo split layout */
+.demo-split{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px}
+@media (max-width:820px){ .demo-split{grid-template-columns:1fr} }
+
+/* object map for the pipeline demo */
+.objmap{position:relative; background:linear-gradient(#fbf9f4,#f5f1e8); border:1px solid var(--line); border-radius:12px; padding:14px; min-height:352px}
+.objmap .lanes{display:grid; grid-template-columns:1fr 1fr; gap:12px; position:relative; z-index:2}
+.obj{
+  position:relative; background:#fff; border:1.5px solid var(--line-strong); border-radius:10px;
+  padding:9px 11px; font-family:var(--sans); transition:box-shadow .18s, border-color .18s, transform .18s;
+}
+.obj .oname{font-size:12.5px; font-weight:650; color:var(--ink); letter-spacing:-.005em}
+.obj .odesc{font-size:11px; color:var(--ink-faint); margin-top:2px; line-height:1.35}
+.obj .ostate{font-family:var(--mono); font-size:10.5px; color:var(--teal); margin-top:5px; min-height:14px; word-break:break-word}
+.obj.active{border-color:var(--amber); box-shadow:0 0 0 3px rgba(185,118,31,.16); transform:translateY(-1px)}
+.obj.recv{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.15)}
+.obj.fail{border-color:var(--red); box-shadow:0 0 0 3px rgba(168,56,74,.15)}
+.objmap svg.wires{position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none}
+
+/* log */
+.log{
+  font-family:var(--mono); font-size:12px; line-height:1.65; color:#dfe7f1;
+  background:var(--code-bg); border:1px solid #26303d; border-radius:12px;
+  padding:12px 14px; height:340px; overflow:auto;
+}
+.log .row{display:flex; gap:8px; padding:1px 0; animation:slideIn .18s ease-out}
+@keyframes slideIn{from{opacity:0; transform:translateX(-4px)}to{opacity:1; transform:none}}
+.log .t{color:#5f6d80; min-width:44px; text-align:right; flex:none}
+.log .msg{white-space:pre-wrap; word-break:break-word}
+.log .ok{color:#9fd7a8}
+.log .bad{color:#f19aa8}
+.log .info{color:#8fb8d8}
+.log .muted{color:#7d8a9c}
+.log .send{color:#e0b878}
+
+/* counters */
+.counters{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 0; font-family:var(--sans)}
+.counter{background:#f7f4ed; border:1px solid var(--line); border-radius:10px; padding:7px 11px; min-width:84px}
+.counter .k{font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint)}
+.counter .v{font-family:var(--mono); font-size:17px; color:var(--ink); line-height:1.2}
+
+/* master file table */
+.mf{margin-top:14px; font-family:var(--mono); font-size:12px; border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.mf .hdr{display:grid; grid-template-columns:1fr 90px 60px; gap:8px; padding:6px 10px; background:#f2eee5; color:var(--ink-faint); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase}
+.mf .row{display:grid; grid-template-columns:1fr 90px 60px; gap:8px; padding:5px 10px; border-top:1px solid #efece4; color:var(--ink)}
+.mf .row.new{background:#eef7f2; animation:fadeIn .3s}
+.mf .row.changed{background:#fcf4e6}
+.mf .row .tag{font-size:10px; color:var(--amber); text-align:right}
+@keyframes fadeIn{from{background:#fff8e6}to{}}
+
+/* mini demos */
+.mini{background:#fbf9f4; border:1px solid var(--line); border-radius:12px; padding:16px}
+.mini h4{margin:0 0 10px}
+.chunk-row{display:flex; flex-wrap:wrap; gap:6px; margin:12px 0}
+.chunk-row span{
+  font-family:var(--mono); font-size:13px; padding:4px 8px; border-radius:6px; background:#fff;
+  border:1px solid var(--line-strong); transition:background .25s, border-color .25s, color .25s;
+}
+.chunk-row.grouped span.g0{background:#e8f1ef; border-color:#bcd8d5}
+.chunk-row.grouped span.g1{background:#fbf0dd; border-color:#ecd9b6}
+.chunk-row.grouped span.g2{background:#ecebfa; border-color:#cdc9ea}
+.chunk-row.grouped span.g3{background:#fbe9ec; border-color:#f0cfd5}
+.chunk-row.grouped span.g4{background:#eef7e9; border-color:#cfe4c3}
+.chunk-row.grouped span.g5{background:#e9f2f9; border-color:#c8dced}
+.bars{display:grid; gap:8px; margin-top:12px; font-family:var(--sans); font-size:12.5px}
+.bar-row{display:grid; grid-template-columns:118px 1fr 84px; align-items:center; gap:10px}
+.bar-track{height:12px; background:#ece8df; border-radius:99px; overflow:hidden}
+.bar-fill{height:100%; border-radius:99px; transition:width .35s ease}
+.bar-fill.a{background:linear-gradient(90deg,#c98b3c,#b9761f)}
+.bar-fill.b{background:linear-gradient(90deg,#3d9a97,#0e6b70)}
+.bar-val{font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); text-align:right; white-space:nowrap}
+.bar-row.zero .bar-track{background:repeating-linear-gradient(90deg,#ece8df 0 4px,#f6f3ec 4px 8px)}
+.bar-row.zero .bar-val{color:var(--ink-faint)}
+
+/* the apparatus: pass/fail ledger */
+.pill{display:inline-block; font-family:var(--sans); font-size:10.5px; font-weight:600; letter-spacing:.06em;
+  padding:2px 7px; border-radius:99px; border:1px solid transparent}
+.pill.pass{background:#eaf3ea; color:#2f6b3a; border-color:#cbe0cd}
+.pill.fail{background:#fbe9ec; color:#9b2f3f; border-color:#f0cfd5}
+.ledger{display:grid; gap:4px; margin-top:4px; font-family:var(--sans); font-size:12.5px;
+  max-height:330px; overflow:auto; border:1px solid var(--line); border-radius:10px; background:#fff; padding:6px}
+.ledger button{display:grid; grid-template-columns:26px 1fr auto; align-items:center; gap:8px; width:100%;
+  text-align:left; background:none; border:0; border-radius:7px; padding:6px 8px; cursor:pointer;
+  font:inherit; color:var(--ink-soft)}
+.ledger button:hover{background:#f7f4ed}
+.ledger button[aria-pressed="true"]{background:#f1ece1; color:var(--ink); font-weight:600}
+.ledger button .n{font-family:var(--mono); font-size:11px; color:var(--ink-faint); text-align:right}
+.ledger button .nm{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.checks-table td:first-child{font-family:var(--mono); color:var(--ink-faint); width:2.2em}
+.checks-table td:nth-child(3){white-space:nowrap}
+/* the page: anatomy of a sheet */
+.pg-wrap{display:grid; grid-template-columns:minmax(180px,260px) 1fr; gap:20px; align-items:start}
+@media(max-width:640px){.pg-wrap{grid-template-columns:1fr}}
+.pg-figure{background:#fbf9f4; border:1px solid var(--line); border-radius:12px; padding:10px}
+#pgSvg{display:block; width:100%; height:auto}
+.pg-sheet{fill:#fff; stroke:var(--line-strong); stroke-width:1}
+.pg-margins{fill:rgba(201,139,60,.13)}
+.pg-type{fill:rgba(61,154,151,.07); stroke:var(--teal); stroke-width:1.4; stroke-dasharray:5 4}
+.pg-line{fill:rgba(43,38,32,.5)}
+.pg-rule{stroke:var(--line-strong); stroke-width:.8}
+.pg-head{font-family:var(--sans); font-size:9px; font-weight:700; letter-spacing:.06em; fill:var(--ink-soft)}
+.pg-folio{font-family:var(--mono); font-size:11px; fill:var(--ink-soft)}
+.pg-dims line{stroke:#b9b0a1; stroke-width:.7; stroke-dasharray:2 3}
+.pg-dims text{font-family:var(--mono); font-size:9px; fill:var(--ink-faint)}
+.pg-panel{font-family:var(--sans)}
+.pg-stats{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px}
+.pg-stats > div{background:#f7f4ed; border:1px solid var(--line); border-radius:10px; padding:8px 10px}
+.pg-stats b{display:block; font-family:var(--mono); font-size:15px; color:var(--ink)}
+.pg-stats span{font-size:11.5px; color:var(--ink-faint); line-height:1.35; display:block}
+/* the frame: openings and summaries */
+.fr-wrap{display:grid; grid-template-columns:200px 1fr; gap:16px; align-items:start}
+@media(max-width:640px){.fr-wrap{grid-template-columns:1fr}}
+.fr-list{display:grid; gap:3px; font-family:var(--sans); font-size:12.5px;
+  max-height:300px; overflow:auto; border:1px solid var(--line); border-radius:10px; background:#fff; padding:5px}
+.fr-list button{display:grid; grid-template-columns:18px 1fr auto; gap:8px; align-items:center; width:100%;
+  text-align:left; background:none; border:0; border-radius:7px; padding:5px 8px; cursor:pointer;
+  font:inherit; color:var(--ink-soft)}
+.fr-list button:hover{background:#f7f4ed}
+.fr-list button[aria-pressed="true"]{background:#f1ece1; color:var(--ink); font-weight:600}
+.fr-list .n{font-family:var(--mono); font-size:11px; color:var(--ink-faint)}
+.fr-list .w{font-family:var(--mono); font-size:11px; color:var(--ink-faint)}
+.fr-panel .fr-quote{margin:0; padding:10px 12px; border-left:3px solid var(--amber); background:#fbf9f4;
+  font-family:var(--serif); font-size:14px; line-height:1.55; color:var(--ink)}
+.fr-meter{display:grid; grid-template-columns:90px 1fr 46px; align-items:center; gap:10px; margin-top:10px}
+.fr-lbl{font-family:var(--sans); font-size:11px; color:var(--ink-faint)}
+.fr-none{display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; font-family:var(--sans); font-size:12px}
+.fr-none .z{background:#f2efe8; border:1px dashed var(--line-strong); border-radius:8px; padding:6px 9px;
+  color:var(--ink-faint)}
+.pull-quote{margin:18px 0; padding:16px 18px; border-left:3px solid var(--teal); background:#fbf9f4;
+  font-family:var(--serif); font-size:16px; line-height:1.6; color:var(--ink)}
+.pull-quote cite{display:block; margin-top:8px; font-family:var(--sans); font-size:11.5px; font-style:normal;
+  color:var(--ink-faint)}
+/* the examples: a systems-by-chapters matrix */
+.ex-matrix{display:grid; grid-template-columns:128px repeat(12,1fr); gap:3px; font-family:var(--sans); font-size:11px}
+.ex-matrix .hd{color:var(--ink-faint); text-align:center; font-family:var(--mono); font-size:10px}
+.ex-matrix .rl{color:var(--ink-soft); padding-right:6px; text-align:right; line-height:1.25; font-size:11.5px}
+.ex-matrix button{aspect-ratio:1; border:1px solid #e6e0d3; border-radius:4px; background:#faf8f3; cursor:pointer;
+  padding:0; font:inherit; font-size:10px; color:var(--ink-faint)}
+.ex-matrix button.on{color:#fff; border-color:transparent; font-weight:700}
+.ex-matrix button[aria-pressed="true"]{outline:2px solid var(--ink); outline-offset:1px}
+.ex-zero{display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; font-family:var(--sans); font-size:12px}
+.ex-zero .z{background:#f2efe8; border:1px dashed var(--line-strong); border-radius:8px; padding:6px 9px; color:var(--ink-faint)}
+/* the outline: chapters, sections, template */
+.ou-wrap{display:grid; grid-template-columns:200px 1fr; gap:14px; align-items:start}
+@media(max-width:640px){.ou-wrap{grid-template-columns:1fr}}
+.ou-chapters{display:grid; gap:3px; font-family:var(--sans); font-size:12px;
+  border:1px solid var(--line); border-radius:10px; background:#fff; padding:5px}
+.ou-chapters button{display:grid; grid-template-columns:22px 1fr auto; gap:6px; align-items:center; text-align:left;
+  background:none; border:0; border-radius:7px; padding:5px 7px; cursor:pointer; font:inherit; color:var(--ink-soft)}
+.ou-chapters button:hover{background:#f7f4ed}
+.ou-chapters button[aria-pressed="true"]{background:#f1ece1; color:var(--ink); font-weight:600}
+.ou-chapters .n{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint)}
+.ou-chapters .c{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint)}
+.ou-sections{display:grid; gap:2px; font-family:var(--sans); font-size:12.5px}
+.ou-sections .row{display:grid; grid-template-columns:44px 1fr 86px; gap:8px; padding:5px 8px;
+  border-bottom:1px dotted var(--line); color:var(--ink-soft)}
+.ou-sections .row b{font-family:var(--mono); font-size:11px; color:var(--ink)}
+.ou-sections .row .sp{font-family:var(--mono); font-size:11px; color:var(--ink-faint); text-align:right}
+.ou-sections .row.long{background:#fdf6e9}
+.ou-grid{display:grid; grid-template-columns:150px repeat(4,1fr); gap:4px; font-family:var(--sans); font-size:11.5px}
+.ou-grid .hd{color:var(--ink-faint); font-size:10.5px; letter-spacing:.04em; text-transform:uppercase}
+.ou-grid .rl{color:var(--ink-soft); padding-right:6px; line-height:1.3; font-size:11.5px}
+.ou-grid button{border:1px solid #e6e0d3; border-radius:6px; background:#faf8f3; cursor:pointer; padding:7px 6px;
+  font:inherit; color:var(--ink); text-align:left; line-height:1.25}
+.ou-grid button .pp{display:block; font-family:var(--mono); font-size:10px; color:var(--ink-faint); margin-top:2px}
+.ou-grid button[aria-pressed="true"]{outline:2px solid var(--ink); outline-offset:1px}
+.ou-template td{vertical-align:top; font-size:12.5px}
+.ou-template .pg{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint)}
+/* the prose: distribution, words */
+.pr-bar{display:inline-block; height:9px; background:#3d9a97; border-radius:2px; vertical-align:middle}
+.pr-row{display:flex; flex-wrap:wrap; gap:4px; margin-bottom:12px; font-family:var(--sans); font-size:11.5px}
+.pr-row button{background:#fff; border:1px solid var(--line); border-radius:20px; padding:3px 9px; cursor:pointer;
+  font:inherit; color:var(--ink-soft)}
+.pr-row button[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:#fff; font-weight:600}
+.pr-hist{display:grid; grid-template-columns:repeat(7,1fr); gap:8px; align-items:end; height:170px;
+  border-bottom:1px solid var(--line-strong); padding-bottom:0}
+.pr-hist .col{display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; gap:3px}
+.pr-hist .col .bar{width:100%; background:linear-gradient(#3d9a97,#7fc3bf); border-radius:3px 3px 0 0; min-height:2px}
+.pr-hist .col .n{font-family:var(--mono); font-size:9.5px; color:var(--ink-faint)}
+.pr-axis{display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-top:4px; font-family:var(--mono);
+  font-size:9.5px; color:var(--ink-faint); text-align:center}
+.pr-words{display:grid; gap:2px; font-family:var(--sans); font-size:11.5px; max-height:300px; overflow:auto}
+.pr-words button{display:grid; grid-template-columns:105px 1fr 42px; gap:7px; align-items:center;
+  background:none; border:0; border-radius:4px; padding:2px 4px; cursor:pointer; font:inherit; text-align:left;
+  color:var(--ink-soft)}
+.pr-words button:hover{background:#f7f4ed}
+.pr-words button[aria-pressed="true"]{background:#f1ece1; color:var(--ink); font-weight:600}
+.pr-words .bx{height:7px; background:#c8dcdb; border-radius:2px; min-width:1px}
+.pr-words button[aria-pressed="true"] .bx{background:#3d9a97}
+.pr-words .ct{font-family:var(--mono); font-size:10px; text-align:right; color:var(--ink-faint)}
+.pr-spread{display:grid; grid-template-columns:repeat(12,1fr); gap:3px; margin-top:8px; align-items:end; height:56px}
+.pr-spread div{background:#dfeae9; border-radius:2px 2px 0 0; min-height:1px}
+.pr-spread div.big{background:#3d9a97}
+
+/* cross-references: the 12x12 grid */
+.xr-grid{display:grid; grid-template-columns:34px repeat(12,1fr); gap:3px; font-family:var(--mono); font-size:9.5px}
+.xr-grid .hd{color:var(--ink-faint); text-align:center; font-size:9px}
+.xr-grid .rl{color:var(--ink-faint); font-size:9px; display:flex; align-items:center}
+.xr-grid button{border:1px solid #e6e0d3; border-radius:3px; min-height:26px; background:#faf8f3; cursor:pointer;
+  font:inherit; font-family:var(--mono); color:#12302f; padding:0}
+.xr-grid button:hover{border-color:var(--ink)}
+/* the people: funnel */
+.pp-funnel{display:grid; gap:8px; font-family:var(--sans); font-size:12px}
+.pp-funnel button{display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; border:0;
+  background:none; padding:0; cursor:pointer; font:inherit; color:var(--ink-soft); text-align:left}
+.pp-funnel .bar{height:22px; border-radius:4px; background:linear-gradient(90deg,#3d9a97,#7fc3bf);
+  display:flex; align-items:center; justify-content:flex-end; padding-right:6px; color:#fff; font-size:10.5px;
+  font-family:var(--mono); min-width:24px}
+.pp-funnel button[aria-pressed="true"] .bar{background:linear-gradient(90deg,#c9772f,#e2a76b)}
+.pp-funnel .lbl{font-size:11px; color:var(--ink-faint); white-space:nowrap}
+
+.pr-spread-lbl{display:grid; grid-template-columns:repeat(12,1fr); gap:3px; font-family:var(--mono);
+  font-size:8.5px; color:var(--ink-faint); text-align:center; margin-top:2px}
+
+
+
+
+
+
+/* glossary */
+.glossary{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 30px; margin:20px 0; font-family:var(--sans)}
+@media (max-width:820px){ .glossary{grid-template-columns:1fr} }
+.glossary div{padding:12px 0; border-bottom:1px solid var(--line)}
+.glossary dt{font-weight:650; font-size:14px; margin:0 0 3px; color:var(--ink)}
+.glossary dd{margin:0; font-size:13.5px; color:var(--ink-soft); line-height:1.55}
+
+/* summary checklist */
+.checklist{list-style:none; padding:0; margin:22px 0; display:grid; gap:10px}
+.checklist li{
+  position:relative; padding:12px 16px 12px 46px; background:var(--paper-2);
+  border:1px solid var(--line); border-radius:11px; font-size:15.5px; line-height:1.55; color:var(--ink-soft);
+}
+.checklist li::before{
+  content:"✓"; position:absolute; left:14px; top:12px; width:20px; height:20px; border-radius:50%;
+  background:var(--teal-soft); color:var(--teal); font-family:var(--sans); font-size:12px; font-weight:700;
+  display:grid; place-items:center;
+}
+
+/* footer */
+footer{background:#141a24; color:#a9b5c4; padding:44px 24px 60px; font-family:var(--sans); font-size:13px; line-height:1.7}
+footer .fin{max-width:1160px; margin:0 auto; display:grid; grid-template-columns:1.4fr 1fr; gap:30px}
+@media (max-width:820px){ footer .fin{grid-template-columns:1fr} }
+footer b{color:#e6ecf4}
+footer .rule{height:1px; background:rgba(255,255,255,.12); margin:16px 0}
+footer a{color:#e2b978}
+.to-top{position:fixed; right:18px; bottom:18px; z-index:55; background:var(--ink); color:#fff; border:0; border-radius:50%; width:42px; height:42px; cursor:pointer; box-shadow:var(--shadow-md); font-size:16px; opacity:0; pointer-events:none; transition:opacity .2s}
+.to-top.show{opacity:1; pointer-events:auto}
+
+@media print{
+  .topbar,#progress,nav.rail,.to-top,.demo,.code-head button,.tabs{display:none!important}
+  .shell{grid-template-columns:1fr; max-width:none; padding:0}
+  body{font-size:11pt; background:#fff}
+  .hero{background:#fff; color:#111}
+  .hero .chips,.hero .joke{display:none}
+  section{break-inside:avoid}
+  .tab-panel[hidden]{display:block!important}
+  .code-card{box-shadow:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important; transition-duration:.001ms !important}
+  html{scroll-behavior:auto}
+}
+
+/* ============================================================
+   Chapter 2 additions
+   ============================================================ */
+.part-divider{
+  margin:70px 0 10px; padding:26px 28px; border-radius:18px; color:#f2eee4;
+  background:
+    radial-gradient(700px 200px at 90% -30%, #2a4d4c 0%, transparent 70%),
+    linear-gradient(140deg,#1a222e,#232d3a);
+  box-shadow:var(--shadow-md);
+}
+.part-divider .pnum{
+  font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+  color:#e9c486; margin-bottom:8px;
+}
+.part-divider h2{color:#fff; font-size:clamp(1.7rem,3vw,2.4rem); margin:0}
+.part-divider p{margin:10px 0 0; color:#b9c3d1; font-family:var(--sans); font-size:14px; max-width:62ch}
+.part-divider .pmeta{
+  display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; font-family:var(--sans); font-size:11.5px;
+}
+.part-divider .pmeta span{
+  border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:3px 9px; color:#dbe3ec;
+  background:rgba(255,255,255,.06);
+}
+
+/* generation timeline */
+.gens{display:grid; gap:0; margin:24px 0; font-family:var(--sans)}
+.gen{display:grid; grid-template-columns:132px 1fr; gap:18px; padding:14px 0; border-top:1px solid var(--line)}
+.gen:last-child{border-bottom:1px solid var(--line)}
+.gen .era{font-size:12px; color:var(--ink-faint); letter-spacing:.04em; padding-top:2px}
+.gen .era b{display:block; color:var(--ink); font-size:13px; letter-spacing:0; margin-bottom:2px}
+.gen .langs{display:flex; flex-wrap:wrap; gap:7px}
+.gen .lang{
+  background:#fff; border:1px solid var(--line); border-radius:8px; padding:5px 9px;
+  font-size:12.5px; color:var(--ink-soft);
+}
+.gen .lang b{color:var(--ink); font-weight:650}
+.gen .lang i{font-style:normal; color:var(--ink-faint); font-size:11.5px; display:block; margin-top:1px}
+.gen.feature .lang{background:var(--amber-soft); border-color:#ecd9b6}
+.gen.feature .lang b{color:#7a4d13}
+@media (max-width:640px){ .gen{grid-template-columns:1fr; gap:6px} }
+
+.tabs.light{background:#f2eee5 !important; border:1px solid var(--line); border-radius:10px; padding:6px; margin-bottom:14px}
+.tabs.light button{color:var(--ink-soft)}
+.tabs.light button:hover{background:#fff; color:var(--ink)}
+.tabs.light button[aria-selected="true"]{background:#fff; border-color:var(--line-strong); color:var(--ink); font-weight:650}
+
+/* figure rows */
+.fig-row{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start}
+@media (max-width:820px){ .fig-row{grid-template-columns:1fr} }
+.fig-row figure{margin:0 0 16px}
+.fig-row figure img{width:100%; height:auto}
+
+/* principle lab */
+.lab{display:grid; grid-template-columns:220px minmax(0,1fr); gap:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff}
+@media (max-width:820px){ .lab{grid-template-columns:1fr} }
+.lab-nav{background:#f7f4ed; border-right:1px solid var(--line); padding:10px; display:flex; flex-direction:column; gap:4px}
+@media (max-width:820px){ .lab-nav{flex-direction:row; overflow-x:auto; border-right:0; border-bottom:1px solid var(--line)} }
+.lab-nav button{
+  text-align:left; font-family:var(--sans); font-size:13px; padding:8px 10px; border-radius:8px;
+  border:1px solid transparent; background:transparent; cursor:pointer; color:var(--ink-soft); white-space:nowrap;
+}
+.lab-nav button:hover{background:#fff; color:var(--ink)}
+.lab-nav button[aria-selected="true"]{background:#fff; border-color:var(--line-strong); color:var(--ink); font-weight:650}
+.lab-nav button .k{font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin-right:6px}
+.lab-panel{padding:18px; min-height:330px}
+.lab-panel h4{margin-top:0}
+.lab-panel .def{
+  font-size:15px; line-height:1.5; color:var(--ink); border-left:3px solid var(--amber);
+  padding:2px 0 2px 12px; margin:0 0 14px; background:linear-gradient(90deg,var(--amber-soft),transparent 70%);
+}
+.lab-panel p{font-size:14.5px; color:var(--ink-soft); line-height:1.58; margin:10px 0}
+.widget{background:#faf8f3; border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:12px}
+.widget .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.code-mini{
+  font-family:var(--mono); font-size:12px; line-height:1.6; background:var(--code-bg); color:#dfe7f1;
+  border-radius:8px; padding:10px 12px; margin:10px 0 0; overflow-x:auto; white-space:pre;
+}
+.code-mini .tok-key{color:var(--code-key)} .code-mini .tok-com{color:var(--code-com); font-style:italic}
+.code-mini .tok-str{color:var(--code-str)}
+
+/* diamond / hierarchy widget */
+.diamond{display:grid; gap:6px; font-family:var(--sans); font-size:12px}
+.diamond .lv{display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap}
+.diamond .box{
+  border:1.5px solid var(--line-strong); background:#fff; border-radius:8px; padding:6px 12px;
+  text-align:center; min-width:74px;
+}
+.diamond .box b{display:block; font-size:12.5px}
+.diamond .box span{font-size:10.5px; color:var(--ink-faint)}
+.diamond .box.shared{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.12)}
+.diamond .box.dup{border-color:var(--red); box-shadow:0 0 0 3px rgba(168,56,74,.12)}
+.diamond .box.leaf{border-color:var(--amber); box-shadow:0 0 0 3px rgba(185,118,31,.14)}
+.diamond .link{color:var(--ink-faint); font-size:11px}
+.diamond .note{text-align:center; color:var(--ink-faint); font-size:11.5px; margin-top:4px}
+
+/* slot / type checker */
+.slot{
+  display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:12.5px;
+  background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 10px;
+}
+.slot select{font-family:var(--mono); font-size:12.5px; padding:4px 6px; border-radius:6px; border:1px solid var(--line-strong); background:#fdfcf9}
+.verdict{font-family:var(--sans); font-size:12.5px; margin-top:8px; padding:7px 10px; border-radius:8px}
+.verdict.ok{background:#e9f6ee; color:#1d6b3f; border:1px solid #cbe8d6}
+.verdict.bad{background:var(--red-soft); color:#7c2733; border:1px solid #f0cfd5}
+
+/* threading bars */
+.thread-rows{display:grid; gap:8px; margin-top:10px; font-family:var(--sans); font-size:12.5px}
+.thread-row{display:grid; grid-template-columns:64px 1fr; align-items:center; gap:10px}
+.thread-track{height:14px; background:#ece8df; border-radius:99px; overflow:hidden; position:relative}
+.thread-fill{height:100%; width:0%; background:linear-gradient(90deg,#8fbfbd,#0e6b70); border-radius:99px; transition:width .25s}
+.thread-fill.a{background:linear-gradient(90deg,#e2b982,#b9761f)}
+.thread-out{font-family:var(--mono); font-size:12px; color:var(--ink-soft); margin-top:6px}
+
+/* persistence */
+.persist-box{display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-family:var(--mono); font-size:12.5px}
+.persist-box .state{
+  background:#fff; border:1px solid var(--line-strong); border-radius:8px; padding:6px 10px; min-width:180px;
+}
+.persist-box .disk{background:#eef2f6; border:1px dashed #b9c6d4; color:var(--ink-faint)}
+
+/* ============================================================
+   Chapter 3 additions
+   ============================================================ */
+
+/* identity cards */
+.ids{display:grid; grid-template-columns:repeat(auto-fit,minmax(158px,1fr)); gap:10px; font-family:var(--sans)}
+.idcard{
+  background:#fff; border:1.5px solid var(--line-strong); border-radius:11px; padding:10px 12px;
+  transition:border-color .18s, box-shadow .18s, background .18s;
+}
+.idcard .who{font-size:13px; font-weight:650; letter-spacing:-.005em}
+.idcard .ser{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); margin-top:2px}
+.idcard dl{margin:8px 0 0; display:grid; grid-template-columns:auto 1fr; gap:2px 8px}
+.idcard dt{font-size:11.5px; color:var(--ink-faint)}
+.idcard dd{margin:0; font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); text-align:right}
+.idcard.focus{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.13)}
+.idcard.twin{border-style:dashed; border-color:#c9a35b; background:#fdfaf3}
+.idcard.new{border-color:var(--amber); box-shadow:0 0 0 3px rgba(185,118,31,.16)}
+.idcard.dead{opacity:.55; border-color:var(--red); background:var(--red-soft)}
+.idcard .foot{
+  margin-top:8px; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint);
+  border-top:1px dashed var(--line); padding-top:6px;
+}
+.idcard.new .foot{color:#8a5a13}
+.idcard.dead .foot{color:#7c2733}
+
+/* dispatch chain + vtable */
+.chain{display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-family:var(--mono); font-size:11.5px; margin:12px 0}
+.chain .node{background:#fff; border:1.5px solid var(--line-strong); border-radius:8px; padding:6px 9px; color:var(--ink)}
+.chain .node b{font-family:var(--sans); font-weight:650}
+.chain .node.hot{border-color:var(--amber); box-shadow:0 0 0 3px rgba(185,118,31,.15); background:#fdf7ec}
+.chain .node.cold{color:var(--ink-faint); border-style:dashed}
+.chain .arw{color:var(--ink-faint)}
+.vtable{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:11.5px; margin-top:12px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden}
+.vtable th,.vtable td{border-bottom:1px solid var(--line); padding:6px 9px; text-align:left}
+.vtable th{background:#f2eee5; font-family:var(--sans); font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint); font-weight:650}
+.vtable tr:last-child td{border-bottom:0}
+.vtable tr.hot td{background:#fdf5e8}
+.vtable td.mono{color:var(--ink-soft)}
+
+/* quality meters */
+.meters{display:grid; gap:11px; margin:14px 0 4px}
+.meter{display:grid; grid-template-columns:132px minmax(0,1fr) 38px; gap:10px; align-items:center; font-family:var(--sans); font-size:12.5px}
+.meter label{color:var(--ink-soft); font-weight:600; white-space:nowrap}
+.meter input[type=range]{width:100%; accent-color:var(--teal)}
+.meter output{font-family:var(--mono); font-size:12px; color:var(--ink); text-align:right}
+@media (max-width:620px){ .meter{grid-template-columns:104px minmax(0,1fr) 32px} }
+.score{display:flex; align-items:baseline; gap:10px; font-family:var(--sans); margin:6px 0 0}
+.score .n{font-family:var(--mono); font-size:30px; font-weight:700; color:var(--ink); line-height:1}
+.score .of{font-size:12px; color:var(--ink-faint)}
+.quality-bars{display:grid; gap:7px; margin-top:12px}
+.qbar{display:grid; grid-template-columns:112px minmax(0,1fr); gap:10px; align-items:center; font-family:var(--sans); font-size:11.5px; color:var(--ink-faint)}
+
+/* ============================================================
+   Chapter 4 additions
+   ============================================================ */
+
+/* the ten trains */
+.trains{display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:10px; font-family:var(--sans)}
+.train{
+  background:#fff; border:1.5px solid var(--line-strong); border-radius:11px; padding:8px 9px 9px;
+  transition:border-color .18s, box-shadow .18s, background .18s;
+}
+.train svg{display:block; width:100%; height:44px; margin:2px 0 6px}
+.train .tid{font-size:12px; font-weight:650; letter-spacing:-.005em}
+.train .tid span{font-weight:500; color:var(--ink-faint); font-size:10.5px; margin-left:5px}
+.train .tattrs{font-family:var(--mono); font-size:10.5px; color:var(--ink-soft); margin-top:3px; line-height:1.45}
+.train .tgroup{
+  margin-top:6px; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint);
+  border-top:1px dashed var(--line); padding-top:5px;
+}
+.train.g1{border-color:#0e6b70; box-shadow:0 0 0 3px rgba(14,107,112,.13)}
+.train.g2{border-color:#b9761f; box-shadow:0 0 0 3px rgba(185,118,31,.13)}
+.train.g3{border-color:#8a5c9e; box-shadow:0 0 0 3px rgba(138,92,158,.13)}
+.train.g4{border-color:#4a7a3a; box-shadow:0 0 0 3px rgba(74,122,58,.13)}
+.train.g5{border-color:#a8384a; box-shadow:0 0 0 3px rgba(168,56,74,.13)}
+.train.dim{opacity:.72}
+
+/* Abbott: nouns and verbs in a sentence */
+.abbott{
+  font-family:var(--sans); font-size:15.5px; line-height:2.0; color:var(--ink-soft);
+  background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px;
+}
+.abbott .w{border-radius:4px; padding:1px 2px; transition:background .15s, color .15s}
+.abbott.show-n .w[data-tag="n"]{background:var(--teal-soft); color:#0b4a4d; box-shadow:inset 0 -2px 0 #7fb8b3}
+.abbott.show-v .w[data-tag="v"]{background:var(--amber-soft); color:#6d4410; box-shadow:inset 0 -2px 0 #d9b071}
+.abbott .w[data-tag="n"],.abbott .w[data-tag="v"]{cursor:default}
+.wordlists{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+@media (max-width:700px){ .wordlists{grid-template-columns:1fr} }
+.wordlists .wl{background:#faf8f3; border:1px solid var(--line); border-radius:9px; padding:10px 12px; font-family:var(--mono); font-size:11.5px; min-height:56px}
+.wordlists .wl b{display:block; font-family:var(--sans); font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:5px; font-weight:650}
+
+/* mechanism chooser */
+.mechs{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px}
+.mech{background:#fff; border:1.5px solid var(--line-strong); border-radius:11px; padding:10px 11px; font-family:var(--sans); transition:border-color .18s, box-shadow .18s}
+.mech .mname{font-size:12.5px; font-weight:650}
+.mech .mwhy{font-size:10.5px; color:var(--ink-faint); margin-top:2px; min-height:26px; line-height:1.35}
+.mech .crit{display:grid; grid-template-columns:78px 1fr 16px; gap:6px; align-items:center; font-size:10.5px; color:var(--ink-faint); margin-top:4px}
+.mech .crit .t{height:6px; background:#ece8df; border-radius:99px; overflow:hidden}
+.mech .crit .f{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#8fbfbd,#0e6b70)}
+.mech .crit.bad .f{background:linear-gradient(90deg,#d9a45c,#b9761f)}
+.mech .mscore{font-family:var(--mono); font-size:11px; margin-top:8px; border-top:1px dashed var(--line); padding-top:6px; color:var(--ink-soft)}
+.mech.win{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.14)}
+.mech.win .mname::after{content:"✓ chosen"; float:right; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--teal)}
+
+
+/* ============================================================
+   Chapter 5 additions
+   ============================================================ */
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+.chain{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:22px 0; font-family:var(--sans)}
+.chain .node{
+  border:1px solid var(--line-strong); background:#fff; border-radius:10px; padding:8px 12px;
+  font-size:12.5px; text-align:center; line-height:1.35; color:var(--ink);
+}
+.chain .node em{font-style:normal; color:var(--ink-faint); font-size:11px}
+.chain .arrow{color:var(--ink-faint); font-size:11.5px; white-space:nowrap}
+
+/* taxonomy navigator */
+.tax-tree{display:grid; gap:4px; font-family:var(--sans)}
+.tax-node{
+  display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%;
+  text-align:left; border:1px solid var(--line); border-radius:8px; background:#fff;
+  padding:6px 9px; cursor:pointer; color:var(--ink-soft); font-size:12.5px;
+  transition:border-color .15s, box-shadow .15s, color .15s;
+}
+.tax-node:hover{border-color:var(--line-strong); color:var(--ink)}
+.tax-node[aria-pressed="true"]{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.12); color:var(--ink); font-weight:650}
+.tax-node .tag{font-size:10px; color:var(--ink-faint); letter-spacing:.05em}
+.tax-node.lvl1{font-weight:650}
+.tax-node.lvl2{margin-left:14px}
+.tax-node.lvl3{margin-left:28px; font-size:12px}
+.tax-detail{
+  background:#fbf9f4; border:1px solid var(--line); border-radius:12px; padding:14px;
+  min-height:160px; font-family:var(--sans); font-size:13px; color:var(--ink-soft); line-height:1.55;
+}
+.tax-detail h4{margin:0 0 6px; font-size:15px; color:var(--ink)}
+.tax-detail .kv{display:grid; grid-template-columns:88px 1fr; gap:5px 10px; margin-top:10px; font-size:12.5px}
+.tax-detail .kv b{color:var(--ink-faint); font-weight:600}
+.tax-detail .kv code{font-size:12px}
+
+/* package lab */
+.pkg-lab{display:grid; grid-template-columns:1fr 104px 1fr; align-items:center; gap:8px}
+@media (max-width:760px){ .pkg-lab{grid-template-columns:1fr; } .pkg-mid{order:3} }
+.pkg-col{border:1.5px solid var(--line-strong); border-radius:12px; background:#fbf9f4; padding:12px; display:grid; gap:6px}
+.pkg-name{
+  margin:0 0 4px; font-family:var(--sans); font-size:12px; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--ink-faint);
+}
+.pkg-el{
+  text-align:left; font-family:var(--mono); font-size:12.5px; padding:6px 9px; border-radius:7px;
+  border:1px solid var(--line); background:#fff; color:var(--ink); cursor:default;
+}
+.pkg-el.sel{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.12)}
+.pkg-el.illegal{border-color:var(--red); box-shadow:0 0 0 3px rgba(168,56,74,.12)}
+.pkg-mid{display:grid; gap:6px; justify-items:center; font-family:var(--sans)}
+.dep-arrow{position:relative; width:100%; height:2px; background:repeating-linear-gradient(90deg,#5f6d80 0 6px,transparent 6px 11px)}
+.dep-arrow::after{
+  content:""; position:absolute; right:-1px; top:-5px; width:0; height:0;
+  border-left:10px solid #5f6d80; border-top:6px solid transparent; border-bottom:6px solid transparent;
+}
+.dep-arrow.bad{background:repeating-linear-gradient(90deg,var(--red) 0 6px,transparent 6px 11px)}
+.dep-arrow.bad::after{border-left-color:var(--red)}
+.dep-arrow span{
+  position:absolute; top:-24px; left:50%; transform:translateX(-50%); font-size:11px;
+  color:var(--ink-faint); white-space:nowrap;
+}
+.pkg-mid .small{margin:26px 0 0; text-align:center}
+
+/* use case lab */
+.uc-lab{display:grid; grid-template-columns:1.05fr .95fr; gap:18px; align-items:start}
+@media (max-width:820px){ .uc-lab{grid-template-columns:1fr} }
+.uc-lab svg{width:100%; height:auto; background:#fbf9f4; border:1px solid var(--line); border-radius:10px}
+.uc-shape{fill:#fff; stroke:#b9b2a4; stroke-width:1.4}
+.uc-shape.on{stroke:var(--teal); stroke-width:2.4; fill:#eef7f6}
+.uc-text{font-family:var(--sans); font-size:12px; fill:var(--ink); text-anchor:middle}
+.uc-text.small{font-size:10px; fill:var(--ink-faint)}
+.uc-edge{fill:none; stroke:#5f6d80; stroke-width:1.6; stroke-dasharray:5 4}
+.uc-edge.on{stroke:var(--teal); stroke-width:2.6; stroke-dasharray:none}
+.uc-label{font-family:var(--mono); font-size:10.5px; fill:var(--ink-faint)}
+.uc-label.on{fill:var(--teal); font-weight:650}
+.uc-read{font-family:var(--sans); font-size:13px; color:var(--ink-soft); line-height:1.55}
+.uc-read h4{margin:0 0 6px; font-size:14.5px; color:var(--ink)}
+.uc-read .pair{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; margin:10px 0 12px; font-family:var(--mono); font-size:12px}
+.uc-read .pair span{background:#fff; border:1px solid var(--line-strong); border-radius:8px; padding:5px 8px; text-align:center}
+.uc-read .pair .sym{background:none; border:0; color:var(--teal); font-weight:650}
+
+/* relationship quiz */
+.rel-lab{display:grid; grid-template-columns:300px minmax(0,1fr); gap:18px; align-items:start}
+@media (max-width:760px){ .rel-lab{grid-template-columns:1fr} }
+.rel-icon{background:#fbf9f4; border:1px solid var(--line); border-radius:12px; padding:10px; min-height:150px; display:grid; place-items:center}
+.rel-icon svg{width:100%; height:auto}
+.rel-side{display:grid; gap:10px; align-content:start}
+
+/* sequence vs communication */
+.svg-host{background:#fbf9f4; border:1px solid var(--line); border-radius:10px; padding:6px}
+.svg-host svg{width:100%; height:auto; display:block}
+.seq-life{stroke:#b9b2a4; stroke-width:1; stroke-dasharray:4 4}
+.seq-head{fill:#fff; stroke:#b9b2a4; stroke-width:1.2}
+.seq-box-text{font-family:var(--sans); font-size:10.5px; fill:var(--ink); text-anchor:middle}
+.msg{stroke:#5f6d80; stroke-width:1.5; fill:none}
+.msg.done{stroke:#9aa6b5}
+.msg.now{stroke:var(--teal); stroke-width:2.6}
+.msg-label{font-family:var(--mono); font-size:10px; fill:var(--ink-soft)}
+.msg-label.now{fill:var(--teal); font-weight:650}
+.com-node{fill:#fff; stroke:#b9b2a4; stroke-width:1.2}
+.com-node.on{stroke:var(--teal); stroke-width:2.2; fill:#eef7f6}
+.com-link{stroke:#cfc8ba; stroke-width:1.2}
+.com-link.on{stroke:var(--teal); stroke-width:2.2}
+.arrow-head{fill:#5f6d80}
+.arrow-head.on{fill:var(--teal)}
+
+/* state machine runner */
+.sm-lab{display:grid; grid-template-columns:1.15fr .85fr; gap:18px; align-items:start}
+@media (max-width:860px){ .sm-lab{grid-template-columns:1fr} }
+.sm-canvas{
+  position:relative; background:#fbf9f4; border:1px solid var(--line); border-radius:12px;
+  padding:16px 14px 18px; display:grid; gap:12px; font-family:var(--sans);
+}
+.sm-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.sm-arrow{color:var(--ink-faint); font-size:12px; white-space:nowrap}
+.sm-state{
+  border:1.5px solid var(--line-strong); background:#fff; border-radius:10px; padding:7px 11px;
+  font-size:12.5px; color:var(--ink); line-height:1.3; transition:border-color .16s, box-shadow .16s;
+}
+.sm-state b{display:block; font-size:12.5px}
+.sm-state em{font-style:normal; font-size:10.5px; color:var(--ink-faint); display:block; margin-top:2px}
+.sm-state.on{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.14); background:#eef7f6}
+.sm-state.dead{opacity:.55}
+.sm-composite{
+  border:1.5px dashed var(--line-strong); border-radius:12px; padding:10px 12px; background:#fff;
+  display:grid; gap:8px;
+}
+.sm-composite > .lbl{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint)}
+.sm-side{display:grid; gap:10px; align-content:start}
+.sm-guard{
+  font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); background:#f7f4ed;
+  border:1px solid var(--line); border-radius:8px; padding:7px 9px;
+}
+.sm-guard b{color:var(--teal)}
+.sm-guard b.no{color:var(--red)}
+.btn[data-possible="no"]{border-style:dashed; color:var(--ink-faint); background:transparent}
+
+
+/* ============================================================
+   Chapter 6 additions
+   ============================================================ */
+.cont-lab{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start}
+@media (max-width:860px){ .cont-lab{grid-template-columns:1fr} }
+.cont-questions{display:grid; gap:12px}
+.cont-q{border:1px solid var(--line); border-radius:10px; background:#fbf9f4; padding:10px 12px}
+.cont-q p{margin:0 0 8px; font-family:var(--sans); font-size:12.5px; color:var(--ink-soft)}
+.cont-q .seg{width:100%; display:flex}
+.cont-q .seg button{flex:1; font-size:11.5px; padding:6px 8px}
+.cont-result{display:grid; gap:12px; align-content:start}
+.cont-scale{
+  position:relative; height:38px; margin:16px 0 6px;
+  background:linear-gradient(90deg,#9fc9c7,#e8e2d4 50%,#d8c09a);
+  border-radius:99px; border:1px solid var(--line);
+}
+.cont-tick{position:absolute; bottom:-18px; transform:translateX(-50%); font-family:var(--sans);
+  font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); white-space:nowrap}
+.cont-marker{
+  position:absolute; top:-7px; transform:translateX(-50%); width:20px; height:52px;
+  border-left:2px solid var(--ink); border-right:2px solid var(--ink); background:rgba(255,255,255,.55);
+  border-radius:4px; transition:left .25s ease;
+}
+.cont-marker b{
+  position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+  font-family:var(--mono); font-size:11.5px; color:var(--ink); background:#fff;
+  border:1px solid var(--line-strong); border-radius:5px; padding:0 5px;
+}
+.cont-traits{list-style:none; padding:0; margin:22px 0 0; display:grid; gap:6px; font-family:var(--sans); font-size:12.5px; color:var(--ink-soft)}
+.cont-traits li{border-left:3px solid var(--line-strong); padding:2px 0 2px 10px}
+.cont-traits li.left{border-left-color:var(--teal)}
+.cont-traits li.right{border-left-color:var(--amber)}
+
+/* macro process board */
+.phase-board{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+@media (max-width:760px){ .phase-board{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.phase-col{border:1px solid var(--line); border-radius:10px; background:#fbf9f4; padding:10px; display:grid; gap:6px; align-content:start; min-height:120px}
+.phase-col .phase-title{font-family:var(--sans); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); margin:0}
+.phase-col .phase-gate{font-family:var(--sans); font-size:10.5px; color:var(--ink-faint); margin:2px 0 0; line-height:1.35}
+.iter-chip{
+  font-family:var(--mono); font-size:11.5px; border:1px solid var(--line-strong); border-radius:7px;
+  background:#fff; padding:4px 7px; color:var(--ink-soft);
+}
+.iter-chip.current{border-color:var(--amber); box-shadow:0 0 0 3px rgba(185,118,31,.16); color:var(--ink); font-weight:650}
+.iter-chip.done{border-color:var(--teal); background:#eef7f6; color:#0b4a4d}
+.iter-chip.done::after{content:" ✓"; font-size:10px}
+.disc-bars{display:grid; gap:6px; font-family:var(--sans); font-size:11.5px}
+.disc-row{display:grid; grid-template-columns:112px 1fr 40px; gap:9px; align-items:center; color:var(--ink-faint)}
+.disc-track{height:10px; background:#ece8df; border-radius:99px; overflow:hidden}
+.disc-fill{height:100%; border-radius:99px; background:linear-gradient(90deg,#8fbfbd,#0e6b70); transition:width .35s ease}
+.disc-val{font-family:var(--mono); color:var(--ink-soft); text-align:right}
+
+/* release planner */
+.rel-table td, .rel-table th{font-size:13px}
+.rel-rank{font-family:var(--mono); color:var(--ink-faint); width:34px}
+.rel-badge{
+  display:inline-block; font-family:var(--sans); font-size:10.5px; letter-spacing:.05em;
+  border:1px solid var(--line-strong); border-radius:5px; padding:0 5px; color:var(--ink-soft);
+}
+.rel-badge.late{border-color:#f0cfd5; background:var(--red-soft); color:#7c2733}
+.rel-badge.arch{border-color:#ecd9b6; background:var(--amber-soft); color:#7a4d13}
+.rel-badge.risk{border-color:#9fc9c7; background:var(--teal-soft); color:#0b4a4d}
+
+/* 2x2 matrix */
+.matrix{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.mx-cell{
+  border:1.5px solid var(--line-strong); background:#fff; border-radius:10px; padding:10px 11px;
+  text-align:left; cursor:pointer; font-family:var(--sans); display:grid; gap:3px;
+}
+.mx-cell b{font-size:12.5px; color:var(--ink)}
+.mx-cell span{font-size:11px; color:var(--ink-faint)}
+.mx-cell:hover{border-color:var(--teal)}
+.mx-cell[aria-pressed="true"]{border-color:var(--teal); background:#eef7f6; box-shadow:0 0 0 3px rgba(14,107,112,.12)}
+.mx-detail{background:#fbf9f4; border:1px solid var(--line); border-radius:12px; padding:14px; font-family:var(--sans); font-size:13px; color:var(--ink-soft); line-height:1.55; min-height:220px}
+.mx-detail h4{margin:0 0 6px; font-size:15px; color:var(--ink)}
+.mx-detail .kv{display:grid; grid-template-columns:96px 1fr; gap:5px 10px; margin-top:10px; font-size:12.5px}
+.mx-detail .kv b{color:var(--ink-faint); font-weight:600}
+
+/* responsibilities lab */
+.resp-lab{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:18px; align-items:start}
+@media (max-width:860px){ .resp-lab{grid-template-columns:1fr} }
+.resp-elements{display:grid; gap:10px}
+.resp-el{border:1px solid var(--line); border-radius:10px; background:#fbf9f4; padding:10px 12px}
+.resp-el .who{font-family:var(--sans); font-size:12.5px; font-weight:650; color:var(--ink); margin:0 0 6px}
+.resp-el ul{list-style:none; padding:0; margin:0; display:grid; gap:4px}
+.resp-el li{font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); border-left:3px solid var(--line-strong); padding-left:8px}
+.resp-el.warn{border-color:#f0cfd5; box-shadow:0 0 0 3px rgba(168,56,74,.1)}
+.resp-side{display:grid; gap:10px; align-content:start}
+.resp-checks{display:grid; gap:6px}
+.resp-checks button{text-align:left}
+
+
+/* ============================================================
+   Chapter 7 · Pragmatics
+   ============================================================ */
+.cal-lab{display:grid; gap:9px; margin-top:4px}
+.cal-row{display:grid; grid-template-columns:168px 1fr 92px; align-items:center; gap:10px; font-size:12.5px}
+.cal-row .nm{font-family:var(--sans); color:var(--ink)}
+.cal-row .nm em{font-style:normal; color:var(--ink-faint); font-size:11px}
+.cal-row input[type=range]{width:100%; accent-color:var(--teal)}
+.cal-row .val{font-family:var(--mono); font-size:12px; text-align:right; color:var(--ink-soft)}
+.cal-sum{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+.cal-sum .counter{flex:1 1 130px}
+
+.roster{display:grid; gap:8px}
+.role-row{display:grid; grid-template-columns:1.05fr 96px 1fr; align-items:center; gap:10px;
+  background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 11px; font-size:12.5px}
+.role-row .rname{font-family:var(--sans); font-weight:650; color:var(--ink)}
+.role-row .rname em{display:block; font-weight:400; font-style:normal; font-size:11px; color:var(--ink-faint)}
+.stepper{display:flex; align-items:center; gap:5px; justify-content:center}
+.stepper button{width:24px; height:24px; border-radius:6px; border:1px solid var(--line-strong);
+  background:#faf8f3; color:var(--ink); font-family:var(--mono); font-size:13px; cursor:pointer; line-height:1}
+.stepper button:hover{background:var(--amber-soft); border-color:var(--amber)}
+.stepper b{min-width:24px; text-align:center; font-family:var(--mono); font-size:13px}
+.role-row .rshot{font-size:11px; color:var(--ink-faint); font-family:var(--mono)}
+.roster-bar{display:flex; height:16px; border-radius:5px; overflow:hidden; border:1px solid var(--line); margin-top:10px}
+.roster-bar span{display:block; height:100%}
+.roster-bar .b1{background:#5a4b8a}
+.roster-bar .b2{background:#0e6b70}
+.roster-bar .b3{background:#b9761f}
+
+.train7{display:grid; gap:8px}
+.v-lane{display:grid; grid-template-columns:150px 1fr; gap:10px; align-items:center;
+  background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 11px}
+.v-lane .ln{font-family:var(--sans); font-size:11.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint)}
+.vchips{display:flex; flex-wrap:wrap; gap:5px}
+.vchip{font-family:var(--mono); font-size:11px; padding:3px 7px; border-radius:6px;
+  border:1px solid var(--line-strong); background:#faf8f3; color:var(--ink-soft)}
+.vchip.cur{border-color:var(--teal); background:var(--teal-soft); color:#0a4f53}
+.vchip.frozen{border-color:#c9bda2; background:var(--amber-soft); color:#7a4d12}
+.vchip.new{border-color:#9fc7b4; background:#eaf6ef; color:#1d6b3f}
+
+.curve{background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px 4px}
+.curve svg{width:100%; height:auto; display:block; overflow:visible}
+.curve .gl{stroke:#eae5da; stroke-width:1}
+.curve .axl{font-family:var(--mono); font-size:9px; fill:var(--ink-faint)}
+.legend{display:flex; flex-wrap:wrap; gap:14px; margin-top:6px; font-size:11.5px; color:var(--ink-soft)}
+.legend span i{display:inline-block; width:11px; height:3px; border-radius:2px; margin-right:5px; vertical-align:middle}
+
+.rm-wrap{overflow-x:auto; padding-bottom:4px}
+.rm{display:grid; grid-template-columns:190px repeat(8, minmax(52px,1fr)); gap:3px; min-width:700px}
+.rm-h{font-family:var(--sans); font-size:9.5px; line-height:1.15; color:var(--ink-faint);
+  padding:4px 3px; text-align:center; letter-spacing:.03em}
+.rm-h.row{text-align:left; padding-left:6px}
+.rm-side{font-family:var(--sans); font-size:11px; color:var(--ink); padding:5px 6px;
+  background:#faf8f3; border:1px solid var(--line); border-radius:6px}
+.rm-cell{border:1px solid var(--line); border-radius:6px; background:#fbfaf7; color:var(--ink-faint);
+  font-family:var(--mono); font-size:11px; text-align:center; padding:5px 2px; cursor:pointer;
+  transition:background .12s, border-color .12s}
+.rm-cell:hover{border-color:var(--line-strong)}
+.rm-cell.mit{background:#e6f2ea; border-color:#b6d9c3; color:#1d6b3f}
+.rm-cell.agg{background:var(--red-soft); border-color:#f0cfd5; color:#8c2f3d}
+.rm-cell[aria-pressed="true"]{outline:2px solid var(--ink); outline-offset:1px}
+.rm-key{display:flex; gap:14px; font-size:11.5px; color:var(--ink-soft); margin-top:8px}
+.rm-key span{display:flex; align-items:center; gap:5px}
+.rm-key i{width:11px; height:11px; border-radius:3px; border:1px solid var(--line-strong); display:inline-block}
+.risk-detail{margin-top:10px}
+.risk-detail h4{margin:0 0 4px; font-family:var(--sans); font-size:13px}
+.risk-detail p{margin:0 0 4px; font-size:12.5px}
+.risk-detail .kv{display:grid; grid-template-columns:86px 1fr; gap:4px 10px; font-size:12px; margin-top:6px}
+.risk-detail .kv b{font-family:var(--sans); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); padding-top:2px}
+
+/* ============================================================
+   Chapter 8 · System architecture (SNS)
+   ============================================================ */
+.ctx-lab{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+@media (max-width:720px){ .ctx-lab{grid-template-columns:1fr} }
+.zone{border:1px dashed var(--line-strong); border-radius:12px; padding:10px; background:#faf8f3}
+.zone.inside{border:2px solid var(--teal); background:var(--teal-soft)}
+.zone h4{margin:0 0 8px; font-family:var(--sans); font-size:11px; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--ink-faint)}
+.actor-chips{display:flex; flex-wrap:wrap; gap:6px}
+.actor-chip{font-family:var(--sans); font-size:12px; padding:5px 9px; border-radius:7px;
+  border:1px solid var(--line-strong); background:#fff; color:var(--ink); cursor:pointer}
+.actor-chip:hover{border-color:var(--teal)}
+.actor-chip[aria-pressed="true"]{background:var(--teal); color:#fff; border-color:var(--teal)}
+.actor-chip small{display:block; font-size:10px; opacity:.75}
+
+.alloc-row{display:grid; grid-template-columns:1.15fr auto 92px; gap:10px; align-items:center;
+  padding:7px 0; border-bottom:1px dashed var(--line)}
+.alloc-row .uc{font-family:var(--sans); font-size:12.5px; color:var(--ink)}
+.alloc-row .uc em{display:block; font-style:normal; font-size:11px; color:var(--ink-faint)}
+.alloc-seg{display:flex; gap:4px}
+.alloc-seg button{font-family:var(--mono); font-size:11px; padding:4px 7px; border-radius:6px;
+  border:1px solid var(--line-strong); background:#fff; color:var(--ink-soft); cursor:pointer}
+.alloc-seg button:hover{border-color:var(--teal)}
+.alloc-seg button[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink)}
+.alloc-mark{font-family:var(--mono); font-size:11.5px; text-align:right}
+.alloc-mark.ok{color:#1d6b3f}
+.alloc-mark.bad{color:#8c2f3d}
+.seg-load{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px}
+.seg-load .sl{background:#fff; border:1px solid var(--line); border-radius:9px; padding:7px 9px}
+.seg-load .sl b{display:block; font-family:var(--sans); font-size:11px; color:var(--ink-faint);
+  letter-spacing:.04em; text-transform:uppercase}
+.seg-load .sl span{font-family:var(--mono); font-size:15px; color:var(--ink)}
+
+.gantt{background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px}
+.g-row{display:grid; grid-template-columns:186px 1fr; gap:8px; align-items:center; margin:2px 0}
+.g-lane{font-family:var(--sans); font-size:9.5px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--ink-faint); margin:7px 0 2px}
+.g-lab{font-size:11px; color:var(--ink-soft); font-family:var(--sans); white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis}
+.g-track{position:relative; height:14px; background:#f5f2ea; border-radius:4px}
+.g-bar{position:absolute; top:0; height:14px; border-radius:4px; background:#9db8c9; border:1px solid #7d9cb0}
+.g-bar.crit{background:var(--amber); border-color:#a2651a}
+.g-axis{display:grid; grid-template-columns:186px 1fr; gap:8px; margin-top:6px}
+.g-ticks{position:relative; height:16px; font-family:var(--mono); font-size:9px; color:var(--ink-faint)}
+.g-ticks span{position:absolute; transform:translateX(-50%)}
+
+.tabs.arch button{font-size:11.5px}
+.sub-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin-top:10px}
+.sub-card{background:#fff; border:1px solid var(--line); border-radius:10px; padding:9px 11px; cursor:pointer}
+.sub-card:hover{border-color:var(--teal)}
+.sub-card[aria-pressed="true"]{border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); background:var(--teal-soft)}
+.sub-card b{display:block; font-family:var(--mono); font-size:12px; color:var(--ink)}
+.sub-card ul{margin:5px 0 0; padding-left:15px; font-size:11.5px; color:var(--ink-soft)}
+.sub-card ul li{margin:1px 0}
+.arch-detail{margin-top:10px; font-size:12.5px}
+.arch-detail h4{margin:0 0 4px; font-family:var(--sans); font-size:13px}
+.arch-detail .kv{display:grid; grid-template-columns:92px 1fr; gap:4px 10px; font-size:12px}
+.arch-detail .kv b{font-family:var(--sans); font-size:10px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--ink-faint); padding-top:2px}
+
+.red-row{display:grid; grid-template-columns:132px 1fr 74px; gap:10px; align-items:center;
+  padding:7px 0; border-bottom:1px dashed var(--line)}
+.red-row .seg-n{font-family:var(--sans); font-size:12px; color:var(--ink)}
+.red-opts{display:flex; flex-wrap:wrap; gap:4px}
+.red-opts button{font-family:var(--sans); font-size:10.5px; padding:4px 7px; border-radius:6px;
+  border:1px solid var(--line-strong); background:#fff; color:var(--ink-soft); cursor:pointer}
+.red-opts button[aria-pressed="true"]{background:var(--violet); color:#fff; border-color:var(--violet)}
+.red-val{font-family:var(--mono); font-size:12px; text-align:right; color:var(--ink-soft)}
+
+.imp-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px}
+@media (max-width:760px){ .imp-grid{grid-template-columns:repeat(2,1fr)} }
+.imp-col{background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px}
+.imp-col h5{margin:0 0 6px; font-family:var(--sans); font-size:10px; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--ink-faint)}
+.imp-node{font-family:var(--mono); font-size:11px; padding:4px 6px; border-radius:6px;
+  border:1px solid var(--line); background:#fbfaf7; color:var(--ink-faint); margin:3px 0;
+  transition:background .15s, color .15s}
+.imp-node.hit{background:var(--red-soft); border-color:#f0cfd5; color:#7c2733; font-weight:600}
+.imp-node.touch{background:var(--amber-soft); border-color:#e3cfa8; color:#7a4d12}
+
+/* ============================================================
+   Chapter 9 · Control system (TTMS)
+   ============================================================ */
+.uclist{display:grid; gap:6px; margin:18px 0}
+.ucref{display:grid; grid-template-columns:190px 1fr; gap:12px; align-items:baseline;
+  padding:7px 11px; border:1px solid var(--line); border-radius:9px; background:#fff}
+.ucref b{font-family:var(--mono); font-size:12.5px; color:var(--ink)}
+.ucref span{font-size:13.4px; color:var(--ink-soft)}
+
+.nfr{display:grid; grid-template-columns:repeat(auto-fit,minmax(196px,1fr)); gap:8px; margin:14px 0}
+.nfr .n{background:#fff; border:1px solid var(--line); border-left:3px solid var(--amber);
+  border-radius:8px; padding:7px 10px; font-family:var(--sans); font-size:12.4px; color:var(--ink-soft)}
+.nfr .n b{display:block; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint)}
+
+.spec{background:#fff; border:1px solid var(--line); border-radius:12px; padding:15px 17px; margin:20px 0}
+.spec h4{margin:0 0 10px; font-family:var(--sans); font-size:14.5px; letter-spacing:-.005em}
+.spec dl{display:grid; grid-template-columns:112px 1fr; gap:4px 14px; margin:0 0 12px; font-size:13px}
+.spec dt{font-family:var(--sans); font-size:10px; letter-spacing:.07em; text-transform:uppercase;
+  color:var(--ink-faint); padding-top:3px}
+.spec dd{margin:0; color:var(--ink-soft); line-height:1.55}
+.steps{list-style:none; margin:6px 0 0; padding:0}
+.steps li{display:grid; grid-template-columns:40px 1fr; gap:8px; padding:3px 0; font-size:13.4px;
+  color:var(--ink-soft); line-height:1.55}
+.steps li b{font-family:var(--mono); font-size:11.5px; color:var(--amber); font-weight:600}
+.steps.alt li b{color:#7a4d12}
+
+.walk{background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px}
+.walk-top{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px}
+.walk-scn{display:flex; flex-wrap:wrap; gap:5px}
+.walk-scn button{font-family:var(--sans); font-size:11px; padding:4px 9px; border-radius:6px;
+  border:1px solid var(--line-strong); background:#fff; color:var(--ink-soft); cursor:pointer}
+.walk-scn button:hover{border-color:var(--teal)}
+.walk-scn button[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#fff}
+.walk-step{border:1px solid var(--line); border-radius:9px; padding:10px 12px; background:#fbfaf6;
+  min-height:92px}
+.walk-step .id{font-family:var(--mono); font-size:11px; color:var(--amber); letter-spacing:.04em; margin:0}
+.walk-step p{margin:5px 0 0; font-size:13.6px; color:var(--ink); line-height:1.55}
+.walk-step p.id{margin:0}
+.walk-step .ep{margin-top:9px; font-family:var(--sans); font-size:11px; color:#7a4d12;
+  background:var(--amber-soft); border:1px solid #e3cfa8; border-radius:6px; padding:3px 7px;
+  display:inline-block}
+.walk-track{display:flex; gap:3px; margin-top:10px; flex-wrap:wrap}
+.walk-track i{width:17px; height:6px; border-radius:3px; background:#e5e0d5; cursor:pointer}
+.walk-track i.done{background:#b9d3d1}
+.walk-track i.on{background:var(--teal)}
+.walk-foot{display:flex; gap:8px; align-items:center; margin-top:10px}
+.walk-foot .pos{margin-left:auto; font-family:var(--mono); font-size:11.5px; color:var(--ink-faint)}
+
+.a3-row{display:grid; grid-template-columns:1fr auto 62px; gap:10px; align-items:center;
+  padding:6px 0; border-bottom:1px dashed var(--line)}
+.a3-row .fn{font-family:var(--sans); font-size:12.6px; color:var(--ink)}
+.a3-row .fn em{display:block; font-style:normal; font-size:11px; color:var(--ink-faint)}
+.a3-btns{display:flex; gap:4px}
+.a3-btns button{font-family:var(--mono); font-size:10.5px; padding:4px 7px; border-radius:6px;
+  border:1px solid var(--line-strong); background:#fff; color:var(--ink-soft); cursor:pointer}
+.a3-btns button:hover{border-color:var(--teal)}
+.a3-btns button[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink)}
+.a3-mark{font-family:var(--mono); font-size:11.5px; text-align:right}
+.a3-mark.ok{color:#1d6b3f}
+.a3-mark.bad{color:#8c2f3d}
+
+.mflow{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0; font-family:var(--sans)}
+.mnode{position:relative; border:1.5px solid var(--line-strong); border-radius:9px; padding:7px 10px;
+  background:#fff; font-size:11.5px; min-width:86px; transition:background .12s, border-color .12s,
+  box-shadow .12s; color:var(--ink)}
+.mnode small{display:block; font-family:var(--mono); font-size:9.5px; color:var(--ink-faint)}
+.mnode.active{border-color:var(--amber); background:#fdf7ec; box-shadow:0 0 0 3px rgba(185,118,31,.14)}
+.mnode.q{border-left:4px solid var(--teal)}
+.mflow .arw{font-family:var(--mono); font-size:12px; color:var(--ink-faint)}
+.mflow .arw b{display:block; font-family:var(--sans); font-size:9px; letter-spacing:.04em;
+  text-transform:uppercase; font-weight:500}
+
+.pm-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin:0}
+.pm-site{background:#fff; border:1px solid var(--line); border-radius:9px; padding:8px 10px;
+  font-family:var(--sans); transition:border-color .12s, background .12s}
+.pm-site b{display:block; font-size:11.5px; color:var(--ink); line-height:1.35}
+.pm-site .v{font-family:var(--mono); font-size:18px; color:var(--ink)}
+.pm-site .lk{font-family:var(--mono); font-size:10px; color:#8c2f3d}
+.pm-site.primary{border-color:var(--amber); background:#fdf7ec}
+.pm-site.stale{border-color:#f0cfd5; background:var(--red-soft)}
+
+.sens{display:grid; gap:12px}
+.sens-row{display:grid; grid-template-columns:122px minmax(0,1fr) 74px;
+  grid-template-areas:"lab track val" "lab range band"; gap:4px 10px; align-items:center;
+  font-family:var(--sans); font-size:12px}
+.sens-row .lab{grid-area:lab; color:var(--ink-soft); font-weight:600; line-height:1.3}
+.sens-track{grid-area:track; display:flex; height:14px; border-radius:5px; overflow:hidden;
+  border:1px solid var(--line)}
+.sens-seg{height:100%}
+.sens-seg.n{background:#dff0e4}
+.sens-seg.w{background:#f8ecd2}
+.sens-seg.a{background:#f6dfe3}
+.sens-row input[type=range]{grid-area:range; width:100%; accent-color:var(--ink); margin:0}
+.sens-val{grid-area:val; font-family:var(--mono); font-size:11.5px; text-align:right; color:var(--ink)}
+.sens-band{grid-area:band; font-family:var(--sans); font-size:10.5px; font-weight:650; text-align:right}
+.sens-band.alarm{color:#8c2f3d}
+.sens-band.warn{color:#7a4d12}
+.sens-band.ok{color:#1d6b3f}
+
+.rel-slots{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+@media (max-width:760px){ .rel-slots{grid-template-columns:1fr} }
+.rel-slot{background:#fff; border:1px dashed var(--line-strong); border-radius:9px; padding:8px 10px;
+  min-height:76px}
+.rel-slot h5{margin:0 0 5px; font-family:var(--sans); font-size:10px; letter-spacing:.07em;
+  text-transform:uppercase; color:var(--ink-faint)}
+.rel-slot .pick{font-family:var(--sans); font-size:11.4px; padding:4px 6px; border-radius:5px;
+  background:var(--teal-soft); border:1px solid #9fc9c7; margin:3px 0; display:block; cursor:pointer;
+  color:var(--ink)}
+.rel-slot .pick:hover{background:#e5f0ef}
+.rel-slot .empty{font-family:var(--sans); font-size:11.4px; color:var(--ink-faint)}
+
+/* ============================================================
+   Chapter 10 · Artificial intelligence (cryptanalysis)
+   ============================================================ */
+.ct-board{font-family:var(--mono); font-size:13.5px; letter-spacing:.14em; background:#fff;
+  border:1px solid var(--line-strong); border-radius:8px; padding:10px 12px; color:var(--ink);
+  overflow-x:auto; white-space:pre}
+.ct-board .new{background:var(--amber-soft); border-bottom:2px solid var(--amber); border-radius:3px}
+.ct-map{display:flex; flex-wrap:wrap; gap:5px; margin-top:10px}
+.ct-pair{font-family:var(--mono); font-size:11.5px; padding:2px 6px; border-radius:5px;
+  border:1px solid var(--line); background:#fbfaf7; color:var(--ink-soft)}
+.ct-pair b{color:var(--teal)}
+.ct-pair.on{border-color:#9fc9c7; background:var(--teal-soft)}
+.ct-foot{display:flex; gap:8px; align-items:center; margin-top:10px}
+.ct-foot .pos{margin-left:auto; font-family:var(--mono); font-size:11.5px; color:var(--ink-faint)}
+.ct-why{font-family:var(--sans); font-size:12.4px; color:var(--ink-soft); margin:8px 0 0}
+.ct-why b{color:var(--amber); font-weight:650}
+
+.ks-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+@media (max-width:820px){ .ks-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.ks-col{background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px}
+.ks-col h5{margin:0 0 6px; font-family:var(--sans); font-size:10px; letter-spacing:.07em;
+  text-transform:uppercase; color:var(--ink-faint)}
+.ks-chip{display:block; width:100%; text-align:left; font-family:var(--mono); font-size:10.8px;
+  padding:4px 6px; margin:3px 0; border-radius:6px; border:1px solid var(--line); background:#fbfaf7;
+  color:var(--ink-soft); cursor:pointer; line-height:1.3}
+.ks-chip:hover{border-color:var(--teal)}
+.ks-chip[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#fff}
+.ks-detail{margin-top:10px; border:1px solid var(--line); border-radius:9px; padding:10px 12px;
+  background:#fbfaf6; font-size:13px}
+.ks-detail h4{margin:0 0 6px; font-family:var(--mono); font-size:13px; text-transform:none;
+  letter-spacing:0; color:var(--ink)}
+.ks-detail .kv{display:grid; grid-template-columns:96px 1fr; gap:3px 10px; font-size:12.2px}
+.ks-detail .kv b{font-family:var(--sans); font-size:10px; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--ink-faint); padding-top:2px}
+
+.bb-list{display:grid; gap:5px; margin:0 0 10px}
+.bb-item{display:grid; grid-template-columns:112px 82px 1fr auto; gap:8px; align-items:center;
+  background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 9px;
+  font-family:var(--sans); font-size:12px}
+.bb-item b{font-family:var(--mono); font-size:11.5px; font-weight:600}
+.bb-item .lvl{font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint)}
+.bb-item .note{font-size:11.5px; color:var(--ink-soft); font-family:var(--sans); background:none;
+  border:0; padding:0; margin:0; color:var(--ink-soft)}
+.bb-item button{font-family:var(--mono); font-size:10.5px; padding:3px 7px; border-radius:5px;
+  border:1px solid var(--line-strong); background:#fff; color:var(--ink-soft); cursor:pointer}
+.bb-item button:hover{border-color:var(--red); color:#8c2f3d}
+.bb-item.entering{animation:slideIn .18s ease-out}
+
+.q-list{display:grid; gap:5px; margin:0}
+.q-item{display:grid; grid-template-columns:26px 1fr auto; gap:9px; align-items:center;
+  background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 9px;
+  font-family:var(--sans); font-size:12px; transition:border-color .12s, background .12s}
+.q-item .n{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); text-align:right}
+.q-item .src{font-family:var(--mono); font-size:11px; color:var(--ink)}
+.q-item .kind{font-size:9.5px; letter-spacing:.06em; text-transform:uppercase; padding:2px 6px;
+  border-radius:999px; border:1px solid var(--line-strong); color:var(--ink-faint)}
+.q-item .kind.assertion{background:var(--teal-soft); border-color:#9fc9c7; color:#0b4a4d}
+.q-item.head{border-color:var(--amber); background:#fdf7ec; box-shadow:0 0 0 3px rgba(185,118,31,.12)}
+.q-rules{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0}
+.q-rules button{font-family:var(--sans); font-size:11px; padding:4px 9px; border-radius:999px;
+  border:1px solid var(--line-strong); background:#fff; color:var(--ink-soft); cursor:pointer}
+.q-rules button[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:#fff}
+
+.asm-stack{display:grid; gap:5px; margin:10px 0}
+.asm-chip{display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center;
+  font-family:var(--sans); font-size:12px; padding:6px 9px; border-radius:8px; border:1px solid var(--line);
+  background:#fff; color:var(--ink-soft); transition:opacity .15s, background .15s}
+.asm-chip b{font-family:var(--mono); font-size:11.5px; color:var(--ink)}
+.asm-chip.undone{background:var(--red-soft); border-color:#f0cfd5; color:#7c2733; opacity:.75}
+.asm-chip.kept{border-left:3px solid var(--teal)}
+.asm-chip .tag{font-size:10px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint)}
+
+.act-row{display:grid; grid-template-columns:40px 128px 1fr; gap:9px; align-items:baseline;
+  padding:5px 0; border-bottom:1px dashed var(--line); font-family:var(--sans); font-size:12px}
+.act-row .w{font-family:var(--mono); font-size:10.5px; color:var(--ink-faint)}
+.act-row .who{font-family:var(--mono); font-size:11px; color:var(--teal)}
+.act-row .what{color:var(--ink-soft)}
+.act-row .what em{font-style:normal; display:block; font-size:11px; color:var(--ink-faint)}
+.act-row.hit{background:#fdf7ec; box-shadow:inset 3px 0 0 var(--amber)}
+/* ============================================================
+   Chapter 11 · Data acquisition (weather monitoring station)
+   ============================================================ */
+.ws-cal{display:grid; gap:8px; margin:0 0 10px}
+.ws-cal label{display:grid; grid-template-columns:1fr; gap:3px; font-family:var(--sans);
+  font-size:12px; color:var(--ink-soft)}
+.ws-cal label b{font-family:var(--mono); color:var(--ink); font-weight:650}
+.ws-cal input[type=range]{width:100%; accent-color:var(--teal); height:18px}
+@media (min-width:720px){ .ws-cal{grid-template-columns:repeat(3,minmax(0,1fr))} }
+
+.ws-tree{display:grid; gap:4px; margin:0 0 10px}
+.ws-node{display:grid; grid-template-columns:auto 1fr auto; gap:8px; align-items:center;
+  width:100%; text-align:left; font-family:var(--sans); font-size:12.2px; padding:5px 9px;
+  border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink-soft);
+  cursor:pointer; transition:border-color .12s, background .12s}
+.ws-node:hover{border-color:var(--teal)}
+.ws-node b{font-family:var(--mono); font-size:11.8px; font-weight:600; color:var(--ink)}
+.ws-node .depth{font-family:var(--mono); font-size:10px; color:var(--ink-faint)}
+.ws-node .kind{font-size:9.5px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--ink-faint); border:1px solid var(--line-strong); border-radius:999px; padding:1px 6px}
+.ws-node[aria-pressed="true"]{background:var(--teal-soft); border-color:#9fc9c7}
+.ws-node.d1{margin-left:14px}
+.ws-node.d2{margin-left:28px}
+.ws-node.d3{margin-left:42px}
+.ws-node.d4{margin-left:56px}
+
+.ws-detail{margin-top:10px; border:1px solid var(--line); border-radius:9px; padding:10px 12px;
+  background:#fbfaf6}
+.ws-detail h4{margin:0 0 6px; font-family:var(--mono); font-size:13px; color:var(--ink)}
+.ws-detail .kv{display:grid; grid-template-columns:88px 1fr; gap:4px 10px; font-size:12.2px;
+  font-family:var(--sans); color:var(--ink-soft)}
+.ws-detail .kv b{font-size:10px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--ink-faint); padding-top:2px}
+.ws-detail .kv span{font-family:var(--mono); font-size:11.6px}
+.ws-detail .kv span.prose{font-family:var(--sans); font-size:12.2px; line-height:1.5}
+
+.ws-uc{display:grid; gap:5px; margin:16px 0}
+.ws-uc-row{display:grid; grid-template-columns:230px 1fr; gap:12px; align-items:baseline;
+  background:#fff; border:1px solid var(--line); border-radius:9px; padding:8px 11px;
+  font-family:var(--sans); font-size:12.2px; color:var(--ink-soft)}
+@media (max-width:760px){ .ws-uc-row{grid-template-columns:1fr} }
+.ws-uc-row b{font-family:var(--mono); font-size:11.6px; color:var(--ink); font-weight:600}
+.ws-uc-row i{font-style:normal; font-family:var(--mono); font-size:11px; color:var(--teal)}
+
+.ws-two{display:grid; grid-template-columns:190px 1fr; gap:12px}
+@media (max-width:760px){ .ws-two{grid-template-columns:1fr} }
+.ws-keys{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px}
+.ws-key{font-family:var(--sans); font-size:10.5px; letter-spacing:.03em; padding:9px 4px;
+  border:1px solid var(--line-strong); border-radius:7px; background:#fbfaf7; color:var(--ink-soft);
+  cursor:pointer; transition:background .1s, color .1s}
+.ws-key:hover{background:#f2eee5}
+.ws-key:active,.ws-key.hit{background:var(--ink); border-color:var(--ink); color:#fff}
+.ws-key.wide{grid-column:span 3}
+.ws-key.accent{background:var(--teal-soft); border-color:#9fc9c7; color:#0b4a4d}
+
+.ws-panel{background:#eef1ec; border:1px solid #b9c2b4; border-radius:8px; padding:8px 10px;
+  font-family:var(--mono); font-size:11.5px; color:#22301f; box-shadow:inset 0 0 0 3px #f7f9f4}
+.ws-panel-row{display:grid; grid-template-columns:74px 1fr; gap:6px; padding:2px 0}
+.ws-panel-row .lbl{font-size:10px; letter-spacing:.08em; color:#5c6a55}
+.ws-panel-row .val{text-align:right}
+.ws-panel-row.flash .lbl,.ws-panel-row.flash .val{animation:wsFlash 1s steps(2,end) infinite}
+@keyframes wsFlash{ 0%,49%{opacity:1} 50%,100%{opacity:.25} }
+.ws-panel-row.on .lbl{color:#0b4a4d; font-weight:700}
+
+.ws-frames{display:grid; grid-template-columns:repeat(20,minmax(0,1fr)); gap:3px}
+@media (max-width:640px){ .ws-frames{grid-template-columns:repeat(10,minmax(0,1fr))} }
+.ws-cell{aspect-ratio:1/1; border:1px solid var(--line); border-radius:3px; background:#fff;
+  display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:9px;
+  color:var(--ink-faint)}
+.ws-cell.dir{background:var(--teal-soft); border-color:#9fc9c7; color:#0b4a4d}
+.ws-cell.spd{background:#dfe9f5; border-color:#b6cbe4; color:#26456b}
+.ws-cell.both{background:#fdf0d8; border-color:#e4c48b; color:#7a4d12}
+.ws-cell.cur{outline:2px solid var(--ink); outline-offset:1px}
+
+.ws-budget{margin:12px 0 0}
+.ws-budget-bar{height:16px; border:1px solid var(--line-strong); border-radius:999px; background:#fff;
+  overflow:hidden}
+.ws-budget-bar span{display:block; height:100%; width:5%; background:var(--teal);
+  transition:width .12s}
+.ws-budget-bar.over span{background:var(--red)}
+
+.ws-rel{display:grid; gap:5px; margin:16px 0}
+.ws-rel-row{display:grid; grid-template-columns:28px 178px 1fr; gap:10px; align-items:baseline;
+  padding:7px 0; border-bottom:1px dashed var(--line); font-family:var(--sans); font-size:12.2px;
+  color:var(--ink-soft)}
+@media (max-width:760px){ .ws-rel-row{grid-template-columns:24px 1fr} }
+.ws-rel-row b{font-family:var(--mono); font-size:11px; color:var(--ink-faint); text-align:right}
+.ws-rel-row .r{font-family:var(--mono); font-size:11.8px; color:var(--teal)}
+
+.ws-steps{display:grid; gap:5px; margin:14px 0}
+.ws-steps .step{display:grid; grid-template-columns:26px 1fr; gap:10px; align-items:baseline;
+  background:#fff; border:1px solid var(--line); border-radius:8px; padding:7px 10px;
+  font-family:var(--sans); font-size:12.4px; color:var(--ink-soft)}
+.ws-steps .step b{font-family:var(--mono); font-size:11px; color:var(--teal); text-align:right}
+
+.ws-map{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; margin:0 0 10px}
+@media (max-width:820px){ .ws-map{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.ws-chip{font-family:var(--mono); font-size:10.6px; padding:6px 5px; border-radius:6px;
+  border:1px solid var(--line); background:#fbfaf7; color:var(--ink-soft); text-align:center;
+  transition:background .12s, border-color .12s}
+.ws-chip.hit{background:var(--amber-soft); border-color:var(--amber); color:#6b4409; font-weight:600}
+.ws-chip.added{background:var(--teal-soft); border-color:#9fc9c7; color:#0b4a4d; font-weight:600}
+.ws-chip.core{border-style:dashed}
+
+.ws-list{margin:10px 0 0; padding-left:22px; font-family:var(--sans); font-size:13.4px;
+  color:var(--ink-soft); line-height:1.62}
+.ws-list li{margin:0 0 7px}
+.ws-list b{color:var(--ink)}
+.code-card.listing{border-left:3px solid var(--amber)}
+.code-card.listing .code-head{background:#fdf7ec}
+/* ---- chapter 12: Vacation Tracking System ---- */
+.vt-table-wrap{overflow-x:auto; margin:18px 0}
+.vt-table{width:100%; border-collapse:collapse; font-family:var(--sans); font-size:13px}
+.vt-table th{text-align:left; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink-faint); border-bottom:1px solid var(--line-strong); padding:6px 9px}
+.vt-table td{border-bottom:1px solid var(--line); padding:8px 9px; vertical-align:top; line-height:1.5}
+.vt-table td b{color:var(--ink)}
+.vt-card{background:var(--paper-2); border:1px solid var(--line); border-radius:10px; padding:13px 15px}
+.vt-card h4{margin:0 0 6px; font-family:var(--sans); font-size:12.5px; letter-spacing:.02em;
+  text-transform:uppercase; color:var(--amber)}
+.vt-card p{margin:0 0 8px; font-size:13px; line-height:1.55}
+.vt-card p:last-child{margin-bottom:0}
+.vt-three{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin:20px 0}
+.vt-actors{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+.vt-actor{font-family:var(--sans); font-size:12.5px; padding:7px 12px; border-radius:999px;
+  border:1px solid var(--line-strong); background:var(--paper-2); color:var(--ink-soft); cursor:pointer}
+.vt-actor:hover{border-color:var(--amber); color:var(--ink)}
+.vt-actor.on{background:var(--amber-soft); border-color:var(--amber); color:#6b4409; font-weight:600}
+.vt-uc{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px}
+.vt-uc-chip{font-family:var(--sans); font-size:12px; padding:10px 11px; border-radius:8px;
+  border:1px solid var(--line); background:#f7f4ed; color:var(--ink-faint); text-align:center;
+  transition:all .15s}
+.vt-uc-chip.on{background:var(--teal-soft); border-color:#9fc9c7; color:#0b4a4d; font-weight:600}
+.vt-uc-chip.dim{opacity:.45}
+.vt-mode{display:flex; gap:6px; flex-wrap:wrap}
+.vt-toggle{font-family:var(--mono); font-size:11.5px; padding:5px 10px; border-radius:6px;
+  border:1px solid var(--line-strong); background:var(--paper-2); color:var(--ink-soft); cursor:pointer}
+.vt-toggle.on{background:var(--teal); border-color:var(--teal); color:#fff}
+.vt-btn{font-family:var(--sans); font-size:12.5px; padding:7px 13px; border-radius:7px; cursor:pointer;
+  border:1px solid var(--teal); background:var(--teal); color:#fff; margin:10px 6px 0 0}
+.vt-btn:hover{filter:brightness(1.08)}
+.vt-btn.ghost{background:transparent; color:var(--teal); border-color:var(--line-strong)}
+.vt-btn.ghost:hover{background:var(--teal-soft)}
+.vt-wire{font-family:var(--mono); font-size:11.5px; line-height:1.7; background:#fbf9f4;
+  border:1px solid var(--line); border-radius:8px; padding:10px 12px; min-height:96px}
+.vt-wire .req{color:var(--ink)}
+.vt-wire .req b{color:var(--amber)}
+.vt-wire .lost{color:#8c3a46}
+.vt-store{font-family:var(--mono); font-size:11.5px; background:#fbf9f4; border:1px dashed var(--line-strong);
+  border-radius:8px; padding:10px 12px; min-height:96px; line-height:1.7}
+.vt-spec{border:1px solid var(--line); border-radius:10px; background:var(--paper-2); margin:20px 0;
+  padding:16px 18px}
+.vt-spec-head{font-family:var(--sans); font-size:12.5px; line-height:1.7; color:var(--ink-soft);
+  border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:10px}
+.vt-flow{margin:0; padding-left:22px}
+.vt-flow li{font-size:13.5px; line-height:1.6; margin-bottom:7px}
+.vt-flow-walk{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:12px}
+@media (max-width:700px){ .vt-flow-walk{grid-template-columns:1fr} }
+.vt-page{background:#f7f4ed; border:1px solid var(--line); border-radius:9px; padding:9px 11px}
+.vt-page .k{font-family:var(--sans); font-size:10px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--ink-faint); margin:0}
+.vt-page .v{font-family:var(--mono); font-size:15px; margin:2px 0 0; color:var(--ink)}
+.vt-line{font-size:13.5px; line-height:1.6; background:var(--teal-soft); border-radius:8px;
+  padding:10px 12px; min-height:52px; margin:0}
+.vt-btns{display:flex; gap:6px; flex-wrap:wrap}
+.vt-alts{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+.vt-alts span{font-family:var(--sans); font-size:11.5px; padding:5px 9px; border-radius:6px;
+  background:#f7f4ed; border:1px solid var(--line); color:var(--ink-faint)}
+.vt-alts span.live{background:var(--amber-soft); border-color:#ecd9b6; color:#6b4409; font-weight:600}
+.vt-rule-grid{display:grid; grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr); gap:18px}
+@media (max-width:820px){ .vt-rule-grid{grid-template-columns:1fr} }
+.vt-dates{display:grid; grid-template-columns:repeat(7,1fr); gap:4px}
+.vt-date{font-family:var(--mono); font-size:11px; padding:6px 0; border-radius:5px; cursor:pointer;
+  border:1px solid var(--line-strong); background:var(--paper-2); color:var(--ink-soft)}
+.vt-date.head{background:transparent; border:none; color:var(--ink-faint); cursor:default; font-size:10px}
+.vt-date.on{background:var(--teal); border-color:var(--teal); color:#fff}
+.vt-date.hol{background:var(--amber-soft); border-color:#ecd9b6; color:#6b4409}
+.vt-date.exc{outline:2px dashed #c58b95; outline-offset:-3px}
+.vt-rules{display:flex; flex-direction:column; gap:6px}
+.vt-rule{display:grid; grid-template-columns:16px 1fr; gap:8px; align-items:start;
+  font-family:var(--sans); font-size:12.5px; line-height:1.45; padding:7px 9px; border-radius:7px;
+  border:1px solid var(--line); background:#f7f4ed; color:var(--ink-soft)}
+.vt-rule .mark{font-family:var(--mono); font-weight:700; color:#1d6b3f}
+.vt-rule.bad{background:var(--red-soft); border-color:#f0cfd5; color:#7c2733}
+.vt-rule.bad .mark{color:#7c2733}
+.vt-rule b{color:var(--ink)}
+.vt-rule.bad b{color:#7c2733}
+.vt-result{margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
+.vt-result .hdr{font-family:var(--sans); font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--ink-faint); margin:0 0 6px}
+.vt-result .msg{font-size:13px; line-height:1.55; margin:0 0 6px; padding-left:14px; position:relative}
+.vt-result .msg:before{content:"×"; position:absolute; left:0; color:#8c3a46; font-weight:700}
+.vt-result .ok{font-size:13px; color:#1d6b3f}
+.vt-keys{display:flex; flex-wrap:wrap; gap:5px; margin-top:14px; min-height:34px}
+.vt-key{font-family:var(--mono); font-size:11px; padding:4px 8px; border-radius:5px;
+  border:1px solid var(--line-strong); background:#f7f4ed; color:var(--ink-soft)}
+.vt-key.a{background:var(--teal-soft); border-color:#9fc9c7; color:#0b4a4d}
+.vt-key.b{background:var(--amber-soft); border-color:#ecd9b6; color:#6b4409}
+.vt-key.gap{background:transparent; border-style:dashed; color:var(--ink-faint); opacity:.6}
+.vt-bar-wrap{height:16px; background:#eee9df; border-radius:99px; overflow:hidden; margin:14px 0 6px}
+.vt-bar{height:100%; width:0; background:linear-gradient(90deg,var(--teal),#6fae9f);
+  transition:width .25s}
+.vt-bar-wrap.over .vt-bar{background:linear-gradient(90deg,#a8455a,#c58b95)}
+.vt-big{font-family:var(--mono); font-size:24px; margin:2px 0 0; color:var(--ink)}
+.vt-slider{display:block; font-family:var(--sans); font-size:12px; color:var(--ink-soft); margin-bottom:10px}
+.vt-slider input{display:block; width:100%; margin-top:4px}
+.vt-close{background:var(--teal-soft); border-left:3px solid var(--teal); border-radius:0 10px 10px 0;
+  padding:16px 18px; margin:26px 0 0}
+.vt-close .k{font-family:var(--sans); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--teal); margin:0 0 6px}
+.vt-close p{margin:0; font-size:14px; line-height:1.7}
+/* ---- appendix A: programming languages ---- */
+.vt-cap{caption-side:top; text-align:left; font-family:var(--sans); font-size:11.5px;
+  letter-spacing:.04em; color:var(--ink-faint); padding:0 0 8px}
+.lg-chart{display:flex; flex-direction:column; gap:3px; margin:2px 0 8px}
+.lg-row{display:grid; grid-template-columns:24px 132px 1fr 58px; gap:9px; align-items:center;
+  font-family:var(--sans); font-size:12px; cursor:pointer; padding:2px 5px; border-radius:5px}
+.lg-row:hover{background:#f7f4ed}
+.lg-row .n{color:var(--ink-faint); font-variant-numeric:tabular-nums; text-align:right}
+.lg-row .name{color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.lg-row .pct{text-align:right; color:var(--ink-faint); font-variant-numeric:tabular-nums}
+.lg-bar{height:12px; border-radius:3px; background:#d8d3c8}
+.lg-row.book .lg-bar{background:var(--teal)}
+.lg-row.sel{background:var(--teal-soft)}
+.lg-row.sel .name{color:var(--ink); font-weight:700}
+.lg-row.hide{display:none}
+.lg-code{background:#fbf9f4; border:1px solid var(--line); border-radius:8px; padding:12px 14px;
+  font-family:var(--mono); font-size:12px; line-height:1.6; overflow:auto; margin:12px 0 8px}
+.lg-answer{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:8px}
+@media (max-width:760px){ .lg-answer{grid-template-columns:1fr} }
+.lg-cell{background:#f7f4ed; border:1px solid var(--line); border-radius:9px; padding:10px 12px}
+.lg-cell .k{font-family:var(--sans); font-size:10px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--ink-faint); margin:0 0 4px}
+.lg-cell .v{font-family:var(--mono); font-size:13.5px; margin:0; color:var(--ink)}
+.lg-cell.diff{border-color:var(--amber); background:var(--amber-soft)}
+.lg-cell.diff .v{color:#6b4409}
+
+/* ---------- Appendix B: further reading ---------- */
+.rd-chapter{margin:26px 0; padding:22px 24px 20px; background:#fbf9f4; border:1px solid var(--line); border-radius:14px}
+.rd-head{margin:0 0 12px}
+.rd-num{font-family:var(--sans); font-size:11px; letter-spacing:.15em; text-transform:uppercase;
+  color:var(--amber); margin:0 0 7px; font-weight:650}
+.rd-lead{margin:0; font-size:17.5px; line-height:1.45; letter-spacing:-.011em; color:var(--ink); font-weight:600}
+.rd-prose{margin:0; font-size:15.4px; line-height:1.66; color:var(--ink-soft)}
+.cite{font-family:var(--mono); font-size:.83em; background:#fff; border:1px solid var(--line);
+  border-radius:5px; padding:0 4px; color:#8a5a12; white-space:nowrap}
+.rd-meta{display:flex; flex-wrap:wrap; gap:16px; margin:14px 0 10px; font-family:var(--sans);
+  font-size:12px; color:var(--ink-faint)}
+.rd-meta b{color:var(--ink); font-variant-numeric:tabular-nums}
+.rd-keys{display:flex; flex-wrap:wrap; gap:6px}
+.rd-grp{display:inline-flex; align-items:baseline; gap:3px; background:#fff; border:1px solid var(--line);
+  border-radius:8px; padding:3px 8px; font-family:var(--mono); font-size:11.5px}
+.rd-grp b{color:var(--amber); font-weight:700; margin-right:2px}
+.rd-grp .k{color:var(--ink-soft); padding:0 2px}
+.rd-grp.hide{display:none}
+.rd-heat-wrap{overflow-x:auto; margin:6px 0 2px}
+.rd-heat{border-collapse:separate; border-spacing:2px; font-family:var(--sans); font-size:11.5px}
+.rd-heat th{font-weight:650; color:var(--ink-faint); font-size:10.5px; padding:2px 3px}
+.rd-heat th.lab{text-align:left; padding-right:8px; white-space:nowrap}
+.rd-heat td{width:30px; height:26px; text-align:center; border-radius:5px; font-family:var(--mono);
+  font-size:11px; color:var(--ink); background:#f4f1e9}
+.rd-heat td.zero{color:#cfc9ba}
+.rd-heat td.tot{background:transparent; color:var(--ink-faint); font-weight:700}
+.rd-heat tbody tr:hover th.lab{color:var(--ink)}
+.rd-rail{display:flex; gap:3px; flex-wrap:wrap; margin:0 0 12px}
+.rd-rail span{width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center;
+  justify-content:center; font-family:var(--mono); font-size:10.5px}
+.rd-rail span.on{background:var(--amber); color:#fff; font-weight:700}
+.rd-rail span.off{background:#ece8df; color:#b3ab99}
+.rd-cross-detail{font-family:var(--sans); font-size:13px; line-height:1.62; color:var(--ink-soft)}
+.rd-cross-detail b{color:var(--ink)}
+.rd-cross-detail .labels{display:block; margin-top:6px; font-family:var(--mono); font-size:11.5px; color:#8a5a12}
+.rd-cross-list{display:grid; gap:6px; max-height:300px; overflow-y:auto; padding-right:4px}
+.rd-x{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:6px 10px;
+  border:1px solid var(--line); border-radius:8px; background:#fff; font-family:var(--sans); font-size:12.5px;
+  color:var(--ink-soft); cursor:pointer; text-align:left}
+.rd-x:hover{background:var(--paper-2)}
+.rd-x[aria-pressed="true"]{border-color:var(--amber); background:var(--amber-soft); color:var(--ink); font-weight:650}
+.rd-x .n{font-family:var(--mono); font-size:11px; color:var(--ink-faint)}
+@media (max-width:760px){ .rd-cross-list{max-height:none} }
+
+/* ---------- Notes: endnote index ---------- */
+.rd-search{flex:1 1 220px; min-width:180px; padding:8px 12px; border:1px solid var(--line-strong);
+  border-radius:9px; background:#fff; font-family:var(--sans); font-size:13px; color:var(--ink)}
+.rd-search:focus{outline:2px solid #cfe2e0; border-color:var(--teal)}
+.nt-list{max-height:420px; overflow-y:auto; border:1px solid var(--line); border-radius:10px;
+  background:#fff; font-size:13.2px; line-height:1.5}
+.nt-row{display:grid; grid-template-columns:64px minmax(0,1fr); gap:10px; padding:7px 12px;
+  border-bottom:1px solid #f1eee6; font-family:var(--sans); color:var(--ink-soft)}
+.nt-row:last-child{border-bottom:none}
+.nt-row:hover{background:#fbf9f4}
+.nt-n{font-family:var(--mono); font-size:11.5px; color:#8a5a12; text-align:right; padding-top:1px}
+.nt-t{min-width:0}
+.nt-row .nt-k{grid-column:1 / -1; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ink-faint); margin-bottom:-2px}
+.nt-wholist{display:grid; gap:6px; font-family:var(--sans); font-size:12px}
+.nt-wrow{display:grid; grid-template-columns:96px 1fr 34px; align-items:center; gap:8px;
+  color:var(--ink-soft)}
+.nt-wrow .k{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.nt-wrow .bar-track{height:9px}
+.nt-wrow .n{font-family:var(--mono); font-size:11px; text-align:right; color:var(--ink)}
+@media (max-width:760px){ .nt-list{max-height:340px} .nt-wrow{grid-template-columns:80px 1fr 30px} }
+
+/* ---------- Figure atlas (§ H) ---------- */
+.fa-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:10px;
+  max-height:430px; overflow:auto; padding:2px; margin-top:12px}
+.fa-tile{display:flex; flex-direction:column; gap:5px; padding:6px; background:#fbfaf6;
+  border:1px solid #e8e3d8; border-radius:8px; cursor:pointer; text-align:left;
+  font-family:var(--sans); font-size:10.5px; line-height:1.3; color:var(--ink-soft)}
+.fa-tile:hover{border-color:var(--amber); background:#fff}
+.fa-tile img{width:100%; height:104px; object-fit:contain; background:#fff; border-radius:4px}
+.fa-tile b{font-family:var(--mono); font-size:10px; color:#8a5a12}
+.fa-cap{display:block; overflow:hidden}
+.fa-view{margin-top:14px; border:1px solid #e2dccd; border-radius:10px; padding:12px 14px; background:#fdfcf8}
+.fa-view-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:8px}
+.fa-view-tag{font-family:var(--mono); font-size:12px; color:#8a5a12; letter-spacing:.04em}
+.fa-view-img img{max-width:100%; max-height:430px; display:block; margin:0 auto; background:#fff;
+  border-radius:6px; border:1px solid #eee8dc}
+@media (max-width:760px){ .fa-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); max-height:360px} }
+
+/* ---------- Sidebars reader (§ I) ---------- */
+.sb-box{border:1px solid #e2dccd; border-left:3px solid var(--amber); border-radius:8px;
+  background:#fcfaf4; padding:12px 16px; margin-top:12px}
+.sb-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;
+  border-bottom:1px solid #ece6d8; padding-bottom:7px; margin-bottom:9px}
+.sb-title{font-family:var(--sans); font-size:14px; font-weight:700; color:var(--ink)}
+.sb-text{font-family:var(--sans); font-size:12.8px; line-height:1.62; color:var(--ink-soft);
+  max-height:340px; overflow:auto; text-align:left}
+.sb-hit:hover{background:#fbf9f4}
+
+/* ---------- Glossary ---------- */
+#glLetters{flex-wrap:wrap}
+.gl-row{display:grid; grid-template-columns:186px minmax(0,1fr); gap:12px; padding:9px 12px;
+  border-bottom:1px solid #f1eee6; font-family:var(--sans); font-size:13.2px; color:var(--ink-soft)}
+.gl-row:last-child{border-bottom:none}
+.gl-row:hover{background:#fbf9f4}
+.gl-term{font-weight:650; color:var(--ink); letter-spacing:-.005em}
+.gl-def{min-width:0; line-height:1.52}
+.gl-def mark{background:var(--amber-soft); color:#6b4409; padding:0 1px; border-radius:3px; font-weight:600}
+.gl-chip{border:1px solid var(--line); border-radius:8px; background:#fff; padding:3px 9px;
+  font-family:var(--sans); font-size:12px; color:var(--ink-soft); cursor:pointer}
+.gl-chip:hover{background:var(--paper-2); color:var(--ink)}
+.gl-chip[aria-pressed="true"]{border-color:var(--amber); background:var(--amber-soft); color:var(--ink); font-weight:650}
+@media (max-width:760px){ .gl-row{grid-template-columns:1fr} }
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>Booch · OOAD&nbsp;with&nbsp;Applications · Chapters&nbsp;1–12&nbsp;&amp;&nbsp;Appendices&nbsp;A–B&nbsp;&amp;&nbsp;Notes&nbsp;&amp;&nbsp;Glossary&nbsp;&amp;&nbsp;Bibliography&nbsp;&amp;&nbsp;Index&nbsp;&amp;&nbsp;Front&nbsp;Matter&nbsp;&amp;&nbsp;Figures&nbsp;&amp;&nbsp;Sidebars</div>
+  <div class="spacer"></div>
+  <div class="jump">
+    <a href="#s11">1.1</a><a href="#s12">1.2</a><a href="#s13">1.3</a><a href="#s14">1.4</a>
+    <a href="#s15">1.5</a><a href="#s16">1.6</a><a href="#chapter2">Chapter 2</a>
+    <a href="#s21">2.1</a><a href="#s22">2.2</a><a href="#s23">2.3</a><a href="#s24">2.4</a>
+    <a href="#chapter3">Chapter 3</a>
+    <a href="#s31">3.1</a><a href="#s32">3.2</a><a href="#s33">3.3</a><a href="#s34">3.4</a>
+    <a href="#s35">3.5</a><a href="#s36">3.6</a>
+    <a href="#chapter4">Chapter 4</a>
+    <a href="#s41">4.1</a><a href="#s42">4.2</a><a href="#s43">4.3</a>
+    <a href="#chapter5">Chapter 5</a>
+    <a href="#s51">5.1</a><a href="#s52">5.2</a><a href="#s53">5.3</a><a href="#s54">5.4</a>
+    <a href="#s55">5.5</a><a href="#s56">5.6</a><a href="#s57">5.7</a><a href="#s58">5.8</a>
+    <a href="#s59">5.9</a><a href="#s510">5.10</a><a href="#s511">5.11</a><a href="#s512">5.12</a>
+    <a href="#s513">5.13</a><a href="#s514">5.14</a>
+    <a href="#chapter6">Chapter 6</a>
+    <a href="#s61">6.1</a><a href="#s62">6.2</a><a href="#s63">6.3</a><a href="#s631">6.3.1</a>
+    <a href="#code6">Code</a><a href="#recap6">Recaps</a>
+    <a href="#chapter7">Chapter 7</a>
+    <a href="#s71">7.1</a><a href="#s72">7.2</a><a href="#s73">7.3</a><a href="#s74">7.4</a>
+    <a href="#s75">7.5</a><a href="#s76">7.6</a><a href="#s77">7.7</a><a href="#s78">7.8</a>
+    <a href="#s79">7.9</a><a href="#code7">Code</a><a href="#recap7">Recaps</a>
+    <a href="#section3">Section III</a><a href="#chapter8">Chapter 8</a>
+    <a href="#s81">8.1</a><a href="#s812">Use cases</a><a href="#s82">8.2</a>
+    <a href="#s821">Allocation</a><a href="#s822">Interfaces</a><a href="#s823">Decomposing</a>
+    <a href="#s83">8.3</a><a href="#s84">8.4</a><a href="#code8">Code</a><a href="#recap8">Recaps</a>
+    <a href="#chapter9">Chapter 9</a>
+    <a href="#s91">9.1</a><a href="#s911">Use cases</a><a href="#s912">Specs</a>
+    <a href="#s92">9.2</a><a href="#s922">Architecture</a><a href="#s92a">Allocation</a>
+    <a href="#s923">Mechanisms</a><a href="#s93">9.3</a><a href="#s935">Releases</a>
+    <a href="#s94">9.4</a><a href="#code9">Code</a><a href="#recap9">Recaps</a>
+    <a href="#chapter10">Chapter 10</a>
+    <a href="#s101">10.1</a><a href="#s1012">Framework</a><a href="#s102">10.2</a>
+    <a href="#s103">10.3</a><a href="#s1032">Sources</a><a href="#s1033">Controller</a>
+    <a href="#s104">10.4</a><a href="#code10">Code</a><a href="#recap10">Recaps</a>
+    <a href="#chapter11">Chapter 11</a>
+    <a href="#s111">11.1</a><a href="#s112">11.2</a><a href="#s113">11.3</a>
+    <a href="#s114">11.4</a><a href="#code11">Code</a><a href="#recap11">Recaps</a>
+    <a href="#chapter12">Chapter 12</a>
+    <a href="#s121">12.1</a><a href="#s122">12.2</a><a href="#s123">12.3</a>
+    <a href="#s124">12.4</a><a href="#code12">Code</a><a href="#recap12">Recaps</a>
+    <a href="#appendixA">Appendix A</a><a href="#sa1">A.1</a><a href="#sa2">A.2</a>
+    <a href="#sa3">A.3</a><a href="#sa4">A.4</a><a href="#code13">Code</a><a href="#recapA">Recaps</a>
+    <a href="#appendixB">Appendix B</a><a href="#sb1">B.1</a><a href="#sb2">B.2</a>
+    <a href="#sb3">B.3</a><a href="#sb4">B.4</a><a href="#code14">Code</a><a href="#recapB">Recaps</a>
+    <a href="#notes">Notes</a><a href="#sn1">N.1</a><a href="#sn2">N.2</a>
+    <a href="#sn3">N.3</a><a href="#sn4">N.4</a><a href="#recapN">Recaps</a>
+    <a href="#glossaryPart">Glossary</a><a href="#sg1">G.1</a><a href="#sg2">G.2</a>
+    <a href="#sg3">G.3</a><a href="#code16">Code</a><a href="#recapG">Recaps</a>
+    <a href="#bibliography">Bibliography</a><a href="#sc1">C.1</a><a href="#sc2">C.2</a>
+    <a href="#sc3">C.3</a><a href="#code17">Code</a><a href="#recapC">Recaps</a>
+    <a href="#index">Index</a><a href="#sd1">D.1</a><a href="#sd2">D.2</a>
+    <a href="#sd3">D.3</a><a href="#code18">Code</a><a href="#recapD">Recaps</a>
+    <a href="#frontmatter">Front&nbsp;Matter</a><a href="#sf1">F.1</a><a href="#sf2">F.2</a>
+    <a href="#sf3">F.3</a><a href="#sf4">F.4</a><a href="#code19">Code</a><a href="#recapF">Recaps</a>
+    <a href="#figures">Figures</a><a href="#sh1">H.1</a><a href="#sh2">H.2</a>
+    <a href="#sh3">H.3</a><a href="#code20">Code</a><a href="#recapH">Recaps</a>
+    <a href="#sidebars">Sidebars</a><a href="#si1">I.1</a><a href="#si2">I.2</a>
+    <a href="#si3">I.3</a><a href="#code21">Code</a><a href="#recapI">Recaps</a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="eyebrow">Sections I &amp; II: Concepts and Method · Section III: Applications</p>
+      <h1>Complexity<span class="hero-alt">&amp; The Object Model, Classes and Objects, Classification, Notation, Process, Pragmatics, System Architecture, Control System, Artificial Intelligence, Data Acquisition, a Vacation Tracking System, and Three Programming Languages</span></h1>
+      <p class="subtitle">
+        A chapter-by-chapter summary of <b>Grady Booch, <i>Object-Oriented Analysis and Design
+        with Applications</i></b>: first <em>why</em> software must be decomposed around objects,
+        then <em>what</em> the object model is, then <em>what objects and classes themselves are</em> —
+        state, behaviour, identity, and the relationships that hold them together — and finally
+        <em>how anyone ever finds them</em>: classification, its three schools, and the heuristics that
+        work in practice. Chapter 5 then supplies the language all of that gets written in: the
+        Unified Modeling Language, thirteen kinds of diagram, and eighty figures of notation.
+        Chapter 6 then turns to <em>process</em>: the macro lifecycle of phases, milestones and
+        risk-driven iterations, and the four activities of the micro process that turn requirements
+        into a design. Chapter 7 closes Section II with the <em>pragmatics</em> — risk, schedules,
+        staffing, version control, reuse, metrics, documentation, tools, and an honest accounting of
+        the benefits and risks of the whole approach. Section III then applies all of it, starting
+        with Chapter 8's satellite navigation system: system architecture built by allocating
+        functionality across four segments and thirteen subsystems. Chapter 9 then takes the same method
+        to a control system — a rail network's traffic management — where the requirements are eight use
+        cases and ten nonfunctional demands, the risk lives in four mechanisms, and the whole
+        architecture turns on one question: what belongs in hardware, in software, and in a human being.
+        Chapter 10 then takes on a problem with no algorithm at all — recovering a plaintext from a
+        substitution cipher — and solves it with a blackboard: one shared workspace, thirteen independent
+        knowledge sources, and a controller that decides who speaks next. Chapter 11 then builds the
+        smallest system in the book — a weather station — and uses its smallness to show something the
+        bigger applications cannot: every design decision as it is made, including a superclass invented
+        because two classes noticed the same behaviour, a schedule that is one modulo test, and two
+        changes at the end that cost five edits and two classes respectively. Chapter 12 closes the
+        section with the ordinary case — a Web application for vacation time — where one vague
+        requirement (“the system must be easy to use”) decides a technology stack, a scriptable rules
+        engine is rejected because the HR clerks cannot write scripts, and the connectionless nature of
+        HTTP turns out to be an architectural constraint with named consequences. Every figure from all
+        twelve chapters is embedded here — 219 of them — with thirty-three companion C++ programs and
+        a hundred and two demos you can run now. Appendix A closes the book the way it began, with a question
+        about language: Smalltalk, C++ and Java are given the same four shape classes, and what
+        separates their answers turns out to be three decisions no diagram makes — how many parents a
+        class may have, whether the compiler may refuse your program, and who frees the memory. And then
+        Appendix B does the quietest thing in the book: nine pages of further reading, 225 bracketed
+        coordinates of the form [H 1975], and no comment on any of them beyond a clause. Read as a map
+        rather than a list, it turns out to describe the book better than its preface does — which is why
+        it gets three demos here, including a matrix of which chapter leans on which shelf. The book's last
+        apparatus is the one nobody reads: 428 endnotes across 24 pages, numbered [1] upward, 424 of them in
+        brackets. All 428 are embedded here verbatim and searchable — and counted, which turns out to be the
+        interesting part: 69 numbers the printer skipped, 173 years from the 1980s, a Chapter 11 with no notes
+        at all, and an “accessed in January 2007” that dates the whole revision. And then twelve pages of
+        Glossary, 131 terms from <i>abstract class</i> to <i>visibility</i>, which is the only part of the book
+        that defines its own vocabulary — and the only part that can be read as a graph: 60 of its definitions
+        use the word <i>object</i>, 17 use no other term at all, and the whole glossary contains exactly one
+        “see also”. The last apparatus is the largest: seventy-three pages of Classified Bibliography, 1230
+        entries on thirteen shelves from A (Classification) to M (Web-Based Modeling), which is what
+        Appendix B's keys actually point at. All 1230 are embedded here and searchable — and counted, which
+        is the only way to read seventy-three pages of references: 71% of the dated entries are from the
+        1980s, half of the list is periodical, 132 entries begin with a ditto mark, and exactly ten give a
+        URL. And then the Index: fifteen pages, 495 headings and 760 subheadings, 1096 page references —
+        all of them between pages 4 and 546, because the apparatus is invisible to the index that serves it.
+        All 1255 lines are embedded here (demo 71), and counted (demo 72): 25 heading letters with no Y,
+        Chapter 1 indexed six times as densely as Chapter 11, 143 references to figures, 21 to tables, and
+        four to notes that the index's own one-sentence note never mentions. Finally the front matter, twenty-three
+        roman-numbered pages this companion reads last because they are a promise made before the argument:
+        95 contents entries, 69 sections averaging 7.8 pages, one chapter with fourteen of them and five
+        chapters sharing a single four-phase skeleton, 19 sidebars, four stated changes, four reading paths,
+        and a title page with six names against five signatures. The last section is the only one not about
+        words: all 219 of the book's figures in one place (demo 75), counted by shape and weight (demo 76) —
+        80 of them in Chapter 5, none in Chapter 7, 172 landscape against 47 portrait, 4.8 MB of pixels under
+        52,284 characters of caption, which is more caption text than the entire index contains. And then the
+        nineteen sidebars — the book's boxed asides, 7,590 words nobody quotes — transcribed in full and
+        searchable, and checked against the index: sixteen of them sit on a page the index cites, three do
+        not, and not one locator says that the page holds a box.
+      </p>
+      <div class="chips">
+        <span class="chip">691 pages summarized</span>
+        <span class="chip">219 book figures</span>
+        <span class="chip">33 C++ programs</span>
+        <span class="chip">102 live demos</span>
+        <span class="chip">self-contained HTML</span>
+      </div>
+    </div>
+    <div>
+      <blockquote>
+        “The more complex the system, the more open it is to total breakdown.”
+        <cite>— Chapter 1, opening epigraph</cite>
+      </blockquote>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#6fae9f">
+          “By themselves, none of these principles are new. What is important about the object model
+          is that these elements are brought together in a synergistic way.”
+          <cite>— Chapter 2, opening paragraph</cite>
+        </blockquote>
+      </div>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#c9a35b">
+          “An object is an entity that has state, behavior, and identity. The structure and behavior
+          of similar objects are defined in their common class.”
+          <cite>— Chapter 3, opening definition</cite>
+        </blockquote>
+      </div>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#8a5c9e">
+          “There is no such thing as the ‘perfect’ class structure, nor the ‘right’ set of objects.
+          As in any engineering discipline, our design choices are a compromise shaped by many
+          competing factors.”
+          <cite>— Chapter 4, opening pages</cite>
+        </blockquote>
+      </div>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#5f8fb8">
+          “The act of drawing a diagram does not constitute analysis or design. A diagram simply
+          captures a statement of a system's behavior (for analysis), or the vision and details of an
+          architecture (for design).”
+          <cite>— Chapter 5, opening paragraph</cite>
+        </blockquote>
+      </div>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#7f8f5c">
+          “It is the mark of the professional software engineer to know that no such panacea exists.
+          The amateur software engineer is always in search of magic.”
+          <cite>— Chapter 6, opening paragraph</cite>
+        </blockquote>
+      </div>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#4f8f7f">
+          “Software development is ultimately a human endeavor. Developers are not interchangeable
+          parts, and the successful deployment of any complex system requires the unique and varied
+          skills of a focused team of people.”
+          <cite>— Chapter 7, on development team roles</cite>
+        </blockquote>
+      </div>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#6f8fb0">
+          “The object-oriented analysis and design principles and process presented earlier in this
+          book, as well as the UML 2.0 notation discussed in Chapter 5, apply just as well to the
+          development of the highest-level system architecture as to the development of software.”
+          <cite>— Chapter 8, opening paragraph</cite>
+        </blockquote>
+      </div>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#b9761f">
+          “These four mechanisms form the soul of our system. They represent approaches to what we have
+          identified as the areas of highest development risk.”
+          <cite>— Chapter 9, on message passing, train schedule planning, displaying information and
+            sensor data acquisition</cite>
+        </blockquote>
+      </div>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#8a5c9e">
+          “Each one of these classes represents objects that may be placed on a blackboard, and that very
+          property distinguishes them from, for example, knowledge sources and controllers.”
+          <cite>— Chapter 10, on inventing <code>BlackboardObject</code></cite>
+        </blockquote>
+      </div>
+      <div class="second-quote">
+        <blockquote style="border-left-color:#4f8f7f">
+          “It is the mark of a well-engineered object-oriented system that making this change does not
+          rend our existing architecture but, rather, reuses and then augments its existing mechanisms.”
+          <cite>— Chapter 11, the last sentence, on downloading a day's record</cite>
+        </blockquote>
+      </div>
+      <p class="joke">
+        Chapter 1 opens with a joke: a physician, a civil engineer and a computer scientist argue
+        over the oldest profession. Surgery (Eve from a rib), then ordering the heavens from chaos —
+        until the computer scientist asks: <em>“Ah, but who do you think created the chaos?”</em>
+      </p>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Chapter contents">
+    <p class="rail-group">Chapter 1 · Complexity</p>
+    <ol>
+      <li><a href="#s11" data-nav="s11"><span class="num">1.1</span>The Structure of Complex Systems</a></li>
+      <li><a href="#s12" data-nav="s12"><span class="num">1.2</span>The Inherent Complexity of Software</a></li>
+      <li><a href="#s13" data-nav="s13"><span class="num">1.3</span>Five Attributes of a Complex System</a></li>
+      <li><a href="#s14" data-nav="s14"><span class="num">1.4</span>Organized and Disorganized Complexity</a></li>
+      <li><a href="#s15" data-nav="s15"><span class="num">1.5</span>Bringing Order to Chaos</a></li>
+      <li><a href="#s16" data-nav="s16"><span class="num">1.6</span>On Designing Complex Systems</a></li>
+      <li><a href="#demolab" data-nav="demolab"><span class="num">▸</span>Update-file demo</a></li>
+      <li><a href="#code" data-nav="code"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#summary" data-nav="summary"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Chapter 2 · The Object Model</p>
+    <ol>
+      <li><a href="#s21" data-nav="s21"><span class="num">2.1</span>The Evolution of the Object Model</a></li>
+      <li><a href="#s22" data-nav="s22"><span class="num">2.2</span>Foundations of the Object Model</a></li>
+      <li><a href="#s23" data-nav="s23"><span class="num">2.3</span>Elements of the Object Model</a></li>
+      <li><a href="#s24" data-nav="s24"><span class="num">2.4</span>Applying the Object Model</a></li>
+      <li><a href="#code2" data-nav="code2"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap2" data-nav="recap2"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Chapter 3 · Classes and Objects</p>
+    <ol>
+      <li><a href="#s31" data-nav="s31"><span class="num">3.1</span>The Nature of an Object</a></li>
+      <li><a href="#s32" data-nav="s32"><span class="num">3.2</span>Relationships among Objects</a></li>
+      <li><a href="#s33" data-nav="s33"><span class="num">3.3</span>The Nature of a Class</a></li>
+      <li><a href="#s34" data-nav="s34"><span class="num">3.4</span>Relationships among Classes</a></li>
+      <li><a href="#s35" data-nav="s35"><span class="num">3.5</span>Interplay of Classes &amp; Objects</a></li>
+      <li><a href="#s36" data-nav="s36"><span class="num">3.6</span>Building Quality Classes</a></li>
+      <li><a href="#code3" data-nav="code3"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap3" data-nav="recap3"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Chapter 4 · Classification</p>
+    <ol>
+      <li><a href="#s41" data-nav="s41"><span class="num">4.1</span>Importance of Classification</a></li>
+      <li><a href="#s42" data-nav="s42"><span class="num">4.2</span>Identifying Classes and Objects</a></li>
+      <li><a href="#s43" data-nav="s43"><span class="num">4.3</span>Key Abstractions &amp; Mechanisms</a></li>
+      <li><a href="#code4" data-nav="code4"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap4" data-nav="recap4"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Chapter 5 · Notation</p>
+    <ol>
+      <li><a href="#s51" data-nav="s51"><span class="num">5.1</span>The Unified Modeling Language</a></li>
+      <li><a href="#s52" data-nav="s52"><span class="num">5.2</span>Package Diagrams</a></li>
+      <li><a href="#s53" data-nav="s53"><span class="num">5.3</span>Component Diagrams</a></li>
+      <li><a href="#s54" data-nav="s54"><span class="num">5.4</span>Deployment Diagrams</a></li>
+      <li><a href="#s55" data-nav="s55"><span class="num">5.5</span>Use Case Diagrams</a></li>
+      <li><a href="#s56" data-nav="s56"><span class="num">5.6</span>Activity Diagrams</a></li>
+      <li><a href="#s57" data-nav="s57"><span class="num">5.7</span>Class Diagrams</a></li>
+      <li><a href="#s58" data-nav="s58"><span class="num">5.8</span>Sequence Diagrams</a></li>
+      <li><a href="#s59" data-nav="s59"><span class="num">5.9</span>Interaction Overview</a></li>
+      <li><a href="#s510" data-nav="s510"><span class="num">5.10</span>Composite Structure</a></li>
+      <li><a href="#s511" data-nav="s511"><span class="num">5.11</span>State Machine Diagrams</a></li>
+      <li><a href="#s512" data-nav="s512"><span class="num">5.12</span>Timing Diagrams</a></li>
+      <li><a href="#s513" data-nav="s513"><span class="num">5.13</span>Object Diagrams</a></li>
+      <li><a href="#s514" data-nav="s514"><span class="num">5.14</span>Communication Diagrams</a></li>
+      <li><a href="#code5" data-nav="code5"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap5" data-nav="recap5"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Chapter 6 · Process</p>
+    <ol>
+      <li><a href="#s61" data-nav="s61"><span class="num">6.1</span>First Principles</a></li>
+      <li><a href="#s62" data-nav="s62"><span class="num">6.2</span>The Macro Process</a></li>
+      <li><a href="#s63" data-nav="s63"><span class="num">6.3</span>The Micro Process</a></li>
+      <li><a href="#s631" data-nav="s631"><span class="num">6.3.1</span>Identifying Elements</a></li>
+      <li><a href="#code6" data-nav="code6"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap6" data-nav="recap6"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Chapter 7 · Pragmatics</p>
+    <ol>
+      <li><a href="#s71" data-nav="s71"><span class="num">7.1</span>Management &amp; Planning</a></li>
+      <li><a href="#s72" data-nav="s72"><span class="num">7.2</span>Staffing</a></li>
+      <li><a href="#s73" data-nav="s73"><span class="num">7.3</span>Release Management</a></li>
+      <li><a href="#s74" data-nav="s74"><span class="num">7.4</span>Reuse</a></li>
+      <li><a href="#s75" data-nav="s75"><span class="num">7.5</span>Quality &amp; Metrics</a></li>
+      <li><a href="#s76" data-nav="s76"><span class="num">7.6</span>Documentation</a></li>
+      <li><a href="#s77" data-nav="s77"><span class="num">7.7</span>Tools</a></li>
+      <li><a href="#s78" data-nav="s78"><span class="num">7.8</span>Special Topics</a></li>
+      <li><a href="#s79" data-nav="s79"><span class="num">7.9</span>Benefits &amp; Risks</a></li>
+      <li><a href="#code7" data-nav="code7"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap7" data-nav="recap7"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Chapter 8 · System Architecture</p>
+    <ol>
+      <li><a href="#s81" data-nav="s81"><span class="num">8.1</span>Inception</a></li>
+      <li><a href="#s812" data-nav="s812"><span class="num">8.1</span>System Use Cases</a></li>
+      <li><a href="#s82" data-nav="s82"><span class="num">8.2</span>Elaboration</a></li>
+      <li><a href="#s821" data-nav="s821"><span class="num">8.2</span>Allocating Functionality</a></li>
+      <li><a href="#s822" data-nav="s822"><span class="num">8.2</span>Interfaces &amp; Deployment</a></li>
+      <li><a href="#s823" data-nav="s823"><span class="num">8.2</span>Decomposing</a></li>
+      <li><a href="#s83" data-nav="s83"><span class="num">8.3</span>Construction</a></li>
+      <li><a href="#s84" data-nav="s84"><span class="num">8.4</span>Post-Transition</a></li>
+      <li><a href="#code8" data-nav="code8"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap8" data-nav="recap8"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Chapter 9 · Control System</p>
+    <ol>
+      <li><a href="#s91" data-nav="s91"><span class="num">9.1</span>Inception</a></li>
+      <li><a href="#s911" data-nav="s911"><span class="num">9.1</span>Use Cases</a></li>
+      <li><a href="#s912" data-nav="s912"><span class="num">9.1</span>Specifications</a></li>
+      <li><a href="#s92" data-nav="s92"><span class="num">9.2</span>Elaboration</a></li>
+      <li><a href="#s922" data-nav="s922"><span class="num">9.2</span>Defining the Architecture</a></li>
+      <li><a href="#s92a" data-nav="s92a"><span class="num">9.2</span>Hardware, Software, Human</a></li>
+      <li><a href="#s923" data-nav="s923"><span class="num">9.2</span>Abstractions &amp; Mechanisms</a></li>
+      <li><a href="#s93" data-nav="s93"><span class="num">9.3</span>Construction</a></li>
+      <li><a href="#s931" data-nav="s931"><span class="num">9.3</span>Message Passing</a></li>
+      <li><a href="#s932" data-nav="s932"><span class="num">9.3</span>Train Schedule Planning</a></li>
+      <li><a href="#s933" data-nav="s933"><span class="num">9.3</span>Displaying &amp; Sensors</a></li>
+      <li><a href="#s935" data-nav="s935"><span class="num">9.3</span>Release Management</a></li>
+      <li><a href="#s936" data-nav="s936"><span class="num">9.3</span>Subsystems</a></li>
+      <li><a href="#s94" data-nav="s94"><span class="num">9.4</span>Post-Transition</a></li>
+      <li><a href="#code9" data-nav="code9"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap9" data-nav="recap9"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Chapter 10 · Artificial Intelligence</p>
+    <ol>
+      <li><a href="#s101" data-nav="s101"><span class="num">10.1</span>Inception</a></li>
+      <li><a href="#s1011" data-nav="s1011"><span class="num">10.1</span>Solving One by Hand</a></li>
+      <li><a href="#s1012" data-nav="s1012"><span class="num">10.1</span>The Blackboard Framework</a></li>
+      <li><a href="#s102" data-nav="s102"><span class="num">10.2</span>Elaboration</a></li>
+      <li><a href="#s1022" data-nav="s1022"><span class="num">10.2</span>Dependencies &amp; Affirmations</a></li>
+      <li><a href="#s103" data-nav="s103"><span class="num">10.3</span>Construction</a></li>
+      <li><a href="#s1032" data-nav="s1032"><span class="num">10.3</span>Knowledge Sources</a></li>
+      <li><a href="#s1033" data-nav="s1033"><span class="num">10.3</span>The Controller</a></li>
+      <li><a href="#s1034" data-nav="s1034"><span class="num">10.3</span>Integration</a></li>
+      <li><a href="#s1035" data-nav="s1035"><span class="num">10.3</span>Assumptions</a></li>
+      <li><a href="#s104" data-nav="s104"><span class="num">10.4</span>Post-Transition</a></li>
+      <li><a href="#code10" data-nav="code10"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap10" data-nav="recap10"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Chapter 11 · Data Acquisition</p>
+    <ol>
+      <li><a href="#s111" data-nav="s111"><span class="num">11.1</span>Inception</a></li>
+      <li><a href="#s1112" data-nav="s1112"><span class="num">11.1</span>Boundary Classes</a></li>
+      <li><a href="#s1113" data-nav="s1113"><span class="num">11.1</span>Use Cases</a></li>
+      <li><a href="#s112" data-nav="s112"><span class="num">11.2</span>Elaboration</a></li>
+      <li><a href="#s113" data-nav="s113"><span class="num">11.3</span>Construction</a></li>
+      <li><a href="#s1132" data-nav="s1132"><span class="num">11.3</span>Sensor &amp; Display Mechanisms</a></li>
+      <li><a href="#s114" data-nav="s114"><span class="num">11.4</span>Post-Transition</a></li>
+      <li><a href="#code11" data-nav="code11"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap11" data-nav="recap11"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Chapter 12 · Web Application</p>
+    <ol>
+      <li><a href="#s121" data-nav="s121"><span class="num">12.1</span>Inception</a></li>
+      <li><a href="#s122" data-nav="s122"><span class="num">12.2</span>Elaboration</a></li>
+      <li><a href="#s123" data-nav="s123"><span class="num">12.3</span>Construction: UX Model</a></li>
+      <li><a href="#s123d" data-nav="s123d"><span class="num">12.3</span>Construction: Design</a></li>
+      <li><a href="#s123p" data-nav="s123p"><span class="num">12.3</span>Construction: Pages</a></li>
+      <li><a href="#s124" data-nav="s124"><span class="num">12.4</span>Transition &amp; Post-Transition</a></li>
+      <li><a href="#code12" data-nav="code12"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recap12" data-nav="recap12"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Appendix A · Programming Languages</p>
+    <ol>
+      <li><a href="#sa1" data-nav="sa1"><span class="num">A.1</span>Language Evolution</a></li>
+      <li><a href="#sa2" data-nav="sa2"><span class="num">A.2</span>Smalltalk</a></li>
+      <li><a href="#sa3" data-nav="sa3"><span class="num">A.3</span>C++</a></li>
+      <li><a href="#sa4" data-nav="sa4"><span class="num">A.4</span>Java</a></li>
+      <li><a href="#code13" data-nav="code13"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapA" data-nav="recapA"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Appendix B · Further Reading</p>
+    <ol>
+      <li><a href="#sb1" data-nav="sb1"><span class="num">B.1</span>A List That Is Really a Map</a></li>
+      <li><a href="#sb2" data-nav="sb2"><span class="num">B.2</span>Chapters 1–6</a></li>
+      <li><a href="#sb3" data-nav="sb3"><span class="num">B.3</span>Chapters 7–12</a></li>
+      <li><a href="#sb4" data-nav="sb4"><span class="num">B.4</span>Reading the Map</a></li>
+      <li><a href="#code14" data-nav="code14"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapB" data-nav="recapB"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Notes · the endnotes</p>
+    <ol>
+      <li><a href="#sn1" data-nav="sn1"><span class="num">N.1</span>What a Note Looks Like</a></li>
+      <li><a href="#sn2" data-nav="sn2"><span class="num">N.2</span>A Census of the Notes</a></li>
+      <li><a href="#sn3" data-nav="sn3"><span class="num">N.3</span>The Holes</a></li>
+      <li><a href="#sn4" data-nav="sn4"><span class="num">N.4</span>The Silences</a></li>
+      <li><a href="#code15" data-nav="code15"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapN" data-nav="recapN"><span class="num">▸</span>Recap &amp; glossary</a></li>
+    </ol>
+    <p class="rail-group">Glossary · 131 terms</p>
+    <ol>
+      <li><a href="#sg1" data-nav="sg1"><span class="num">G.1</span>Twelve Pages, One Sentence Each</a></li>
+      <li><a href="#sg2" data-nav="sg2"><span class="num">G.2</span>The Vocabulary, Counted</a></li>
+      <li><a href="#sg3" data-nav="sg3"><span class="num">G.3</span>What It Admits</a></li>
+      <li><a href="#code16" data-nav="code16"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapG" data-nav="recapG"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">Classified Bibliography · 1230 entries</p>
+    <ol>
+      <li><a href="#sc1" data-nav="sc1"><span class="num">C.1</span>Thirteen Shelves</a></li>
+      <li><a href="#sc2" data-nav="sc2"><span class="num">C.2</span>How an Entry Is Written</a></li>
+      <li><a href="#sc3" data-nav="sc3"><span class="num">C.3</span>What the List Admits</a></li>
+      <li><a href="#code17" data-nav="code17"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapC" data-nav="recapC"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">Index · 1096 references</p>
+    <ol>
+      <li><a href="#sd1" data-nav="sd1"><span class="num">D.1</span>How an Index Works</a></li>
+      <li><a href="#sd2" data-nav="sd2"><span class="num">D.2</span>Where the Book Is Dense</a></li>
+      <li><a href="#sd3" data-nav="sd3"><span class="num">D.3</span>What an Index Cannot Say</a></li>
+      <li><a href="#code18" data-nav="code18"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapD" data-nav="recapD"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+      <li><a href="#endBook" data-nav="endBook"><span class="num">▸</span>The book, counted</a></li>
+    </ol>
+    <p class="rail-group">Front Matter · i–xxiii</p>
+    <ol>
+      <li><a href="#sf1" data-nav="sf1"><span class="num">F.1</span>The Book's Own Contents</a></li>
+      <li><a href="#sf2" data-nav="sf2"><span class="num">F.2</span>The Sidebars</a></li>
+      <li><a href="#sf3" data-nav="sf3"><span class="num">F.3</span>The Preface</a></li>
+      <li><a href="#sf4" data-nav="sf4"><span class="num">F.4</span>Acknowledgments</a></li>
+      <li><a href="#code19" data-nav="code19"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapF" data-nav="recapF"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Figures · 219 pictures</p>
+    <ol>
+      <li><a href="#sh1" data-nav="sh1"><span class="num">H.1</span>219 Pictures</a></li>
+      <li><a href="#sh2" data-nav="sh2"><span class="num">H.2</span>The Shape of a Figure</a></li>
+      <li><a href="#sh3" data-nav="sh3"><span class="num">H.3</span>What a Figure Cannot Say</a></li>
+      <li><a href="#code20" data-nav="code20"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapH" data-nav="recapH"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Sidebars · 19 asides</p>
+    <ol>
+      <li><a href="#si1" data-nav="si1"><span class="num">I.1</span>Nineteen Asides</a></li>
+      <li><a href="#si2" data-nav="si2"><span class="num">I.2</span>What the Asides Are For</a></li>
+      <li><a href="#si3" data-nav="si3"><span class="num">I.3</span>What a Sidebar Cannot Say</a></li>
+      <li><a href="#code21" data-nav="code21"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapI" data-nav="recapI"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Concordance · 131 terms</p>
+    <ol>
+      <li><a href="#sj1" data-nav="sj1"><span class="num">J.1</span>The Join</a></li>
+      <li><a href="#sj2" data-nav="sj2"><span class="num">J.2</span>What the Distribution Says</a></li>
+      <li><a href="#sj3" data-nav="sj3"><span class="num">J.3</span>What a Concordance Cannot Say</a></li>
+      <li><a href="#code22" data-nav="code22"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapJ" data-nav="recapJ"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Pointers · 418 references</p>
+    <ol>
+      <li><a href="#sk1" data-nav="sk1"><span class="num">K.1</span>418 Pointers</a></li>
+      <li><a href="#sk2" data-nav="sk2"><span class="num">K.2</span>Where They Go</a></li>
+      <li><a href="#sk3" data-nav="sk3"><span class="num">K.3</span>What a Pointer Cannot Say</a></li>
+      <li><a href="#code23" data-nav="code23"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapK" data-nav="recapK"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Voice · 150,121 words</p>
+    <ol>
+      <li><a href="#sl1" data-nav="sl1"><span class="num">L.1</span>The Corpus</a></li>
+      <li><a href="#sl2" data-nav="sl2"><span class="num">L.2</span>We, You, I</a></li>
+      <li><a href="#sl3" data-nav="sl3"><span class="num">L.3</span>What the Voice Cannot Say</a></li>
+      <li><a href="#code24" data-nav="code24"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapL" data-nav="recapL"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Listings · 386 lines</p>
+    <ol>
+      <li><a href="#sm1" data-nav="sm1"><span class="num">M.1</span>386 Lines</a></li>
+      <li><a href="#sm2" data-nav="sm2"><span class="num">M.2</span>One Program, Three Languages</a></li>
+      <li><a href="#sm3" data-nav="sm3"><span class="num">M.3</span>What the Code Cannot Say</a></li>
+      <li><a href="#code25" data-nav="code25"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapM" data-nav="recapM"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Apparatus · 691 pages</p>
+    <ol>
+      <li><a href="#apn1" data-nav="apn1"><span class="num">N.1</span>Ten Instruments</a></li>
+      <li><a href="#apn2" data-nav="apn2"><span class="num">N.2</span>Where the Machinery Sits</a></li>
+      <li><a href="#apn3" data-nav="apn3"><span class="num">N.3</span>Twelve Checks</a></li>
+      <li><a href="#code26" data-nav="code26"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapAP" data-nav="recapAP"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Page · 473 × 660 pt</p>
+    <ol>
+      <li><a href="#op1" data-nav="op1"><span class="num">O.1</span>The Page Itself</a></li>
+      <li><a href="#op2" data-nav="op2"><span class="num">O.2</span>Two Faces, Eight Sizes</a></li>
+      <li><a href="#op3" data-nav="op3"><span class="num">O.3</span>Where the Grid Gives Way</a></li>
+      <li><a href="#code27" data-nav="code27"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapO" data-nav="recapO"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Frame · 3,108 + 1,949 words</p>
+    <ol>
+      <li><a href="#fp1" data-nav="fp1"><span class="num">P.1</span>Twelve Openings</a></li>
+      <li><a href="#fp2" data-nav="fp2"><span class="num">P.2</span>Seven Summaries</a></li>
+      <li><a href="#fp3" data-nav="fp3"><span class="num">P.3</span>Where the Book Stops</a></li>
+      <li><a href="#code28" data-nav="code28"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapP" data-nav="recapP"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Examples · five systems</p>
+    <ol>
+      <li><a href="#ex1" data-nav="ex1"><span class="num">Q.1</span>Five Systems</a></li>
+      <li><a href="#ex2" data-nav="ex2"><span class="num">Q.2</span>The Garden</a></li>
+      <li><a href="#ex3" data-nav="ex3"><span class="num">Q.3</span>The Examples It Never Uses</a></li>
+      <li><a href="#code29" data-nav="code29"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapQ" data-nav="recapQ"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Outline · 65 sections</p>
+    <ol>
+      <li><a href="#ou1" data-nav="ou1"><span class="num">R.1</span>Sixty-Five Sections</a></li>
+      <li><a href="#ou2" data-nav="ou2"><span class="num">R.2</span>The Template</a></li>
+      <li><a href="#ou3" data-nav="ou3"><span class="num">R.3</span>The Placeholder</a></li>
+      <li><a href="#code30" data-nav="code30"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapR" data-nav="recapR"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Grain · 2,408 paragraphs</p>
+    <ol>
+      <li><a href="#gr1" data-nav="gr1"><span class="num">S.1</span>The Paragraph</a></li>
+      <li><a href="#gr2" data-nav="gr2"><span class="num">S.2</span>The Vocabulary</a></li>
+      <li><a href="#gr3" data-nav="gr3"><span class="num">S.3</span>The Long Tail</a></li>
+      <li><a href="#code31" data-nav="code31"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapS" data-nav="recapS"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The Cross-References · 324 pointers</p>
+    <ol>
+      <li><a href="#xr1" data-nav="xr1"><span class="num">T.1</span>What the Text Points At</a></li>
+      <li><a href="#xr2" data-nav="xr2"><span class="num">T.2</span>How Far It Travels</a></li>
+      <li><a href="#xr3" data-nav="xr3"><span class="num">T.3</span>The Diagonal</a></li>
+      <li><a href="#code32" data-nav="code32"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapT" data-nav="recapT"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-group">The People · 128 names</p>
+    <ol>
+      <li><a href="#pp1" data-nav="pp1"><span class="num">U.1</span>The Bench</a></li>
+      <li><a href="#pp2" data-nav="pp2"><span class="num">U.2</span>The Regulars</a></li>
+      <li><a href="#pp3" data-nav="pp3"><span class="num">U.3</span>The Silence</a></li>
+      <li><a href="#code33" data-nav="code33"><span class="num">▸</span>Companion code</a></li>
+      <li><a href="#recapU" data-nav="recapU"><span class="num">▸</span>Recap &amp; vocabulary</a></li>
+    </ol>
+    <p class="rail-note">Figures 1–1 to 1–4, 2–1 to 2–13, 3–1 to 3–12, 4–1, 5–1 to 5–80, 6–1 to
+      6–7, 8–1 to 8–14, 9–1 to 9–13, 10–1 to 10–16, 11–1 to 11–31, 12–1 to 12–26 and A–1 to A–2 are
+      extracted from the book PDF in this repository and embedded as images; Chapter 7 has none, so its
+      diagrams are drawn here and marked as sketches. Chapter 11 prints C++, Chapter 12 prints four
+      Java-era listings — XML, EJB, JSP and JSF — and Appendix A prints Smalltalk, C++ and Java side by
+      side; all of it is quoted verbatim, because the form is the point. Appendix B has no figures at all — it
+      is nine pages of citations, quoted in full — and its three demos are built from the citations
+      themselves. The Notes have no figures either: their 428 entries are reproduced verbatim in demo 65 and
+      counted in demo 66. The Glossary's 131 definitions are reproduced in demo 67 and turned into a graph in
+      demo 68. The Classified Bibliography has no figures either: all 1230 entries are reproduced verbatim in
+      demo 69 and counted in demo 70. The Concordance has no figures either: its 131 glossary terms
+      were counted across 662 pages of the book's own prose, and the counts are in demos 79 and 80. The
+      Pointers have no figures either: the book's 418 references to itself were counted page by page, and
+      demos 81 and 82 let you follow them. The Voice has no figures either: its 150,121 words
+      were counted sentence by sentence, and demos 83 and 84 compare the chapters. The Listings have no figures either: the 386
+      monospaced lines the book prints are quoted in demos 85 and 86. The Apparatus has no figures either:
+      it is counted, not drawn — ten instruments side by side in demo 87, and twelve checks on the book's
+      self-consistency in demo 88, seven passing and five failing. The Page has no figures either — it is the
+      figure: 473 × 660 points drawn to scale in demo 89, and the type census of 1,364,485 characters in
+      demo 90. The Frame has no figures either: twelve openings of 3,108 words are quoted in demo 91, and the
+      seven summaries of 66 bullets in demo 92. The Examples have no figures either: five systems on a
+      5 × 12 matrix in demo 93, and the small examples in demo 94. The Outline has no figures either: all
+      65 sections with their page spans in demo 95, and the five-system template in demo 96. The Grain has no
+      figures either, so it is measured instead: 2,408 paragraphs in six width bands in demo 97, and the thirty
+      most common content words with their spread across chapters in demo 98. The Cross-References is drawn
+      rather than measured from pictures: the distance bands in demo 99 and the 12 × 12 citation grid in demo 100.
+      The thirty-two C++ programs are written for this page to make each
+      chapter's argument executable.</p>
+  </nav>
+
+  <main>
+    <noscript>
+      <p class="note warn"><b>JavaScript is off.</b> The summary, all 219 book figures and the
+      C++ code are still here; only the hundred and two interactive demos need JavaScript.</p>
+    </noscript>

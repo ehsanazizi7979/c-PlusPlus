@@ -1,0 +1,179 @@
+Object-Oriented Programming Languages - companion program
+========================================================
+Appendix A compares Smalltalk, C++ and Java on one shape problem.
+
+1.  Three purposes, one design tension
+--------------------------------------
+  Wulf's three purposes, and what each of the three languages optimises:
+
+  purpose                               what it rewards
+  a design tool                         abstraction, hierarchy, polymorphism at the design level
+  a vehicle for human consumption       readability: Smalltalk's keyword messages, C++'s ceremony
+  a vehicle for instructing a computer  what the machine can actually do: dispatch, layout, timing
+
+2.  Object-based or object-oriented?
+------------------------------------
+  Chapter 2's test: a language is object-based if it directly supports data
+  abstraction and classes, and object-oriented if it is object-based and also
+  provides inheritance and polymorphism. Applied to the appendix's cast:
+
+  language        class inher poly  verdict
+  C               no    no    no    neither
+  Simula          yes   yes   yes   object-oriented
+  Smalltalk-72    yes   no    yes   object-based
+  Smalltalk-80    yes   yes   yes   object-oriented
+  C++             yes   yes   yes   object-oriented
+  Java            yes   yes   yes   object-oriented
+
+  Smalltalk-72 is the instructive row: message passing and polymorphism from
+  the start, inheritance only in -76 and later. The object model arrived in
+  pieces, not all at once.
+
+3.  Seven elements of the object model, three answers
+-----------------------------------------------------
+  element        feature             Smalltalk                C++                         Java
+  Abstraction    instance variables  yes                      yes                         yes
+  Abstraction    instance methods    yes                      yes                         yes
+  Abstraction    class variables     yes                      yes                         yes
+  Abstraction    class methods       yes                      yes                         yes
+  Encapsulation  of variables        private                  public, protected, private  public, protected, private, package
+  Encapsulation  of methods          public                   public, protected, private  public, protected, private, package
+  Modularity     kinds of modules    none                     file                        file
+  Hierarchy      inheritance         single                   multiple                    single
+  Hierarchy      generic units       no                       yes (templates)             yes (generics)
+  Hierarchy      metaclasses         yes                      no                          no
+  Typing         strongly typed      no                       yes                         no
+  Polymorphism   included            yes (single)             yes (single)                yes (single)
+  Concurrency    multitasking        indirectly (by classes)  indirectly (by classes)     yes
+  Persistence    persistent objects  no                       no                          no
+
+  Three rows decide most arguments. Inheritance: C++ multiple, the other two
+  single. Typing: Smalltalk and Java are not strongly typed by this table - Java
+  for the honest reason that a rich collection library makes strict checking
+  impractical. Metaclasses: only Smalltalk, because only Smalltalk made classes
+  themselves objects.
+
+4.  Smalltalk: messages, and subclassResponsibility
+---------------------------------------------------
+  Object subclass: #AShape  instanceVariableNames: 'theCenter'
+  AShape subclass: #ACircle instanceVariableNames: 'theRadius'
+
+  Sending #setCenter: to the shape, then #draw to the shape:
+    subclassResponsibility: AShape does not implement draw   <- the Smalltalk idiom for an abstract method
+
+  Sending an unknown selector is not an error in Smalltalk - it is a message:
+    doesNotUnderstand: #fill: sent to a AShape
+
+  Sending #draw to the circle:
+    ACircle draw radius 20 at 0,0
+
+  Note what the language does not require: no type declaration, no header
+  file, no compile-time knowledge that ACircle exists.
+
+5.  C++: virtual functions, and the one feature only C++ has
+------------------------------------------------------------
+  class Shape { public: virtual void draw() = 0; ... };
+  class Circle : public Shape { public: virtual void draw(); ... };
+
+    Circle draw radius 20 at 50,50
+    Rectangle draw 40x30 at 10,10
+    Rectangle draw 40x30 at 70,10
+    SolidRectangle fill gray   <- Rectangle::draw() called explicitly
+
+  DashedCircle : public Circle, public Dashed   ->   pattern() = dash 4 4
+  Two base classes, one object, one vtable. Java and Smalltalk (as the appendix
+  describes it) cannot write that line; they inherit once and compose the rest.
+
+6.  Java: one parent, many interfaces
+-------------------------------------
+  public class Shape { private Point center; ... }
+  public class Circle extends Shape { public void draw(Graphics g) ... }
+
+  Read the appendix's Java listing closely: Shape declares no draw(). Each
+  subclass declares its own, which compiles because each is concrete, but a
+  heterogeneous list of Shapes has no polymorphic draw() to call. The Java
+  answer to that is an interface - which is what the single-inheritance rule
+  leaves you, and it is not a downgrade, it is a different decomposition.
+
+    JCircle drawOval radius 20 at 50,50
+    JSolidRectangle fillRect 40x30 at 70,10
+
+7.  One list, three ways to dispatch
+------------------------------------
+  C++ virtual call, through Shape*:
+    Circle draw radius 5 at 1,1
+    Rectangle draw 6x4 at 2,2
+    Rectangle draw 2x2 at 3,3
+    SolidRectangle fill gray
+
+  Smalltalk message send, through a collection of objects:
+    ACircle draw (message send)
+    ARectangle draw (message send)
+    ASolidRectangle draw (message send)
+
+  Java-style interface reference:
+    JCircle drawOval radius 5 at 1,1
+    JSolidRectangle fillRect 2x2 at 2,2
+
+  Three mechanisms - a vtable slot, a selector lookup, an interface slot -
+  and one shape of code: for each object, send draw. The appendix spends its
+  length on this because the differences that matter are elsewhere: what you
+  may inherit, what the compiler checks, and who frees the memory.
+  Log lengths: virtual 4, message 3.
+
+8.  Table A-1, as printed and re-ranked
+---------------------------------------
+  pos language          rating   bar
+  1   C                 19.37    ######################################
+  2   Java              18.57    #####################################
+  3   Perl              10.37    ####################
+  4   C++               9.72     ###################
+  5   PHP               7.97     ###############
+  6   (Visual) Basic    6.78     #############
+  7   Delphi/Kylix      2.89     #####
+  8   Python            2.80     #####
+  9   C#                2.78     #####
+  10  SQL               2.65     #####
+  11  JavaScript        1.39     ##
+  12  COBOL             1.38     ##
+  13  IDL               1.23     ##
+  14  SAS               1.09     ##
+  15  Lisp              0.86     #
+  16  Fortran           0.82     #
+  17  MATLAB            0.78     #
+  18  Ada               0.68     #
+  19  Pascal            0.49     #
+  20  AWK               0.48     #
+
+  Twenty languages, 93.10% of the index between them.
+  The top ten include Java, C++, C#, Delphi/Kylix, Python, PHP and Perl; C holds
+  first place at 19.37%, "barely holding on to the top position" against Java's
+  18.57%. Smalltalk does not appear in the twenty at all - a language whose ideas
+  are in every entry above it, and which the appendix still calls, next to Simula,
+  the most important object-oriented language there has been.
+
+9.  Who frees the memory
+------------------------
+  C++: the programmer. Every Shape* in the earlier examples had to be deleted.
+
+    allocated 4 objects, forgetting to delete one of them:
+    destructors run: 3 of 4   <- the leak Java removes
+    then, having found the delete we forgot: 4 of 4
+
+  Java: the collector. The programmer drops the reference; the runtime sweeps.
+
+    heap: 4 objects, roots: 2, collected: 2
+    swept: shape 2 shape 3
+
+  "While not potentially as efficient as C++, this garbage collection does
+  eliminate one very common source of programming errors." The example above is
+  the error: a delete that never happens, and a program that keeps running.
+
+What the appendix asks you to notice
+------------------------------------
+  The same model of Shape, Circle, Rectangle and SolidRectangle is legal in all
+  three languages, and the designs it produces are not identical: C++ can
+  inherit twice, Smalltalk can send a message to anything, Java must pick one
+  parent and an interface. None of that changes the analysis. All of it changes
+  what the programmer writes, what the compiler checks, and what the runtime
+  does when the program is wrong.

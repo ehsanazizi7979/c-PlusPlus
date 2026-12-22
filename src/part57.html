@@ -1,0 +1,216 @@
+<section id="s123p">
+  <div class="sec-head"><span class="sec-num">§ 12.3</span><h2>Construction — the Pages</h2></div>
+  <p class="lede">
+    “Web page design begins with the UX model,” which is the quiet payoff of §12.3's first half: the
+    «Screen» classes become JSP pages, the associations become links, and the content classes become
+    the collections a <code>forEach</code> tag walks.
+  </p>
+
+  <p>
+    The chapter splits page design into two concerns — “the pages themselves, their hyperlinks, and
+    their form fields” and “their layout” — and then says the second one is “more about art and visual
+    creativity than traditional analysis and design,” so it is dropped. What remains is the part that
+    can be engineered: how a page gets its data, and what happens when the user leaves it.
+  </p>
+
+  <figure>
+    <img id="fig1225" src="{{FIG_12_25}}" alt="Figure 12-25 the site layout represented in a design tool" width="540" height="205">
+    <figcaption><span class="fig-tag">Figure 12–25</span><b>The Site Layout Represented in a Design
+      Tool.</b> <code>vtshome.jsp</code> at the root; <code>reqed.jsp</code>,
+      <code>cancelConfirm.jsp</code> and <code>withdrawConfirm.jsp</code> beneath it. “«screen» elements
+      map to JSP pages and associations map to navigation links, either simple hyperlinks or forms where
+      the user supplies additional data.”</figcaption>
+  </figure>
+
+  <p>
+    Note the sentence about pure HTML pages, which closes a loop back to the sidebar: static pages are
+    permitted only when there is no dynamic content, and “even in these situations JSP pages are
+    preferred since some client-side state management solutions require the dynamic rewriting of all
+    URL hyperlinks, which can be done only with dynamic pages.” The choice of URL rewriting as a
+    fallback for cookies reaches all the way into which file types the site may contain.
+  </p>
+
+  <h3>Populating dynamic content</h3>
+
+  <p>
+    A presentation-tier session bean talks to a business-tier façade through a <em>remote</em>
+    reference, “to enable the potential separation of tiers onto different nodes.” The façade returns
+    SDOs; the presentation bean turns them into “a simple Java object that can be used directly in the
+    JSP.”
+  </p>
+
+  <figure>
+    <img id="fig1226" src="{{FIG_12_26}}" alt="Figure 12-26 design elements in the presentation and business tiers" width="792" height="644">
+    <figcaption><span class="fig-tag">Figure 12–26</span><b>Design Elements in the Presentation and
+      Business Tiers.</b> <code>EmployeeSummarySession</code> on top of <code>EmployeeSummary</code>
+      and its public inner class <code>RequestSummary</code>, reaching down through
+      <code>EmployeeFacade</code> into the entity beans. The two boundary classes at the top are the
+      only ones a page ever sees.</figcaption>
+  </figure>
+
+  <div class="code-card listing" style="margin:14px 0">
+    <div class="code-head">
+      <span class="path">Listing 12–3 · JSP source code for the VTS home page</span>
+      <span class="lang">JSP</span>
+    </div>
+    <div class="code-scroll">
+      <pre><code><span class="tok-key">&lt;HTML&gt;</span>
+<span class="tok-key">&lt;HEAD&gt;</span>
+<span class="tok-com">&lt;%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%&gt;</span>
+<span class="tok-com">&lt;%@ taglib uri="http://java.sun.com/jsf/core" prefix="f"%&gt;</span>
+<span class="tok-com">&lt;%@ taglib uri="http://java.sun.com/jsf/html" prefix="h"%&gt;</span>
+<span class="tok-com">&lt;%@ page language="java" contentType="text/html; </span>
+<span class="tok-com"> charset=ISO-8859-1" pageEncoding="ISO-8859-1"%&gt;</span>
+<span class="tok-key">&lt;jsp:useBean</span> <span class="tok-fn">id</span>=<span class="tok-str">"vtsHome"</span> <span class="tok-fn">class</span>=<span class="tok-str">"vtsweb.actions.VtsHomeAction"</span><span class="tok-key">/&gt;</span>
+<span class="tok-com">...</span>
+<span class="tok-key">&lt;TITLE&gt;</span>VTS Home Page<span class="tok-key">&lt;/TITLE&gt;</span>
+<span class="tok-key">&lt;/HEAD&gt;</span>
+<span class="tok-key">&lt;f:view&gt;</span>
+  <span class="tok-key">&lt;BODY&gt;</span>
+  <span class="tok-com">...</span>
+  <span class="tok-key">&lt;P&gt;</span>Request Summary<span class="tok-key">&lt;/P&gt;</span>
+  <span class="tok-key">&lt;c:forEach</span> <span class="tok-fn">items</span>=<span class="tok-str">"${vtsHome.employeeSummary}"</span><span class="tok-key">&gt;</span>
+    <span class="tok-key">&lt;c:url</span> <span class="tok-fn">var</span>=<span class="tok-str">"delUrl"</span> <span class="tok-fn">value</span>=<span class="tok-str">"faces/reqed"</span><span class="tok-key">&gt;</span>
+       <span class="tok-key">&lt;c:param</span> <span class="tok-fn">name</span>=<span class="tok-str">"id"</span> <span class="tok-fn">value</span>=<span class="tok-str">"${leaveRequest.id}"</span> <span class="tok-key">/&gt;</span>
+       <span class="tok-key">&lt;c:param</span> <span class="tok-fn">name</span>=<span class="tok-str">"action"</span> <span class="tok-fn">value</span>=<span class="tok-str">"delete"</span> <span class="tok-key">/&gt;</span>
+    <span class="tok-key">&lt;/c:url&gt;</span>
+    <span class="tok-key">&lt;c:url</span> <span class="tok-fn">var</span>=<span class="tok-str">"edUrl"</span> <span class="tok-fn">value</span>=<span class="tok-str">"faces/reqed"</span><span class="tok-key">&gt;</span>
+      <span class="tok-key">&lt;c:param</span> <span class="tok-fn">name</span>=<span class="tok-str">"id"</span> <span class="tok-fn">value</span>=<span class="tok-str">"${leaveRequest.id}"</span> <span class="tok-key">/&gt;</span>
+      <span class="tok-key">&lt;c:param</span> <span class="tok-fn">name</span>=<span class="tok-str">"action"</span> <span class="tok-fn">value</span>=<span class="tok-str">"edit"</span> <span class="tok-key">/&gt;</span>
+    <span class="tok-key">&lt;/c:url&gt;</span>
+    <span class="tok-key">&lt;tr&gt;</span>
+      <span class="tok-key">&lt;td&gt;</span>${leaveRequest.date}<span class="tok-key">&lt;/td&gt;</span>
+      <span class="tok-key">&lt;td&gt;</span>${leaveRequest.type}<span class="tok-key">&lt;/td&gt;</span>
+      <span class="tok-key">&lt;td&gt;</span>${leaveRequest.status}<span class="tok-key">&lt;/td&gt;</span>
+      <span class="tok-key">&lt;td&gt;&lt;a</span> <span class="tok-fn">href</span>=<span class="tok-str">"${delUrl}"</span><span class="tok-key">&gt;</span>delete<span class="tok-key">&lt;/a&gt;&lt;/td&gt;</span>
+      <span class="tok-key">&lt;td&gt;&lt;a</span> <span class="tok-fn">href</span>=<span class="tok-str">"${edUrl}"</span><span class="tok-key">&gt;</span>edit<span class="tok-key">&lt;/a&gt;&lt;/td&gt;</span>
+    <span class="tok-key">&lt;/tr&gt;</span>
+  <span class="tok-key">&lt;/c:forEach&gt;</span>
+  <span class="tok-key">&lt;P&gt;&lt;BR&gt;</span>Outstanding Grants<span class="tok-key">&lt;/P&gt;</span>
+  <span class="tok-com">...</span>
+  <span class="tok-key">&lt;/BODY&gt;</span>
+<span class="tok-key">&lt;/f:view&gt;</span>
+<span class="tok-key">&lt;/HTML&gt;</span></code></pre>
+    </div>
+  </div>
+
+  <p>
+    Three things in twenty lines are worth pointing out, because each is a general lesson about
+    template-driven pages. The <code>jsp:useBean</code> line is the boundary between the page and the
+    system: a POJO named <code>vtsHome</code> that “is used for all access to business state and acts as
+    a local controller for actions in the page.” The <code>c:url</code> tags build the delete and edit
+    links <em>dynamically</em> — the URL-rewriting fallback, doing its job. And the page contains no
+    logic beyond a loop and four property reads, which is what makes the next section possible: “it is
+    a good practice to insulate JSP code and logic from the actual EJBs with a simple bean object that
+    can be paired up with a specific page,” so that the creative team members doing the layout “will not
+    have to deal with the sometimes confusing technical requirements of managing EJBs.”
+  </p>
+
+  <h3>Invoking business logic</h3>
+
+  <p>
+    “Work is accomplished in Web applications primarily during page transitions.” And the transition
+    is not always the one the user asked for: submit an incomplete request and “the system will not
+    return to the main home page as the user might expect but will return to the editing page and most
+    likely display a warning message.”
+  </p>
+
+  <div class="code-card listing" style="margin:14px 0">
+    <div class="code-head">
+      <span class="path">Listing 12–4 · Navigation rules in faces-config.xml</span>
+      <span class="lang">XML</span>
+    </div>
+    <div class="code-scroll">
+      <pre><code><span class="tok-key">&lt;navigation-rule&gt;</span>
+  <span class="tok-key">&lt;from-view-id&gt;</span>/reqed.jsp<span class="tok-key">&lt;/from-view-id&gt;</span>
+  <span class="tok-key">&lt;navigation-case&gt;</span>
+    <span class="tok-key">&lt;from-outcome&gt;</span>failure<span class="tok-key">&lt;/from-outcome&gt;</span>
+    <span class="tok-key">&lt;to-view-id&gt;</span>/reqed.jsp<span class="tok-key">&lt;/to-view-id&gt;</span>
+  <span class="tok-key">&lt;/navigation-case&gt;</span>
+  <span class="tok-key">&lt;navigation-case&gt;</span>
+    <span class="tok-key">&lt;from-outcome&gt;</span>success<span class="tok-key">&lt;/from-outcome&gt;</span>
+    <span class="tok-key">&lt;to-view-id&gt;</span>/vtshome.jsp<span class="tok-key">&lt;/to-view-id&gt;</span>
+  <span class="tok-key">&lt;/navigation-case&gt;</span>
+<span class="tok-key">&lt;/navigation-rule&gt;</span></code></pre>
+    </div>
+  </div>
+
+  <p>
+    The rule is a table: from <code>reqed.jsp</code>, outcome <code>failure</code> returns to
+    <code>reqed.jsp</code>, outcome <code>success</code> goes to <code>vtshome.jsp</code>. The outcome
+    is “computed within one of the managed beans,” and the button that produces it is one tag:
+  </p>
+
+  <div class="code-card listing" style="margin:14px 0">
+    <div class="code-head">
+      <span class="path">the book's command button</span>
+      <span class="lang">JSF</span>
+    </div>
+    <div class="code-scroll">
+      <pre><code><span class="tok-key">&lt;h:commandButton</span> <span class="tok-fn">value</span>=<span class="tok-str">"Submit Changes"</span>
+<span class="tok-fn">action</span>=<span class="tok-str">"#{vtsHome.submit}"</span><span class="tok-key">/&gt;</span></code></pre>
+    </div>
+  </div>
+
+  <p>
+    “Clicking on the button will cause the <code>submit()</code> method of the <code>vtsHomeAction</code>
+    instance to be invoked because the action attribute references the submit method of the backing
+    bean. The <code>submit()</code> method performs some processing and returns a logical outcome that is
+    passed to the default navigation handler, which matches the outcome against a set of navigation rules
+    defined in the configuration file.”
+  </p>
+
+  <p>
+    Step 6 of the use case — “the Web page is redisplayed, with the errors highlighted and documented” —
+    is now two lines of XML and a returned string. That is the whole architectural claim of the
+    presentation tier: the validation logic is in the business tier, the decision of where to go next is
+    in a table, and the page is a template. The <code>ValidationResult</code> of Figure 12–14 travels
+    from a restriction through a façade, an SDO, a summary bean, and into a message on the screen.
+  </p>
+
+  <div class="demo" id="demo-vtband">
+    <div class="demo-head">
+      <span class="badge"><span class="live"></span>Live demo</span>
+      <span class="title">The one-second page</span>
+      <span class="sub">Demo 58 of 102</span>
+    </div>
+    <div class="demo-body">
+      <p class="small" style="margin:0 0 10px">
+        “The system must be easy to use” has a measurable consequence. Set the weight of a page and the
+        link it travels over; the bar is a one-second budget.
+      </p>
+      <div class="demo-split">
+        <div>
+          <label class="vt-slider">HTML <b id="vtHtmlV">18</b> KB
+            <input type="range" id="vtHtml" min="4" max="120" value="18"></label>
+          <label class="vt-slider">CSS <b id="vtCssV">6</b> KB
+            <input type="range" id="vtCss" min="0" max="60" value="6"></label>
+          <label class="vt-slider">script <b id="vtJsV">9</b> KB
+            <input type="range" id="vtJs" min="0" max="120" value="9"></label>
+          <label class="vt-slider">rendered rows <b id="vtRowsV">40</b>
+            <input type="range" id="vtRows" min="0" max="400" step="10" value="40"></label>
+        </div>
+        <div>
+          <p class="small" style="margin:0 0 4px"><b>link</b></p>
+          <div class="vt-mode" id="vtLink">
+            <button type="button" class="vt-toggle" data-bps="7000">56k</button>
+            <button type="button" class="vt-toggle on" data-bps="187500">1.5 Mbps</button>
+            <button type="button" class="vt-toggle" data-bps="1250000">10 Mbps</button>
+          </div>
+          <div class="vt-bar-wrap"><div class="vt-bar" id="vtBar"></div></div>
+          <p class="vt-big" id="vtSeconds">0.00 s</p>
+          <p class="verdict" id="vtBandVerdict">—</p>
+        </div>
+      </div>
+    </div>
+    <div class="demo-foot">
+      <p class="small">
+        The account is deliberately crude — no latency, no round trips, no browser rendering time — and
+        the conclusion is still blunt: a 400-row table is 300 KB before anything is drawn, which is 43
+        seconds on dial-up. The chapter's answer is not compression but <em>restraint</em>: the pages
+        are HTML 3.2, there is no client-side scripting, and the feature set was chosen with the slowest
+        client in the room in mind.
+      </p>
+    </div>
+  </div>
+</section>

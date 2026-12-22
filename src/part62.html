@@ -1,0 +1,209 @@
+<section id="sa3">
+  <div class="sec-head"><span class="sec-num">§ A.3</span><h2>C++</h2></div>
+  <p class="lede">
+    “Largely a superset of C” and, on the appendix's evidence, the one language of the three that will
+    let you shoot yourself in either foot — which is why it is also the only one with multiple
+    inheritance, templates and a manual free store.
+  </p>
+
+  <p>
+    The lineage is short and exact: “C++ was designed by Bjarne Stroustrup of AT&T Bell Laboratories.
+    The immediate ancestor of C++ is a language called C with Classes, also developed by Stroustrup in
+    1980. In turn, C with Classes was heavily influenced by the languages C and Simula. C++ is largely
+    a superset of C. However, in one sense, C++ is simply a better C, in that it provides type
+    checking, overloaded functions, and many other improvements.”
+  </p>
+
+  <p>
+    The implementation history explains the language's portability: “early translator technology for
+    C++ involved the use of a preprocessor for C, called cfront. Because this translator emitted C code
+    as an intermediate representation, it was possible to port C++ to virtually every UNIX architecture
+    quite quickly.” And then three versions, each adding one of the features the table will score:
+  </p>
+
+  <ul class="ws-list">
+    <li><b>1.0</b> — “added basic object-oriented programming language features to C, such as single
+      inheritance and polymorphism, plus type checking and overloading.”</li>
+    <li><b>2.0 (1989)</b> — “improved on the previous versions in a variety of ways (such as the
+      introduction of multiple inheritance), based on extensive experience with the language by a
+      relatively large user community.”</li>
+    <li><b>3.0 (1990)</b> — “introduced templates (parameterized classes) and exception handling.”</li>
+  </ul>
+
+  <p>
+    Then standardization, which the appendix tracks with the care of someone who has watched a
+    language fragment: ANSI X3J16 proposals for namespaces and runtime type identification, standards
+    from BSI, DIN and ISO, “the ISO standard … finalized and adopted in 1997 and ratified in August
+    1998. The ISO is the current maintainer of the C++ standard.” Namespaces are glossed in a phrase
+    that ties the appendix back to Chapter 3: “consistent with our notion of class categories.”
+  </p>
+
+  <blockquote>
+    “C++ was primarily designed so that the author and his friends would not have to program in
+    assembler, C, or various modern high order languages. Its main purpose is to make writing good
+    programs easier and more pleasant for the individual programmer. There never was a C++ paper
+    design; design, documentation, and implementation went on simultaneously.”
+    <cite>— Stroustrup, quoted in the appendix</cite>
+  </blockquote>
+
+  <h3>Table A–3</h3>
+
+  <div class="vt-table-wrap">
+    <table class="vt-table">
+      <caption class="vt-cap">Table A–3 · C++ Object-Oriented Feature Index</caption>
+      <thead><tr><th>Elements of the object model</th><th>Feature</th><th>Included?</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="4">Abstraction</td><td>Instance variables</td><td>Yes</td></tr>
+        <tr><td>Instance methods</td><td>Yes</td></tr>
+        <tr><td>Class variables</td><td>Yes</td></tr>
+        <tr><td>Class methods</td><td>Yes</td></tr>
+        <tr><td rowspan="2">Encapsulation</td><td>Of variables</td><td>Public, protected, private</td></tr>
+        <tr><td>Of methods</td><td>Public, protected, private</td></tr>
+        <tr><td>Modularity</td><td>Kinds of modules</td><td>File</td></tr>
+        <tr><td rowspan="3">Hierarchy</td><td>Inheritance</td><td>Multiple</td></tr>
+        <tr><td>Generic units</td><td>Yes</td></tr>
+        <tr><td>Metaclasses</td><td>No</td></tr>
+        <tr><td>Typing</td><td>Strongly typed</td><td>Yes</td></tr>
+        <tr><td>Polymorphism</td><td>Included</td><td>Yes (single)</td></tr>
+        <tr><td>Concurrency</td><td>Multitasking</td><td>Indirectly (by classes)</td></tr>
+        <tr><td>Persistence</td><td>Persistent objects</td><td>No</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    Three rows now differ from Smalltalk's table, and each one is visible in the code below: multiple
+    inheritance, generic units, and strong typing. Two went the other way: no metaclasses, and no
+    modules beyond files.
+  </p>
+
+  <h3>The example</h3>
+
+  <p>
+    “The common style in C++ is to place the outside view of each class in header files.” The header
+    and the implementation are separate artifacts, which is the modularity row of the table made
+    concrete — and the reason C++ programs need a linker.
+  </p>
+
+  <div class="code-card listing" style="margin:14px 0">
+    <div class="code-head">
+      <span class="path">the header — four classes, one pure virtual</span>
+      <span class="lang">C++</span>
+    </div>
+    <div class="code-scroll">
+      <pre><code><span class="tok-key">Struct</span> Point {
+      <span class="tok-key">int</span> x;
+      <span class="tok-key">int</span> y;
+};
+<span class="tok-key">class</span> Shape {
+<span class="tok-key">public:</span>
+      Shape();
+      <span class="tok-key">void</span> <span class="tok-fn">setCenter</span>(Point p);
+      <span class="tok-key">virtual void</span> <span class="tok-fn">draw</span>() = <span class="tok-num">0</span>;
+      Point <span class="tok-fn">center</span>() <span class="tok-key">const</span>;
+<span class="tok-key">private:</span>
+      Point theCenter;
+};
+<span class="tok-key">class</span> Circle : <span class="tok-key">public</span> Shape {
+<span class="tok-key">public:</span>
+      Circle();
+      <span class="tok-key">void</span> <span class="tok-fn">setRadius</span>(<span class="tok-key">int</span> r);
+      <span class="tok-key">virtual void</span> <span class="tok-fn">draw</span>();
+      <span class="tok-key">int</span> <span class="tok-fn">radius</span>() <span class="tok-key">const</span>;
+<span class="tok-key">private:</span>
+      <span class="tok-key">int</span> theRadius;
+};
+<span class="tok-key">class</span> Rectangle : <span class="tok-key">public</span> Shape {
+<span class="tok-key">public:</span>
+      Rectangle();
+      <span class="tok-key">void</span> <span class="tok-fn">setHeight</span>(<span class="tok-key">int</span> h);
+      <span class="tok-key">void</span> <span class="tok-fn">setWidth</span>(<span class="tok-key">int</span> w);
+      <span class="tok-key">virtual void</span> <span class="tok-fn">Draw</span>();
+      <span class="tok-key">int</span> <span class="tok-fn">height</span>() <span class="tok-key">const</span>;
+      <span class="tok-key">int</span> <span class="tok-fn">width</span>() <span class="tok-key">const</span>;
+<span class="tok-key">private:</span>
+      <span class="tok-key">int</span> theHeight;
+      <span class="tok-key">int</span> theWidth;
+};
+<span class="tok-key">class</span> SolidRectangle : <span class="tok-key">public</span> Rectangle {
+<span class="tok-key">public:</span>
+      <span class="tok-key">virtual void</span> <span class="tok-fn">draw</span>();
+};</code></pre>
+    </div>
+  </div>
+
+  <p>
+    <code>virtual void draw() = 0</code> is C++'s abstract method, and it is a compile-time promise:
+    <code>Shape</code> cannot be instantiated, and every concrete subclass must define
+    <code>draw</code> or fail to compile. Compare Smalltalk's <code>subclassResponsibility</code>,
+    which is the same intention enforced at run time. Note also that the header is where encapsulation
+    becomes syntax: <code>public</code> and <code>private</code> are sections, and the table's
+    “public, protected, private” is exactly the set of keywords available.
+  </p>
+
+  <div class="code-card listing" style="margin:14px 0">
+    <div class="code-head">
+      <span class="path">the implementation — where the geometry lives</span>
+      <span class="lang">C++</span>
+    </div>
+    <div class="code-scroll">
+      <pre><code>Shape::<span class="tok-fn">Shape</span>() {
+      theCenter.x = <span class="tok-num">0</span>;
+      theCenter.y = <span class="tok-num">0</span>;
+};
+<span class="tok-key">void</span> Shape::<span class="tok-fn">setCenter</span>(Point p) {
+      theCenter = p;
+}
+Point Shape::<span class="tok-fn">center</span>() <span class="tok-key">const</span> {
+      Return theCenter;
+}
+Circle::<span class="tok-fn">Circle</span>() : theRadius(<span class="tok-num">0</span>) { }
+<span class="tok-key">void</span> Circle::<span class="tok-fn">setRadius</span>(<span class="tok-key">int</span> r) {
+      theRadius = r;
+}
+<span class="tok-key">void</span> Circle::<span class="tok-fn">draw</span>() {
+      <span class="tok-key">int</span> X = (center().x - theRadius);
+      <span class="tok-key">int</span> Y = (center().y - theRadius);
+      <span class="tok-fn">XDrawArc</span>(Display, Window, GraphicsContext,
+X, Y,(theRadius * <span class="tok-num">2</span>),
+(theRadius * <span class="tok-num">2</span>), <span class="tok-num">0</span>, (<span class="tok-num">360</span> * <span class="tok-num">64</span>));
+};
+<span class="tok-key">int</span> Circle::<span class="tok-fn">radius</span>() <span class="tok-key">const</span> {
+      <span class="tok-key">return</span> theRadius;
+}
+<span class="tok-key">void</span> Rectangle::<span class="tok-fn">draw</span>() {
+      <span class="tok-key">int</span> X = (center().x - (theWidth / <span class="tok-num">2</span>));
+      <span class="tok-key">int</span> Y = (center().y - (theHeight / <span class="tok-num">2</span>));
+      <span class="tok-fn">XDrawRectangle</span>(Display, Window, GraphicsContext,
+X, Y, theWidth, theHeight);
+};
+<span class="tok-key">void</span> SolidRectangle::<span class="tok-fn">draw</span>() {
+      Rectangle::<span class="tok-fn">draw</span>();
+      <span class="tok-key">int</span> X = (center().x - (width() / <span class="tok-num">2</span>));
+      <span class="tok-key">int</span> Y = (center().y - (height() / <span class="tok-num">2</span>));
+      gc oldGraphicsContext - GraphicsContext;
+      <span class="tok-fn">XSetForeground</span>(Display, GraphicsContext, Gray);
+      <span class="tok-fn">XDrawFilled</span> (Display, Window, Graphics, X, Y,
+width(), height());
+      GraphicsContext = oldGraphicsContext;
+};</code></pre>
+    </div>
+  </div>
+
+  <p>
+    <code>Rectangle::draw()</code> at the top of <code>SolidRectangle::draw</code> is
+    <code>super draw</code> in C++ spelling: name the base class, then the method. And the appendix's
+    own assumptions are visible in the calls: there is no class library (“the definition of C++ does
+    not include a class library”), so it assumes “a programmatic interface to a generic graphical
+    display (e.g., X Windows or Microsoft Windows)” with global objects
+    <code>Display</code>, <code>Window</code> and <code>GraphicsContext</code>. The lower-case
+    <code>gc</code> and the dash in <code>oldGraphicsContext - GraphicsContext</code> are the book's
+    typesetting of an assignment; the surrounding code is Xlib, and in 2007 it looked like this.
+  </p>
+
+  <p class="small">
+    References, as the appendix gives them: Ellis and Stroustrup, <i>The Annotated C++ Reference
+    Manual</i> — “more commonly referred to as the ‘ARM’” — and Stroustrup, <i>The C++ Standard:
+    Incorporating Technical Corrigendum No. 1</i>.
+  </p>
+</section>

@@ -1,0 +1,287 @@
+<div class="part-divider" id="chapter5">
+  <div class="pnum">Chapter Five · pages 147–246</div>
+  <h2>Notation</h2>
+  <p>
+    Chapters 1–4 built the vocabulary — objects, classes, relationships, classification. Chapter 5
+    supplies the <em>language</em>. It is the longest chapter in the book: a complete tour of the
+    Unified Modeling Language 2.0, thirteen kinds of diagram and eighty figures, in the order a team
+    would actually draw them. The chapter's opening warning sets the tone: a diagram is not analysis
+    and it is not design; it is only the place where a decision, already made in somebody's head,
+    gets written down.
+  </p>
+  <div class="pmeta">
+    <span>80 book figures</span><span>13 diagram kinds</span><span>100 pages</span>
+    <span>6 live demos</span><span>fifth C++ program</span>
+  </div>
+</div>
+
+    <section id="s51">
+      <div class="sec-head"><span class="sec-num">§ 5.1</span><h2>The Unified Modeling Language</h2></div>
+      <p class="lede">
+        “The act of drawing a diagram does not constitute analysis or design. A diagram simply
+        captures a statement of a system's behavior (for analysis), or the vision and details of an
+        architecture (for design).” The one and only place a system is conceived is in the mind of
+        the designer — and it is captured, for most of its life, on whiteboards, napkins and the
+        backs of envelopes.
+      </p>
+
+      <h3>Why a notation is worth having</h3>
+      <p>
+        Booch gives three reasons, in ascending order of ambition. First, <strong>communication</strong>:
+        a standard notation lets an analyst describe a scenario or formulate an architecture and then
+        communicate it unambiguously. Draw an electrical circuit and every electrical engineer in the
+        world reads the same transistor; draw a house and a builder three thousand miles away knows
+        where the doors and outlets go. Second, <strong>economy of thought</strong>. Whitehead, quoted
+        in the chapter: <em>“By relieving the brain of all unnecessary work, a good notation sets it
+        free to concentrate on more advanced problems.”</em> Third, <strong>automation</strong>: an
+        expressive, well-formed notation lets tools check consistency and correctness instead of
+        making people do it by eye. The Defense Science Board supplies the punchline — “the part of
+        software development that will not go away is the crafting of conceptual structures; the part
+        that can go away is the labor of expressing them.”
+      </p>
+
+      <h3>A brief historical perspective: the end of the method wars</h3>
+      <p>
+        When object-oriented languages reached industry, object-oriented <em>methodologies</em>
+        followed. From the late 1980s through the 1990s a crowd of them appeared, each strong in some
+        areas and weak in others; practitioners quietly borrowed the good parts of rival methods and
+        wove them into their daily work. In the mid-1990s <strong>Booch, Rumbaugh and Jacobson</strong>
+        joined forces at Rational Software and began to meld their three methods — the Booch method,
+        OMT and OOSE — into a single notation. They then worked with other methodologists and vendors
+        to propose a standard to the <strong>Object Management Group</strong>, and in November 1997
+        the OMG adopted the <strong>UML</strong> as a standard; the OMG has owned its stewardship
+        ever since. The version used throughout this book is <strong>UML 2.0</strong>.
+      </p>
+
+      <div class="grid three">
+        <div class="card"><h4>1990s</h4><p class="name">Booch method</p><p>Grady Booch's method: class and object diagrams, state machine and interaction views, an iterative, architecture-first process.</p></div>
+        <div class="card"><h4>1990s</h4><p class="name">OMT</p><p>James Rumbaugh's Object Modeling Technique: object model, dynamic model, functional model — the data-driven view.</p></div>
+        <div class="card"><h4>1990s</h4><p class="name">OOSE</p><p>Ivar Jacobson's Object-Oriented Software Engineering: use cases as the engine of the whole process.</p></div>
+      </div>
+
+      <h3>Models and multiple views</h3>
+      <p>
+        The UML <em>model</em> represents the real system at some level of fidelity, but “it is
+        impossible to capture all the subtle details of a complex software system in just one large
+        diagram.” Each diagram type is a view — a camera angle. Booch quotes Kleyn and Gingrich: one
+        must understand the taxonomic structure of the classes, the inheritance mechanisms, the
+        behavior of individual objects and the dynamic behavior of the whole, and “the problem is
+        somewhat analogous to that of viewing a sports event such as tennis or a football game. Many
+        different camera angles are required… Each camera reveals particular aspects of the action
+        that could not be conveyed by one camera alone.”
+      </p>
+      <p>
+        Concretely: an application of several hundred classes gets <em>several</em> class diagrams —
+        one showing the inheritance lattice of the key classes, another the transitive closure of
+        everything one class touches. When the model is in a <strong>steady state</strong> those
+        diagrams stay semantically consistent with each other. If an object diagram has object
+        <code>A</code> sending message <code>M</code> to object <code>B</code>, then <code>M</code>
+        must be defined for B's class, directly or by inheritance, and the corresponding class diagram
+        must carry a relationship that permits the call. Across all diagrams, every entity with the
+        same name refers to the same model item — the sole exception being operations, whose names
+        may be overloaded.
+      </p>
+
+      <div class="pull">
+        <p>“A notation is only a vehicle for capturing the reasoning about the behavior and
+        architecture of a system; a notation is not an end in itself.”</p>
+        <cite>— Chapter 5, The Use of Diagrams in Practice</cite>
+      </div>
+
+      <h3>The diagram taxonomy</h3>
+      <p>
+        UML diagrams split into two families, and the split mirrors Chapter 1: system complexity is
+        driven both by the <em>number and organization</em> of elements (structure) and by <em>the
+        manner in which they collaborate</em> to perform their function (behavior).
+        <strong>Structure diagrams</strong> show static structure — architectural organization,
+        physical elements, runtime configuration, domain vocabulary. <strong>Behavior diagrams</strong>
+        show what happens when events arrive: objects created and destroyed, messages sent in order,
+        external events triggering operations. Four of the behaviour diagrams — sequence,
+        communication, interaction overview and timing — form a sub-family of their own,
+        <strong>interaction diagrams</strong>, because all four describe a set of objects exchanging
+        messages to achieve a purpose.
+      </p>
+
+      <figure>
+        <img id="fig501" src="{{FIG_5_1}}" alt="Figure 5-1 the diagrams of the UML, grouped into structure, behavior and interaction diagrams" width="654" height="708">
+        <figcaption><span class="fig-tag">Figure 5–1</span><b>The Diagrams of the UML.</b>
+          Thirteen diagram kinds in three groups. Six structure diagrams (package, class, component,
+          deployment, object, composite structure); seven behaviour diagrams, of which four are
+          interaction diagrams (sequence, communication, interaction overview, timing) and three are
+          not (use case, activity, state machine).</figcaption>
+      </figure>
+
+      <div class="grid four">
+        <div class="card"><h4>Structure</h4><p class="name">Package</p><p>Groups model elements into namespaces; shows dependencies between groups.</p></div>
+        <div class="card"><h4>Structure</h4><p class="name">Class</p><p>Classes, interfaces, attributes, operations and every relationship among them.</p></div>
+        <div class="card"><h4>Structure</h4><p class="name">Component</p><p>Modular, replaceable parts with provided and required interfaces.</p></div>
+        <div class="card"><h4>Structure</h4><p class="name">Deployment</p><p>Nodes, devices and execution environments, and the artifacts deployed on them.</p></div>
+        <div class="card"><h4>Structure</h4><p class="name">Object</p><p>A snapshot: specific instances, their values, and the links between them.</p></div>
+        <div class="card"><h4>Structure</h4><p class="name">Composite structure</p><p>The inside of a classifier: parts, ports and connectors.</p></div>
+        <div class="card"><h4>Behavior</h4><p class="name">Use case</p><p>Actors and the services they expect from the system.</p></div>
+        <div class="card"><h4>Behavior</h4><p class="name">Activity</p><p>Control and object flow: actions, decisions, forks, partitions.</p></div>
+        <div class="card"><h4>Behavior</h4><p class="name">State machine</p><p>States, events, transitions, guards and composite states for one classifier.</p></div>
+        <div class="card"><h4>Interaction</h4><p class="name">Sequence</p><p>Lifelines and messages ordered in time.</p></div>
+        <div class="card"><h4>Interaction</h4><p class="name">Communication</p><p>The same messages, ordered by sequence numbers over links.</p></div>
+        <div class="card"><h4>Interaction</h4><p class="name">Interaction overview</p><p>An activity diagram whose nodes are interactions.</p></div>
+        <div class="card"><h4>Interaction</h4><p class="name">Timing</p><p>State and value changes against a measured time axis.</p></div>
+      </div>
+
+      <div class="demo" id="demo-taxonomy">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Which diagram do I need? — taxonomy navigator and thirteen-way quiz</span>
+          <span class="sub">Demo 12 of 102</span>
+        </div>
+        <div class="demo-body">
+          <div class="demo-split">
+            <div>
+              <div class="tax-tree" id="taxTree" aria-label="UML diagram taxonomy"></div>
+            </div>
+            <div>
+              <div class="tax-detail" id="taxDetail">
+                <p class="small">Pick a branch on the left.</p>
+              </div>
+              <div class="mini" style="margin-top:14px">
+                <h4 id="taxQ">Click “Ask me a question” to begin.</h4>
+                <div class="controls" id="taxChoices" role="group" aria-label="answers"></div>
+                <div class="controls" style="margin:0">
+                  <button class="btn primary" id="taxAsk" type="button">Ask me a question</button>
+                  <span class="small" id="taxScore">0 of 0 correct</span>
+                </div>
+                <p class="small" id="taxVerdict" style="margin:10px 0 0; min-height:34px"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-foot">
+          The quiz draws on the criteria in §5.1 and the running examples of §5.2–5.14: static
+          organization versus event-ordered behavior, one classifier versus many collaborators, and
+          time measured versus time implied.
+        </div>
+      </div>
+
+      <h3>The use of diagrams in practice</h3>
+      <p>
+        “The fact that the UML is a detailed specification does not mean that every aspect of it must
+        be used at all times.” A proper subset expresses the semantics of a large percentage of
+        analysis and design issues; the rest exists for tactical decisions and for the tool
+        infrastructure that enables forward- and reverse-engineering. Weinberg again: in architecture
+        “the rough sketch is the most frequently used graphic device, and precise detailed drawings
+        are rarely used at all until the creative part of the design work is finished.” A blueprint
+        may show the general location of a light switch; nobody puts its three-dimensional
+        coordinates on the drawing unless the owner's family is unusually tall. Just as it is
+        dangerous to overspecify requirements, it is dangerous to overspecify a solution.
+      </p>
+      <p>
+        How much detail is enough depends on the people, not the notation. If analysts, designers and
+        implementers are skilled and sit together, rough sketches may suffice — provided the
+        architectural vision is left behind for maintainers. If the system is large and
+        software-intensive, or implementers are less skilled, or the team is separated by geography,
+        time or contract, more detail is required.
+      </p>
+
+      <h3>Conceptual, logical and physical models</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Model</th><th>What it captures</th><th>Vocabulary</th></tr></thead>
+          <tbody>
+            <tr><td><b>Conceptual</b></td><td>The domain entities that exist (or will exist) and their associations</td><td>Business domain; technology-agnostic</td></tr>
+            <tr><td><b>Logical</b></td><td>The key abstractions and mechanisms that determine architecture and overall design</td><td>Design vocabulary — classes, interfaces, collaborations</td></tr>
+            <tr><td><b>Physical</b></td><td>The concrete software and hardware composition of the implementation</td><td>Technology-specific — components, artifacts, nodes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        A design matures conceptual → logical → physical over time, and which diagrams get used varies
+        with the point in the lifecycle and the kind of system. A stockbroker's trading system will
+        need many more state machine and timing diagrams than a checkbook application. Collectively
+        the models are meant to be <em>semantically rich</em>: expressive enough to capture every
+        interesting strategic and tactical decision, complete enough to serve as a blueprint for
+        implementation in almost any object-oriented language.
+      </p>
+
+      <h3>The role of tools</h3>
+      <blockquote>
+        “Given automated support for any notation, one of the things that tools can do is help bad
+        designers create ghastly designs much more quickly than they ever could without them. Great
+        designs come from great designers, not from great tools.”
+      </blockquote>
+      <p>
+        What tools do well: consistency checking, constraint checking, completeness checking, and
+        analysis, plus unconstrained browsing across the products of design. Looking at a component
+        diagram you can ask for every class allocated to a component; looking at a scenario you can
+        jump to the inheritance lattice, find the processor an active object's thread is allocated
+        to, and animate its state machine there. What tools cannot do is tell you that you
+        <em>ought</em> to invent a class to simplify the structure; that requires insight, a person
+        expert in both the domain and object-oriented development, and the ability to articulate
+        classification heuristics.
+      </p>
+
+      <h3>The products of object-oriented development</h3>
+      <p>
+        Analysis typically produces sets of <strong>use case</strong> and <strong>activity</strong>
+        diagrams (behavior through scenarios), <strong>class</strong> diagrams (roles and
+        responsibilities of the agents that provide the behavior) and
+        <strong>interaction</strong> and/or <strong>state machine</strong> diagrams (event-ordered
+        behavior of those agents). Architecture typically produces sets of
+        <strong>package</strong>, <strong>class</strong>, <strong>object</strong>,
+        <strong>component</strong> and <strong>deployment</strong> diagrams, with their corresponding
+        dynamic views.
+      </p>
+      <div class="chain" aria-label="traceability chain">
+        <span class="node">deployment diagram<br><em>node</em></span>
+        <span class="arrow">→ hosts →</span>
+        <span class="node">artifact<br><em>manifests</em></span>
+        <span class="arrow">→ defines →</span>
+        <span class="node">component diagram<br><em>component</em></span>
+        <span class="arrow">→ contains →</span>
+        <span class="node">class diagram<br><em>class</em></span>
+        <span class="arrow">→ reflects →</span>
+        <span class="node">use cases<br><em>requirements</em></span>
+      </div>
+      <p>
+        That chain is the point: end-to-end connectivity lets you trace a requirement from
+        implementation back to specification. The notation scales in both directions — Booch reports
+        using it on systems of a dozen classes and on systems of several thousand — and it is largely
+        language-independent, applying across the spectrum of object-oriented languages. Diagrams are
+        not sacred artifacts: they evolve as decisions are made and detail is established, which is
+        what makes the notation fit an incremental, iterative process.
+      </p>
+
+      <h3>Syntax and semantics: the order of what follows</h3>
+      <p>
+        The remainder of the chapter is a reference to the syntax and semantics of UML 2.0, using the
+        <strong>Hydroponics Gardening System</strong> introduced in Chapter 2, and — from §5.11 — a
+        <strong>Duration Timer</strong> state machine. The diagrams are presented in the order a team
+        might develop them, rather than all structure first and all behavior second. Each section
+        splits its notation into <em>Essentials</em> and <em>Advanced Concepts</em>, and this summary
+        keeps that split.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>§</th><th>Diagram</th><th>Family</th><th>Essentials</th><th>Advanced concepts</th></tr></thead>
+          <tbody>
+            <tr><td>5.2</td><td><a href="#s52">Package</a></td><td>structure</td><td>package notation, visibility, dependency</td><td>import and access</td></tr>
+            <tr><td>5.3</td><td><a href="#s53">Component</a></td><td>structure</td><td>notation, component diagram, interfaces, realizations</td><td>internal structure</td></tr>
+            <tr><td>5.4</td><td><a href="#s54">Deployment</a></td><td>structure</td><td>artifacts, nodes</td><td>deployment diagram</td></tr>
+            <tr><td>5.5</td><td><a href="#s55">Use case</a></td><td>behavior</td><td>actors, use cases, the diagram</td><td>«include»/«extend», generalization</td></tr>
+            <tr><td>5.6</td><td><a href="#s56">Activity</a></td><td>behavior</td><td>actions, start/stop, decisions and merges, partitions</td><td>forks and joins, object flows, extra elements</td></tr>
+            <tr><td>5.7</td><td><a href="#s57">Class</a></td><td>structure</td><td>class notation, relationships</td><td>templates, visibility, association ends, constraints, association classes</td></tr>
+            <tr><td>5.8</td><td><a href="#s58">Sequence</a></td><td>interaction</td><td>objects, lifelines and messages</td><td>destruction, execution specification, interaction use, control constructs</td></tr>
+            <tr><td>5.9</td><td><a href="#s59">Interaction overview</a></td><td>interaction</td><td>frames, flow of control, interaction elements</td><td>—</td></tr>
+            <tr><td>5.10</td><td><a href="#s510">Composite structure</a></td><td>structure</td><td>parts, ports, connectors</td><td>collaborations</td></tr>
+            <tr><td>5.11</td><td><a href="#s511">State machine</a></td><td>behavior</td><td>initial/final/simple states, transitions and events</td><td>entry/do/exit, guards and actions, composite states, concurrency, submachines</td></tr>
+            <tr><td>5.12</td><td><a href="#s512">Timing</a></td><td>interaction</td><td>layout, events, constraints</td><td>alternate layouts, events versus messages</td></tr>
+            <tr><td>5.13</td><td><a href="#s513">Object</a></td><td>structure</td><td>objects, object relationships</td><td>end names and qualifiers</td></tr>
+            <tr><td>5.14</td><td><a href="#s514">Communication</a></td><td>interaction</td><td>objects, links, messages, sequence expressions</td><td>messages and synchronization, iteration clauses</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <b>One caveat from the chapter, kept verbatim.</b> “UML 2.0 notation is quite extensive and
+        complex, as a review of the OMG UML 2.0 Specification clearly confirms. Effective practical
+        use of the specification requires turning to additional resources, such as this chapter” —
+        and, beyond it, the <i>Unified Modeling Language Reference Manual</i>.
+      </div>
+    </section>

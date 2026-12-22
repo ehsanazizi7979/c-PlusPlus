@@ -1,0 +1,163 @@
+Chapter 4 - Classification: a companion program
+--------------------------------------------------------------
+
+=== 4.1  Why classification is hard ---------------------------
+  ten trains, ten attributes' worth of evidence, and no right answer:
+    A: 4 cars, black engine wheels, cargo COOR
+    B: 3 cars, black engine wheels, cargo CRO
+    C: 3 cars, black engine wheels, cargo OOC
+    D: 4 cars, white engine wheels, cargo ROOO
+    E: 3 cars, black engine wheels, cargo CRO
+    F: 2 cars, black engine wheels, cargo OC
+    G: 3 cars, white engine wheels, cargo OOC
+    H: 2 cars, white engine wheels, cargo CR
+    I: 4 cars, white engine wheels, cargo OROO
+    J: 2 cars, white engine wheels, cargo RR
+
+  three of the groupings the book's subjects produced:
+  by length (the most popular classification):
+    2 cars             -> F,H,J  (3)
+    3 cars             -> B,C,E,G  (4)
+    4 cars             -> A,D,I  (3)
+  by engine wheel colour (the second most popular):
+    black wheels       -> A,B,C,E,F  (5)
+    white wheels       -> D,G,H,I,J  (5)
+  by the letters' shapes (one subject's creative answer):
+    curved-lined label -> B,C,D,G,J  (5)
+    straight-lined label -> A,E,F,H,I  (5)
+  partitions of ten labelled items: 115975 (Bell number) - that is the space an observer is choosing from.
+  no classification is perfect; every one is relative to the observer.
+
+=== 4.2  Classical categorization: necessary and sufficient properties 
+  married: a crisp property, so it forms a category
+    Anna  married
+    Bo    not married
+    Cleo  married
+    Dev   not married
+  tall: no crisp boundary, so the category depends on the cut
+    cut at 170 cm: Bo Cleo
+    cut at 175 cm: Bo
+  the properties that matter are domain-specific: car colour matters to
+  inventory control and not at all to traffic lights.
+
+=== 4.2  Conceptual clustering: membership by degree, best fit wins 
+    Track 1 -> love song  (love 0.9, protest 0.1, dance 0.2)
+    Track 2 -> protest song  (love 0.2, protest 0.85, dance 0.1)
+    Track 3 -> dance song  (love 0.3, protest 0.2, dance 0.8)
+  the same machinery applied to the trains: hazardous-cargo degree
+    A 0.25  mostly not toxic
+    B 0.33  mostly not toxic
+    C 0.33  mostly not toxic
+    D 0.00  mostly not toxic
+    E 0.33  mostly not toxic
+    F 0.50  mostly toxic
+    G 0.33  mostly not toxic
+    H 0.50  mostly toxic
+    I 0.00  mostly not toxic
+    J 0.00  mostly not toxic
+
+=== 4.2  Prototype theory: family resemblance to a prototype --
+  prototype: 3 cars, black wheels, one of each cargo kind
+    E resembles the prototype: 1.00
+    B resembles the prototype: 1.00
+    C resembles the prototype: 0.80
+    A resembles the prototype: 0.67
+    G resembles the prototype: 0.50
+    F resembles the prototype: 0.50
+    I resembles the prototype: 0.29
+    H resembles the prototype: 0.29
+    D resembles the prototype: 0.29
+    J resembles the prototype: 0.14
+  membership is a matter of sufficient resemblance, not of a definition.
+
+=== 4.2  Classical analysis: the usual sources of candidate objects 
+    tangible things  Train, Track, Sensor
+    roles            Dispatcher, SignalOperator, Passenger
+    events           Arrival, Departure, Collision
+    interactions     Schedule, Handover, Route
+  Ross adds people, places, organisations, concepts and events;
+  Coad and Yourdon add structure, other systems, devices, events remembered,
+  roles played, locations and organisational units.
+
+=== 4.2  Behaviour analysis: responsibilities, and CRC cards --
+  scenario: apply one update card
+    +---------------------------+
+    | CardReader                |
+    | responsibilities          |
+    |   read the next card      |
+    |   report a malformed card |
+    | collaborators             |
+    |   Validator               |
+    |   Log                     |
+    +---------------------------+
+    +----------------------------+
+    | Validator                  |
+    | responsibilities           |
+    |   check the account number |
+    |   reject an unknown card   |
+    | collaborators              |
+    |   AccountStore             |
+    |   Log                      |
+    +----------------------------+
+    +--------------------------+
+    | AccountStore             |
+    | responsibilities         |
+    |   apply the delta        |
+    |   report the new balance |
+    | collaborators            |
+    |   Validator              |
+    +--------------------------+
+    +--------------------------------+
+    | Log                            |
+    | responsibilities               |
+    |   record every step of the run |
+    | collaborators                  |
+    |   (none)                       |
+    +--------------------------------+
+  a scenario that cannot be walked this way is a requirement not yet understood.
+
+=== 4.2  Abbott's method: underline the nouns and the verbs ---
+  sentence: The dispatcher assigns a train to a track. The signal operator locks a switch before the train enters the platform. A sensor reports the speed.
+  nouns -> candidate objects:    dispatcher train track signal operator switch train platform sensor speed 
+  verbs -> candidate operations: assigns locks enters reports 
+  any noun can be verbed and any verb nouned, so the list is a
+  starting point and not a design.
+
+=== 4.3  Key abstractions and mechanisms ----------------------
+  naming, checked against the chapter's rules:
+    Sensor      class     ok: classes take a common noun phrase (Sensor, Shape)
+    theSensor   object    ok: objects take a proper noun phrase (theSensor, shape)
+    moveLeft    modifier  ok: active verb phrase (draw, moveLeft)
+    isOpen      selector  ok: selector implies a query (isOpen, extentOf)
+    sensor      class     suspect: a class name should be a capitalised common noun phrase
+    Move        object    suspect: an object takes a proper noun phrase (theSensor)
+    extentOf    selector  ok: selector implies a query (isOpen, extentOf)
+    Temperature modifier  suspect: a modifier should be an active verb phrase (moveLeft)
+
+  one requirement, three mechanisms. 'Pushing the accelerator makes the
+  engine run faster' is the promise; how it is kept is a design decision.
+    mechanical linkage        pedal 0.5 -> 2.20 L/min
+    drive-by-wire             pedal 0.5 -> 2.20 L/min
+    gravity feed (roof tank)  pedal 0.5 -> 2.20 L/min
+    priorities (cheapest first) choose: mechanical linkage
+    priorities (safest first) choose: drive-by-wire
+    priorities (easiest to build) choose: mechanical linkage
+
+  mechanisms sit between idioms and frameworks:
+    idiom     a convention of a language or culture (no underscores in CLOS)
+    mechanism a structure of collaborating objects (MVC, blackboard, dependency)
+    framework a collection of classes exporting services for a domain (JUnit)
+
+  refining an abstraction: ElectricMotor and DieselEngine duplicated the
+  same two fields and two operations, so the common part is factored out
+    Engine (factored superclass): horsepower, rpm, start(), stop()
+    ElectricMotor : Engine  + voltage 48.00
+    DieselEngine  : Engine  + displacement 2.00
+    motor.start():       start()
+    engine.stop():        stop()
+  splitting works the same way in reverse: one class with two reasons to
+  change becomes two classes, each with one.
+
+--------------------------------------------------------------
+Classification is the means whereby we order knowledge - and, in
+object-oriented design, the means whereby a problem becomes a program.

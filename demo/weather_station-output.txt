@@ -1,0 +1,189 @@
+Weather Monitoring Station - companion program
+==============================================
+
+1.  Time and date
+-----------------
+  TimeDate after power on         6-10-2005  13:56:42
+  after setTimeDate(11-4, 08:30) 11-4-2005  08:30:00
+  the same time, 12-hour mode    1:56:42 PM
+  three seconds later            12:00:01 AM (date must roll over)
+  back to 24-hour mode           00:00:01
+
+2.  Calibration: one straight line, two points
+----------------------------------------------
+  Figure 11-3: raw 0 -> -10.0 C, raw 255 -> +40.0 C
+
+   raw   currentValue()   (-10 + raw/255 * 50)
+     0     -10.00 C
+    64       2.55 C
+   128      15.10 C
+   192      27.65 C
+   255      40.00 C
+
+  The same arithmetic, run through the class hierarchy
+  (a TemperatureSensor is a CalibratingSensor is a Sensor):
+    rawValue()        152
+    currentValue()  19.77 C
+
+3.  The sensor hierarchy
+------------------------
+  Sensor
+    +-- CalibratingSensor        setHighValue, setLowValue, currentValue
+    |     +-- HistoricalSensor   highValue, lowValue, timeOfHighValue, timeOfLowValue
+    |     |     +-- TrendSensor  trend
+    |     |     |     +-- TemperatureSensor   sample, currentTemperature
+    |     |     |     +-- PressureSensor      sample, currentPressure
+    |     |     +-- HumiditySensor            sample, currentHumidity
+    |     |     +-- WindSpeedSensor           sample, currentSpeed
+    |     |     +-- RainFallSensor            sample, totalRainfall   (post-transition)
+    +-- WindDirectionSensor      direction, currentDirection
+    +-- WindChill                windChill      (association: temperature, wind speed)
+    +-- DewPoint                 dewPoint       (association: temperature, humidity)
+
+  One installation, one sensor of each kind:
+    sensor          id  calibration
+    temperature     0   raw 0 -> -10.00, raw 255 -> 40.00
+    pressure        0   raw 0 -> 28.00, raw 255 -> 31.00
+    humidity        0   raw 0 -> 0.00, raw 255 -> 100.00
+    wind speed      0   raw 0 -> 0.00, raw 255 -> 60.00
+    wind direction  0   shaft encoder, 0..255 -> 0..359 degrees
+    wind chill      0   derived: wind chill of two other sensors
+    dew point       0   derived: dew point of two other sensors
+
+4.  A one-day watch, one frame at a time
+----------------------------------------
+  The timer interrupts 60 times a second; the sampler samples only
+  what the frame number is due for.  One day = 5,184,000 frames.
+
+  samples taken in 24 hours
+    sensor            rate      samples
+    wind direction    1/10 s    864000
+    wind speed        1/2 s     172800
+    wind chill        5 min     288
+    temperature       5 min     288
+    dew point         5 min     288
+    humidity          5 min     288
+    pressure          5 min     288
+
+  Sanity check: a day is 86,400 s, so wind direction is due 864,000 times,
+  wind speed 172,800 times and the five-minute sensors 288 times each.
+
+5.  The frame mechanism, frame by frame
+---------------------------------------
+  Sixty frames make one second.  Within the first second:
+
+    wind direction    every 6 frames      frame 6, 12, 18, 24, 30, 36, 42, 48, 54, 60
+    wind speed        every 30 frames     frame 30, 60
+    wind chill        every 18000 frames  not in the first second (first at frame 18000)
+    temperature       every 18000 frames  not in the first second (first at frame 18000)
+    dew point         every 18000 frames  not in the first second (first at frame 18000)
+    humidity          every 18000 frames  not in the first second (first at frame 18000)
+    pressure          every 18000 frames  not in the first second (first at frame 18000)
+
+  The callback the timer calls (Figures 11-19 and 11-29):
+
+      void Sampler::sample(Tick t)
+      {   repInputManager.processKeyPress();
+          for (SensorName name = Direction; name <= Pressure; name++)
+              for (int id = 0; id < repSensors.numberOfSensors(name); id++)
+                  if (!(t % samplingRate(name)))
+                  {   repSensors.sensor(name, id)->sample(t);
+                      repDisplayManager.display(repSensors.sensor(name, id)->currentValue(), name, id);
+                  }
+      }
+
+  Nothing waits, nothing blocks, and no sensor needs a thread of its own:
+  a modulo test decides everything, and the whole callback finishes well
+  inside its 16.67 ms budget.
+
+6.  Highs and lows, with the time each occurred
+-----------------------------------------------
+  Twenty-four hours from 6-10-2005 13:56:42.
+
+  sensor          high        at        low         at
+  temperature     20.0        15:01:42  8.0         03:01:42
+  pressure        29.96       14:01:42  29.48       13:56:42
+  humidity        47          20:56:42  29          14:56:42
+  wind speed      9.5         14:41:41  4.5         16:11:41
+
+  Trends, as the chapter defines them (0 stable, 0.1 a modest rise,
+  -0.3 a rapid decline; the slope is scaled so that 10 units per hour is 1.0):
+    temperature     +0.08  rising
+    pressure        -0.20  falling
+
+  The two derived measurements now:
+    wind chill   20.5 C  from 19.8 C and 7.0 km/h
+    dew point    1.9 C  from 19.8 C and 30.2 %
+    the wind is from 315.0 degrees (NW)
+    (wind chill is only meaningful above about 5 km/h; at 7 km/h the
+     formula gives a value a little above the air temperature.)
+
+7.  A session on the keypad
+---------------------------
+  The keypad is polled once per frame; a key that the current state
+  cannot use is ignored.
+
+  the system is Running when the session opens
+  key      RUN        Running     -> Running      ignored
+  key      SELECT     Running     -> Selecting    accepted
+  key      UP         Selecting   -> Selecting    accepted
+  key      SELECT     Selecting   -> Selecting    ignored
+  key      DOWN       Selecting   -> Selecting    accepted
+  key      RUN        Selecting   -> Running      accepted
+  key      CALIBRATE  Running     -> Calibrating  accepted
+  key      UP         Calibrating -> Calibrating  ignored
+  key      RUN        Calibrating -> Running      accepted
+  key      MODE       Running     -> Mode         accepted
+  key      TEMP       Mode        -> Mode         accepted
+  key      UP         Mode        -> Mode         accepted
+  key      PRESSURE   Mode        -> Mode         accepted
+  key      TIME       Mode        -> Mode         accepted
+  key      DATE       Mode        -> Mode         accepted
+  key      MODE       Mode        -> Mode         ignored
+  key      SELECT     Mode        -> Mode         ignored
+  key      RUN        Mode        -> Mode         ignored
+
+  State at the end of the session: Mode
+
+  What the display was told to show:
+  display  high/low wind speed   9.5 / 4.5  (km/h)   sensor id 0
+  display  high/low wind speed   9.5 / 4.5  (km/h)   sensor id 0
+  display  mode      wind
+  display  mode      temperature
+  display  mode      wind
+  display  mode      pressure
+  display  time      13:56:42
+  display  date      6-10-2005
+
+8.  After the transition
+------------------------
+  (a) A rain gauge.  Five steps, and no architectural change:
+      1. add the literal Rainfall to SensorName
+      2. derive RainFallSensor from HistoricalSensor
+      3. implement sample and currentValue (tips of the bucket)
+      4. add its sampling rate to Sampler::samplingRate
+      5. tell the DisplayManager its label and unit
+
+      rain gauge reports 0.08 inches for the watch
+
+  (b) Downloading a day's record.  This one does touch the architecture:
+      a SerialPort, a ReportManager, and a new operation on Sampler
+      that hands the day's record to the report.
+
+      /dev/ttyS0 would receive:
+      report for 6-10-2005
+        temperature high 20.0  low 8.0
+        pressure    high 30.0  low 29.5
+        humidity    high 47.0  low 29.0
+        wind speed  high 9.5  low 4.5
+
+  Classes before the transition: 20 (analysis, four releases).
+  Classes after both changes:   23  (RainFallSensor, SerialPort, ReportManager).
+
+What the chapter asks you to notice
+-----------------------------------
+  The frame mechanism turns five sampling rates into five modulo tests.
+  The sensor hierarchy turns five calibrations into one interpolation.
+  The state machine turns fourteen keys into four states and one poll.
+  None of the three mechanisms needs a thread, a queue or a lock,
+  which is why the architecture of Figure 11-14 is so flat.

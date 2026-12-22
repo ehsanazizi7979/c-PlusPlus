@@ -1,0 +1,126 @@
+<section id="recap12">
+  <div class="sec-head"><span class="sec-num">▸</span><h2>Recap &amp; glossary</h2></div>
+
+  <h3>What the chapter did, in order</h3>
+  <div class="ws-rel">
+    <div class="ws-rel-row"><b>1</b><span class="r">One untestable requirement</span>
+      <span class="d">“The system must be easy to use” is recorded as a requirement although it cannot
+      be verified, because it is the only thing that will settle the arguments later — starting with
+      applet versus special codes, and ending with HTML 3.2 rather than 4.01.</span></div>
+    <div class="ws-rel-row"><b>2</b><span class="r">Eight use cases, defended</span>
+      <span class="d">Four actors, eight use cases, deliberately coarse: “being able to manage your own
+      vacation time does provide significant value.” Web use cases correlate one-to-one with pages, and
+      the chapter uses that instead of fighting it.</span></div>
+    <div class="ws-rel-row"><b>3</b><span class="r">Four views, one use case</span>
+      <span class="d">Deployment (two nodes, Tomcat and Cloudscape nested, <code>VTSWeb.war</code>),
+      logical (four components, then the objects behind them), process (a GET, and the connectionless
+      problem), implementation (<code>com.acme.vts</code>). Then Manage Time, in fourteen steps and three
+      alternates.</span></div>
+    <div class="ws-rel-row"><b>4</b><span class="r">Screens before classes</span>
+      <span class="d">The UX model: «Screen», «Form», «Content», navigation as associations. Its most
+      valuable output is a decision nobody wrote down — employees and managers share
+      <code>VTSHome</code> — recorded where it can be argued with.</span></div>
+    <div class="ws-rel-row"><b>5</b><span class="r">Rules without a language</span>
+      <span class="d">A scripting engine is rejected because the clerk cannot write one. Six rule
+      types become six subclasses of an abstract <code>Restriction</code>; the boolean return becomes a
+      <code>ValidationResult</code>; the parameter placeholders become
+      <code>RestrictionParameterDescriptor</code> objects a form can prompt for.</span></div>
+    <div class="ws-rel-row"><b>6</b><span class="r">A thought experiment that found a bug</span>
+      <span class="d">Jim's bonus grant, as an object diagram and a communication diagram. Following
+      message 3.2.1 shows <code>CoworkerRestriction</code> cannot reach its colleagues' plans, so the
+      model gains a relationship to <code>EmployeeGroup</code> — before a line of code exists.</span></div>
+    <div class="ws-rel-row"><b>7</b><span class="r">One class, four artifacts</span>
+      <span class="d"><code>Category</code> becomes two interfaces, a bean class, a descriptor entry
+      and a table; a façade wraps it; an SDO carries its data across the tier boundary; the
+      deployment descriptor spells all of it out in XML.</span></div>
+    <div class="ws-rel-row"><b>8</b><span class="r">Keys in blocks</span>
+      <span class="d">Sequence Blocks: a <code>SequenceEntity</code> per entity type, a
+      <code>SequenceSession</code> that reserves ten at a time, gaps permitted by contract, and
+      <code>createCategory</code> filling in a null id.</span></div>
+    <div class="ws-rel-row"><b>9</b><span class="r">Pages as tables</span>
+      <span class="d">A JSP with three tag libraries and one <code>useBean</code>; navigation as
+      <code>&lt;navigation-case&gt;</code> entries; a command button whose action is
+      <code>#{vtsHome.submit}</code>. Step 6 of the use case is a returned string.</span></div>
+    <div class="ws-rel-row"><b>10</b><span class="r">Refuse the client, then measure it</span>
+      <span class="d">Scripting, frames and applet-specific features are gone by design; style sheets
+      are confined to layout; bandwidth is unavoidable, and the pages are budgeted for it.</span></div>
+  </div>
+
+  <h3>Five things worth keeping</h3>
+  <ol class="ws-list">
+    <li><b>A use case layer is a granularity, not a screen list.</b> The book picks Manage Time because
+      the value is in managing, not in viewing — and then writes fourteen steps and three alternate
+      flows, which is what “coarse” costs.</li>
+    <li><b>Ask who maintains the rules.</b> The single sentence “the rules are managed by HR” eliminates
+      a scripting language and produces an entire class hierarchy with parameter descriptors. Non-human
+      requirements decide architectures.</li>
+    <li><b>Validate with the scenarios before the compiler.</b> Object and communication diagrams found
+      the missing <code>EmployeeGroup</code> relationship. That is the cheapest possible place to find
+      it, and the chapter says so in one paragraph.</li>
+    <li><b>State has to live somewhere you can find it.</b> The connection closes; the wizard does not
+      pause. Cookies, URL rewriting, or a database — pick one, and never span a transaction across two
+      pages.</li>
+    <li><b>One analysis class may be six implementation artifacts.</b> Budget the fan-out. The
+      deployment descriptor, the interfaces, the table and the SDO are all <code>Category</code>, and
+      someone has to keep them in agreement.</li>
+  </ol>
+
+  <h3>Glossary</h3>
+  <dl class="glossary">
+    <div><dt>VTS</dt><dd>The Vacation Tracking System; the book's Web application, an extension of an
+      existing intranet portal.</dd></div>
+    <div><dt>«Screen»</dt><dd>UX-model stereotype for a complete unit of user interface — roughly a Web
+      page. <code>PortalHome</code>, <code>VTSHome</code>, <code>RequestEditor</code>,
+      <code>CancelConfirmation</code>, <code>WithdrawConfirmation</code>.</dd></div>
+    <div><dt>«Form»</dt><dd>UX-model stereotype for HTML form elements inside a screen; always contained
+      by a screen, and submitting it navigates to another screen.</dd></div>
+    <div><dt>«Content»</dt><dd>UX-model stereotype for “a coherent bundle of information,” usually drawn
+      as line items in a list — <code>Request</code>, <code>PendingApproval</code>.</dd></div>
+    <div><dt>use case granularity</dt><dd>The level at which a use case delivers “significant value” to
+      its actor; the book's defence of eight coarse use cases over a hundred fine ones.</dd></div>
+    <div><dt>connectionless</dt><dd>The property of HTTP that ends the client-server conversation after
+      each response, and therefore the reason client state needs a home.</dd></div>
+    <div><dt>cookie</dt><dd>“data that a Web server can ask a Web browser to hold on to and to return
+      every time the browser makes a subsequent request”; 100–1000 bytes typical, 4 KB per cookie, 20
+      per site.</dd></div>
+    <div><dt>URL rewriting</dt><dd>Carrying the session identifier in every link instead of a cookie;
+      requires every page with a link to be generated dynamically.</dd></div>
+    <div><dt><code>Restriction</code></dt><dd>The abstract analysis class holding
+      <code>validate(request) : ValidationResult</code>; six subclasses, one per rule type.</dd></div>
+    <div><dt><code>ValidationResult</code></dt><dd>The returned collection of messages plus
+      <code>validated()</code>; a POJO, never persisted, because validations are not
+      recorded.</dd></div>
+    <div><dt><code>RestrictionParameterDescriptor</code></dt><dd>Self-description for a rule: the name,
+      description and type of each X and Y, so a generic HR screen can prompt for values.</dd></div>
+    <div><dt>CMP</dt><dd>Container-Managed Persistence, EJB 2.x's mechanism for entity beans; local
+      interfaces only, no business behaviour, a thin wrapper around a table.</dd></div>
+    <div><dt>session façade</dt><dd>A session bean that simplifies access to entity beans — “a simpler
+      interface to find, create, modify, and delete entities” — and the place business behaviour
+      lives.</dd></div>
+    <div><dt>SDO</dt><dd>Service Data Object: a disconnected data graph with a root object and an entity
+      interface, used to marshal data across the presentation/business boundary.</dd></div>
+    <div><dt>Sequence Blocks</dt><dd>Marinescu's primary-key strategy: a session bean reserves a block
+      of integers from a sequence entity, so key distribution is sparse and unordered by
+      contract.</dd></div>
+    <div><dt>finder / EJB QL</dt><dd>A method that filters entities on the database server, declared in
+      EJB QL — “very similar to SQL but not equivalent” — and bound to a home-interface method in
+      <code>ejb-jar.xml</code>.</dd></div>
+    <div><dt><code>faces-config.xml</code></dt><dd>JSF's configuration file: managed beans plus
+      navigation rules mapping an outcome string to the next page.</dd></div>
+    <div><dt>managed bean</dt><dd>A POJO paired with a page — here <code>VtsHomeAction</code> — that
+      holds the page's data and receives its actions, insulating the JSP from EJBs.</dd></div>
+    <div><dt>CAS</dt><dd>Central Authentication Service: the portal's single-sign-on mechanism, which
+      this application must use rather than invent its own.</dd></div>
+  </dl>
+
+  <p class="note" style="margin-top:26px">
+    <b>End of Section III.</b> Chapter 12 is the last application in the book and the last chapter
+    before the appendices: what follows page 536 is Appendix A on the Unified Modeling Language's
+    notation and semantics — reference material rather than an argument, and not part of this
+    summary. The four applications have now covered the four shapes the method meets in practice: a
+    system of systems (Chapter 8), a real-time control system with human operators (Chapter 9), a
+    framework with no algorithm at all (Chapter 10), a microcontroller with 2 KB of RAM (Chapter 11),
+    and finally the ordinary business application (Chapter 12) — which is the one most of the work
+    actually looks like.
+  </p>
+</section>

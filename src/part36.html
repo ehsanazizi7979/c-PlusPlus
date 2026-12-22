@@ -1,0 +1,247 @@
+    <section id="s93">
+      <div class="sec-head"><span class="sec-num">§ 9.3</span><h2>Construction</h2></div>
+      <p class="lede">
+        “Architectural design involves the establishment of the central class structure of the system,
+        plus a specification of the common collaborations that animate these classes.” Four mechanisms,
+        taken one at a time — the riskiest first.
+      </p>
+
+      <h3 id="s931">Message Passing</h3>
+      <p>
+        The word is being used in the problem domain's vocabulary, not the programming language's: “by
+        message, we do not mean to imply method invocation.” Real messages here are signals that activate
+        wayside devices, indications of trains passing locations, and orders from dispatchers to
+        engineers. They pass at two levels — between computers and devices, and among computers — and it
+        is the second level the design is about, because the network is geographically distributed and
+        therefore subject to “noise, equipment failure, and security.”
+      </p>
+      <p>
+        The first cut at identifying messages comes from walking every pair of communicating computers in
+        the deployment diagram and asking three questions:
+      </p>
+      <ol class="checklist">
+        <li>What information does each computer manage?</li>
+        <li>What information should be passed from one computer to the other?</li>
+        <li>At what level of abstraction should this information be?</li>
+      </ol>
+      <p>
+        “There is no determinate solution for these questions” — only iteration, until the messages are
+        right and there are no communications bottlenecks “perhaps because of too many messages over one
+        path, or messages being too large or too small.” And then the warning that has aged well:
+      </p>
+      <div class="note warn">
+        <b>Substance, not form.</b> “It is absolutely critical at this level of design to focus on the
+        substance, not the form, of these messages. Too often, we have seen system architects start off by
+        selecting a bit-level representation for messages.” The problem with committing early to a
+        bit-level form is that it “is guaranteed to change and thus disrupt every client that depends on
+        a particular representation.”
+      </div>
+
+      <p>
+        Focusing on substance means designing the <em>outside view</em> of each message class: roles,
+        responsibilities, and the operations that can meaningfully be performed on it. Figure 9–8 is the
+        result — an abstract <code>Message</code> at the top, three category classes beneath
+        (<code>TrainStatusMessage</code>, <code>TrainPlanMessage</code>, <code>WaysideDeviceMessage</code>),
+        and a specialized class under each.
+      </p>
+
+      <figure>
+        <img id="fig908" src="{{FIG_9_8}}" alt="Figure 9-8 the message class diagram" width="697" height="542">
+        <figcaption><span class="fig-tag">Figure 9–8</span><b>The <code>Message</code> Class
+          Diagram.</b> “All messages are ultimately instances of a generalized abstract class named
+          <code>Message</code>, which encompasses the behavior common to all messages.” Three categories
+          carry the leaves: <code>TrainStatusMessage</code> →
+          <code>LocationMessage</code>, <code>SpeedMessage</code>, <code>StopMessage</code>;
+          <code>TrainPlanMessage</code> → <code>PickupMessage</code>, <code>ClearanceMessage</code>,
+          <code>TrackWorkMessage</code>; <code>WaysideDeviceMessage</code> →
+          <code>SwitchMessage</code>, <code>SignalMessage</code>. The intermediate classes are what will
+          keep dozens of such leaves maintainable later.</figcaption>
+      </figure>
+
+      <p>
+        The hierarchy is admittedly incomplete, and deliberately so: identify the important messages
+        first, “and let all others evolve as we uncover the less common forms of communication.” The
+        reason that is safe is the object model — such additions are “generally upwardly compatible,” so
+        new messages can arrive “without disrupting the existing design of the system.”
+      </p>
+      <p>
+        With the class structure settled, the mechanism itself can be designed, and it has “two competing
+        goals”: reliable delivery, and a high enough level of abstraction that “clients need not worry
+        about how message delivery takes place.”
+      </p>
+
+      <figure>
+        <img id="fig909" src="{{FIG_9_9}}" alt="Figure 9-9 the message-passing mechanism as a sequence diagram" width="540" height="651">
+        <figcaption><span class="fig-tag">Figure 9–9</span><b>The Message-Passing Mechanism.</b> A client
+          creates a message and broadcasts it to its node's message manager, which queues it; a
+          <code>Transporter</code> reduces it to canonical form and sends it; a <code>Listener</code> on
+          the far side hands it back to a message manager, which creates a parallel message and queues
+          it. Four objects are active — <code>Client</code>, <code>messageMgr : Queue</code>,
+          <code>messageMgr' : Queue</code>, <code>Receiver</code> — shown by the extra vertical lines in
+          the object notation.</figcaption>
+      </figure>
+
+      <p>
+        Two decisions inside that scenario carry the design. The <b>send is asynchronous</b>, “indicated
+        by the open-headed arrow — because we don't want to make the client wait for the message to be
+        sent across a radio link, which requires time for encoding, decoding, and perhaps retransmission
+        because of noise.” The <b>receive is synchronous</b>: a receiver can block at the head of its
+        message manager's queue, and the message is delivered as a parameter to
+        <code>nextMessage()</code>.
+      </p>
+      <p>
+        The manager sits “at the application layer in the ISO Open Systems Interconnection (OSI) model for
+        networks,” which is what lets every client on both sides “operate at the highest level of
+        abstraction, namely, in terms of application-specific messages.” And the book expects the
+        shipped version to be more complex still: encryption and decryption, and codes to detect and
+        correct errors, “so as to ensure reliable communication in the presence of noise or equipment
+        failures.”
+      </p>
+
+      <div class="demo" id="demo-messages">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Send a message across the radio link</span>
+          <span class="sub">Demo 37 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 12px">
+            Watch the five hops from Figure 9–9. With noise switched on, some frames are corrupted and
+            the link retransmits — which is precisely the delay the asynchronous send exists to hide from
+            the client.
+          </p>
+          <div class="mflow" id="msgFlow"></div>
+          <div class="controls" style="margin:12px 0 0">
+            <button class="btn primary" id="msgSend" type="button">send train status</button>
+            <button class="btn" id="msgNoise" type="button" aria-pressed="true">radio noise: on</button>
+            <button class="btn ghost" id="msgReset" type="button">reset</button>
+          </div>
+          <div class="log" id="msgLog" style="margin-top:12px; max-height:190px"></div>
+          <div class="counters">
+            <div class="counter"><p class="k">sent</p><p class="v" id="msgSent">0</p></div>
+            <div class="counter"><p class="k">delivered</p><p class="v" id="msgDone">0</p></div>
+            <div class="counter"><p class="k">retransmits</p><p class="v" id="msgRetry">0</p></div>
+            <div class="counter"><p class="k">client waited</p><p class="v" id="msgWait">0 ms</p></div>
+          </div>
+          <p class="verdict" id="msgVerdict">—</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The client's wait stays at zero no matter how many retransmissions happen: it hands the
+            message to the queue and returns. That is the whole argument for the open arrowhead.
+          </p>
+        </div>
+      </div>
+
+      <h3 id="s932">Train Schedule Planning</h3>
+      <p>
+        “Each train has exactly one active plan, and each plan is assigned to exactly one train and may
+        involve many different orders and locations on the track.” Deciding what composes a plan starts
+        from its clients and their permissions — some may create plans, some modify them, some only read
+        them. In that sense “a train plan acts as a repository for all the pertinent information
+        associated with the route of one particular train and the actions that take place along the way,
+        such as picking up or setting out cars.”
+      </p>
+
+      <figure>
+        <img id="fig910" src="{{FIG_9_10}}" alt="Figure 9-10 the TrainPlan class diagram" width="576" height="555">
+        <figcaption><span class="fig-tag">Figure 9–10</span><b>The <code>TrainPlan</code> Class
+          Diagram.</b> One crew, many orders, many actions — time ordered, each action composed of time,
+          location, speed, authority and orders. <code>TrainPlan</code> has a <code>UniqueID</code>,
+          which is a class rather than a number because it carries attributes and operations that satisfy
+          national and international regulations.</figcaption>
+      </figure>
+
+      <p>
+        The diagram is doing the job a traditional entity-relationship diagram would do, and it makes a
+        structural point worth repeating: classes that “might otherwise be considered an attribute of a
+        class are really stand-alone classes.” <code>UniqueID</code> is not an integer with a stamp on
+        it; crews have restrictions on where they may work and at what speeds. Table 9–1 shows what the
+        actions of one actual plan look like.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <caption style="caption-side:top; text-align:left; padding:12px 14px 6px; font-family:var(--sans); font-size:12.5px; color:var(--ink-faint)">
+            <span class="fig-tag" style="margin-right:6px">Table 9–1</span><b style="color:var(--ink-soft)">Actions a
+            Train Plan Might Contain.</b> One train, Pueblo to Denver and back, in four time-ordered
+            actions.
+          </caption>
+          <thead>
+            <tr><th>Time</th><th>Location</th><th>Speed</th><th>Authority</th><th>Orders</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0800</td><td>Pueblo</td><td>As posted</td><td>See yardmaster</td><td>Depart yard</td></tr>
+            <tr><td>1100</td><td>Colorado Springs</td><td>40 mph</td><td>—</td><td>Set out 30 cars</td></tr>
+            <tr><td>1300</td><td>Denver</td><td>45 mph</td><td>—</td><td>Set out 20 cars</td></tr>
+            <tr><td>1600</td><td>Pueblo</td><td>As posted</td><td>—</td><td>Return to yard</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Then comes the database question, and the answer is a rejection of the obvious solution. A single
+        centralised database would give “exactly one instance of each train plan,” but “the real world is
+        much more perverse… having to access a plan located in the dispatch centre from a train would not
+        at all satisfy our real-time and near real-time requirements.”
+      </p>
+      <p>
+        So the design creates <b>the illusion</b> of one centralised database: the primary version of
+        each plan lives at the dispatch centre, with “zero or more mirror-image copies scattered about the
+        network,” and each train keeps a copy of its current plan so that onboard software can query it
+        “with negligible delay.” The mechanism in Figure 9–11 is what keeps that illusion intact.
+      </p>
+
+      <figure>
+        <img id="fig911" src="{{FIG_9_11}}" alt="Figure 9-11 the train schedule planning mechanism" width="576" height="465">
+        <figcaption><span class="fig-tag">Figure 9–11</span><b>Train Schedule Planning.</b>
+          <code>get()</code> takes a <code>UniqueID</code>, clones the primary version, delivers the clone
+          and records the copy's network location. A change is applied to the copy <em>and</em> sent to
+          the primary, and because every location is known the change is broadcast to all remaining copies
+          — with a record-locking mechanism so “changes would not be committed until all copies and the
+          primary version were updated.”</figcaption>
+      </figure>
+
+      <p>
+        The mechanism is symmetric: a dispatcher-initiated change updates the primary first and then
+        broadcasts to the copies, the same way. And how are those updates broadcast? By the message-passing
+        mechanism just designed — “we would need to add to our design some new train plan messages and
+        then build our train plan mechanism on this lower-level message-passing mechanism.” One mechanism
+        standing on another is the whole architecture in miniature.
+      </p>
+      <p>
+        Finally, the build-versus-buy line: “using commercial, off-the-shelf database management systems
+        on the dispatch computers allows us to address any requirements for database backup, recovery,
+        audit trails, and security.” The domain work stays in-house; the undifferentiated work is bought.
+      </p>
+
+      <div class="demo" id="demo-plans">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">One plan, many copies — with and without the lock</span>
+          <span class="sub">Demo 38 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 12px">
+            Four sites hold plan 7F31 at version 3. Change it from a train, from dispatch, or from two
+            places at once — the last one is why the record lock exists.
+          </p>
+          <div class="pm-grid" id="pmSites"></div>
+          <div class="controls" style="margin:12px 0 0">
+            <button class="btn" id="pmTrain" type="button">engineer on 4012 modifies</button>
+            <button class="btn" id="pmDispatch" type="button">dispatcher modifies</button>
+            <button class="btn" id="pmRace" type="button">two clients at once</button>
+            <button class="btn" id="pmLock" type="button" aria-pressed="true">record locking: on</button>
+            <button class="btn ghost" id="pmReset" type="button">reset</button>
+          </div>
+          <div class="log" id="pmLog" style="margin-top:12px; max-height:170px"></div>
+          <p class="verdict" id="pmVerdict">—</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            With the lock, the two "simultaneous" updates serialise into two broadcasts and the copies
+            converge. Without it, one site's version is silently discarded — a plan nobody can trust.
+          </p>
+        </div>
+      </div>
+    </section>

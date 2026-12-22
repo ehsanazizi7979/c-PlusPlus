@@ -1,0 +1,211 @@
+    <section id="s114">
+      <div class="sec-head"><span class="sec-num">§ 11.4</span><h2>Post-Transition</h2></div>
+      <p class="lede">
+        The finished system is “of modest size, encompassing only about 20 classes.” Then two changes
+        arrive. One costs five small edits. The other reaches into the frame mechanism. The chapter's
+        claim is that the difference between them is not luck.
+      </p>
+
+      <p>
+        The first request is small and entirely predictable in hindsight: users want rainfall. The book's
+        answer is that “we do not have to radically alter our architecture; we must merely augment it,”
+        and then lists what augmentation means:
+      </p>
+
+      <div class="ws-steps">
+        <div class="step"><b>1</b><span>Create <code>RainFall Sensor</code> and insert it in the proper place
+          in the hierarchy — “a <code>RainFall Sensor</code> is a kind of <code>Historical Sensor</code>.”</span></div>
+        <div class="step"><b>2</b><span>Update the <code>SensorName</code> enumeration.</span></div>
+        <div class="step"><b>3</b><span>Update <code>Display Manager</code> so it knows how to display values
+          of this sensor.</span></div>
+        <div class="step"><b>4</b><span>Update <code>InputManager</code> so it knows how to evaluate the
+          newly defined key <code>RainFall</code>.</span></div>
+        <div class="step"><b>5</b><span>Add instances of the class to the <code>Sensors</code> collection.</span></div>
+      </div>
+
+      <p>
+        Notice what is <em>not</em> on that list. No change to <code>Sampler::sample</code>: the loop walks
+        the enumeration, so a new literal is a new sensor kind, sampled at whatever rate
+        <code>samplingRate</code> returns for it. No change to <code>Timer</code>. No new mechanism. “We
+        must deal with a few other small tactical issues needed to graft in this new abstraction, but
+        ultimately, we need not disrupt the system's architecture or its key mechanisms.”
+      </p>
+
+      <p>
+        The second request is a different animal: download a day's record of weather conditions to a remote
+        computer. Three changes, and the third is the one that matters:
+      </p>
+
+      <div class="ws-steps">
+        <div class="step"><b>1</b><span>Create <code>SerialPort</code>, “responsible for managing a port used
+          for serial communication.”</span></div>
+        <div class="step"><b>2</b><span>Invent <code>Report Manager</code>, “responsible for collecting the
+          information required for the download,” using the <code>Sensors</code> collection with its
+          concrete sensors.</span></div>
+        <div class="step"><b>3</b><span>“Modify the implementation of <code>Sampler::sample</code> to
+          periodically service the serial port.”</span></div>
+      </div>
+
+      <p>
+        Two new classes and one modified operation. The chapter's closing sentence is the thesis of the
+        whole application:
+      </p>
+
+      <blockquote>
+        “It is the mark of a well-engineered object-oriented system that making this change does not rend
+        our existing architecture but, rather, reuses and then augments its existing mechanisms.”
+        <cite>— the last sentence of the chapter</cite>
+      </blockquote>
+
+      <div class="demo" id="demo-change">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">What does a change actually touch?</span>
+          <span class="sub">Demo 52 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            The architecture of Figure 11–14, with its twenty classes. Choose one of the chapter's two
+            post-transition changes: every class the change touches is marked, and the classes it adds are
+            shown separately. The bar underneath is the frame mechanism —
+            <code>Sampler::sample</code> — which is the only thing that either change can disturb.
+          </p>
+          <div class="controls" style="margin:0 0 10px">
+            <button class="btn primary" id="chRain" type="button">add a rain gauge</button>
+            <button class="btn" id="chSerial" type="button">download a day's record</button>
+          </div>
+          <div class="ws-map" id="chMap"></div>
+          <div class="counters">
+            <div class="counter"><p class="k">classes touched</p><p class="v" id="chTouched">0</p></div>
+            <div class="counter"><p class="k">classes added</p><p class="v" id="chAdded">0</p></div>
+            <div class="counter"><p class="k">sampler::sample</p><p class="v" id="chSampler">unchanged</p></div>
+          </div>
+          <p class="verdict" id="chVerdict">Pick a change to see its footprint.</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The rain gauge adds a leaf to an existing tree, so it can be absorbed by the enumeration. The
+            download adds a device and an agent, and asks the frame mechanism for a little time — which it
+            grants, because a frame has 16.7 ms in it and a serial port needs microseconds.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="code-card" id="code11">
+      <div class="code-head">
+        <span class="path">demo/weather_station.cpp — a companion program that completes the book's fragments</span>
+        <span class="lang">C++17</span>
+        <span class="spacer"></span>
+        <button type="button" data-copy="c11src">copy</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="c11-src">source</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="c11-out">output</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="c11-build">build</button>
+      </div>
+      <div class="code-scroll tab-panel" id="c11-src" role="tabpanel">
+        <pre><code id="c11src">{{CODE_OBJ11}}</code></pre>
+      </div>
+      <div class="code-scroll tab-panel" id="c11-out" role="tabpanel" hidden>
+        <pre><code class="tok-out">{{CODE_OBJ11_OUT}}</code></pre>
+      </div>
+      <div class="code-scroll tab-panel" id="c11-build" role="tabpanel" hidden>
+        <pre><code>g++ -std=c++17 -Wall -Wextra -O2 demo/weather_station.cpp -o demo/weather_station
+./demo/weather_station | tee demo/weather_station-output.txt</code></pre>
+      </div>
+    </div>
+    <p class="small" style="margin-top:-8px">
+      Chapter 11 is the first chapter in the book that contains code listings — the nine-line
+      <code>main</code>, the two versions of <code>Sampler::sample</code>, and the opening of
+      <code>InputManager::processKeyPress</code>. Those fragments are quoted above exactly as printed.
+      This program is the rest of the system around them: the sensor hierarchy, the calibration of
+      Figure 11–3, the trend arithmetic, a day of sampling at the chapter's own rates, the complete state
+      machine of Figure 11–12, and the two post-transition changes. It compiles to a single executable
+      and its output is reproduced in the second tab, verbatim.
+    </p>
+
+    <section id="recap11">
+      <div class="sec-head"><span class="sec-num">▸</span><h2>Recap &amp; glossary</h2></div>
+
+      <h3>What the chapter did, in order</h3>
+      <div class="ws-rel">
+        <div class="ws-rel-row"><b>1</b><span class="r">Boundaries first</span>
+          <span class="d">Seven hardware interfaces, seven classes: <code>TimeDate</code>, the four
+          calibrating sensors, the wind vane, the keypad, the LCD, the timer. Each one wraps a device and
+          knows nothing above itself.</span></div>
+        <div class="ws-rel-row"><b>2</b><span class="r">Hierarchy by behaviour</span>
+          <span class="d">Calibration, history and trend are separate services, so they become three
+          superclasses — and the classes that need none of them stay out of the tree.</span></div>
+        <div class="ws-rel-row"><b>3</b><span class="r">Scenarios find the agents</span>
+          <span class="d"><code>Sampler</code>, <code>Display Manager</code>, <code>Wind Chill</code>,
+          <code>Dew Point</code> and <code>InputManager</code> all appear because a scenario asked who
+          does the work, not because a list said they should exist.</span></div>
+        <div class="ws-rel-row"><b>4</b><span class="r">One architectural choice</span>
+          <span class="d">Time-frame processing rather than autonomous actors, bought for predictability
+          and paid for in flexibility.</span></div>
+        <div class="ws-rel-row"><b>5</b><span class="r">Four releases, highest risk first</span>
+          <span class="d">Minimal slice, sensor hierarchy, display, user interface — the visible part
+          last.</span></div>
+        <div class="ws-rel-row"><b>6</b><span class="r">Then change</span>
+          <span class="d">A rain gauge that costs five edits, and a serial download that costs two classes
+          and one operation. Neither rends the architecture.</span></div>
+      </div>
+
+      <h3>Five things worth carrying away</h3>
+      <ol class="ws-list">
+        <li><b>A single instance does not argue against a class.</b> There is one temperature sensor here.
+          The class exists because the abstraction is reusable, not because the count is greater than
+          one.</li>
+        <li><b>Superclasses are discovered, not designed.</b> Trend and history were each noticed twice
+          before they became a class; the second sighting is the evidence.</li>
+        <li><b>Wrapping the boundary is what makes hardware a detail.</b> Change the LCD, and
+          <code>LCD Device</code> changes. Change the processor, and nothing above
+          <code>TimeDate</code> knows.</li>
+        <li><b>A schedule you can read is a schedule you can prove.</b> Everything about timing is one
+          modulo test over one integer, so the worst case is arithmetic rather than argument.</li>
+        <li><b>Chase the small ripple.</b> When the sensor learned its own name, the display's signature
+          should have shrunk the same day. The book stops to say so, because architectures rot precisely
+          by leaving such things undone.</li>
+      </ol>
+
+      <h3>Glossary</h3>
+      <dl class="glossary">
+        <div><dt>boundary class</dt><dd>A class that wraps something outside the software — a device, a
+          port, a clock — and presents the system's own vocabulary to the inside.</dd></div>
+        <div><dt>calibration</dt><dd>Fixing a sensor's scale with two known points and interpolating
+          linearly between them; here −10° at raw 0 and +40° at raw 255.</dd></div>
+        <div><dt><code>Calibrating Sensor</code></dt><dd>The superclass that owns that interpolation,
+          providing <code>currentValue</code>, <code>setHighValue</code> and
+          <code>setLowValue</code>.</dd></div>
+        <div><dt><code>Historical Sensor</code></dt><dd>Superclass of every sensor that reports a 24-hour
+          high and low together with the time each occurred.</dd></div>
+        <div><dt><code>Trend Sensor</code></dt><dd>Superclass adding <code>trend</code>: the slope of a
+          line fitted to recent samples, expressed between −1 and +1.</dd></div>
+        <div><dt>derived measurement</dt><dd>A value computed from two sensors rather than read from one:
+          wind chill, dew point, and the two trends.</dd></div>
+        <div><dt><code>Sampler</code></dt><dd>The agent that polls every sensor and decides, from the frame
+          number alone, which ones are due.</dd></div>
+        <div><dt><code>Display Manager</code></dt><dd>The one class that knows where each item goes on the
+          panel, and therefore the one class that internationalization touches.</dd></div>
+        <div><dt><code>InputManager</code></dt><dd>The class behind the keypad; its four states —
+          Running, Selecting, Calibrating, Mode — are the whole of the user interface's modality.</dd></div>
+        <div><dt>frame</dt><dd>One 1/60-second slice of time, identified by a tick number. All sampling
+          rates are expressed as a number of frames.</dd></div>
+        <div><dt>time-frame processing</dt><dd>An architectural pattern that cuts time into frames and
+          assigns behaviour to subframes, buying predictable ordering at the cost of flexibility.</dd></div>
+        <div><dt>autonomous actors</dt><dd>The alternative: each sensor is its own thread of control. Good
+          for distributed acquisition, poor for hard real-time.</dd></div>
+        <div><dt>dispatch loop</dt><dd>A main loop that intercepts events and hands them to the agents
+          responsible; here <code>while(1) { ; }</code> because the timer already does the
+          dispatching.</dd></div>
+        <div><dt>inhibit / resume sampling</dt><dd>The pair of operations that lets a calibration stop the
+          sampler from overwriting the value being calibrated.</dd></div>
+        <div><dt>release</dt><dd>A slice of functionality delivered in risk order; the four here run from
+          a one-sensor vertical slice to the full user interface.</dd></div>
+        <div><dt><code>RainFall Sensor</code></dt><dd>The post-transition proof: a new leaf on the
+          existing tree, absorbed by five small edits and no architectural change.</dd></div>
+        <div><dt><code>Report Manager</code></dt><dd>The post-transition exception: a new agent for the
+          serial download, which does require a change to <code>Sampler::sample</code>.</dd></div>
+      </dl>
+    </section>

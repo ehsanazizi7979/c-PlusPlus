@@ -1,0 +1,165 @@
+    <section id="s75">
+      <div class="sec-head"><span class="sec-num">§ 7.5</span><h2>Quality Assurance and Metrics</h2></div>
+      <p class="lede">
+        Quality assurance is “the systematic activities providing evidence of the fitness for use of
+        the total software product.” Software quality is “the fitness for use of the total software
+        product” — and it “doesn't just happen: it must be engineered into the system.”
+      </p>
+
+      <h3>Software quality</h3>
+      <p>
+        Object technology does not automatically produce quality. It is still possible to design bad
+        software with object-oriented analysis and design, and to write very bad software in an
+        object-oriented language. The reason the method leans so hard on architecture is exactly this:
+        a simple, adaptable architecture is central to any quality software, and its quality is
+        completed by simple and consistent tactical decisions that support the strategic ones.
+      </p>
+      <p>
+        The most important quantifiable measure of goodness is the <strong>defect-discovery
+        rate</strong>: defects tracked by severity and location, and plotted against time. Dobbins's
+        observation is quoted — “the actual number of errors is less important than the slope of the
+        line.” A project under control shows a bell-shaped curve, peaking near the midpoint of the
+        test period and falling to a very low rate; a project out of control tails off slowly or not
+        at all. The macro process makes this measurable early: for <em>every</em> incremental release
+        you run a system test and plot the rate, and even a thin early release should show a
+        bell-shaped curve in a healthy project.
+      </p>
+      <p>
+        <strong>Defect density</strong> is the companion measure. Defects per thousand source lines
+        (KSLOC) remains applicable: in healthy projects density “reaches a stable value after
+        approximately 10,000 lines of code have been inspected and will remain almost unchanged no
+        matter how large the code volume is thereafter.” In object-oriented systems, defects per class
+        is more informative, and the 80/20 rule applies: 80% of defects live in 20% of the classes.
+      </p>
+
+      <div class="demo" id="demo-defects">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Read a defect-discovery curve — and find the 20% of classes</span>
+          <span class="sub">Demo 26 of 102</span>
+        </div>
+        <div class="demo-body">
+          <div class="seg" id="qCurveSeg" role="group" aria-label="project health" style="margin-bottom:10px">
+            <button type="button" data-q="healthy" aria-pressed="true">a project under control</button>
+            <button type="button" data-q="wild" aria-pressed="false">a project out of control</button>
+          </div>
+          <div class="curve">
+            <svg id="qCurve" viewBox="0 0 640 200" role="img" aria-label="defect-discovery rate over time"></svg>
+            <div class="legend">
+              <span><i style="background:#0e6b70"></i>defect-discovery rate</span>
+              <span><i style="background:#b9761f"></i>release boundaries</span>
+              <span><i style="background:#a8384a"></i>the tail that will not close</span>
+            </div>
+          </div>
+          <div class="cal-sum">
+            <div class="counter"><p class="k">peak week</p><p class="v" id="qPeak">—</p></div>
+            <div class="counter"><p class="k">tail / peak</p><p class="v" id="qTail">—</p></div>
+            <div class="counter"><p class="k">classes w/ 80%</p><p class="v" id="q8020">—</p></div>
+          </div>
+          <div class="bars" id="qDensity" style="margin-top:12px"></div>
+          <p class="verdict" id="qdVerdict">—</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The left chart is a system test per release; the right list is defect density by class,
+            sorted. Twenty classes, four of them carrying most of the damage. That is the number to
+            act on.
+          </p>
+        </div>
+      </div>
+
+      <h3>Object-oriented metrics</h3>
+      <p>
+        Lord Kelvin supplies the epigraph on measurement — “when you can measure what you are speaking
+        about … you know something about it” — and the chapter borrows his authority to insist that
+        metrics must <em>support analysis and design</em>, not decorate a status report. Two families
+        matter: <strong>process metrics</strong>, which help management judge progress against the
+        process, and <strong>product metrics</strong> (design metrics), which help the architect and
+        component leads judge the artifacts. This section is about the second.
+      </p>
+
+      <h4 style="font-family:var(--sans);font-size:14px;margin:16px 0 6px">Process metrics, after Lorenz and Kidd</h4>
+      <div class="grid three">
+        <div class="card"><p class="name">Application size</p><p>Number of scenario scripts (NSS), key
+          classes (NKC), support classes (NSC), subsystems (NOS).</p></div>
+        <div class="card"><p class="name">Staffing size</p><p>Person-days per class (PDC), classes per
+          developer (CPD).</p></div>
+        <div class="card"><p class="name">Scheduling</p><p>Number of major iterations (NMI), number of
+          contracts completed (NCC).</p></div>
+      </div>
+      <p>
+        Progress itself is measured by counting the classes in the logical design, or components in
+        the physical design, that are complete and working — and, as Chapter 6 had it, by the
+        stability of key interfaces. At first every key interface changes daily, if not hourly; over
+        time the most important stabilise first and the least important last, and by the end only
+        insignificant interfaces move, with the occasional upwardly compatible change made “only after
+        careful thought about their impact.”
+      </p>
+
+      <h4 style="font-family:var(--sans);font-size:14px;margin:16px 0 6px">Product metrics, after Chidamber and Kemerer</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Metric</th><th>What it measures</th><th>How to read it</th></tr></thead>
+          <tbody>
+            <tr><td>WMC — weighted methods per class</td><td>Sum of the complexities of a class's methods; if all are equally complex, the method count.</td><td>A class with far more methods than its peers is more complex, more application-specific, and “often hosts a greater number of defects.”</td></tr>
+            <tr><td>DIT — depth of inheritance tree</td><td>Distance from the class to its highest-level parent.</td><td>Deeper trees import more inherited functionality, hence more complexity. Well-structured systems are forests, not one tall tree.</td></tr>
+            <tr><td>NOC — number of children</td><td>Classes directly below this one.</td><td>The more children, the greater the class's impact on the design, because of the reuse it produces.</td></tr>
+            <tr><td>CBO — coupling between object classes</td><td>Connectedness to other classes; their encumbrance.</td><td>Lower is better: loosely coupled classes have greater reuse potential.</td></tr>
+            <tr><td>RFC — response for a class</td><td>Methods its instances can execute in response to a message call.</td><td>A class with far more invocable methods than its peers is more complex.</td></tr>
+            <tr><td>LCOM — lack of cohesion in methods</td><td>Unity of the class's abstraction.</td><td>Low cohesion suggests an accidental abstraction; reabstract into several classes or delegate the responsibilities.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The chapter is honest about the state of the art. Kan found the eleven Lorenz design metrics
+        and their rules of thumb “very useful … they provide a threshold for comparison and
+        interpretation,” but for the CK metrics that “more empirical studies need to be accumulated
+        before preferable threshold values … can be determined” — and Chidamber and Kemerer
+        themselves said thresholds should be determined per development site. What Kan did find is the
+        practical use: the metrics “can be used to flag out-lying classes for special attention.”
+      </p>
+      <p>
+        Kemerer and Darcy's later observations, quoted in the chapter, are the best short summary of
+        what these numbers are for: such metrics have been applied successfully in several domains;
+        they consistently show relationships to quality factors such as cost, defects, reuse and
+        maintainability; a generally useful set consists of <em>size</em> (WMC), <em>coupling</em>
+        (CBO or RFC) and <em>cohesion</em> (LCOM); and the relationship between metrics and outcome
+        predictions should be recalculated for local influences. Debate about the right metric set
+        continues.
+      </p>
+
+      <div class="demo" id="demo-ck">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Flag the outliers — the CK metric set over a class model</span>
+          <span class="sub">Demo 27 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            Thirteen classes from a small control system. Sort by any metric to see which classes rise
+            to the top; outliers against the reference thresholds are flagged. Click a class for the
+            design reading.
+          </p>
+          <div class="seg" id="ckSeg" role="group" aria-label="sort by metric" style="margin-bottom:10px">
+            <button type="button" data-ck="wmc" aria-pressed="true">WMC</button>
+            <button type="button" data-ck="dit" aria-pressed="false">DIT</button>
+            <button type="button" data-ck="noc" aria-pressed="false">NOC</button>
+            <button type="button" data-ck="cbo" aria-pressed="false">CBO</button>
+            <button type="button" data-ck="rfc" aria-pressed="false">RFC</button>
+            <button type="button" data-ck="lcom" aria-pressed="false">LCOM</button>
+          </div>
+          <div class="table-wrap">
+            <table class="vtable" id="ckTable"></table>
+          </div>
+          <p class="verdict" id="ckVerdict">—</p>
+          <p class="small" id="ckDetail" style="margin:8px 0 0"></p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            Thresholds are the ones this page uses — WMC above 20, DIT above 4, NOC above 6, CBO
+            above 8, RFC above 40, LCOM above 0.8 — and the book's own advice is that you should
+            derive yours from your site's history.
+          </p>
+        </div>
+      </div>
+    </section>

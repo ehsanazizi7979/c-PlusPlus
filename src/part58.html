@@ -1,0 +1,124 @@
+<section id="s124">
+  <div class="sec-head"><span class="sec-num">§ 12.4</span><h2>Transition and Post-Transition</h2></div>
+  <p class="lede">
+    The chapter's last page and a half is a warning about the environment rather than a plan for
+    shipping: the client is unknown, it will change without telling you, and the only defence is to
+    require as little of it as possible.
+  </p>
+
+  <blockquote>
+    “Web applications by their very nature exist in a heterogeneous environment that may be subject to
+    change; the exact client hardware and software configuration can't be assumed. To help address
+    these issues during design, special browser-specific technologies were purposely not used in our
+    VTS application.”
+  </blockquote>
+
+  <p>
+    That sentence explains half the decisions of §12.3. HTML 3.2 rather than 4.01, no applets, no
+    client-side validation, no frames: they are not conservatism for its own sake but a consequence of
+    not knowing what will open the page. Then the observation that makes the test plan tractable:
+  </p>
+
+  <blockquote>
+    “Implementing a Web application is, for the most part, the development of server-side software.
+    Nearly all the software written in a typical Web application executes on the server side. Only when
+    custom JavaScript is employed or specialized applets or client-side controls are developed will the
+    developer really need to be concerned with the details of every client hardware and software
+    configuration.”
+  </blockquote>
+
+  <p>
+    Which is a budget statement. Every kilobyte of client-side code buys a new axis in the test matrix;
+    every kilobyte of server-side code costs one JVM to test against. The design chooses to spend on the
+    server. What remains risky, even so, is four things the book names — and it names them as problems
+    that persist “even when you choose the technologies that are officially supported by the latest
+    versions of the most popular browsers.”
+  </p>
+
+  <div class="grid two">
+    <div class="vt-card">
+      <h4>Java scripting</h4>
+      <p>“All browsers do not implement client-side scripting in exactly the same way. Several browsers
+        extend the scripting language with new and proprietary features. Others interpret the
+        specifications slightly differently or have unusual side effects not governed by the official
+        specifications.”</p>
+    </div>
+    <div class="vt-card">
+      <h4>Style sheets</h4>
+      <p>“Style sheets and other layout-specific functionality depend on the availability of fonts and
+        screen size. Just because you use style sheets doesn't mean that your pages will render in the
+        same way on all client configurations.”</p>
+    </div>
+    <div class="vt-card">
+      <h4>Frames</h4>
+      <p>“The implementation of frames has been problematic since their introduction. Scrolling,
+        sizing, and targeting issues constantly plague the use of frames in applications.” Test them
+        “not only with all targeted client configurations but also in scenarios that involve more than
+        just the use of the application being tested.”</p>
+    </div>
+    <div class="vt-card">
+      <h4>Bandwidth</h4>
+      <p>“As our development tools become more sophisticated and it becomes easier to incorporate
+        elaborate features into our Web pages, there is the chance that some end users will experience
+        extremely slow page transitions due to the volume of HTML and/or the amount of scripting that
+        must execute on the client.”</p>
+    </div>
+  </div>
+
+  <p>
+    The three technologies are refused; the fourth cannot be. Bandwidth is a property of the user, not
+    of the page, and for “an anonymous user base over the Internet, special care must be taken to test
+    and design the pages for low bandwidth and weak client configurations.” Demo 58 above is that
+    arithmetic. The chapter's last sentence is not a conclusion but a caution: “this set of issues
+    becomes an ongoing challenge as technologies evolve over time.” Fifteen years on, the specific
+    technologies have all been replaced twice; the sentence has not aged.
+  </p>
+
+  <div class="vt-close">
+    <p class="k">What this chapter contributed to the book</p>
+    <p>
+      Three things that had not been shown this plainly before. First, that a use case can be written
+      at a granularity chosen for value rather than for coverage, and defended in a sentence. Second,
+      that “the rules are owned by HR” is an architectural requirement: it rules out the scripting
+      language, produces a class hierarchy with published parameters, and ends with a screen that
+      generates itself from descriptors. Third, that a Web application's hardest analysis problem is not
+      the domain but the conversation — the request has no memory, so the design must decide, explicitly,
+      where the memory lives and what happens when it is lost.
+    </p>
+  </div>
+</section>
+
+<div class="code-card" id="code12">
+  <div class="code-head">
+    <span class="path">demo/vacation_tracking.cpp — the analysis model, made executable</span>
+    <span class="lang">C++17</span>
+    <span class="spacer"></span>
+    <button type="button" data-copy="c12src">copy</button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="c12-src">source</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="c12-out">output</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="c12-build">build</button>
+  </div>
+  <div class="code-scroll tab-panel" id="c12-src" role="tabpanel">
+    <pre><code id="c12src">{{CODE_OBJ12}}</code></pre>
+  </div>
+  <div class="code-scroll tab-panel" id="c12-out" role="tabpanel" hidden>
+    <pre><code class="tok-out">{{CODE_OBJ12_OUT}}</code></pre>
+  </div>
+  <div class="code-scroll tab-panel" id="c12-build" role="tabpanel" hidden>
+    <pre><code>g++ -std=c++17 -Wall -Wextra -O2 demo/vacation_tracking.cpp -o demo/vacation_tracking
+./demo/vacation_tracking | tee demo/vacation_tracking-output.txt</code></pre>
+  </div>
+</div>
+<p class="small" style="margin-top:-8px">
+  The chapter prints four listings — the <code>ejb-jar.xml</code> fragment, <code>createCategory</code>,
+  the JSP home page and the navigation rules — and all four are quoted verbatim above, XML and Java and
+  JSP intact, because the point of each is its form. Translating them into C++ would have destroyed
+  what they demonstrate: that one analysis class becomes four artifacts in four languages, and that a
+  page transition is a table lookup. What the C++ program does instead is execute the parts that are
+  language-independent and architecturally load-bearing: the state machine of Figure 12–11, the six
+  restrictions with their parameter values, the coworker rule's demand for an employee group, the
+  connectionless conversation with and without a cookie, the sequence blocks and their gaps, and the
+  page-weight arithmetic behind “the system must be easy to use.”
+</p>

@@ -1,0 +1,261 @@
+      <h3 id="s933">Displaying Information</h3>
+      <p>
+        Off-the-shelf technology bought the database; standard graphics facilities buy the displays.
+        Using them “effectively raises the level of abstraction in our system, so that developers never
+        need to worry about manipulating the visual representation of displayable objects at the pixel
+        level.” What still has to be designed is how objects know how to look.
+      </p>
+      <p>
+        Take a section of track, whose profile and grade must be displayed in two places: at a dispatch
+        centre, and onboard a train where the display focuses only on the track ahead. Two options. A
+        display manager object could query the state of the object and build a representation
+        externally; or “we could eliminate this external object and have each displayable object
+        encapsulate the knowledge of how to display itself.” The book prefers the second — “simpler and
+        more in the spirit of the object model.”
+      </p>
+      <p>
+        The risk in that preference is organisational, not technical. Many kinds of displayable object,
+        implemented by different groups, each deciding its own drawing: “redundant code, different
+        implementation styles, and a generally unmaintainable mess.” The fix is the same move as
+        everywhere else in the chapter — a domain analysis of all displayable objects, then an
+        intermediate layer of <b>class utilities</b> providing the common picture elements, which in turn
+        build on the lower-level graphics package.
+      </p>
+
+      <figure>
+        <img id="fig912" src="{{FIG_9_12}}" alt="Figure 9-12 class utilities for displaying" width="489" height="441">
+        <figcaption><span class="fig-tag">Figure 9–12</span><b>Class Utilities for Displaying.</b>
+          Displayable objects share <code>TrainDisplayUtility</code>, which sits on the
+          <code>WindowsAPI</code> — hidden from every higher-level class. The diagram simplifies: “it is
+          more likely that our implementation will require a set of peer class utilities for the Windows
+          API as well as for the train display utilities,” since an API cannot easily be expressed as a
+          single class.</figcaption>
+      </figure>
+
+      <p>
+        The payoff is stated as a hardware/software trade-off, which is the theme of the whole chapter:
+        “if we find that we need to replace our display hardware with more or less powerful devices, we
+        need only reimplement the routines in the <code>TrainDisplayUtility</code> class. Without this
+        collection of routines, low-level changes would require us to modify the implementation of every
+        displayable object.”
+      </p>
+
+      <h3 id="s934">Sensor Data Acquisition</h3>
+      <p>
+        The system has many sensors: onboard ones watching oil temperature, fuel quantity, throttle
+        setting, water temperature, drawbar load; active wayside sensors reporting switch and signal
+        positions. The values differ. The processing barely does. “Most sensors must be sampled
+        periodically. If a value is within a certain range, nothing special happens other than notifying
+        some client of the new value. If this value exceeds certain preset limits, a different client
+        might be warned. Finally, if this value goes far beyond its limits, we might need to sound some
+        sort of alarm and notify yet another client to take drastic action.”
+      </p>
+      <p>
+        Repeated per sensor, that behaviour is “tedious and error-prone” and “usually results in
+        redundant code.” Worse, without a common mechanism “different developers will end up inventing
+        multiple solutions to the same problem, leading to the proliferation of slightly different sensor
+        mechanisms and, in turn, a system that is more difficult to maintain.” So: a domain analysis of
+        all periodic, nondiscrete sensors, a hierarchy of sensor classes, and “a frame-based mechanism
+        that periodically acquires data from these sensors.”
+      </p>
+
+      <div class="demo" id="demo-sensors">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">One mechanism, three bands, four different sensors</span>
+          <span class="sub">Demo 39 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 12px">
+            Drag each value. The same periodic-sampling mechanism classifies all four sensors, and the
+            band decides which client is notified — the normal path, the warning path, or the alarm path.
+          </p>
+          <div class="sens" id="sensRows"></div>
+          <div class="log" id="sensLog" style="margin-top:12px; max-height:150px"></div>
+          <p class="verdict" id="sensVerdict">—</p>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The mechanism is worth having even though every sensor looks trivial on its own. The cost is
+            in the fourth and fifth sensor, and in the developer who never saw the first three.
+          </p>
+        </div>
+      </div>
+
+      <h3 id="s935">Release Management</h3>
+      <p>
+        Incremental development is not a slogan here; it has an operational plan. “We start the
+        incremental development process by first selecting a small number of interesting scenarios,
+        taking a vertical slice through our architecture, and then implementing enough of the system to
+        produce an executable product that at least simulates the execution of these scenarios.”
+      </p>
+      <p>
+        The slice chosen is the <b>primary scenarios of three use cases</b>: Route Train, Monitor Train
+        Systems, and Monitor Traffic. Together they “require us to touch almost every critical
+        architectural interface, thereby forcing us to validate our strategic assumptions.” That is the
+        milestone: if three scenarios can be executed end to end, the layering, the message mechanism and
+        the plan mechanism are all real rather than aspirational. Then a stream of releases, in this
+        order:
+      </p>
+      <ol class="checklist">
+        <li>Create a train plan based on an existing one; modify a train plan.</li>
+        <li>Request detailed monitoring of a system with a yellow condition; request a failure prediction
+          analysis; request maintainer review of a failure prediction analysis.</li>
+        <li>Manually avoid a collision; request automated assistance in avoiding a collision; track train
+          traffic using either TTMS resources or Navstar GPS.</li>
+      </ol>
+      <p>
+        For a 12- to 18-month cycle, that means “generating a reasonably stable release every 3 months or
+        so, each building on the functionality of the other. When we are done, we will have covered every
+        scenario in the system.” The three sentences packed into the next paragraph are the whole
+        strategy:
+      </p>
+      <div class="note">
+        <b>Risk management, positive control, breadth.</b> “The key to success in this strategy is risk
+        management, whereby for each release we identify the highest development risks and attack them
+        directly. For control system applications such as this one, this means introducing testing of
+        positive control early (so that we identify any system control holes early enough that we can do
+        something about them). As our sequence of releases suggests, this also means broadly selecting
+        scenarios for each release from across the functional elements of the system, so that we are not
+        blindsided by unforeseen gaps in our analysis.”
+      </div>
+
+      <div class="demo" id="demo-releases">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Plan the releases — risk first, and don't repeat yourself</span>
+          <span class="sub">Demo 40 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            The vertical slice is fixed: the three primary scenarios. Assign the three remaining scenario
+            groups to releases 1–3. A group may go in any order, but every group must land somewhere, and
+            the ordering is judged against risk.
+          </p>
+          <div class="rel-slots" id="relSlots"></div>
+          <div class="controls" style="margin:10px 0 0" id="relPool"></div>
+          <div class="counters">
+            <div class="counter"><p class="k">groups placed</p><p class="v" id="relPlaced">0/3</p></div>
+            <div class="counter"><p class="k">risk order</p><p class="v" id="relOrder">—</p></div>
+            <div class="counter"><p class="k">interfaces covered</p><p class="v" id="relCov">0/7</p></div>
+          </div>
+          <p class="verdict" id="rel9Verdict">—</p>
+          <p class="small" id="relWhy" style="margin:6px 0 0"></p>
+          <div class="controls" style="margin-top:10px">
+            <button class="btn" id="relBook" type="button">the chapter's order</button>
+            <button class="btn ghost" id="relReset" type="button">reset</button>
+          </div>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            The book's order puts plan integrity and authority first — the mechanism everything else is
+            built on — and defers collision avoidance, whose risk is mitigated by the human in the loop.
+          </p>
+        </div>
+      </div>
+
+      <h3 id="s936">System Architecture and Subsystem Specification</h3>
+      <p>
+        There is a constraint on the order of work that large systems cannot escape: “the software design
+        for very large systems must often commence before the target hardware is completed.” Software
+        design “frequently takes far longer than hardware design,” and trade-offs must be made against
+        both. Two consequences follow — hardware dependencies in the software must be isolated “to the
+        greatest extent possible,” and the software must be designed “with the idea of replaceable
+        subsystems in mind,” so that hardware maturing during development can be taken advantage of later.
+      </p>
+      <p>
+        There is also a nontechnical constraint. “Often many nontechnical reasons drive the physical
+        decomposition of a large system. Perhaps the most important of these concerns the assignment of
+        work to independent teams of developers.” Subcontractor relationships are established early,
+        “often before there is enough information to make sound technical decisions regarding proper
+        subsystem decomposition” — so the decomposition has to be defensible on day one and revisable
+        later.
+      </p>
+      <p>
+        The selection rule is the one section §9.2 set up: the highest-level objects cluster along
+        functional lines, where “functional” means “scenarios that represent outwardly visible and
+        testable behaviors, resulting from the cooperative action of logical collections of objects” —
+        not algorithmic input/output mappings. So “the highest-level abstractions and mechanisms that we
+        first identify are good candidates around which to organize our subsystems,” and “we may assert
+        the existence of such subsystems first and then evolve their interfaces over time.”
+      </p>
+
+      <figure>
+        <img id="fig913" src="{{FIG_9_13}}" alt="Figure 9-13 the top-level component diagram for the Train Traffic Management System" width="574" height="469">
+        <figcaption><span class="fig-tag">Figure 9–13</span><b>The Top-Level Component Diagram for the
+          Train Traffic Management System.</b> Four «subsystem»s in a layered architecture, wired with
+          ball-and-socket assembly connectors. <code>NetworkFacilities</code> provides
+          <code>NetworkServices</code>, required by <code>UserApplications</code>, <code>Databases</code>
+          and <code>Devices</code>; <code>Databases</code> provides <code>PersistenceServices</code> to the
+          two above it; <code>UserApplications</code> provides <code>DeviceControl</code>, which
+          <code>Devices</code> requires. Read the sockets and you have read the layering: networking at the
+          bottom, persistence above it, device control and the human interface on top.</figcaption>
+      </figure>
+
+      <p>
+        The diagram is “merely a starting point.” Each top-level subsystem is decomposed through “multiple
+        architectural levels of nested subsystems,” and the book shows what that recursion looks like in
+        four moves:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subsystem</th><th>Decomposed into</th><th>Why there</th></tr></thead>
+          <tbody>
+            <tr><td><code>NetworkFacilities</code></td>
+              <td>a private <code>RadioCommunication</code> and a public <code>Messages</code></td>
+              <td>The private one “hides the details of software control of the physical radio devices”;
+                the public one “provides the functionality of the message-passing mechanism we designed
+                earlier.”</td></tr>
+            <tr><td><code>Databases</code></td>
+              <td><code>TrainPlanDatabase</code>, <code>TrackDatabase</code>, and a private
+                <code>DatabaseManager</code></td>
+              <td>Two public domain databases plus one private home for “all the services common to the
+                two.” Built on <code>NetworkFacilities</code>; implements the train plan mechanism.</td></tr>
+            <tr><td><code>Devices</code></td>
+              <td>wayside device software and onboard locomotive actuator/sensor software</td>
+              <td>Both built on <code>TrainPlanDatabase</code> and <code>Messages</code>: the sensor
+                mechanism, split along the physical line the track already draws.</td></tr>
+            <tr><td><code>UserApplications</code></td>
+              <td><code>EngineerApplications</code>, <code>DispatcherApplications</code>, private
+                <code>Displays</code></td>
+              <td>The two roles are different applications. Engineer applications carry the locomotive
+                analysis and reporting and energy management functionality; both share the display
+                mechanism from <code>Displays</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        “This design leaves us with four top-level subsystems, encompassing several smaller ones, to which
+        we have allocated all of the key abstractions and mechanisms we invented earlier.” They are then
+        allocated to development teams, which must “maintain adherence to the defined interfaces through
+        which each subsystem will collaborate with other subsystems at the same level of abstraction.”
+      </p>
+      <p>
+        Subsystem specification is the last piece, and it reuses the object model rather than inventing
+        anything. A subsystem “has a unique, albeit static, identity; it embodies a significant amount of
+        state; and it exhibits very complex behavior” — so ask of it the same three questions asked of a
+        primitive object: what state does it embody, what operations can clients meaningfully perform,
+        and what operations does it require of others?
+      </p>
+      <p>
+        The worked example is <code>TrainPlanDatabase</code>. It builds on three subsystems
+        (<code>Messages</code>, <code>TrainDatabase</code>, <code>TrackDatabase</code>) and has four
+        important clients (<code>WaysideDevices</code>, <code>LocomotiveDevices</code>,
+        <code>EngineerApplications</code>, <code>DispatcherApplications</code>). Its state is
+        straightforward — all train plans — “of course, the twist is that this subsystem must support the
+        behavior of the distributed train plan mechanisms. Thus, from the outside, clients see a
+        monolithic database, but from the inside, we know that this database is really distributed.” Its
+        services are the usual database operations: add, delete, modify, query.
+      </p>
+      <div class="pull">
+        <p>“At this stage in the design, we would continue the design process for each subsystem. Again,
+          we expect that these interfaces will not be exactly right at first; we must allow them to evolve
+          over time.”</p>
+        <cite>— Chapter 9, on the first version of any interface</cite>
+      </div>
+      <p>
+        The consolation is empirical: “most of the changes we will need to make to these interfaces will
+        be upwardly compatible, assuming that we did a good job up front in characterizing the behavior of
+        each subsystem in an object-oriented manner.”
+      </p>

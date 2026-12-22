@@ -1,0 +1,192 @@
+      <h3>The two derived measurements</h3>
+      <p>
+        The second scenario asks for wind chill, dew point and the two trends. The trends are already
+        handled — <code>Trend Sensor</code> reports them — so the work is wind chill and dew point, and
+        the chapter's question is whether they deserve to be classes at all. They measure nothing; there
+        is no device out there called a wind-chill meter.
+      </p>
+
+      <p>
+        They are classes, and the argument is the litmus test applied honestly: “Instances of both
+        <code>Wind Chill</code> and <code>Dew Point</code> provide some behavior (namely, the calculation
+        of their respective values) and encapsulate some state (each must maintain an association with a
+        particular instance of two different concrete sensors), and each has a unique identity (each
+        particular wind-speed sensor/temperature sensor association must have its own
+        <code>Wind Chill</code> object).” Behaviour, state, identity — the three tests from Chapter 3,
+        and they pass all three. The fourth argument is reuse: each “can be lifted from this particular
+        application because each presents a clear contract to its clients.”
+      </p>
+
+      <div class="grid two">
+        <div class="card">
+          <h4>Wind Chill</h4>
+          <p class="name">Conspires with temperature and wind speed</p>
+          <p>Not a sensor: no device, no calibration, no history. It is an agent that watches two other
+            objects and answers with one number.</p>
+        </div>
+        <div class="card">
+          <h4>Dew Point</h4>
+          <p class="name">Conspires with temperature and humidity</p>
+          <p>The same shape, two different collaborators. Both collaborate with <code>Sampler</code>
+            “using the same mechanism as <code>Sampler</code> uses to monitor all the primary weather
+            measurements.”</p>
+        </div>
+      </div>
+
+      <figure>
+        <img id="fig1110" src="{{FIG_11_10}}" alt="Figure 11-10 classes for derived measurements" width="710" height="371">
+        <figcaption><span class="fig-tag">Figure 11–10</span><b>Classes for Derived Measurements.</b>
+          The same diagram as Figure 11–9 with two classes added and no relationships disturbed. Wind
+          chill and dew point sit beside the sensors, not below them, because they are not sensors —
+          they are calculations with identity.</figcaption>
+      </figure>
+
+      <h3>Four use cases about fingers</h3>
+      <p>
+        The rest of the elaboration is user interface, and the book opens it with a warning and an
+        encouragement. The warning: “Deciding on the proper user gestures for interacting with an
+        embedded controller such as this one is still as much of an art as is designing a graphical user
+        interface,” and a full treatment is out of scope. The encouragement: prototyping works, and an
+        object-oriented architecture means “we make it relatively easy to change these user interface
+        decisions without rending the fabric of our design.”
+      </p>
+
+      <p>
+        Four use cases are then written out in the book's numbered format. Each ends the same way — with
+        the RUN key, which commits or abandons whatever is in progress and clears the display — and each
+        begins with a mode key that makes the rest of the keypad mean something different.
+      </p>
+
+      <div class="ws-uc">
+        <div class="ws-uc-row"><b>Display Max and Min Value of Measurements</b>
+          <span>SELECT → <i>SELECTING</i> → WIND/TEMP/PRESSURE/HUMIDITY (label flashes) → UP or DOWN for
+          the 24-hour high or low → the value and the time it occurred. Back to step 3 or 5.</span></div>
+        <div class="ws-uc-row"><b>Set Date and Time</b>
+          <span>SELECT → TIME or DATE → the first field flashes (hours, month) → LEFT/RIGHT wraps between
+          fields, UP/DOWN raises or lowers the value → RUN commits.</span></div>
+        <div class="ws-uc-row"><b>Calibrate Sensor</b>
+          <span>CALIBRATE → <i>CALIBRATING</i> → a sensor key → UP/DOWN picks the high or low point, then
+          UP/DOWN adjusts the value → RUN commits.</span></div>
+        <div class="ws-uc-row"><b>Set Unit of Measurement</b>
+          <span>MODE → <i>MODE</i> → WIND or TEMP → UP/DOWN toggles the unit → RUN commits.</span></div>
+      </div>
+
+      <p>
+        Two consequences fall out of the details. The first is a pair of operations on
+        <code>Display Manager</code>: <code>flashLabel</code>, because three of the four use cases flash
+        something to show what is selected, and <code>displayMode</code>, because each one announces its
+        state with a word on the screen. The second is a pair on <code>Sampler</code>:
+        <code>inhibitSample</code> and <code>resumeSample</code>. While a sensor is being calibrated,
+        “instances of the <code>Sampler</code> class must be told to not sample the selected item;
+        otherwise, erroneous information would be displayed to the user.” A use case has reached into the
+        acquisition mechanism and asked it to stop.
+      </p>
+
+      <p>
+        Studying the four together produces a decision about the physical keypad — “a system decision” —
+        and an abstraction about the software behind it. The keypad in Figure 11–11 has fourteen keys in a
+        five-by-three grid: the four measurement keys, the navigation cross, TIME and DATE, then SELECT,
+        CALIBRATE and MODE. Pressed in different orders they mean entirely different things, which is the
+        definition of modality.
+      </p>
+
+      <figure>
+        <img id="fig1111" src="{{FIG_11_11}}" alt="Figure 11-11 the user keypad for the weather monitoring system" width="270" height="165">
+        <figcaption><span class="fig-tag">Figure 11–11</span><b>The User Keypad for the Weather Monitoring
+          System.</b> Temp, Up, Pressure across the top; Left, Run, Right; Humidity, Down, Wind; then
+          Time, Date; then Select, Calibrate, Mode. RUN sits in the middle of the navigation cross
+          because it ends every operation.</figcaption>
+      </figure>
+
+      <p>
+        “Each of these user interface scenarios involves some form of modality or event-ordered behavior
+        and so is well suited to expression through the use of state transition diagrams. Because these
+        scenarios are so tightly coupled, we choose to devise a new class, <code>InputManager</code>,”
+        with one operation, <code>processKeyPress</code>, which “animates the state machine that lives
+        behind instances of this class.”
+      </p>
+
+      <figure>
+        <img id="fig1112" src="{{FIG_11_12}}" alt="Figure 11-12 the state machine diagram for InputManager" width="693" height="441">
+        <figcaption><span class="fig-tag">Figure 11–12</span><b>The State Machine Diagram for
+          InputManager.</b> Four outer states — <em>Running</em>, <em>Selecting</em>, <em>Calibrating</em>,
+          <em>Mode</em> — reached by the first key pressed while running, and abandoned by RUN. Each time
+          <em>Running</em> is entered, the message on the display is cleared. <em>Mode</em> is expanded to
+          show its own <em>Waiting</em> and <em>Processing</em> states with nested <em>Temp</em> and
+          <em>Wind</em>.</figcaption>
+      </figure>
+
+      <div class="demo" id="demo-keypad">
+        <div class="demo-head">
+          <span class="badge"><span class="live"></span>Live demo</span>
+          <span class="title">Fourteen keys, four states</span>
+          <span class="sub">Demo 50 of 102</span>
+        </div>
+        <div class="demo-body">
+          <p class="small" style="margin:0 0 10px">
+            The keypad of Figure 11–11 and the state machine of Figure 11–12, wired together. Press keys
+            in any order. What the display shows, and which keys are meaningful next, follow the state
+            you are in — and a key the state cannot use is silently ignored, exactly as the use cases say.
+          </p>
+          <div class="ws-two">
+            <div class="ws-keys" id="kKeys"></div>
+            <div>
+              <div class="ws-panel">
+                <div class="ws-panel-row"><span class="lbl">MODE</span><span class="val" id="kDispMode">RUNNING</span></div>
+                <div class="ws-panel-row"><span class="lbl">DATE</span><span class="val" id="kDispDate">6-10-2005</span></div>
+                <div class="ws-panel-row"><span class="lbl">TIME</span><span class="val" id="kDispTime">13:56:42</span></div>
+                <div class="ws-panel-row"><span class="lbl">TEMP</span><span class="val" id="kDispTemp">14.0 °C</span></div>
+                <div class="ws-panel-row"><span class="lbl">PRESSURE</span><span class="val" id="kDispPres">29.96 inHg</span></div>
+                <div class="ws-panel-row"><span class="lbl">HUMIDITY</span><span class="val" id="kDispHum">38 %</span></div>
+                <div class="ws-panel-row"><span class="lbl">WIND</span><span class="val" id="kDispWind">7 kph · NW</span></div>
+              </div>
+              <div class="counters" style="margin-top:8px">
+                <div class="counter"><p class="k">state</p><p class="v" id="kState">Running</p></div>
+                <div class="counter"><p class="k">selected</p><p class="v" id="kSel">—</p></div>
+                <div class="counter"><p class="k">keys used</p><p class="v" id="kCount">0</p></div>
+              </div>
+            </div>
+          </div>
+          <p class="verdict" id="kVerdict">Power on: the InputManager is in the Running state and the message is clear.</p>
+          <div class="controls" style="margin-top:8px">
+            <button class="btn ghost" id="kReset" type="button">reset to power on</button>
+          </div>
+        </div>
+        <div class="demo-foot">
+          <p class="small">
+            SELECT, CALIBRATE and MODE are the only three keys that do anything in <em>Running</em>;
+            WIND and TEMP only matter in <em>Mode</em>; UP and DOWN mean different things in each state.
+            RUN always means “get out”. Four states is all this needs — which is why §11.3 will use
+            enumeration literals rather than state objects.
+          </p>
+        </div>
+      </div>
+
+      <h3>Power on, and what “done” means</h3>
+      <p>
+        The last primary scenario is the one a novice forgets: turning the thing on. It is written as a
+        script, and its most interesting part is the postconditions.
+      </p>
+
+      <div class="ws-uc">
+        <div class="ws-uc-row"><b>Power On — basic flow</b>
+          <span>Power applied → each sensor is constructed (historical sensors clear their history, trend
+          sensors prime their slope calculation) → the input buffer is initialized, discarding “garbage
+          key presses (due to noise on power up)” → the static elements of the display are drawn → the
+          sampling process is initiated.</span></div>
+        <div class="ws-uc-row"><b>Postconditions</b>
+          <span>The past high and low of each primary measurement is set to the value and time of the
+          first sample. The temperature and pressure trends are flat. The <code>InputManager</code> is in
+          the <em>Running</em> state.</span></div>
+      </div>
+
+      <p>
+        The book makes a point of the form rather than the content: “Notice the use of postconditions in
+        our script to specify the expected state of the system after this scenario completes. As we shall
+        see, there is no one agent in the system that carries out this scenario; rather, this behavior
+        results from the collaboration of a number of objects, each of which is given the responsibility
+        to bring itself to a stable initial state.” That is a strong claim about object-oriented systems,
+        and it is testable: if each object really is responsible for its own initial state, then power-on
+        code is not a procedure but a construction order.
+      </p>
+    </section>

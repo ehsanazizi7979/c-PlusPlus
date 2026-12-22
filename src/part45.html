@@ -1,0 +1,89 @@
+    <section id="recap10">
+      <div class="sec-head"><span class="sec-num">Recap</span><h2>What Chapter 10 Actually Tells You</h2></div>
+      <div class="grid three">
+        <div class="card"><p class="name">Some problems have no algorithm</p><p>Route planning, dim rooms,
+          crowded rooms. The answer is not a cleverer procedure but a different shape of system.</p></div>
+        <div class="card"><p class="name">The pattern is three parts</p><p>Blackboard, knowledge sources,
+          controller. Learn it once and it covers speech, images, molecules and planning.</p></div>
+        <div class="card"><p class="name">Reuse in the large is real</p><p>The design starts from a
+          published architectural pattern, not from a blank page.</p></div>
+        <div class="card"><p class="name">Levels are the organising idea</p><p>The blackboard's levels —
+          sentence, word, string, letter — and the knowledge sources' levels are the same levels.</p></div>
+        <div class="card"><p class="name">Hypotheses need a home</p><p>One central place for assumptions,
+          and a record of each assumption's target, creator and reason.</p></div>
+        <div class="card"><p class="name">Notifying is a mix-in</p><p><code>Dependent</code> is independent
+          of <code>BlackboardObject</code>, so any class can be watched without inheriting a hierarchy.</p></div>
+        <div class="card"><p class="name">Assumptions are temporary, assertions are not</p><p>Same
+          <code>Affirmation</code>, different subclass, one boolean
+          (<code>isRetractable</code>) telling the two apart.</p></div>
+        <div class="card"><p class="name">Control is a policy, not a program</p><p>Hints in a priority
+          queue, three ranking rules, and an explicit state machine for what happens next.</p></div>
+        <div class="card"><p class="name">Polling is unnecessary</p><p>Sources raise their hands with
+          <code>addHint</code>; the controller calls on one.</p></div>
+        <div class="card"><p class="name">Keep the rejected guesses</p><p>A history of assumptions lets a
+          source learn from an earlier mistake — and costs only a collection.</p></div>
+        <div class="card"><p class="name">Defer what has no architectural cost</p><p>Dependency-tracking
+          retraction is filed as an enhancement because it touches one class.</p></div>
+        <div class="card"><p class="name">Introspection is additive</p><p>An <code>Action</code> log of
+          who/what/when/why changes two places in the code and no structure.</p></div>
+      </div>
+      <p style="margin-top:18px">
+        The chapter's quiet argument is about <em>where knowledge lives</em>. Thirteen small, independent,
+        replaceable classes beat one large clever function — not because small is pretty, but because each
+        source can be written by whoever knows that piece of the domain, tested on its own, added
+        incrementally, and revised without anyone else's code moving. That is the object model's
+        separation of concerns applied to <em>reasoning</em>, and it is why the same skeleton solves
+        cryptograms, interprets signals and plans routes.
+      </p>
+
+      <h3 style="margin-top:26px">Glossary</h3>
+      <dl class="glossary">
+        <div><dt>cryptanalysis</dt><dd>The process of transforming ciphertext back to plaintext; here
+          limited to single substitution ciphers.</dd></div>
+        <div><dt>substitution cipher</dt><dd>A cipher in which every letter of the plaintext alphabet is
+          mapped to a different letter — 26! possible mappings ≈ 4.03 × 10<sup>26</sup>.</dd></div>
+        <div><dt>blackboard model</dt><dd>An architectural pattern of three parts: a shared solution
+          space, independent knowledge sources, and a controller that mediates among them. Proposed by
+          Newell (1962), developed in the Hearsay projects.</dd></div>
+        <div><dt>blackboard</dt><dd>The shared structure holding “computational and solution-state data
+          needed by and produced by the knowledge sources,” organised into levels of analysis.</dd></div>
+        <div><dt>knowledge source</dt><dd>An independent body of domain knowledge — procedures, rules or
+          assertions — that reads the blackboard at one level and writes at another.</dd></div>
+        <div><dt>level of analysis</dt><dd>A layer of the blackboard's hierarchy: here sentence, word,
+          contiguous string, and letter.</dd></div>
+        <div><dt>forward-chaining</dt><dd>Reasoning from specific assertions to a general assertion; e.g.
+          a stream of phonemes becoming a word.</dd></div>
+        <div><dt>backward-chaining</dt><dd>Forming a hypothesis and then trying to verify it from existing
+          assertions; e.g. wanting a verb, then filtering candidates.</dd></div>
+        <div><dt>opportunistic control</dt><dd>Control that picks whichever action looks most promising
+          next, rather than following a fixed order — the reason either chaining direction may win.</dd></div>
+        <div><dt>precondition / action</dt><dd>The two parts of a knowledge source: the blackboard state it
+          cares about, and what it does when that state appears.</dd></div>
+        <div><dt>hint</dt><dd>A knowledge source's announcement that it has something to contribute;
+          held by the controller in priority order.</dd></div>
+        <div><dt><code>BlackboardObject</code></dt><dd>The superclass of everything that may be placed on
+          a blackboard; offers <code>register</code> and <code>resign</code>.</dd></div>
+        <div><dt><code>Dependent</code></dt><dd>An abstract mix-in giving an object a collection of
+          interested knowledge sources plus <code>add</code>, <code>remove</code>,
+          <code>numberOfDependents</code> and <code>notify</code>.</dd></div>
+        <div><dt>passive iterator</dt><dd>The semantics of <code>notify</code>: the caller supplies the
+          operation to be applied to every dependent.</dd></div>
+        <div><dt><code>Affirmation</code></dt><dd>The class that maintains, orders and reverses statements
+          about a letter or an alphabet, with lookups in both directions.</dd></div>
+        <div><dt><code>Assumption</code> / <code>Assertion</code></dt><dd>A temporary mapping and a
+          permanent one. Assumptions answer <code>isRetractable</code> with true; assertions with
+          false.</dd></div>
+        <div><dt>assertion</dt><dd>Also the general UML term for a constraint of the form “always true”;
+          here it is the permanent half of a cipher mapping.</dd></div>
+        <div><dt><code>InferenceEngine</code></dt><dd>The class that evaluates a set of rules, forward or
+          backward; every knowledge source delegates to it.</dd></div>
+        <div><dt><code>KnowledgeSources</code></dt><dd>The collection class that creates the thirteen
+          sources and connects them to the blackboard and the controller.</dd></div>
+        <div><dt><code>Cryptographer</code></dt><dd>The aggregate of blackboard, sources and controller;
+          several instances mean several blackboards running at once.</dd></div>
+        <div><dt><code>Action</code></dt><dd>The record of who did what, when and why — the mechanism
+          behind introspection.</dd></div>
+        <div><dt>reuse in the large</dt><dd>Reusing an architectural pattern rather than a class library;
+          the chapter's description of starting from the blackboard framework.</dd></div>
+      </dl>
+    </section>
