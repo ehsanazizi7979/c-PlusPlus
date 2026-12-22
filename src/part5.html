@@ -36,6 +36,14 @@
       });
       navLinks.forEach(function (a) { a.classList.remove("active"); });
       if (best && byId[best]) byId[best].classList.add("active");
+
+      // keep the thin top strip (narrow viewports) scrolled to the current section
+      var railEl = document.querySelector("nav.rail");
+      if (railEl && railEl.scrollWidth > railEl.clientWidth + 4 && byId[best]) {
+        var target = Math.max(0, byId[best].offsetLeft - 56);
+        if (railEl.scrollTo) railEl.scrollTo({ left: target, behavior: "smooth" });
+        else railEl.scrollLeft = target;
+      }
     }, { rootMargin: "-80px 0px -55% 0px", threshold: [0, 0.15, 0.4, 0.75, 1] });
     navLinks.forEach(function (a) {
       var el = document.getElementById(a.getAttribute("data-nav"));
