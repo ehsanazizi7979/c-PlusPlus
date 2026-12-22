@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 1 — The Power of Move Semantics · C++ Move Semantics: The Complete Guide</title>
-<meta name="description" content="Summary of Chapter 1 of Nicolai M. Josuttis, C++ Move Semantics - The Complete Guide (2022): motivation, C++03 vs C++11 walkthrough with the book's stack/heap figures embedded, copy vs move constructor code, fallback and const rules, plus a live interactive simulator and runnable C++ demos.">
+<title>Chapters 1–2 — The Power of Move Semantics &amp; Core Features · C++ Move Semantics: The Complete Guide</title>
+<meta name="description" content="Summaries of Chapters 1–2 of Nicolai M. Josuttis, C++ Move Semantics - The Complete Guide (2022): motivation, C++03 vs C++11 walkthrough with the book's stack/heap figures embedded, copy vs move constructor code, fallback and const rules, plus a live interactive simulator and runnable C++ demos.">
 <style>
 :root{
   --ink:#17202b; --muted:#5b6b7d; --paper:#f7f8fa; --card:#ffffff; --line:#dde4ec;
@@ -171,13 +171,36 @@ kbd{background:#e8eef5;border:1px solid #c3cedb;border-bottom-width:2px;border-r
 .checklist li{margin:.5rem 0;padding-left:1.7rem;position:relative}
 .checklist li::before{content:"✓";position:absolute;left:.25rem;color:var(--green);font-weight:900}
 @media(print){.topbar,.controls,.modebar,.codehead button{display:none!important} body{background:#fff} .card,table{box-shadow:none}}
+/* ---------- Chapter 2 additions ---------- */
+.ch2banner{background:linear-gradient(135deg,#0f2a4a,#14507a 60%,#0e7c86);border-radius:16px;color:#eaf3fb;padding:1.6rem 1.5rem 1.3rem;box-shadow:var(--shadow)}
+.ch2banner h2{margin:.1rem 0 .5rem}
+.bindlab,.mfbox{background:#0f2238;border-radius:16px;color:#e6eef8;padding:1.15rem 1.2rem;box-shadow:var(--shadow);margin:1.1rem 0}
+.bindgrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:760px){.bindgrid{grid-template-columns:1fr}}
+.bindgrid label{font-size:.9rem;color:#9fc2e8;font-weight:700}
+.bindgrid select{width:100%;margin-top:.4rem;background:#0a1828;color:#eaf3fb;border:1px solid #35597e;border-radius:10px;padding:.6rem .7rem;font-size:.95rem}
+.verdictbox{border-radius:12px;padding:.9rem 1.05rem;margin-top:1rem;border:1px solid #2b4a68;background:#12283f}
+.verdictbox.ok{border-color:#16a34a;background:#123527}
+.verdictbox.bad{border-color:#b91c1c;background:#3a1620}
+.verdict{font-size:1.35rem;font-weight:900;color:#fff}
+.verdictbox.ok .verdict{color:#6ee7b7}
+.verdictbox.bad .verdict{color:#fca5a5}
+.mfcontrols{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.9rem}
+.mfstate{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:baseline;background:#0a1828;border:1px solid #2b4a68;border-radius:12px;padding:.8rem 1rem}
+.mfstate.unspec{border-style:dashed;border-color:#d97706}
+.mfstate.danger{border-color:#b91c1c;background:#2a1218}
+.mfname{font-weight:800;color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace}
+.mfval{font-family:ui-monospace,Menlo,Consolas,monospace;color:#fde68a}
+.mfval.unknown{color:#fbbf24;font-style:italic}
+.mfdetail{color:#bcd3ee;font-size:.92rem}
+
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-inner">
-    <span class="brand">C++ Move Semantics · Ch. 1</span>
+    <span class="brand">C++ Move Semantics · Ch. 1–2</span>
     <nav aria-label="Chapter sections">
       <a href="#overview">Overview</a>
       <a href="#example">The example</a>
@@ -188,6 +211,9 @@ kbd{background:#e8eef5;border:1px solid #c3cedb;border-bottom-width:2px;border-r
       <a href="#fallback">1.3–1.4 Fallback &amp; const</a>
       <a href="#realcode">Run the real C++</a>
       <a href="#summary">Summary &amp; quiz</a>
+      <a href="#chapter2">Ch. 2 Core Features</a>
+      <a href="#ch2-lab">Binding Lab</a>
+      <a href="#ch2-moved">Moved-from demo</a>
     </nav>
   </div>
 </header>
@@ -195,7 +221,7 @@ kbd{background:#e8eef5;border:1px solid #c3cedb;border-bottom-width:2px;border-r
 <div class="hero">
   <div class="hero-inner">
     <p class="eyebrow">Book summary · with figures, code &amp; a live demo</p>
-    <h1>Chapter 1 — The Power of Move Semantics</h1>
+    <h1>Chapters 1–2 — The Power of Move Semantics &amp; Core Features</h1>
     <p class="subtitle">Why copying a value you are about to throw away is wasteful, and how C++11 lets the
     implementation <em>steal</em> its memory instead — told through one small program, step by step,
     on the stack and the heap.</p>
@@ -204,6 +230,7 @@ kbd{background:#e8eef5;border:1px solid #c3cedb;border-bottom-width:2px;border-r
       <span class="pill">Chapter 1 · book pp. 3–24</span>
       <span class="pill"><strong>10</strong> allocations in C++03 → <strong>4</strong> with move semantics</span>
       <span class="pill">0 wasted alloc/free pairs in C++11</span>
+      <span class="pill"><strong>Chapter 2 appended</strong> · book pp. 25–33</span>
     </div>
   </div>
 </div>
@@ -236,6 +263,7 @@ kbd{background:#e8eef5;border:1px solid #c3cedb;border-bottom-width:2px;border-r
       <li><a href="#fallback">1.3 Copying as a fallback · 1.4 const objects</a> — what happens when no move overload exists, or the object is <code class="inline">const</code>.</li>
       <li><a href="#realcode">Run the real C++</a> — the book's programs plus a logging string class, compiled and verified.</li>
       <li><a href="#summary">1.5 Summary</a> distilled into a checklist, plus a 3-question self-test.</li>
+      <li><a href="#chapter2">Chapter 2 (appended below §1.5)</a> — rvalue references, <code class="inline">std::move()</code> as a cast, moved-from objects, overloading and passing by value, with the Binding Lab and moved-from lifecycle demos.</li>
     </ol>
   </nav>
 
@@ -926,11 +954,602 @@ g++ -std=c++11 -O2 -fno-elide-constructors \
   </div>
 </section>
 
+<!-- ================= CHAPTER 2 ================= -->
+<section id="chapter2">
+  <div class="ch2banner">
+    <p class="kicker" style="color:#9fd8e0">Appendix · Chapter 2 appended to this page</p>
+    <h2 style="color:#fff"><span class="secno" style="color:#5eead4">2</span>Core Features of Move Semantics</h2>
+    <p style="color:#dbeafe;max-width:52rem;margin:.2rem 0 .4rem">Book pp. 25–34. Chapter 1 showed <em>what</em> move semantics saves;
+    this chapter pins down the <em>rules</em>: rvalue references (§2.1), what <code class="inline" style="background:#1d3a5c;color:#5eead4">std::move()</code> really is (§2.2),
+    moved-from objects (§2.3), overloading by reference kind (§2.4), and passing by value (§2.5).</p>
+    <p class="small" style="color:#9fc2e8">Note on pictures: Chapter 2 contains <strong>no figures</strong> in the book — it is syntax and semantics rules.
+    Instead of pictures, this section embeds every code listing, a compiler-verified binding matrix (checked against g++), two new live demos, and runnable verified C++.</p>
+    <div class="hero-meta" style="margin-top:.6rem">
+      <span class="pill">2.1 Rvalue references</span><span class="pill">2.2 <code>std::move()</code> = a cast</span>
+      <span class="pill">2.3 Moved-from objects</span><span class="pill">2.4 Overloading</span><span class="pill">2.5 Passing by value</span>
+    </div>
+  </div>
+</section>
+
+<section id="ch2-rvalue">
+  <p class="kicker">Section 2.1 · book pp. 25–27</p>
+  <h2><span class="secno">2.1</span>Rvalue references</h2>
+  <p class="lede">An <strong>rvalue reference</strong> is declared with two ampersands. Like an ordinary (now called <em>lvalue</em>) reference it must be
+  initialised with an existing object — but semantically it may refer only to an <strong>unnamed temporary</strong> or to an object
+  <strong>marked with <code class="inline">std::move()</code></strong>.</p>
+
+  <div class="codewrap">
+    <div class="codehead"><span>§2.1.1 Rvalue references in detail (book p. 25)</span></div>
+    <pre class="code"><code data-highlight>std::string returnStringByValue();   // forward declaration
+// ...
+std::string s{"hello"};
+// ...
+std::string&amp;&amp; r1{s};                  // ERROR: s is a named lvalue
+std::string&amp;&amp; r2{std::move(s)};         // OK
+std::string&amp;&amp; r3{returnStringByValue()};// OK: extends lifetime of the return value</code></pre>
+  </div>
+
+  <p>The name comes from <em>value categories</em>: rvalue references can usually refer only to <strong>rvalues</strong> (temporaries without a name,
+  and objects marked with <code class="inline">std::move()</code>). As with ordinary const lvalue references, binding a reference to a returned temporary
+  <strong>extends its lifetime</strong> until the end of the reference's lifetime.</p>
+
+  <div class="grid two">
+    <div class="card">
+      <h3 style="margin-top:.1rem">Initialisation syntax is irrelevant</h3>
+      <div class="codewrap" style="margin:.4rem 0 0">
+        <pre class="code" style="border-radius:12px"><code data-highlight>std::string&amp;&amp; r1 = std::move(s);   // copy-init
+std::string&amp;&amp; r2{std::move(s)};    // direct-list-init
+std::string&amp;&amp; r3(std::move(s));    // direct-init</code></pre>
+      </div>
+      <p class="small">=, braces or parentheses — all the same rvalue reference to <code class="inline">s</code>.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:.1rem">The compiler does <em>not</em> police the promise</h3>
+      <p>All such references mean: <em>“we may steal/modify the object, provided it stays valid.”</em>
+      Technically nothing stops you modifying through an rvalue reference (it is just a non-const object),
+      and nothing forces you to: the object <em>might</em> be modified, or might keep its value.</p>
+      <p class="small">That design is deliberate: the compiler automatically uses move semantics when it <em>knows</em>
+      the source dies at the end of the statement (temporaries) or the caller marked it with <code class="inline">std::move()</code>.</p>
+    </div>
+  </div>
+
+  <h3>2.1.2 · Rvalue references as parameters</h3>
+  <div class="codewrap">
+    <div class="codehead"><span>book p. 26 — a parameter that takes only “no longer needed” values</span></div>
+    <pre class="code"><code data-highlight>void foo(std::string&amp;&amp; rv);   // takes only objects whose value we no longer need
+// ...
+std::string s{"hello"};
+// ...
+foo(s);                       // ERROR: named lvalue does not bind to T&amp;&amp;
+foo(std::move(s));            // OK: value of s might change
+foo(returnStringByValue());   // OK: temporary</code></pre>
+  </div>
+
+  <div class="callout warn">
+    <p><span class="ct">Recommended style (book p. 27): don't use an object after <code class="inline">std::move()</code> — except to assign a new value.</span></p>
+    <p>Printing a moved-from <code class="inline">s</code> or moving it again is <em>technically</em> legal (it is still valid) — Josuttis marks those lines “OOPS”:
+    you simply don't know which value you get. Reassigning it (<code class="inline">s = "hello again";</code>) is the one perfectly fine reuse.</p>
+  </div>
+</section>
+
+<section id="ch2-lab">
+  <p class="kicker">Live demo 1 · run this in the page</p>
+  <h2><span class="secno">🧪</span>The Binding Lab — which reference binds to which argument?</h2>
+  <p class="lede">Pick an <strong>argument</strong> and a <strong>parameter type</strong>. The lab applies the exact rules of §2.1–§2.4
+  (the matrix below was verified by compiling all 24 combinations with g++). This is the mental model Chapter 2 is really teaching.</p>
+
+  <div class="bindlab">
+    <div class="bindgrid">
+      <label>Argument passed to <code>foo(...)</code>
+        <select id="bindArg">
+          <option value="named">s — named non-const lvalue &nbsp;·&nbsp; foo(s)</option>
+          <option value="temp">makeString() — temporary (prvalue) &nbsp;·&nbsp; foo(makeString())</option>
+          <option value="moved" selected>std::move(s) — marked named object &nbsp;·&nbsp; foo(std::move(s))</option>
+          <option value="constnamed">cs — named const lvalue &nbsp;·&nbsp; foo(cs)</option>
+          <option value="consttemp">makeConstString() — const temporary &nbsp;·&nbsp; foo(makeConstString())</option>
+          <option value="moveconst">std::move(cs) — marked const object &nbsp;·&nbsp; foo(std::move(cs))</option>
+        </select>
+      </label>
+      <label>Parameter declaration
+        <select id="bindParam">
+          <option value="lref">void foo(std::string&amp; arg) — non-const lvalue ref</option>
+          <option value="clref" selected>void foo(const std::string&amp; arg) — const lvalue ref</option>
+          <option value="rref">void foo(std::string&amp;&amp; arg) — rvalue ref</option>
+          <option value="crref">void foo(const std::string&amp;&amp; arg) — const rvalue ref</option>
+        </select>
+      </label>
+    </div>
+    <div class="verdictbox" id="bindVerdict">
+      <div class="verdict" id="bindVerdictText">…</div>
+      <p id="bindExplain" style="margin:.3rem 0"></p>
+      <p class="small" id="bindNote" style="margin:.2rem 0 0"></p>
+    </div>
+    <pre class="output" style="border-radius:12px;margin-top:.8rem"><code id="bindSnippet">…</code></pre>
+    <p class="small" style="color:#7d97b5;margin:.5rem 0 0">Trap for later (books' chapters build on it): inside <code>foo(std::string&amp;&amp; arg)</code>,
+    the <em>named</em> parameter <code>arg</code> is an <strong>lvalue</strong>. <code>helper(arg)</code> passes an lvalue (copy);
+    only <code>helper(std::move(arg))</code> passes an rvalue (move).</p>
+  </div>
+
+  <h3>The whole matrix at a glance (✓ = binds, ✗ = ill-formed)</h3>
+  <table>
+    <thead><tr><th>Argument ↓ \ Parameter →</th><th class="num"><code>T&amp;</code></th><th class="num"><code>const T&amp;</code></th><th class="num"><code>T&amp;&amp;</code></th><th class="num"><code>const T&amp;&amp;</code></th></tr></thead>
+    <tbody>
+      <tr><td>named non-const <code>s</code></td><td class="num">✓</td><td class="num">✓</td><td class="num">✗</td><td class="num">✗</td></tr>
+      <tr><td>temporary <code>make()</code></td><td class="num">✗</td><td class="num">✓</td><td class="num">✓</td><td class="num">✓</td></tr>
+      <tr><td><code>std::move(s)</code></td><td class="num">✗</td><td class="num">✓</td><td class="num">✓</td><td class="num">✓</td></tr>
+      <tr><td>named const <code>cs</code></td><td class="num">✗</td><td class="num">✓</td><td class="num">✗</td><td class="num">✗</td></tr>
+      <tr><td>const temporary <code>makeConst()</code></td><td class="num">✗</td><td class="num">✓</td><td class="num">✗</td><td class="num">✓</td></tr>
+      <tr><td><code>std::move(cs)</code></td><td class="num">✗</td><td class="num">✓</td><td class="num">✗</td><td class="num">✓</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Read it as three rules: <code>const T&amp;</code> accepts <em>everything</em> · <code>T&amp;</code> accepts only a named non-const object ·
+  <code>T&amp;&amp;</code> accepts only rvalues (temporaries and non-const <code>std::move()</code>d objects) · <code>const T&amp;&amp;</code> accepts rvalues including const ones.</p>
+</section>
+
+<section id="ch2-move">
+  <p class="kicker">Section 2.2 · book pp. 27–28</p>
+  <h2><span class="secno">2.2</span><code>std::move()</code> — a marker, implemented as a cast</h2>
+  <p class="lede"><code class="inline">std::move()</code> does not move anything. It sets a temporary marker in the context where the expression is used,
+  so overload resolution picks the rvalue-reference implementation. Include <strong><code class="inline">&lt;utility&gt;</code></strong> explicitly (§2.2.1) —
+  most programs compile without it only because other headers happen to include it.</p>
+
+  <div class="codewrap">
+    <div class="codehead"><span>book p. 27 — the experiment (first block) and its two consequences</span></div>
+    <pre class="code"><code data-highlight>void foo1(const std::string&amp; lr);  // binds without modifying (read-only)
+void foo1(std::string&amp;&amp; rv);     // binds and might steal/modify
+// ...
+std::string s{"hello"};
+// ...
+foo1(s);            // calls the FIRST foo1(): s keeps its value
+foo1(std::move(s)); // calls the SECOND foo1(): s might lose its value
+
+// Objects marked with std::move() CAN go to a const lvalue reference (fallback):
+void foo2(const std::string&amp; lr);   // only overload declared
+foo2(std::move(s));                 // also calls foo2(); s keeps its value
+
+// But NOT to a non-const lvalue reference:
+void foo3(std::string&amp;);            // modifies the passed argument
+foo3(s);                            // OK
+foo3(std::move(s));                 // ERROR: no matching foo3() declared</code></pre>
+  </div>
+
+  <h3>2.2.2 · Implementation: nothing but a cast</h3>
+  <div class="codewrap">
+    <div class="codehead"><span>book p. 28 — you can do exactly what std::move() does, by hand</span></div>
+    <pre class="code"><code data-highlight>foo(static_cast&lt;decltype(obj)&amp;&amp;&gt;(obj));  // same effect as foo(std::move(obj))
+foo(static_cast&lt;std::string&amp;&amp;&gt;(s));       // same effect as foo(std::move(s))</code></pre>
+  </div>
+  <p>The cast does more than change the type: it makes the object <em>passable</em> to an rvalue reference (value-category details come in a later chapter).
+  The demo below proves the “only a cast” claim literally — the object's address is identical before and after <code class="inline">std::move()</code>.</p>
+  <div class="callout info"><p><span class="ct">Don't mark dying objects.</span> <code class="inline">std::move()</code> on a temporary is pointless and can even hurt optimisations —
+  the compiler already knows temporaries are about to die (book §2.2, last line).</p></div>
+</section>
+
+<section id="ch2-moved">
+  <p class="kicker">Section 2.3 · book pp. 28–30</p>
+  <h2><span class="secno">2.3</span>Moved-from objects: valid, but unspecified</h2>
+  <p class="lede">A moved-from object is <strong>not destroyed</strong> — its destructor will still run, and it must be in a consistent state
+  where every operation works. The only thing you don't know is its <em>value</em>: think of it as an object of the right type with an unknown value.</p>
+
+  <div class="codewrap">
+    <div class="codehead"><span>§2.3.1 What you may (and may not) do with a moved-from string (book p. 28)</span></div>
+    <pre class="code"><code data-highlight>foo(std::move(s));        // keeps s in a valid but unclear state
+std::cout &lt;&lt; s &lt;&lt; '\n';   // OK (don't know which value is printed)
+std::cout &lt;&lt; s.size() &lt;&lt; '\n'; // OK (writes current number of characters)
+std::cout &lt;&lt; s[0] &lt;&lt; '\n';     // ERROR in book's sense: potentially UB if empty
+std::cout &lt;&lt; s.front() &lt;&lt; '\n'; // ERROR in book's sense: potentially UB if empty
+s = "new value";          // OK: revive it
+
+// Safe iteration: bounded by size(), works whatever the value is:
+for (int i = 0; i &lt; s.size(); ++i) {
+    std::cout &lt;&lt; s[i];    // OK
+}</code></pre>
+  </div>
+
+  <h3>2.3.2 · Why valid? Because moved-from objects get reused</h3>
+  <div class="grid two">
+    <div class="card">
+      <h3 style="margin-top:.1rem">The getline loop</h3>
+      <div class="codewrap" style="margin:.4rem 0">
+        <pre class="code" style="border-radius:12px"><code data-highlight>std::vector&lt;std::string&gt; allRows;
+std::string row;
+while (std::getline(myStream, row)) {
+    allRows.push_back(std::move(row));  // move line into vector...
+}                                       // ...getline reuses moved-from row</code></pre>
+      </div>
+      <p style="margin:.2rem 0">Each iteration moves <code class="inline">row</code> out, then <code class="inline">std::getline</code> writes the <em>next</em> line into the same (moved-from) object.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:.1rem">The book's generic swap</h3>
+      <div class="codewrap" style="margin:.4rem 0">
+        <pre class="code" style="border-radius:12px"><code data-highlight>template&lt;typename T&gt;
+void swap(T&amp; a, T&amp; b)
+{
+    T tmp{std::move(a)};  // a becomes moved-from
+    a = std::move(b);     // assign new value to moved-from a
+    b = std::move(tmp);   // assign new value to moved-from b
+}</code></pre>
+      </div>
+      <p style="margin:.2rem 0">Sorting algorithms do this constantly — moved-from elements receive new values (and are even compared) all the time.</p>
+    </div>
+  </div>
+  <p class="small">For your own types you must provide the same guarantee (a later chapter is devoted to moved-from states):
+  destructible, reusable, and every operation safe — just with an unknown value.</p>
+
+  <h3>2.3.3 · Self-move assignment: <code class="inline">x = std::move(x);</code></h3>
+  <div class="codewrap">
+    <div class="codehead"><span>book p. 30</span></div>
+    <pre class="code"><code data-highlight>x = std::move(x);   // afterwards x is valid but has an unclear value</code></pre>
+  </div>
+  <p>Direct or indirect self-move usually leaves the object valid-but-unspecified. The standard library guarantees this for its types
+  (clarified by LWG issue 2839, cited in the book). User types should provide the same guarantee — sometimes that means adding a self-check
+  in your move assignment. The live stepper below includes this case.</p>
+
+  <h3>▶ Live demo 2: the moved-from lifecycle, step by step</h3>
+  <div class="mfbox">
+    <div class="mfcontrols">
+      <button type="button" class="cbtn" id="mfPrev">← Back</button>
+      <button type="button" class="cbtn primary" id="mfNext">Next step →</button>
+      <button type="button" class="cbtn" id="mfReset">⟲ Reset</button>
+      <span class="stepinfo" id="mfInfo" style="color:#9fc2e8">Step 0 of 6</span>
+    </div>
+    <div class="mfstate" id="mfStateCard">
+      <span class="mfname">std::string s</span><span class="mfval known" id="mfVal">"a fairly long string"</span><span class="mfdetail" id="mfDetail">len = 20 · owns its heap buffer</span>
+    </div>
+    <h4 id="mfTitle" style="color:#fff;margin:.8rem 0 .25rem">Start</h4>
+    <p id="mfBody" style="margin:.2rem 0;color:#dbe7f5"></p>
+    <pre class="output" style="border-radius:12px;margin-top:.7rem"><code id="mfCode">…</code></pre>
+  </div>
+</section>
+
+<section id="ch2-overload">
+  <p class="kicker">Section 2.4 · book pp. 30–31</p>
+  <h2><span class="secno">2.4</span>Overloading by different references: four meanings</h2>
+  <p>With rvalue references there are three useful ways to take <code class="inline">foo(string)</code> by reference — each is a different <em>contract</em>:</p>
+  <table>
+    <thead><tr><th>Declaration</th><th>Access</th><th>Accepts</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inline">void foo(const std::string&amp; arg)</code></td><td>read-only</td><td>anything fitting: named, const, temporary, <code class="inline">std::move()</code>d</td><td><strong>in</strong> parameter — caller lends the value, keeps ownership</td></tr>
+      <tr><td><code class="inline">void foo(std::string&amp; arg)</code></td><td>read/write</td><td>only a <strong>modifiable named</strong> object</td><td><strong>out / in-out</strong> parameter — caller lends the object itself</td></tr>
+      <tr><td><code class="inline">void foo(std::string&amp;&amp; arg)</code></td><td>write (to steal)</td><td>only a <strong>temporary</strong> or <strong>non-const <code class="inline">std::move()</code>d</strong> object</td><td><strong>in</strong> parameter <em>plus</em> “caller no longer needs the value” — ownership may be stolen</td></tr>
+      <tr><td><code class="inline">void foo(const std::string&amp;&amp; arg)</code></td><td>read-only</td><td>temporaries and (const or non-const) <code class="inline">std::move()</code>d objects</td><td>⚠️ technically possible, semantically a contradiction (see §2.4.1)</td></tr>
+    </tbody>
+  </table>
+  <p>That rvalue references bind to <em>different arguments</em> than non-const lvalue references is exactly why move semantics needed new syntax —
+  it could not be expressed with the old “function that modifies its argument”.</p>
+
+  <h3>2.4.1 · const rvalue references — possible, usually pointless</h3>
+  <p>Stealing is allowed for an rvalue reference, but <code class="inline">const</code> forbids modifying it: a contradiction. You create this situation easily —
+  <code class="inline">std::move()</code> a const object, or call a function returning <code class="inline">const</code> by value — and the const-lvalue overload normally covers it as a fallback.
+  One standard-library exception: <code class="inline">std::optional&lt;&gt;</code> uses const rvalue references meaningfully.</p>
+  <div class="codewrap">
+    <div class="codehead"><span>book p. 31 — how a const rvalue argument arises</span></div>
+    <pre class="code"><code data-highlight>const std::string s{"data"};
+// ...
+foo(std::move(s));              // would call foo(const std::string&amp;&amp;)
+
+const std::string getValue();
+// ...
+foo(getValue());                // would call foo(const std::string&amp;&amp;)</code></pre>
+  </div>
+</section>
+
+<section id="ch2-passbyvalue">
+  <p class="kicker">Section 2.5 · book pp. 31–32</p>
+  <h2><span class="secno">2.5</span>Passing by value: suddenly cheap (sometimes)</h2>
+  <p class="lede">A by-value parameter is a brand-new object <em>constructed from the argument</em> — so if the caller marked the argument with
+  <code class="inline">std::move()</code> (or passed a temporary), that construction is a move:</p>
+  <div class="codewrap">
+    <div class="codehead"><span>book pp. 31–32</span></div>
+    <pre class="code"><code data-highlight>void foo(std::string str);        // takes the object by value
+// ...
+std::string s{"hello"};
+foo(s);                           // str becomes a COPY of s
+foo(std::move(s));                // str is MOVED from s
+foo(returnStringByValue());       // return value is MOVED to str</code></pre>
+  </div>
+  <p>Call-by-value can thus become cheap — the move may even be optimised away entirely, and if it is not, it is guaranteed cheap
+  (assuming the move itself is cheap). But the subtle point of §2.5 is the contrast:</p>
+  <table>
+    <thead><tr><th>Call</th><th>What the call itself does</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inline">fooByVal(std::move(s1))</code> — parameter <code class="inline">std::string str</code></td><td><strong>Will</strong> use move semantics: a new string is constructed from <code class="inline">s1</code>'s value (move-construction).</td></tr>
+      <tr><td><code class="inline">fooByRRef(std::move(s2))</code> — parameter <code class="inline">std::string&amp;&amp; str</code></td><td><strong>Might</strong> use it: passing creates no string at all. Whether anything is stolen depends entirely on the function body.</td></tr>
+    </tbody>
+  </table>
+  <blockquote><p>“A function declared to support move semantics <em>might</em> not use move semantics.
+  A function declared to take an argument by value <em>will</em> use move semantics.” — the §2.5 takeaway (book p. 32).
+  And the standing caveat: move semantics guarantees only the resulting <em>valid-but-unspecified</em> state — never that a particular optimisation happens.</p></blockquote>
+</section>
+
+<section id="ch2-realcode">
+  <p class="kicker">Verified in this repository · g++ -std=c++11</p>
+  <h2><span class="secno">⌨</span>Run Chapter 2's real C++</h2>
+  <p class="lede">Two runnable programs in <code class="inline">demo/</code>, compiled and executed here. The first covers §2.1–§2.4
+  (binding, lifetime extension, overload selection, moved-from reuse, book swap, self-move);
+  the second proves §2.5 with a logging string.</p>
+
+  <h3>A · ch2_core_features.cpp — overloads, <code>std::move()</code> identity, moved-from rules</h3>
+  <div class="codewrap">
+    <div class="codehead"><span>demo/ch2_core_features.cpp</span><button type="button" class="dl" data-target="code-ch2core" data-file="ch2_core_features.cpp">⬇ Download .cpp</button></div>
+    <pre class="code"><code id="code-ch2core" data-highlight>// ch2_core_features.cpp -- Chapter 2 (Sections 2.1-2.4) runnable examples.
+// Josuttis, &quot;C++ Move Semantics - The Complete Guide&quot;, Chapter 2.
+// Build: g++ -std=c++11 -O2 -Wall -Wextra ch2_core_features.cpp -o ch2_core &amp;&amp; ./ch2_core
+#include &lt;iostream&gt;
+#include &lt;sstream&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;  // std::move
+#include &lt;vector&gt;
+
+std::string returnStringByValue() { return &quot;returned-by-value&quot;; }
+const std::string returnConstByValue() { return &quot;const-return&quot;; }  // §1.4.1 / §2.4.1
+
+// --- 2.2 / 2.4: overload selection by reference kind -----------------------
+void foo(const std::string&amp; arg) { std::cout &lt;&lt; &quot;  foo(const string&amp;)  arg=\&quot;&quot; &lt;&lt; arg &lt;&lt; &quot;\&quot;  (read-only)\n&quot;; }
+void foo(std::string&amp;&amp; arg)
+{
+    std::cout &lt;&lt; &quot;  foo(string&amp;&amp;)       arg=\&quot;&quot; &lt;&lt; arg &lt;&lt; &quot;\&quot;  (may steal/modify)\n&quot;;
+    arg = &quot;stolen-and-replaced&quot;;  // legal: caller promised value no longer needed
+}
+void fooConstRvalue(const std::string&amp;&amp; arg) { std::cout &lt;&lt; &quot;  foo(const string&amp;&amp;) arg=\&quot;&quot; &lt;&lt; arg &lt;&lt; &quot;\&quot;  (read-only rvalue)\n&quot;; }
+
+// --- 2.3.2: the book&#x27;s generic swap, built on moves ------------------------
+template &lt;typename T&gt;
+void bookSwap(T&amp; a, T&amp; b)
+{
+    T tmp{std::move(a)};   // a: moved-from (valid)
+    a = std::move(b);      // assign new value to moved-from a
+    b = std::move(tmp);    // assign new value to moved-from b
+}
+
+int main()
+{
+    std::cout &lt;&lt; &quot;== 2.1 Rvalue references &amp; lifetime extension ==\n&quot;;
+    std::string s{&quot;hello&quot;};
+    std::string&amp;&amp; r2{std::move(s)};              // OK: rvalue reference to s
+    // std::string&amp;&amp; r1{s};                      // ERROR: named lvalue cannot bind to T&amp;&amp;
+    std::string&amp;&amp; r3{returnStringByValue()};     // OK: lifetime of return value extended to r3
+    std::cout &lt;&lt; &quot;  r2 (ref to s)      = \&quot;&quot; &lt;&lt; r2 &lt;&lt; &quot;\&quot;\n&quot;;
+    std::cout &lt;&lt; &quot;  r3 (ref to return) = \&quot;&quot; &lt;&lt; r3 &lt;&lt; &quot;\&quot;  (temporary kept alive by r3)\n&quot;;
+    // NOTE: r2/r3 are named objects; using them inside an expression treats them as lvalues.
+
+    std::cout &lt;&lt; &quot;\n== 2.2 std::move() selects the rvalue overload; address unchanged ==\n&quot;;
+    std::string t{&quot;hello&quot;};
+    const std::string* addrBefore = &amp;t;
+    foo(t);                                      // named lvalue -&gt; const T&amp;
+    std::cout &lt;&lt; &quot;  after foo(t):        t=\&quot;&quot; &lt;&lt; t &lt;&lt; &quot;\&quot;\n&quot;;
+    foo(std::move(t));                           // marked -&gt; T&amp;&amp; (may steal)
+    std::cout &lt;&lt; &quot;  after foo(move(t)):  t=\&quot;&quot; &lt;&lt; t &lt;&lt; &quot;\&quot;  &amp;t unchanged: &quot;
+              &lt;&lt; (&amp;t == addrBefore) &lt;&lt; &quot;  (std::move is only a cast)\n&quot;;
+    foo(returnStringByValue());                  // temporary -&gt; T&amp;&amp; preferred over const T&amp;
+
+    std::cout &lt;&lt; &quot;\n== 2.2.1/2.2.2 &lt;utility&gt; and the manual cast ==\n&quot;;
+    std::string u{&quot;cast-me&quot;};
+    foo(static_cast&lt;std::string&amp;&amp;&gt;(u));          // exactly what std::move(u) does
+    // foo2 fallback (§2.2): with only a const T&amp; overload, std::move(s) still calls it:
+    //   void foo2(const std::string&amp;);  foo2(std::move(s));  // OK, s keeps its value
+    // foo3 (§2.2): foo3(std::string&amp;) cannot accept std::move(s) at all (compile error).
+
+    std::cout &lt;&lt; &quot;\n== 2.4.1 const rvalue references ==\n&quot;;
+    const std::string cs{&quot;data&quot;};
+    fooConstRvalue(std::move(cs));               // const object + std::move -&gt; const T&amp;&amp;
+    fooConstRvalue(returnConstByValue());        // const return value -&gt; const T&amp;&amp;
+
+    std::cout &lt;&lt; &quot;\n== 2.3 Moved-from objects: valid, but value unspecified ==\n&quot;;
+    std::string m{&quot;a fairly long moved-from candidate string&quot;};
+    std::string stolen{std::move(m)};            // move-construct stolen from m
+    std::cout &lt;&lt; &quot;  stolen = \&quot;&quot; &lt;&lt; stolen &lt;&lt; &quot;\&quot;\n&quot;;
+    std::cout &lt;&lt; &quot;  m after move: size=&quot; &lt;&lt; m.size() &lt;&lt; &quot; value=\&quot;&quot; &lt;&lt; m
+              &lt;&lt; &quot;\&quot;  (valid; empty here, but do not rely on it)\n&quot;;
+    std::cout &lt;&lt; &quot;  safe loop over m[0..size): \&quot;&quot;;
+    for (std::size_t i = 0; i &lt; m.size(); ++i) std::cout &lt;&lt; m[i];  // OK: bounded by size()
+    std::cout &lt;&lt; &quot;\&quot;\n&quot;;
+    // std::cout &lt;&lt; m[0];  // ERROR in the book&#x27;s sense: potentially UB if m is empty (§2.3.1)
+    m = &quot;new value&quot;;                             // revive a moved-from object (§2.3.1)
+    std::cout &lt;&lt; &quot;  after m = \&quot;new value\&quot;: m=\&quot;&quot; &lt;&lt; m &lt;&lt; &quot;\&quot;\n&quot;;
+
+    std::cout &lt;&lt; &quot;\n== 2.3.2 Reusing moved-from objects: getline loop (book example) ==\n&quot;;
+    std::istringstream input{&quot;line one\nline two\nline three\n&quot;};
+    std::vector&lt;std::string&gt; allRows;
+    std::string row;
+    while (std::getline(input, row)) {
+        allRows.push_back(std::move(row));       // move row into the vector...
+    }                                            // ...getline reuses moved-from row next line
+    for (const auto&amp; r : allRows) std::cout &lt;&lt; &quot;  row: &quot; &lt;&lt; r &lt;&lt; &quot;\n&quot;;
+
+    std::cout &lt;&lt; &quot;\n== 2.3.2 Book swap&lt;T&gt; (sorting-style moves) ==\n&quot;;
+    std::string a{&quot;aaaaaaaaaaaaaaaaaaaa&quot;}, b{&quot;bb&quot;};
+    bookSwap(a, b);
+    std::cout &lt;&lt; &quot;  after bookSwap: a=\&quot;&quot; &lt;&lt; a &lt;&lt; &quot;\&quot; b=\&quot;&quot; &lt;&lt; b &lt;&lt; &quot;\&quot;\n&quot;;
+
+    std::cout &lt;&lt; &quot;\n== 2.3.3 Self-move assignment ==\n&quot;;
+    std::string x{&quot;self-move-me-please&quot;};
+    x = std::move(x);                            // valid but unspecified afterwards (§2.3.3)
+    std::cout &lt;&lt; &quot;  after x = std::move(x): size=&quot; &lt;&lt; x.size() &lt;&lt; &quot; value=\&quot;&quot; &lt;&lt; x
+              &lt;&lt; &quot;\&quot;  (valid state guaranteed, value is not)\n&quot;;
+    x = &quot;revived&quot;;
+    std::cout &lt;&lt; &quot;  after x = \&quot;revived\&quot;:    x=\&quot;&quot; &lt;&lt; x &lt;&lt; &quot;\&quot;\n&quot;;
+}</code></pre>
+  </div>
+  <div class="codewrap">
+    <div class="codehead"><span>Terminal — actual output</span><button type="button" class="dl" data-target="code-ch2coreout" data-file="ch2_core_features_output.txt">⬇ Download .txt</button></div>
+    <pre class="output"><code id="code-ch2coreout">== 2.1 Rvalue references &amp; lifetime extension ==
+  r2 (ref to s)      = &quot;hello&quot;
+  r3 (ref to return) = &quot;returned-by-value&quot;  (temporary kept alive by r3)
+
+== 2.2 std::move() selects the rvalue overload; address unchanged ==
+  foo(const string&amp;)  arg=&quot;hello&quot;  (read-only)
+  after foo(t):        t=&quot;hello&quot;
+  foo(string&amp;&amp;)       arg=&quot;hello&quot;  (may steal/modify)
+  after foo(move(t)):  t=&quot;stolen-and-replaced&quot;  &amp;t unchanged: 1  (std::move is only a cast)
+  foo(string&amp;&amp;)       arg=&quot;returned-by-value&quot;  (may steal/modify)
+
+== 2.2.1/2.2.2 &lt;utility&gt; and the manual cast ==
+  foo(string&amp;&amp;)       arg=&quot;cast-me&quot;  (may steal/modify)
+
+== 2.4.1 const rvalue references ==
+  foo(const string&amp;&amp;) arg=&quot;data&quot;  (read-only rvalue)
+  foo(const string&amp;&amp;) arg=&quot;const-return&quot;  (read-only rvalue)
+
+== 2.3 Moved-from objects: valid, but value unspecified ==
+  stolen = &quot;a fairly long moved-from candidate string&quot;
+  m after move: size=0 value=&quot;&quot;  (valid; empty here, but do not rely on it)
+  safe loop over m[0..size): &quot;&quot;
+  after m = &quot;new value&quot;: m=&quot;new value&quot;
+
+== 2.3.2 Reusing moved-from objects: getline loop (book example) ==
+  row: line one
+  row: line two
+  row: line three
+
+== 2.3.2 Book swap&lt;T&gt; (sorting-style moves) ==
+  after bookSwap: a=&quot;bb&quot; b=&quot;aaaaaaaaaaaaaaaaaaaa&quot;
+
+== 2.3.3 Self-move assignment ==
+  after x = std::move(x): size=0 value=&quot;&quot;  (valid state guaranteed, value is not)
+  after x = &quot;revived&quot;:    x=&quot;revived&quot;</code></pre>
+  </div>
+
+  <h3>B · ch2_pass_by_value.cpp — by value <em>will</em> move, by rvalue-ref <em>might</em></h3>
+  <div class="codewrap">
+    <div class="codehead"><span>demo/ch2_pass_by_value.cpp</span><button type="button" class="dl" data-target="code-ch2pbv" data-file="ch2_pass_by_value.cpp">⬇ Download .cpp</button></div>
+    <pre class="code"><code id="code-ch2pbv" data-highlight>// ch2_pass_by_value.cpp -- Chapter 2, Section 2.5: Passing by Value.
+// Shows the book&#x27;s key difference:
+//   * fooByVal(std::string)      -- WILL use move semantics to initialise str
+//   * fooByRRef(std::string&amp;&amp;)   -- MIGHT use it; binding alone moves nothing
+// A tiny logging string makes the constructions visible.
+// Build: g++ -std=c++11 -O2 -Wall -Wextra -fno-elide-constructors ch2_pass_by_value.cpp -o ch2_pbv &amp;&amp; ./ch2_pbv
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;  // std::move
+#include &lt;vector&gt;
+
+struct TraceString {
+    char* data = nullptr;
+    int len = 0;
+    static char* dup(const char* s, int n) { char* p = new char[n + 1]; std::memcpy(p, s, n + 1); return p; }
+    explicit TraceString(const char* s) : data{dup(s, (int)std::strlen(s))}, len{(int)std::strlen(s)}
+    { std::cout &lt;&lt; &quot;  ctor        \&quot;&quot; &lt;&lt; data &lt;&lt; &quot;\&quot;\n&quot;; }
+    TraceString(const TraceString&amp; o) : data{o.len ? dup(o.data, o.len) : nullptr}, len{o.len}
+    { std::cout &lt;&lt; &quot;  COPY-ctor   \&quot;&quot; &lt;&lt; (data ? data : &quot;&quot;) &lt;&lt; &quot;\&quot;\n&quot;; }
+    TraceString(TraceString&amp;&amp; o) noexcept : data{o.data}, len{o.len}
+    { o.data = nullptr; o.len = 0; std::cout &lt;&lt; &quot;  MOVE-ctor   \&quot;&quot; &lt;&lt; (data ? data : &quot;&quot;) &lt;&lt; &quot;\&quot; (source emptied)\n&quot;; }
+    TraceString&amp; operator=(TraceString&amp;&amp; o) noexcept
+    { delete[] data; data = o.data; len = o.len; o.data = nullptr; o.len = 0;
+      std::cout &lt;&lt; &quot;  MOVE-assign \&quot;&quot; &lt;&lt; (data ? data : &quot;&quot;) &lt;&lt; &quot;\&quot;\n&quot;; return *this; }
+    ~TraceString() { delete[] data; }
+    const char* c_str() const { return data ? data : &quot;&quot;; }
+};
+
+// Section 2.5: taking by value -- the parameter must be *constructed* from
+// the argument, so a std::move()d argument is move-constructed into it.
+void fooByVal(TraceString str) { std::cout &lt;&lt; &quot;  fooByVal body:      \&quot;&quot; &lt;&lt; str.c_str() &lt;&lt; &quot;\&quot;\n&quot;; }
+
+// Taking by rvalue reference -- no object is created by the call itself.
+// Nothing is stolen unless the body chooses to move from the parameter.
+void fooByRRef(TraceString&amp;&amp; str) { std::cout &lt;&lt; &quot;  fooByRRef body:     \&quot;&quot; &lt;&lt; str.c_str() &lt;&lt; &quot;\&quot; (borrowed, not copied/moved by the call)\n&quot;; }
+
+TraceString makeTrace() { return TraceString{&quot;made-in-factory&quot;}; }
+
+int main()
+{
+    std::cout &lt;&lt; &quot;fooByVal(std::move(s1)) -- parameter is move-constructed:\n&quot;;
+    TraceString s1{&quot;hello&quot;};
+    fooByVal(std::move(s1));
+    std::cout &lt;&lt; &quot;  s1 afterwards: \&quot;&quot; &lt;&lt; s1.c_str() &lt;&lt; &quot;\&quot; len=&quot; &lt;&lt; s1.len &lt;&lt; &quot;\n&quot;;
+
+    std::cout &lt;&lt; &quot;\nfooByRRef(std::move(s2)) -- parameter just binds (no construction):\n&quot;;
+    TraceString s2{&quot;hello&quot;};
+    fooByRRef(std::move(s2));
+    std::cout &lt;&lt; &quot;  s2 afterwards: \&quot;&quot; &lt;&lt; s2.c_str() &lt;&lt; &quot;\&quot; len=&quot; &lt;&lt; s2.len &lt;&lt; &quot; (unchanged: body stole nothing)\n&quot;;
+
+    std::cout &lt;&lt; &quot;\nBy value from a temporary -- temporary is moved into the parameter:\n&quot;;
+    fooByVal(makeTrace());
+
+    std::cout &lt;&lt; &quot;\nBy rvalue reference from a temporary -- binds directly, no construction:\n&quot;;
+    fooByRRef(makeTrace());  // (return value is still move-constructed into the caller&#x27;s temporary with -fno-elide-constructors)
+}</code></pre>
+  </div>
+  <div class="codewrap">
+    <div class="codehead"><span>Terminal — actual output (g++ -std=c++11 -O2 -fno-elide-constructors)</span><button type="button" class="dl" data-target="code-ch2pbvout" data-file="ch2_pass_by_value_output.txt">⬇ Download .txt</button></div>
+    <pre class="output"><code id="code-ch2pbvout">fooByVal(std::move(s1)) -- parameter is move-constructed:
+  ctor        &quot;hello&quot;
+  MOVE-ctor   &quot;hello&quot; (source emptied)
+  fooByVal body:      &quot;hello&quot;
+  s1 afterwards: &quot;&quot; len=0
+
+fooByRRef(std::move(s2)) -- parameter just binds (no construction):
+  ctor        &quot;hello&quot;
+  fooByRRef body:     &quot;hello&quot; (borrowed, not copied/moved by the call)
+  s2 afterwards: &quot;hello&quot; len=5 (unchanged: body stole nothing)
+
+By value from a temporary -- temporary is moved into the parameter:
+  ctor        &quot;made-in-factory&quot;
+  MOVE-ctor   &quot;made-in-factory&quot; (source emptied)
+  MOVE-ctor   &quot;made-in-factory&quot; (source emptied)
+  fooByVal body:      &quot;made-in-factory&quot;
+
+By rvalue reference from a temporary -- binds directly, no construction:
+  ctor        &quot;made-in-factory&quot;
+  MOVE-ctor   &quot;made-in-factory&quot; (source emptied)
+  fooByRRef body:     &quot;made-in-factory&quot; (borrowed, not copied/moved by the call)</code></pre>
+  </div>
+  <p class="small">With <code class="inline">-fno-elide-constructors</code> you can count: <code class="inline">fooByVal(std::move(s1))</code> performs one
+  <b>MOVE-ctor</b> into the parameter and <code class="inline">s1</code> ends empty; <code class="inline">fooByRRef(std::move(s2))</code> performs
+  <b>zero</b> constructions and <code class="inline">s2</code> is untouched. Without the flag the compiler may elide some moves — the guarantees are unchanged.</p>
+</section>
+
+<section id="ch2-summary">
+  <p class="kicker">Section 2.6 · book pp. 32–33</p>
+  <h2><span class="secno">2.6</span>Chapter 2 summary &amp; self-test</h2>
+  <div class="card">
+    <ul class="checklist">
+      <li><strong>Rvalue references are <code class="inline">T&amp;&amp;</code> (non-const)</strong> — initialisable only from unnamed temporaries or non-const objects marked with <code class="inline">std::move()</code>; binding to a returned temporary extends its lifetime (for reference <em>variables</em>).</li>
+      <li><strong><code class="inline">std::move()</code> is just a cast</strong> to the rvalue-reference type (<code class="inline">&lt;utility&gt;</code>). It allows naming an object to be passed to <code class="inline">T&amp;&amp;</code> — and changes nothing about the object itself.</li>
+      <li><strong>Marked objects can still go to <code class="inline">const T&amp;</code></strong> (fallback, value kept) but <strong>not to <code class="inline">T&amp;</code></strong>; marking a temporary is useless.</li>
+      <li><strong>Passed by value + <code class="inline">std::move()</code> ⇒ parameter is move-constructed</strong> — call-by-value can suddenly be cheap.</li>
+      <li><strong><code class="inline">const T&amp;&amp;</code> exists but usually makes no sense</strong> (read-only <em>and</em> rvalue-only); <code class="inline">std::optional</code> is the standard exception.</li>
+      <li><strong>Moved-from objects are valid but unspecified</strong> (guaranteed for standard types, incl. after self-move). Use them freely — printing, <code class="inline">size()</code>, assignment, reuse in loops — but never assume a value, and guard index access with <code class="inline">size()</code>.</li>
+    </ul>
+  </div>
+
+  <h3>Self-test</h3>
+  <div class="quizq" data-answer="1">
+    <p class="q">1 · Given <code class="inline">void foo(std::string&amp;&amp;);</code> and a named <code class="inline">std::string s;</code>, which call compiles?</p>
+    <div class="opts">
+      <button type="button" class="opt"><code>foo(s);</code></button>
+      <button type="button" class="opt"><code>foo(std::move(s));</code></button>
+      <button type="button" class="opt"><code>foo(static_cast&lt;const std::string&amp;&gt;(s));</code></button>
+    </div>
+    <p class="why"><strong>Answer 2.</strong> A named lvalue does not bind to <code class="inline">T&amp;&amp;</code>. <code class="inline">std::move(s)</code> — a cast to <code class="inline">std::string&amp;&amp;</code> (§2.2.2) — makes it bind. (A temporary such as <code class="inline">foo(makeString())</code> would also compile.)</p>
+  </div>
+
+  <div class="quizq" data-answer="2">
+    <p class="q">2 · Inside <code class="inline">void foo(std::string&amp;&amp; arg)</code>, how do you pass <code class="inline">arg</code> on to a helper taking <code class="inline">std::string&amp;&amp;</code> so it can steal?</p>
+    <div class="opts">
+      <button type="button" class="opt"><code>helper(arg);</code> — parameters are rvalues inside the function</button>
+      <button type="button" class="opt">Impossible — an rvalue-reference parameter cannot be moved from</button>
+      <button type="button" class="opt"><code>helper(std::move(arg));</code> — a named parameter is an lvalue, so mark it again</button>
+    </div>
+    <p class="why"><strong>Answer 3.</strong> Has-a-name ⇒ lvalue, whatever the declared type. <code class="inline">helper(arg)</code> would not bind to <code class="inline">T&amp;&amp;</code> at all; <code class="inline">std::move(arg)</code> re-marks it.</p>
+  </div>
+
+  <div class="quizq" data-answer="0">
+    <p class="q">3 · After <code class="inline">coll.push_back(std::move(s));</code>, which use of <code class="inline">s</code> is safe?</p>
+    <div class="opts">
+      <button type="button" class="opt"><code>for (int i = 0; i &lt; s.size(); ++i) use(s[i]);</code></button>
+      <button type="button" class="opt"><code>use(s[0]);</code> without checking anything</button>
+      <button type="button" class="opt">Assuming <code>s</code> is now empty and testing <code>s == ""</code></button>
+    </div>
+    <p class="why"><strong>Answer 1.</strong> <code class="inline">s</code> is valid but its value is unspecified (§2.3.1): <code class="inline">size()</code>-bounded access is safe, indexing unchecked may be UB, and “empty” is common but never guaranteed.</p>
+  </div>
+</section>
+
 </main>
 
 <footer>
   <div class="inner">
-    <p><strong>Source.</strong> Chapter 1, “The Power of Move Semantics” (book pp. 3–24), in
+    <p><strong>Source.</strong> Chapters 1–2, “The Power of Move Semantics” and “Core Features of Move Semantics” (book pp. 3–33), in
     <em>C++ Move Semantics — The Complete Guide</em>, First Edition (2022), by Nicolai M. Josuttis,
     from the PDF in this repository (<code class="inline">Nicolai M. Josuttis - C++ Move Semantics - The Complete Guide (2022, Leanpub) - libgen.li.pdf</code>).</p>
     <p><strong>About this file.</strong> This page is a study summary written for this repository. The prose is paraphrased/summarised;
@@ -938,7 +1557,7 @@ g++ -std=c++11 -O2 -fno-elide-constructors \
     as data URIs — the book repeats one string figure in §1.2.1/§1.2.2, embedded once here — so this single HTML file is
     fully self-contained and works offline). Runnable versions: <code class="inline">demo/motiv03.cpp</code>,
     <code class="inline">demo/motiv11.cpp</code>, <code class="inline">demo/string_copy_move_demo.cpp</code>.</p>
-    <p>Next in the book: Chapter 2 — core features (<code class="inline">std::move()</code>'s implementation, moved-from objects in detail, passing by value).</p>
+    <p>Next in the book: Chapter 3 — move semantics in classes (when it is generated automatically, and implementing the special copy/move member functions).</p>
   </div>
 </footer>
 
@@ -1293,6 +1912,137 @@ document.querySelectorAll(".quizq").forEach(function (q) {
   $("simPlay").addEventListener("click", play);
 
   setMode(true);
+})();
+</script>
+<script>
+"use strict";
+/* ================= Chapter 2: Binding Lab ================= */
+(function () {
+  var argSel = document.getElementById("bindArg");
+  var paramSel = document.getElementById("bindParam");
+  if (!argSel || !paramSel) return;
+
+  var ARGS = {
+    named:      { decl: 'std::string s{"hello"};',            call: "foo(s);",                 short: "a named non-const lvalue" },
+    temp:       { decl: "// unnamed temporary (prvalue)",    call: "foo(makeString());",      short: "an unnamed temporary" },
+    moved:      { decl: 'std::string s{"hello"};',            call: "foo(std::move(s));",      short: "a non-const object marked with std::move()" },
+    constnamed: { decl: 'const std::string cs{"hello"};',    call: "foo(cs);",                short: "a named const lvalue" },
+    consttemp:  { decl: "// const-qualified temporary",      call: "foo(makeConstString());", short: "a const temporary (const return value)" },
+    moveconst:  { decl: 'const std::string cs{"hello"};',    call: "foo(std::move(cs));",     short: "a const object marked with std::move()" }
+  };
+  var PARAMS = {
+    lref:  { sig: "std::string&",       decl: "void foo(std::string& arg);",
+             meaning: "Read/write access — an out / in-out parameter. Only a modifiable *named* object can bind." },
+    clref: { sig: "const std::string&", decl: "void foo(const std::string& arg);",
+             meaning: "Read-only access — the classic in parameter. It binds to *everything* (named, const, temporary, moved-from marking). A std::move()d argument still binds here — and keeps its value, because const forbids stealing." },
+    rref:  { sig: "std::string&&",      decl: "void foo(std::string&& arg);",
+             meaning: "Write access to steal — an in parameter plus the promise “caller no longer needs the value”. Only temporaries and non-const std::move()d objects bind." },
+    crref: { sig: "const std::string&&",decl: "void foo(const std::string&& arg);",
+             meaning: "Read-only, but rvalues only — the §2.4.1 contradiction: stealing is allowed by &&, modifying is forbidden by const. Usually pointless (std::optional is the notable exception)." }
+  };
+  /* Verified against g++ -std=c++11 (all 24 combinations syntax-checked). */
+  var BINDS = {
+    named:      { lref: 1, clref: 1, rref: 0, crref: 0 },
+    temp:       { lref: 0, clref: 1, rref: 1, crref: 1 },
+    moved:      { lref: 0, clref: 1, rref: 1, crref: 1 },
+    constnamed: { lref: 0, clref: 1, rref: 0, crref: 0 },
+    consttemp:  { lref: 0, clref: 1, rref: 0, crref: 1 },
+    moveconst:  { lref: 0, clref: 1, rref: 0, crref: 1 }
+  };
+  var FAIL = {
+    "named|rref": "A named object is an lvalue — lvalues never bind to T&&, because the object (with its name) may still be used afterwards. Mark it: foo(std::move(s)).",
+    "named|crref": "A named object is an lvalue — lvalues never bind to && (const or not).",
+    "temp|lref": "A temporary is an rvalue, and a non-const lvalue reference cannot bind to an rvalue (that would let the function pretend the temporary has a lasting identity/memory).",
+    "moved|lref": "std::move(s) is an xvalue — i.e. an rvalue. Non-const lvalue references do not bind to rvalues, marked or not.",
+    "constnamed|lref": "const mismatch: a non-const T& cannot bind to a const object (it would strip constness).",
+    "constnamed|rref": "Two problems at once: a named object is an lvalue (never binds to &&), and it is const (cannot be stolen from).",
+    "constnamed|crref": "A named object is an lvalue — lvalues never bind to &&, const or not.",
+    "consttemp|lref": "A temporary is an rvalue (cannot bind to T&) and it is const anyway.",
+    "consttemp|rref": "const mismatch: T&& would have to strip const to be able to steal — not allowed. const T&& is the matching overload.",
+    "moveconst|lref": "std::move(cs) is a const rvalue: T& binds neither rvalues nor const objects.",
+    "moveconst|rref": "const mismatch: you cannot steal from a const object through T&&. Marking a const object with std::move() only produces a const rvalue — a copy (via const T&) is the useful fallback."
+  };
+
+  function render() {
+    var a = ARGS[argSel.value], p = PARAMS[paramSel.value];
+    var binds = !!BINDS[argSel.value][paramSel.value];
+    var box = document.getElementById("bindVerdict");
+    box.className = "verdictbox " + (binds ? "ok" : "bad");
+    document.getElementById("bindVerdictText").textContent =
+      binds ? "✓ BINDS — this call compiles" : "✗ Does not compile — ill-formed call";
+    document.getElementById("bindExplain").textContent = binds
+      ? "“" + p.decl + "” can be initialised with " + a.short + ". " + p.meaning
+      : (FAIL[argSel.value + "|" + paramSel.value] || "This argument cannot bind to this parameter.");
+    var note = "";
+    if (binds && (paramSel.value === "rref" || paramSel.value === "crref")) {
+      note = "Inside foo, the named parameter arg is an lvalue: helper(arg) would copy (or fail to bind to T&&) — use helper(std::move(arg)) to pass the steal-permission on.";
+      if (argSel.value === "temp" || argSel.value === "consttemp") {
+        note += " (Reference *parameters* do not extend a temporary's lifetime — that only applies to reference variables, §2.1.1.)";
+      }
+    } else if (binds && argSel.value === "moved" && paramSel.value === "clref") {
+      note = "The §2.2 fallback in action: std::move() is allowed, const& just ignores the mark and copies/reads — s keeps its value.";
+    }
+    document.getElementById("bindNote").textContent = note;
+    document.getElementById("bindSnippet").textContent =
+      "// argument side:\n" + a.decl + "\n\n// function declaration:\n" + p.decl + "\n\n// the call:\n" + a.call;
+  }
+  argSel.addEventListener("change", render);
+  paramSel.addEventListener("change", render);
+  render();
+})();
+
+/* ================= Chapter 2: moved-from lifecycle stepper ================= */
+(function () {
+  var STEPS = [
+    { title: "Start — s is an ordinary string",
+      body: "s owns a heap buffer with “a fairly long string” (length 20). Nothing has been moved yet.",
+      val: '"a fairly long string"', detail: "len = 20 · owns its heap buffer", cls: "known",
+      code: 'std::string s{"a fairly long string"};' },
+    { title: "Steal it: stolen = std::move(s)  (move construction)",
+      body: "The new string takes over s's buffer. s is NOT destroyed — per §2.3 it is now valid but unspecified: typically empty in practice, but the standard guarantees only “valid”, never a particular value.",
+      val: '"?" — valid but unspecified', detail: "len unknown (usually 0) · still a consistent string · destructor will run normally", cls: "unknown",
+      code: "std::string stolen{std::move(s)};  // s: moved-from" },
+    { title: "Safe operations on a moved-from object (§2.3.1)",
+      body: "Printing s, asking s.size(), or looping s[i] for i < s.size() are all fine — the object's state is consistent, only its value is unknown. This is exactly like holding a string parameter whose value you never saw.",
+      val: '"?" — valid but unspecified', detail: "s.size() returns the true (current) length · iteration bounded by size() is safe", cls: "unknown",
+      code: 'std::cout << s << " len=" << s.size() << "\\n";\nfor (int i = 0; i < s.size(); ++i) std::cout << s[i];  // OK' },
+    { title: "Unsafe: unchecked element access",
+      body: "s[0] or s.front() without checking size() first is the book's “ERROR”: if the unspecified state happens to be empty, this is undefined behaviour. Never assume a moved-from object still holds characters.",
+      val: '"?" — valid but unspecified', detail: "⚠ s[0] / s.front() unchecked: potentially UB if empty", cls: "danger",
+      code: 'std::cout << s[0];      // UNSAFE — may be UB\nstd::cout << s.front(); // UNSAFE — may be UB' },
+    { title: "Revive it: assign a new value (§2.3.1–2.3.2)",
+      body: "Assignment is always OK on a moved-from object — this is the main reason the valid-state guarantee exists. Reuse is a feature, not a hack.",
+      val: '"new value"', detail: "len = 9 · owns a heap buffer again (revived)", cls: "known",
+      code: 's = "new value";  // OK — reuse a moved-from object' },
+    { title: "Reuse in a loop: the getline pattern (§2.3.2)",
+      body: "Each iteration moves the current line out of row into allRows, then std::getline writes the NEXT line into the moved-from row. No new string object is needed per line.",
+      val: 'row → "line two", "line three", …', detail: "allRows grows by stealing row's buffer each round; row is reused immediately", cls: "known",
+      code: "while (std::getline(myStream, row)) {\n    allRows.push_back(std::move(row));  // move out…\n}                                       // …getline refills row" },
+    { title: "Self-move assignment: x = std::move(x)  (§2.3.3)",
+      body: "After a (direct or indirect) self-move, a standard-library object is still guaranteed valid — but its value is unspecified (in practice usually empty, as the verified demo on this page shows). Your own types should promise the same, sometimes via an explicit self-check.",
+      val: 'x → "?" — valid but unspecified', detail: "then: x = \"revived\"; makes it fully known again", cls: "unknown",
+      code: 'x = std::move(x);   // valid, value unclear\nx = "revived";      // OK again' }
+  ];
+  var idx = 0;
+  var card = document.getElementById("mfStateCard");
+  function render() {
+    var st = STEPS[idx];
+    document.getElementById("mfTitle").textContent = st.title;
+    document.getElementById("mfBody").textContent = st.body;
+    document.getElementById("mfCode").textContent = st.code;
+    var v = document.getElementById("mfVal");
+    v.textContent = st.val;
+    v.className = "mfval " + (st.cls === "known" ? "known" : "unknown");
+    document.getElementById("mfDetail").textContent = st.detail;
+    card.className = "mfstate" + (st.cls === "unknown" ? " unspec" : st.cls === "danger" ? " danger" : "");
+    document.getElementById("mfInfo").textContent = "Step " + idx + " of " + (STEPS.length - 1);
+    document.getElementById("mfPrev").disabled = idx === 0;
+    document.getElementById("mfNext").disabled = idx === STEPS.length - 1;
+  }
+  document.getElementById("mfNext").addEventListener("click", function () { if (idx < STEPS.length - 1) { idx++; render(); } });
+  document.getElementById("mfPrev").addEventListener("click", function () { if (idx > 0) { idx--; render(); } });
+  document.getElementById("mfReset").addEventListener("click", function () { idx = 0; render(); });
+  render();
 })();
 </script>
 </body>
