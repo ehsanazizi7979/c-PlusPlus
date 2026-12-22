@@ -131,7 +131,10 @@ PARTS = [
     "part113.html",               # the examples: Q.3 the zeroes, demo 94, code, recap
     "part114.html",               # the outline: divider, R.1 sixty-five sections, demo 95
     "part115.html",               # the outline: R.2 the template, demo 96
-    "part116.html",               # the outline: R.3 the placeholder, code, recap, end
+    "part116.html",               # the outline: R.3 the placeholder, code, recap
+    "part117.html",               # the prose: divider, S.1 sentences, demo 97
+    "part118.html",               # the prose: S.2 paragraphs
+    "part119.html",               # the prose: S.3 words, demo 98, code, recap, end
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -545,10 +548,25 @@ def main() -> int:
     ou_out = (ROOT / "demo/outline-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_OU}}", highlight_cpp(ou_code))
     doc = doc.replace("{{CODE_OU_OUT}}", html.escape(ou_out, quote=False))
+
     pr_code = (ROOT / "demo/prose.cpp").read_text(encoding="utf-8")
     pr_out = (ROOT / "demo/prose-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_PR}}", highlight_cpp(pr_code))
     doc = doc.replace("{{CODE_PR_OUT}}", html.escape(pr_out, quote=False))
+
+    vb_code = (ROOT / "demo/vocabulary.cpp").read_text(encoding="utf-8")
+    vb_out = (ROOT / "demo/vocabulary-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_VB}}", highlight_cpp(vb_code))
+    doc = doc.replace("{{CODE_VB_OUT}}", html.escape(vb_out, quote=False))
+    pr_code = (ROOT / "demo/prose.cpp").read_text(encoding="utf-8")
+    pr_out = (ROOT / "demo/prose-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_PR}}", highlight_cpp(pr_code))
+    doc = doc.replace("{{CODE_PR_OUT}}", html.escape(pr_out, quote=False))
+
+    vb_code = (ROOT / "demo/vocabulary.cpp").read_text(encoding="utf-8")
+    vb_out = (ROOT / "demo/vocabulary-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_VB}}", highlight_cpp(vb_code))
+    doc = doc.replace("{{CODE_VB_OUT}}", html.escape(vb_out, quote=False))
     cr_code = (ROOT / "demo/crefs.cpp").read_text(encoding="utf-8")
     cr_out = (ROOT / "demo/crefs-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_CR}}", highlight_cpp(cr_code))
