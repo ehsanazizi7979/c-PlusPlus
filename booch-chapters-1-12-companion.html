@@ -142,20 +142,7 @@ button{font-family:inherit}
 .shell{max-width:1160px; margin:0 auto; padding:0 24px 90px; display:grid; grid-template-columns:250px minmax(0,1fr); gap:44px}
 @media (max-width:1000px){ .shell{grid-template-columns:1fr; gap:0; padding:0 18px 70px} }
 nav.rail{position:sticky; top:74px; align-self:start; padding:28px 0 40px; font-family:var(--sans); max-height:calc(100vh - 80px); overflow-y:auto}
-@media (max-width:1000px){
-  .topbar{height:44px; padding:0 16px; gap:10px; flex-wrap:nowrap; overflow:hidden}
-  .topbar .brand-long{display:none}
-  .topbar .brand-short{display:inline}
-  .topbar .jump{display:none}
-  nav.rail{
-    position:sticky; top:44px; z-index:40; align-self:stretch;
-    margin:0 -18px 12px; padding:0 18px; max-height:none;
-    overflow-x:auto; overflow-y:hidden; white-space:nowrap;
-    -webkit-overflow-scrolling:touch; scrollbar-width:none;
-    background:rgba(251,249,244,.97); border-bottom:1px solid var(--line);
-  }
-  nav.rail::-webkit-scrollbar{height:0; display:none}
-}
+
 nav.rail .rail-title{font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:12px}
 nav.rail ol{list-style:none; margin:0; padding:0; font-size:13.5px}
 nav.rail li{margin:0}
@@ -170,8 +157,25 @@ nav.rail .rail-group{margin:16px 0 6px 8px; font-size:10.5px; letter-spacing:.14
 nav.rail .rail-group:first-of-type{margin-top:0}
 nav.rail .rail-note{margin-top:18px; font-size:12px; color:var(--ink-faint); line-height:1.5; padding-left:8px}
 @media (max-width:1000px){
-  nav.rail .rail-title, nav.rail .rail-group, nav.rail .rail-note{display:none}
-  nav.rail ol{display:flex; flex-wrap:nowrap; align-items:center; gap:2px; margin:0; padding:8px 0; font-size:12px}
+  .topbar{height:44px; padding:0 16px; gap:10px; flex-wrap:nowrap; overflow:hidden}
+  .topbar .brand-long{display:none}
+  .topbar .brand-short{display:inline}
+  .topbar .jump{display:none}
+  nav.rail{
+    /* one thin line: the nav itself is the scrolling rail, every list sits in it */
+    display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important;
+    align-items:center; gap:0;
+    position:sticky; top:44px; z-index:40; align-self:stretch;
+    margin:0 -18px 12px; padding:0 18px; max-height:none; height:auto;
+    overflow-x:auto !important; overflow-y:hidden !important; white-space:nowrap;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none;
+    background:rgba(251,249,244,.97); border-bottom:1px solid var(--line);
+  }
+  nav.rail::-webkit-scrollbar{height:0; display:none}
+
+  nav.rail .rail-title, nav.rail .rail-group, nav.rail .rail-note{display:none !important}
+  nav.rail ol{display:flex !important; flex-wrap:nowrap !important; flex:0 0 auto; align-items:center;
+    gap:2px; margin:0; padding:8px 0; font-size:12px; overflow:visible}
   nav.rail li{flex:0 0 auto}
   nav.rail a{display:inline-flex; white-space:nowrap; gap:6px; padding:4px 9px; font-size:12px; line-height:1.25;
     border:1px solid transparent; border-radius:999px}
@@ -568,8 +572,6 @@ pre.plain{margin:0; padding:16px 18px; font-family:var(--mono); font-size:12.9px
 
 
 
-
-
 /* glossary */
 .glossary{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 30px; margin:20px 0; font-family:var(--sans)}
 @media (max-width:820px){ .glossary{grid-template-columns:1fr} }
@@ -839,7 +841,6 @@ footer a{color:#e2b978}
 .mech.win{border-color:var(--teal); box-shadow:0 0 0 3px rgba(14,107,112,.14)}
 .mech.win .mname::after{content:"✓ chosen"; float:right; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--teal)}
 
-
 /* ============================================================
    Chapter 5 additions
    ============================================================ */
@@ -978,7 +979,6 @@ footer a{color:#e2b978}
 .sm-guard b.no{color:var(--red)}
 .btn[data-possible="no"]{border-style:dashed; color:var(--ink-faint); background:transparent}
 
-
 /* ============================================================
    Chapter 6 additions
    ============================================================ */
@@ -1069,7 +1069,6 @@ footer a{color:#e2b978}
 .resp-side{display:grid; gap:10px; align-content:start}
 .resp-checks{display:grid; gap:6px}
 .resp-checks button{text-align:left}
-
 
 /* ============================================================
    Chapter 7 · Pragmatics
@@ -37651,7 +37650,9 @@ five applications, one garden, and the examples it never uses
       // keep the thin top strip (narrow viewports) scrolled to the current section
       var railEl = document.querySelector("nav.rail");
       if (railEl && railEl.scrollWidth > railEl.clientWidth + 4 && byId[best]) {
-        var target = Math.max(0, byId[best].offsetLeft - 56);
+        var chip = byId[best];
+        var target = Math.max(0, chip.getBoundingClientRect().left -
+          railEl.getBoundingClientRect().left + railEl.scrollLeft - 56);
         if (railEl.scrollTo) railEl.scrollTo({ left: target, behavior: "smooth" });
         else railEl.scrollLeft = target;
       }
