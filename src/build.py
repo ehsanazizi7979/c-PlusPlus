@@ -125,7 +125,10 @@ PARTS = [
     "part107.html",               # the page: O.3 the exceptions, code, recap
     "part108.html",               # the frame: divider, P.1 twelve openings, demo 91
     "part109.html",               # the frame: P.2 seven summaries, demo 92
-    "part110.html",               # the frame: P.3 last words, code, recap, end
+    "part110.html",               # the frame: P.3 last words, code, recap
+    "part111.html",               # the examples: divider, Q.1 five systems, demo 93
+    "part112.html",               # the examples: Q.2 the garden
+    "part113.html",               # the examples: Q.3 the zeroes, demo 94, code, recap, end
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -529,6 +532,11 @@ def main() -> int:
     fr_out = (ROOT / "demo/frame-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_FR}}", highlight_cpp(fr_code))
     doc = doc.replace("{{CODE_FR_OUT}}", html.escape(fr_out, quote=False))
+
+    ex_code = (ROOT / "demo/examples.cpp").read_text(encoding="utf-8")
+    ex_out = (ROOT / "demo/examples-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_EX}}", highlight_cpp(ex_code))
+    doc = doc.replace("{{CODE_EX_OUT}}", html.escape(ex_out, quote=False))
     pr_code = (ROOT / "demo/prose.cpp").read_text(encoding="utf-8")
     pr_out = (ROOT / "demo/prose-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_PR}}", highlight_cpp(pr_code))

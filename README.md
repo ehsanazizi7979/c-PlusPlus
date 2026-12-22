@@ -19,7 +19,7 @@ Languages"), Appendix B ("Further Reading"), the Notes (pages 567–590) and the
 Glossary (pages 591–602), the Classified Bibliography (pages 603–675) and the
 Index (pages 677–691), the Front Matter (pages i–xxiii), all 219 Figures, the
 19 Sidebars, the 131-term Concordance, the 418 pointers,
-the 150,121 words of prose, the 386 lines of code, the 156 pages of apparatus, the 473 × 660-point page and the 3,108 words of the openings, of
+the 150,121 words of prose, the 386 lines of code, the 156 pages of apparatus, the 473 × 660-point page, the 3,108 words of the openings and the 237 mentions of the five systems, of
 Booch et al.'s *Object-Oriented Analysis and Design with Applications*.
 
 It is one file with no external requests:
@@ -36,11 +36,11 @@ It is one file with no external requests:
   Classified Bibliography, and three demos built from those citations (a
   chapter-by-chapter viewer, a reverse index of the sixteen authors cited in
   more than one chapter, and a 12 × 13 matrix of chapters against shelves);
-- **twenty-eight companion C++ programs**, embedded with syntax highlighting together
+- **twenty-nine companion C++ programs**, embedded with syntax highlighting together
   with their captured output — Chapters 11 and 12 have code listings of their own
   (the former C++, the latter XML, EJB, JSP and JSF), and those fragments are
   quoted verbatim while the companion programs execute what surrounds them;
-- **ninety-two live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
+- **ninety-four live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
   switcher, a stepping master-file update simulator, a language-topology
   explorer, an interactive lab for the seven elements of the object model, an
   identity lab (state versus identity), a dispatch lab (early versus late binding
@@ -156,7 +156,16 @@ It is one file with no external requests:
   Helvetica Bold: 66 square-bullet claims, 1,949 words, 29.5 to a claim. The
   five application chapters have no summary and end mid-argument on change; the
   book's last sentence, on page 535, is about bandwidth and weak client
-  configurations, and there is no conclusion.
+  configurations, and there is no conclusion;
+- **The Examples** (§ Q): which systems the book is actually about. The five
+  application systems hold 237 mentions on 126 pages, in five page ranges that
+  never overlap (333–372, 376–411, 413–447, 449–487, 489–535) — no system is
+  named in another system's chapter. The one recurring example is a hydroponics
+  garden: 84 mentions on 37 pages in Chapters 2, 3 and 5, then nothing after
+  page 241. Blackboard travels instead (122 mentions, 25 pages of Chapter 10),
+  and the famous toys are absent: thermostat, cash register and chess are never
+  mentioned, spreadsheet once, microwave twice, robot three times. Chapters 6
+  and 7 name no system at all.
 
 Open it directly in a browser, or serve the repository root:
 
@@ -192,6 +201,7 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `demo/front_matter_census.cpp` | companion program for the Front Matter: contents statistics (95 entries, 69 sections), sections and sidebars per chapter, section lengths, the preface's four changes costed in pages, and the reading paths |
 | `demo/figure_atlas.cpp` | companion program for The Figures: 219 pictures per chapter with density, shape (landscape/portrait/aspect), weight in KB, the heaviest figures, and caption-length statistics |
 | `demo/sidebar_census.cpp` | companion program for The Sidebars: the 19 asides by chapter, ranked by length (88–1,040 words), and a check of every sidebar against the index's locators |
+| `demo/examples.cpp` | companion program for The Examples: the five systems and the gaps between their page ranges, the garden's four names, thirteen small examples, and the six that are absent |
 | `demo/frame.cpp` | companion program for The Frame: the twelve openings with their first words and ending sections, the seven summaries with bullets and words, the five chapters with none, and the last sentence of the book |
 | `demo/page_metrics.cpp` | companion program for The Page: the page box and its margins, the 45-line grid, the face and size census of 1,364,485 characters, the 52/48 split in Courier, and the 35 pages without a folio |
 | `demo/apparatus.cpp` | companion program for The Apparatus: the ten instruments with their density, the chapter matrix as ASCII bars, the twelve checks as a pass/fail ledger, and what the failures share |
@@ -199,7 +209,7 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `demo/prose.cpp` | companion program for The Voice: 150,121 words and 6,306 sentences of the twelve chapters, the sentence-length distribution, the pronouns (we 1,779, you 292, I 1), the modals and the four exclamation marks |
 | `demo/crefs.cpp` | companion program for The Pointers: the 418 references by kind and by section, the 15 × 12 chapter matrix, the most-named figures, and the 21 figures no sentence names |
 | `demo/concordance.cpp` | companion program for The Concordance: the 131 glossary terms counted across 662 pages, the twelve most-used, the five never used, the nine used once, and the per-section totals |
-| `demo/*-output.txt` | captured output of all twenty-eight programs |
+| `demo/*-output.txt` | captured output of all twenty-nine programs |
 | `assets/ch1/*.png` | Figures 1–1 … 1–4 |
 | `assets/ch2/*.png` | Figures 2–1 … 2–13 |
 | `assets/ch3/*.png` | Figures 3–1 … 3–12 |
@@ -212,7 +222,7 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `assets/ch11/*.png` | Figures 11–1 … 11–31 |
 | `assets/ch12/*.png` | Figures 12–1 … 12–26 |
 | `assets/appA/*.png` | Figures A–1, A–2 |
-| `src/chapter-01.template.html`, `src/part2…part110.html` | page source, in document order |
+| `src/chapter-01.template.html`, `src/part2…part113.html` | page source, in document order |
 | `src/build.py` | inlines figures and highlighted code into the final HTML |
 
 ### Rebuilding
@@ -303,4 +313,6 @@ g++ -std=c++17 -O2 -Wall -Wextra -o demo/page_metrics demo/page_metrics.cpp
 ./demo/page_metrics | tee demo/page_metrics-output.txt
 g++ -std=c++17 -O2 -Wall -Wextra -o demo/frame demo/frame.cpp
 ./demo/frame | tee demo/frame-output.txt
+g++ -std=c++17 -O2 -Wall -Wextra -o demo/examples demo/examples.cpp
+./demo/examples | tee demo/examples-output.txt
 ```

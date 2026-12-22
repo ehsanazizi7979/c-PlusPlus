@@ -9398,6 +9398,119 @@ var FR_NONE=[8,9,10,11,12];
     draw("bullets");
   })();
 
+  // ---------- The examples: five systems, one garden, and the zeroes ----------
+  var EX_SYS=[
+    ["Satellite Navigation", 41, 21, 333, 372, 8, 21],
+    ["Train Traffic",        41, 23, 376, 411, 9, 23],
+    ["Cryptanalysis",        24, 21, 413, 447, 10, 19],
+    ["Weather Monitoring",   37, 25, 449, 487, 11, 25],
+    ["Vacation",             94, 36, 489, 535, 12, 36]
+  ];
+  var EX_CHPAGES=[[8,22],[9,37],[10,36],[11,40],[12,48]];
+  var EX_SMALL=[
+    ["Blackboard", 122, 28, "pages 143\u2013448 \u00b7 chapters 4, 9, 10"],
+    ["Garden", 84, 37, "pages 47\u2013241 \u00b7 chapters 2, 3, 5"],
+    ["Hydroponics", 36, 31, "pages 47\u2013240 \u00b7 chapters 2, 5"],
+    ["Growing Plan", 25, 8, "pages 47\u2013202 \u00b7 chapters 2, 5"],
+    ["Ship", 18, 17, "pages 11\u2013521 \u00b7 eight chapters"],
+    ["Library", 16, 8, "pages 25\u2013530 \u00b7 five chapters"],
+    ["Bank", 11, 5, "pages 77\u2013376 \u00b7 chapters 3, 7, 9"],
+    ["Greenhouse", 10, 6, "pages 47\u2013221 \u00b7 chapters 2, 5"],
+    ["ATM", 10, 6, "pages 337\u2013363 \u00b7 chapter 8"],
+    ["Vending machine", 10, 3, "pages 78\u201381 \u00b7 chapter 3"],
+    ["Aircraft", 8, 5, "pages 8\u2013414 \u00b7 chapters 1, 10"],
+    ["Compiler", 8, 7, "pages 55\u2013133 \u00b7 chapters 2, 3, 4"],
+    ["Elevator", 6, 2, "pages 38\u201379 \u00b7 chapters 2, 3"]
+  ];
+  var EX_ZERO=[["Thermostat", "never mentioned"],["Cash register", "never mentioned"],["Chess", "never mentioned"],
+    ["Spreadsheet", "1 mention, page 5"],["Microwave oven", "2 mentions, pages 391\u2013393"],["Robot", "3 mentions, pages 8, 79"]];
+
+  // ---------- demo 93 · five systems on a page strip ----------
+  (function () {
+    var box = document.getElementById("exMatrix");
+    if (!box) return;
+    var head = document.getElementById("exHead");
+    var note = document.getElementById("exNote");
+
+    var out = '<span class="hd"></span>';
+    for (var c = 1; c <= 12; c++) out += '<span class="hd">' + c + "</span>";
+    EX_SYS.forEach(function (s) {
+      out += '<span class="rl">' + s[0] + "</span>";
+      for (var c = 1; c <= 12; c++) {
+        var v = s[5] === c ? s[6] : 0;
+        var alpha = v ? Math.max(0.35, v / 36) : 0;
+        var style = v ? ' style="background:rgba(201,139,60,' + alpha.toFixed(2) + ')"' : "";
+        out += '<button type="button" data-s="' + s[0] + '" data-c="' + c + '"' + style +
+          (v ? ' class="on"' : "") + ' aria-pressed="false">' + (v || "") + "</button>";
+      }
+    });
+    box.innerHTML = out;
+
+    function show(name, c) {
+      var s = EX_SYS.filter(function (x) { return x[0] === name; })[0];
+      var cpages = EX_CHPAGES.filter(function (x) { return x[0] === c; })[0][1];
+      head.textContent = s[0] + " \u00b7 Chapter " + c;
+      if (s[5] !== c) {
+        note.textContent = "Nothing. " + s[0] + " is never named in Chapter " + c + " \u2014 the system appears only on pages " + s[3] + "\u2013" + s[4] + ".";
+      } else {
+        note.textContent = "Named on " + s[6] + " of the chapter's " + cpages + " pages (" + s[1] + " mentions in all), pages " + s[3] + "\u2013" + s[4] + ". No other chapter names it, and this chapter names no other system.";
+      }
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-s") === name && +b.getAttribute("data-c") === c ? "true" : "false");
+      });
+    }
+
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-s]") : null;
+      if (b) show(b.getAttribute("data-s"), parseInt(b.getAttribute("data-c"), 10));
+    });
+    show("Satellite Navigation", 8);
+  })();
+
+  // ---------- demo 94 · the small examples ----------
+  (function () {
+    var bars = document.getElementById("exBars");
+    var seg = document.getElementById("exSeg");
+    if (!bars || !seg) return;
+    var head = document.getElementById("exSmallHead");
+    var note = document.getElementById("exSmallNote");
+    var zero = document.getElementById("exZero");
+
+    var NOTE = {
+      mentions: "Blackboard leads at 122 mentions, but it is a mechanism rather than a system: 25 of its 28 pages are Chapter 10, with two sentences in Chapter 4 and one in Chapter 9. The Garden is the highest-ranked real example at 84.",
+      pages: "By pages the Garden leads at 37, because it is spread across three chapters rather than one section. Ship spreads widest in another sense: 18 mentions across 17 pages in eight chapters, one mention every page \u2014 the book's stock example of a system with parts, processes and teams."
+    };
+
+    function draw(mode) {
+      var idx = mode === "mentions" ? 1 : 2;
+      var rows = EX_SMALL.slice().sort(function (a, b) { return b[idx] - a[idx]; });
+      var max = rows[0][idx];
+      bars.innerHTML = rows.map(function (r) {
+        var v = r[idx];
+        return '<div class="bar-row"><span>' + r[0] + "</span>" +
+          '<div class="bar-track"><div class="bar-fill ' + (mode === "mentions" ? "a" : "b") +
+          '" style="width:' + Math.max(3, v / max * 100).toFixed(1) + '%"></div></div>' +
+          '<span class="bar-val">' + v + "</span></div>";
+      }).join("");
+      head.textContent = mode === "mentions" ? "Mentions" : "Pages";
+      note.textContent = NOTE[mode] + " " + rows[0][0] + ": " + rows[0][3] + ".";
+    }
+
+    zero.innerHTML = EX_ZERO.map(function (z) {
+      return '<span class="z">' + z[0] + " \u2014 " + z[1] + "</span>";
+    }).join("");
+
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-s]") : null;
+      if (!b) return;
+      Array.prototype.forEach.call(seg.querySelectorAll("button"), function (btn) {
+        btn.setAttribute("aria-pressed", btn === b ? "true" : "false");
+      });
+      draw(b.getAttribute("data-s"));
+    });
+    draw("mentions");
+  })();
+
   rebuild();
 })();
 </script>
