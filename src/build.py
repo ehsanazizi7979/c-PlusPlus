@@ -137,7 +137,10 @@ PARTS = [
     "part119.html",               # the grain: S.3 the long tail, code, recap
     "part120.html",               # the cross-references: divider, T.1 addresses
     "part121.html",               # the cross-references: T.2 distance, demo 99
-    "part122.html",               # the cross-references: T.3 the diagonal, demo 100, code, end
+    "part122.html",               # the cross-references: T.3 the diagonal, demo 100, code
+    "part123.html",               # the people: divider, U.1 the bench
+    "part124.html",               # the people: U.2 the regulars, demo 101
+    "part125.html",               # the people: U.3 the silence, code, recap, end
     "part8.html",                 # footer, lightbox
     "part5.html",                 # all scripts
 ]
@@ -566,6 +569,11 @@ def main() -> int:
     xr_out = (ROOT / "demo/xrefs-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_XR}}", highlight_cpp(xr_code))
     doc = doc.replace("{{CODE_XR_OUT}}", html.escape(xr_out, quote=False))
+
+    pp_code = (ROOT / "demo/people.cpp").read_text(encoding="utf-8")
+    pp_out = (ROOT / "demo/people-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_PP}}", highlight_cpp(pp_code))
+    doc = doc.replace("{{CODE_PP_OUT}}", html.escape(pp_out, quote=False))
     pr_code = (ROOT / "demo/prose.cpp").read_text(encoding="utf-8")
     pr_out = (ROOT / "demo/prose-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_PR}}", highlight_cpp(pr_code))
@@ -580,6 +588,11 @@ def main() -> int:
     xr_out = (ROOT / "demo/xrefs-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_XR}}", highlight_cpp(xr_code))
     doc = doc.replace("{{CODE_XR_OUT}}", html.escape(xr_out, quote=False))
+
+    pp_code = (ROOT / "demo/people.cpp").read_text(encoding="utf-8")
+    pp_out = (ROOT / "demo/people-output.txt").read_text(encoding="utf-8")
+    doc = doc.replace("{{CODE_PP}}", highlight_cpp(pp_code))
+    doc = doc.replace("{{CODE_PP_OUT}}", html.escape(pp_out, quote=False))
     cr_code = (ROOT / "demo/crefs.cpp").read_text(encoding="utf-8")
     cr_out = (ROOT / "demo/crefs-output.txt").read_text(encoding="utf-8")
     doc = doc.replace("{{CODE_CR}}", highlight_cpp(cr_code))

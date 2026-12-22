@@ -9789,6 +9789,87 @@ var XR_MATRIX=[[1, [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [2, [0, 13, 0, 0, 0, 0
     show(5, 5);
   })();
 
+  // ---------- The people ----------
+var PP_NAMES=[["Meyer", 9, 7, [0, 2, 4, 0, 0, 0, 3, 0, 0, 0, 0, 0]], ["Parnas", 8, 8, [2, 3, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0]], ["Stroustrup", 7, 2, [1, 3, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0]], ["Boehm", 6, 4, [0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0]], ["Jacobson", 6, 8, [0, 0, 1, 2, 2, 0, 0, 1, 0, 0, 0, 0]], ["Kemerer", 6, 3, [0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0]], ["Simon", 6, 2, [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Chidamber", 5, 1, [0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0]], ["Brooks", 4, 4, [3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]], ["Hantos", 4, 1, [0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0]], ["Kan", 4, 1, [0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0]], ["Lorenz", 4, 2, [0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0]], ["Mellor", 4, 5, [0, 1, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0]], ["Clements", 3, 3, [0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0]], ["Coad", 3, 5, [0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0]], ["Darwin", 3, 1, [0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0]], ["Dijkstra", 3, 3, [1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Miller", 3, 6, [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Rumbaugh", 3, 8, [0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0]], ["Wegner", 3, 7, [0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Abbott", 2, 1, [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0]], ["Aquinas", 2, 1, [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0]], ["Atkinson", 2, 7, [0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Beck", 2, 4, [0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0]], ["Bobrow", 2, 13, [0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]];
+var PP_CH={"distinct_by_ch": {"1": 10, "6": 5, "2": 37, "3": 25, "4": 47, "7": 15, "5": 9, "8": 4, "10": 6}, "mentions_by_ch": {"1": 20, "6": 7, "2": 50, "3": 28, "4": 65, "7": 41, "5": 10, "8": 4, "10": 8}};
+
+  // ---------- demo 101 · the regulars ----------
+  (function () {
+    var box = document.getElementById("ppNames");
+    if (!box) return;
+    var head = document.getElementById("ppHead");
+    var note = document.getElementById("ppNote");
+    var spread = document.getElementById("ppSpread");
+    var max = PP_NAMES[0][1];
+
+    box.innerHTML = PP_NAMES.map(function (n) {
+      return '<button type="button" data-n="' + n[0] + '" aria-pressed="false">' +
+        "<span>" + n[0] + '</span><span class="bx" style="width:' + Math.round(100 * n[1] / max) + '%"></span>' +
+        '<span class="ct">' + n[1] + "</span></button>";
+    }).join("");
+
+    function show(name) {
+      var n = PP_NAMES.filter(function (x) { return x[0] === name; })[0];
+      var chs = n[3], hi = Math.max.apply(null, chs);
+      head.textContent = name + " \u00b7 " + n[1] + " mentions";
+      var where = [];
+      chs.forEach(function (c, i) { if (c) where.push("Chapter " + (i + 1) + " (" + c + ")"); });
+      note.textContent = n[2] + (n[2] === 1 ? " bibliography entry" : " bibliography entries") +
+        ". Named in " + where.join(", ") + ".";
+      spread.innerHTML = chs.map(function (c) {
+        return '<div class="' + (c === hi ? "big" : "") + '" style="height:' +
+          Math.max(1, Math.round(100 * c / (hi || 1))) + '%"></div>';
+      }).join("");
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-n") === name ? "true" : "false");
+      });
+    }
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-n]") : null;
+      if (b) show(b.getAttribute("data-n"));
+    });
+    show("Meyer");
+    var lbl = document.createElement("div");
+    lbl.className = "pr-spread-lbl";
+    lbl.innerHTML = Array.from({ length: 12 }, function (_, i) { return "<span>" + (i + 1) + "</span>"; }).join("");
+    spread.parentNode.insertBefore(lbl, spread.nextSibling);
+  })();
+
+  // ---------- demo 102 · the funnel ----------
+  (function () {
+    var box = document.getElementById("ppFunnel");
+    if (!box) return;
+    var head = document.getElementById("ppfHead");
+    var note = document.getElementById("ppfNote");
+    var STAGES = [
+      ["Works in the classified bibliography", 1230, "Thirteen subject categories, from Classification to Object-Oriented Programming Languages."],
+      ["Distinct author surnames", 1193, "Some authors contribute several entries; 37 fewer surnames than entries."],
+      ["Named in the running text", 128, "10.7% of the surnames, found by matching every bibliography surname against 536 pages."],
+      ["Named exactly once", 77, "60.2% of the names the book speaks, it speaks once — and never again in 536 pages."]
+    ];
+    var max = 1230;
+    box.innerHTML = STAGES.map(function (s, i) {
+      return '<button type="button" data-k="' + i + '" aria-pressed="false">' +
+        '<span class="bar" style="width:' + Math.max(3, Math.round(100 * s[1] / max)) + '%">' + s[1] + "</span>" +
+        '<span class="lbl">' + s[0] + "</span></button>";
+    }).join("");
+
+    function show(i) {
+      var s = STAGES[i];
+      head.textContent = s[1].toLocaleString() + " \u00b7 " + s[0].toLowerCase();
+      var pct = i === 0 ? "" : " That is " + (100 * s[1] / STAGES[i - 1][1]).toFixed(1) + "% of the row above.";
+      note.textContent = s[2] + pct;
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
+        b.setAttribute("aria-pressed", +b.getAttribute("data-k") === i ? "true" : "false");
+      });
+    }
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-k]") : null;
+      if (b) show(parseInt(b.getAttribute("data-k"), 10));
+    });
+    show(2);
+  })();
+
   rebuild();
 })();
 </script>

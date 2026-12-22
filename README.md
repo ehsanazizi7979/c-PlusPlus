@@ -19,7 +19,7 @@ Languages"), Appendix B ("Further Reading"), the Notes (pages 567–590) and the
 Glossary (pages 591–602), the Classified Bibliography (pages 603–675) and the
 Index (pages 677–691), the Front Matter (pages i–xxiii), all 219 Figures, the
 19 Sidebars, the 131-term Concordance, the 418 pointers,
-the 150,121 words of prose, the 386 lines of code, the 156 pages of apparatus, the 473 × 660-point page, the 3,108 words of the openings, the 237 mentions of the five systems and the 65 sections of the outline, the 2,408 paragraphs of the prose, the 324 figure pointers, of
+the 150,121 words of prose, the 386 lines of code, the 156 pages of apparatus, the 473 × 660-point page, the 3,108 words of the openings, the 237 mentions of the five systems and the 65 sections of the outline, the 2,408 paragraphs of the prose, the 324 figure pointers, the 128 named people, of
 Booch et al.'s *Object-Oriented Analysis and Design with Applications*.
 
 It is one file with no external requests:
@@ -36,11 +36,11 @@ It is one file with no external requests:
   Classified Bibliography, and three demos built from those citations (a
   chapter-by-chapter viewer, a reverse index of the sixteen authors cited in
   more than one chapter, and a 12 × 13 matrix of chapters against shelves);
-- **thirty-two companion C++ programs**, embedded with syntax highlighting together
+- **thirty-three companion C++ programs**, embedded with syntax highlighting together
   with their captured output — Chapters 11 and 12 have code listings of their own
   (the former C++, the latter XML, EJB, JSP and JSF), and those fragments are
   quoted verbatim while the companion programs execute what surrounds them;
-- **a hundred live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
+- **a hundred and two live demos**: the 7 ± 2 chunking canvas, a Figure 1–3 vs 1–4
   switcher, a stepping master-file update simulator, a language-topology
   explorer, an interactive lab for the seven elements of the object model, an
   identity lab (state versus identity), a dispatch lab (early versus late binding
@@ -189,7 +189,15 @@ It is one file with no external requests:
   as the figure, 145 one page away, 88% within two; median distance one page,
   maximum 38. And the 12 × 12 grid of chapter-cites-chapter is empty off the
   diagonal: not one of the 324 references crosses a chapter boundary. Ten of
-  the 217 numbered figures are never named, seven of them in Chapter 3.
+  the 217 numbered figures are never named, seven of them in Chapter 3;
+- **The People** (§ U): the bibliography lists 1,230 works by 1,193 distinct
+  author surnames; the running text names **128** of them, 233 times (one
+  every 2.3 pages), and names 77 exactly once. Most named: **Meyer 9** (the
+  contract model) and **Parnas 8** (information hiding); Stroustrup has 2
+  entries and 7 mentions, Chidamber 1 entry and 5, while Bobrow and Johnson
+  have 13 entries each and 2 and 1. **Chapter 4 names 47 people in 24 pages**,
+  Chapter 7 names 15 people 41 times, and **Chapters 9, 11 and 12 name nobody
+  at all** — the five applications total ten names in 204 pages.
 
 Open it directly in a browser, or serve the repository root:
 
@@ -225,6 +233,7 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `demo/front_matter_census.cpp` | companion program for the Front Matter: contents statistics (95 entries, 69 sections), sections and sidebars per chapter, section lengths, the preface's four changes costed in pages, and the reading paths |
 | `demo/figure_atlas.cpp` | companion program for The Figures: 219 pictures per chapter with density, shape (landscape/portrait/aspect), weight in KB, the heaviest figures, and caption-length statistics |
 | `demo/sidebar_census.cpp` | companion program for The Sidebars: the 19 asides by chapter, ranked by length (88–1,040 words), and a check of every sidebar against the index's locators |
+| `demo/people.cpp` | companion program for The People: the funnel from 1,230 entries to 128 names, the thirteen regulars with what each is named for, names per chapter, and the two third-person Booch mentions |
 | `demo/xrefs.cpp` | companion program for The Cross-References: the pointer census, the distance table (same page to 38 pages), the chapter-by-chapter citation diagonal, the ten uncited figures and the deixis that does most of the work |
 | `demo/vocabulary.cpp` | companion program for The Grain: paragraph width bands and the one-sentence share per chapter, the paragraph table, the top of the vocabulary, and the dictionary counted by frequency (2,580 hapax) |
 | `demo/outline.cpp` | companion program for The Outline: the per-chapter section counts and rates, the five-system four-phase template with its page spans, the extremes, and the quoted placeholder section 8.3 |
@@ -236,7 +245,7 @@ python3 -m http.server 8000    # then open http://localhost:8000/
 | `demo/prose.cpp` | companion program for The Voice: 150,121 words and 6,306 sentences of the twelve chapters, the sentence-length distribution, the pronouns (we 1,779, you 292, I 1), the modals and the four exclamation marks |
 | `demo/crefs.cpp` | companion program for The Pointers: the 418 references by kind and by section, the 15 × 12 chapter matrix, the most-named figures, and the 21 figures no sentence names |
 | `demo/concordance.cpp` | companion program for The Concordance: the 131 glossary terms counted across 662 pages, the twelve most-used, the five never used, the nine used once, and the per-section totals |
-| `demo/*-output.txt` | captured output of all thirty-two programs |
+| `demo/*-output.txt` | captured output of all thirty-three programs |
 | `assets/ch1/*.png` | Figures 1–1 … 1–4 |
 | `assets/ch2/*.png` | Figures 2–1 … 2–13 |
 | `assets/ch3/*.png` | Figures 3–1 … 3–12 |
@@ -348,4 +357,6 @@ g++ -std=c++17 -O2 -Wall -Wextra -o demo/vocabulary demo/vocabulary.cpp
 ./demo/vocabulary | tee demo/vocabulary-output.txt
 g++ -std=c++17 -O2 -Wall -Wextra -o demo/xrefs demo/xrefs.cpp
 ./demo/xrefs | tee demo/xrefs-output.txt
+g++ -std=c++17 -O2 -Wall -Wextra -o demo/people demo/people.cpp
+./demo/people | tee demo/people-output.txt
 ```
