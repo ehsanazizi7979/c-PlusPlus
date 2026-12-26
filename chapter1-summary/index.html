@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–15 Summary · The C++ Programming Language</title>
+<title>Chapters 1–16 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -559,6 +559,35 @@
     <li><a class="sub" href="#s15042">15.4.2 Initialization and Concurrency</a></li>
     <li><a class="sub" href="#s15043">15.4.3 Program Termination</a></li>
     <li><a href="#s1505">15.5 Advice</a></li>
+  </ul>
+  <h2>Chapter 16</h2>
+  <ul>
+    <li><a href="#ch16">Chapter 16 overview</a></li>
+    <li><a href="#s1601">16.1 Introduction</a></li>
+    <li><a href="#s1602">16.2 Class Basics</a></li>
+    <li><a class="sub" href="#s16021">16.2.1 Member Functions</a></li>
+    <li><a class="sub" href="#s16022">16.2.2 Default Copying</a></li>
+    <li><a class="sub" href="#s16023">16.2.3 Access Control</a></li>
+    <li><a class="sub" href="#s16024">16.2.4 class and struct</a></li>
+    <li><a class="sub" href="#s16025">16.2.5 Constructors</a></li>
+    <li><a class="sub" href="#s16026">16.2.6 explicit Constructors</a></li>
+    <li><a class="sub" href="#s16027">16.2.7 In-Class Initializers</a></li>
+    <li><a class="sub" href="#s16028">16.2.8 In-Class Function Definitions</a></li>
+    <li><a class="sub" href="#s16029">16.2.9 Mutability</a></li>
+    <li><a class="sub" href="#s160291">16.2.9.1 Constant Member Functions</a></li>
+    <li><a class="sub" href="#s160292">16.2.9.2 Physical and Logical Constness</a></li>
+    <li><a class="sub" href="#s160293">16.2.9.3 mutable</a></li>
+    <li><a class="sub" href="#s160294">16.2.9.4 Mutability through Indirection</a></li>
+    <li><a class="sub" href="#s160210">16.2.10 Self-Reference</a></li>
+    <li><a class="sub" href="#s160211">16.2.11 Member Access</a></li>
+    <li><a class="sub" href="#s160212">16.2.12 Static Members</a></li>
+    <li><a class="sub" href="#s160213">16.2.13 Member Types</a></li>
+    <li><a href="#s163">16.3 Concrete Classes</a></li>
+    <li><a class="sub" href="#s16311">16.3.1 Member Functions</a></li>
+    <li><a class="sub" href="#s16312">16.3.2 Helper Functions</a></li>
+    <li><a class="sub" href="#s16313">16.3.3 Overloaded Operators</a></li>
+    <li><a class="sub" href="#s16314">16.3.4 The Significance of Concrete Classes</a></li>
+    <li><a href="#s164">16.4 Advice</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
 </nav>
@@ -576,7 +605,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch15">15</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch16">16</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -23368,11 +23397,1878 @@ int main() {
   <p class="pages">The book’s list is 12 items long; the cards above group the same advice by topic.</p>
 </section>
 
+
+<header class="hero" id="ch16">
+  <p class="eyebrow">Chapter 16 · Study summary · Part II: Basic facilities</p>
+  <h1>Classes</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 449–479</p>
+  <blockquote class="epigraph">Those types are not “abstract”; they are as real as int and float.<cite>Doug McIlroy, as quoted on the chapter 16 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  This chapter has <strong>no figures</strong> — the book illustrates it entirely with prose and code. The
+  <strong>code listings</strong> (reproduced, marked <span class="tag book">From the book</span> with the page) and
+  the folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++20 mode. The “Watch out” notes
+  flag the book’s own errors, which are kept verbatim.
+</div>
+
+<section id="ch16-overview">
+  <h2>Chapter 16 in one minute</h2>
+  <ul>
+    <li>A <strong>class</strong> is a user-defined type. Its interface — the public members — is separated from its implementation — the private members and the internal details.</li>
+    <li><strong>Members</strong> are accessed using <code>.</code> (dot) for objects and <code>-&gt;</code> (arrow) for pointers. Operators such as <code>+</code>, <code>!</code>, and <code>[]</code> can be defined for a class. A class is a namespace containing its members.</li>
+    <li>A <strong>struct</strong> is a class in which members are public by default; a <strong>class</strong> makes members private by default.</li>
+    <li>A <strong>constructor</strong> initializes an object; the <code>explicit</code> keyword prevents implicit conversions. Brace <code>{…}</code> initialization and default member initializers are preferred; default arguments reduce the number of constructors.</li>
+    <li><strong>Const member functions</strong> promise not to modify the state of the object — the way to read a <em>const</em> object. Logical constness, <code>mutable</code> members, and indirection access the storage under the surface.</li>
+    <li><strong>Self-reference</strong>: <code>this</code> and <code>this-&gt;</code> provide access to the object for which a member function was invoked; <code>Date&amp;</code> return values for <code>add_*</code> functions enable chained calls.</li>
+    <li><strong>Static members</strong> are shared by all objects of the class; <strong>member types</strong> (member alias, member enum, member class) keep a class’s internals local.</li>
+    <li>A <strong>concrete class</strong> is a small, simple, efficient user-defined type — a value-like wrapper over built-in facilities. Prefer it over plain data structures and over heavyweight abstract classes.</li>
+  </ul>
+</section>
+
+<section id="s1601">
+  <h2><span class="num">16.1</span>Introduction</h2>
+  <p class="pages">Book pages 449–450</p>
+  <p>C++ classes are a tool for creating new types that can be used as conveniently as the built-in types.
+  In addition, derived classes (§3.2.4, Chapter 20) and templates (§3.4, Chapter 23) allow the programmer
+  to express (hierarchical and parametric) relationships among classes and to take advantage of such
+  relationships. A type is a concrete representation of a concept (an idea, a notion, etc.). For example, the
+  C++ built-in type <code>float</code> with its operations <code>+</code>, <code>−</code>, <code>∗</code>, etc., provides
+  a concrete approximation of the mathematical concept of a real number. A class is a user-defined type. We
+  design a new type to provide a definition of a concept that has no direct counterpart among the built-in types.
+  For example, we might provide a type <code>Trunk_line</code> in a program dealing with telephony, a type
+  <code>Explosion</code> for a video game, or a type <code>list&lt;Paragraph&gt;</code> for a text-processing program.
+  A program that provides types that closely match the concepts of the application tends to be easier to
+  understand, easier to reason about, and easier to modify.</p>
+  <p>The fundamental idea in defining a new type is to <em>separate the incidental details of the implementation</em>
+  (e.g., the layout of the data used to store an object of the type) <em>from the properties essential to the
+  correct use of it</em> (e.g., the complete list of functions that can access the data). Such a separation is best
+  expressed by channeling all uses of the data structure and its internal housekeeping routines through a specific
+  interface.</p>
+  <p>This chapter focuses on relatively simple “concrete” user-defined types that logically don’t differ much
+  from built-in types:</p>
+  <ul>
+    <li>§16.2 Class Basics introduces the basic facilities for defining a class and its members.</li>
+    <li>§16.3 Concrete Classes discusses the design of elegant and efficient concrete classes.</li>
+  </ul>
+  <p>The following chapters go into greater detail and present abstract classes and class hierarchies:
+  Chapter 17 <em>Construction, Cleanup, Copy, and Move</em> presents the variety of ways to control initialization
+  of objects of a class, how to copy and move objects, and how to provide “cleanup actions” to be performed when
+  an object is destroyed. Chapter 18 <em>Operator Overloading</em> explains how to define unary and binary operators
+  (such as <code>+</code>, <code>∗</code>, and <code>!</code>) for user-defined types and how to use implicit conversions
+  to make user-defined types usable with existing code. Chapter 19 <em>Concurrency</em> discusses how to use classes
+  in programs that execute concurrently.</p>
+</section>
+
+<section id="s1602">
+  <h2><span class="num">16.2</span>Class Basics</h2>
+  <p class="pages">Book pages 450–469</p>
+  <p>Classes have four basic properties, and most of the chapter elaborates on them:</p>
+  <ul>
+    <li>Members are accessed using <code>.</code> (dot) for objects and <code>-&gt;</code> (arrow) for pointers.</li>
+    <li>Operators, such as <code>+</code>, <code>!</code>, and <code>[]</code>, can be defined for a class (§16.3.3, §18).</li>
+    <li>A class is a namespace containing its members.</li>
+    <li>The public members provide the class’s interface and the private members provide implementation details.</li>
+    <li>A struct is a class where members are by default public (§16.2.4).</li>
+  </ul>
+  <p>For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 452</span><span class="name">class X — constructor and member function</span></div>
+<pre><code data-quote="c16_class_x">class X {
+private:                   // the representation (implementation) is private
+    int m;
+public:                    // the user interface is public
+    X(int i =0) :m{i} { }  // a constructor (initialize the data member m)
+
+    int mf(int i)          // a member function
+    {
+        int old = m;
+        m = i;             // set a new value
+        return old;        // return the old value
+    }
+};
+
+X var {7};                 // a variable of type X, initialized to 7
+
+int user(X var, X* ptr)
+{
+    int x = var.mf(7);     // access using . (dot)
+    int y = ptr-&gt;mf(9);    // access using -&gt; (arrow)
+    int z = var.m;         // error: cannot access private member
+}</code></pre>
+  </div>
+
+  <p>The style is tutorial: a gradual development of ideas, with details postponed until later. The
+  following sections expand on this and give rationale.</p>
+
+  <h3 id="s16021">16.2.1 Member Functions</h3>
+  <p class="pages">Book pages 451–452</p>
+  <p>Consider implementing the concept of a date using a struct (§2.3.1, §8.2). The representation of a Date and a
+  set of functions for manipulating Date variables:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 452</span><span class="name">struct Date — free functions</span></div>
+<pre><code data-quote="c16_struct_date">struct Date {                            // representation
+    int d, m, y;
+};
+
+void init_date(Date&amp; d, int, int, int);  // initialize d
+void add_year(Date&amp; d, int n);           // add n years to d
+void add_month(Date&amp; d, int n);          // add n months to d
+void add_day(Date&amp; d, int n);            // add n days to d</code></pre>
+  </div>
+
+  <p>We can also represent the representation and operations using a struct with member functions:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 453</span><span class="name">struct Date — member functions</span></div>
+<pre><code data-quote="c16_struct_date2">struct Date {
+    int d, m, y;
+
+    void init(int dd, int mm, int yy);  // initialize
+    void add_year(int n);               // add n years
+    void add_month(int n);              // add n months
+    void add_day(int n);                // add n days
+};</code></pre>
+  </div>
+
+  <p>Functions declared within a class definition (a struct is a kind of class; §16.2.4) are called
+  <em>member functions</em> and can be invoked only for a specific variable of the appropriate type using the standard
+  syntax for structure member access (§8.2). For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 453</span><span class="name">Initialization in f()</span></div>
+<pre><code data-quote="c16_today_init">Date my_birthday;
+
+void f()
+{
+    Date today;
+
+    today.init(16,10,1996);
+    my_birthday.init(30,12,1950);
+
+    Date tomorrow = today;
+    tomorrow.add_day(1);
+    // ...
+}</code></pre>
+  </div>
+
+  <p>Because different structures can have member functions with the same name, we must specify the struct
+  name when defining a member function:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 453</span><span class="name">A member function definition</span></div>
+<pre><code data-quote="c16_date_init">void Date::init(int dd, int mm, int yy)
+{
+    d = dd;
+    m = mm;
+    y = yy;
+}</code></pre>
+  </div>
+
+  <p>In a member function, member names can be used without explicit reference to an object. In that case, the
+  name refers to that member of the object for which the function was invoked. For example, when
+  <code>Date::init()</code> is invoked for <code>today</code>, <code>m=mm</code> assigns to <code>today.m</code>; when it is
+  invoked for <code>my_birthday</code>, <code>m=mm</code> assigns to <code>my_birthday.m</code>. A class member function
+  “knows” which object it was invoked for. But see §16.2.12 for the notion of a static member.</p>
+
+
+  <h3 id="s16022">16.2.2 Default Copying</h3>
+  <p class="pages">Book pages 452–453</p>
+  <p>By default, objects can be copied. In particular, a class object can be initialized with a copy of an object
+  of its class. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 453</span><span class="name">Initialization by copy</span></div>
+<pre><code data-quote="c16_copy_init">Date d1 = my_birthday;  // initialization by copy
+Date d2 {my_birthday};  // initialization by copy</code></pre>
+  </div>
+
+  <p>By default, the copy of a class object is a copy of each member. If that default is not the behavior
+  wanted for a class <code>X</code>, a more appropriate behavior can be provided (§3.3, §17.5).</p>
+  <p>Similarly, class objects can by default be copied by assignment. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 454</span><span class="name">Copy by assignment</span></div>
+<pre><code data-quote="c16_copy_assign">void f(Date&amp; d)
+{
+    d = my_birthday;
+}</code></pre>
+  </div>
+
+  <p>Again, the default semantics is memberwise copy. If that is not the right choice for a class <code>X</code>,
+  the user can define an appropriate assignment operator (§3.3, §17.5).</p>
+
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c16copy.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c16copy.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c16copy" data-std="c++20">// c16copy.cpp — default copy semantics (16.2.2).
+#include &lt;iostream&gt;
+
+using namespace std;
+
+struct Date {
+    int d, m, y;
+    Date() = default;
+    Date(int d_, int m_, int y_) : d(d_), m(m_), y(y_) {}
+    void print(const char* label) const {
+        cout &lt;&lt; label &lt;&lt; " = " &lt;&lt; d &lt;&lt; "." &lt;&lt; m &lt;&lt; "." &lt;&lt; y &lt;&lt; '\n';
+    }
+    void add_day(int n) { d += n; }  // naive; not month-aware — fine for this demo
+};
+
+int main()
+{
+    Date my_birthday(30, 12, 1950);
+    Date d1 = my_birthday;         // initialization by copy
+    Date d2 {my_birthday};         // initialization by copy
+    d2.add_day(1);                 // d2 is an independent copy; my_birthday is untouched
+    d1.print("d1       ");
+    d2.print("d2       ");
+    my_birthday.print("birthday");
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c16copy">d1        = 30.12.1950
+d2        = 31.12.1950
+birthday = 30.12.1950</pre>
+  </div>
+  </details>
+
+
+  <h3 id="s16023">16.2.3 Access Control</h3>
+  <p class="pages">Book pages 453–454</p>
+  <p>The declaration of <code>Date</code> in the previous subsection provides a set of functions for manipulating a
+  Date. However, it does not specify that those functions should be the only ones to depend directly on
+  <code>Date</code>’s representation and the only ones to directly access objects of class <code>Date</code>. This
+  restriction can be expressed by using a class instead of a struct:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 454</span><span class="name">class Date — data private by default</span></div>
+<pre><code data-quote="c16_private_class">class Date {
+    int d, m, y;
+public:
+    void init(int dd, int mm, int yy);  // initialize
+
+    void add_year(int n);               // add n years
+    void add_month(int n);              // add n months
+    void add_day(int n);                // add n days
+};</code></pre>
+  </div>
+
+  <p>The <code>public:</code> label separates the class body into two parts. The names in the first, private,
+  part can be used only by member functions. The second, public, part constitutes the public interface to objects
+  of the class. A struct is simply a class whose members are public by default (§16.2.4); member functions can be
+  defined and used exactly as before. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 454</span><span class="name">A member function definition</span></div>
+<pre><code data-quote="c16_private_def">void Date::add_year(int n)
+{
+    y += n;
+}</code></pre>
+  </div>
+
+  <p>However, nonmember functions are barred from using private members. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 454</span><span class="name">A private member accessed from a non-member</span></div>
+<pre><code data-quote="c16_private_error">void timewarp(Date&amp; d)
+{
+    d.y -= 200;  // error: Date::y is private
+}</code></pre>
+  </div>
+
+  <p>The <code>init()</code> function is now essential because making the data private forces us to provide a
+  way of initializing members. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 454</span><span class="name">Access through init()</span></div>
+<pre><code data-quote="c16_private_dx">Date dx;
+dx.m = 3;            // error: m is private
+dx.init(25,3,2011);  // OK</code></pre>
+  </div>
+
+  <p>There are several benefits to be obtained from restricting access to a data structure to an explicitly
+  declared list of functions. For example, any error causing a Date to take on an illegal value (for example,
+  December 36, 2016) must be caused by code in a member function. This implies that the first stage of debugging —
+  localization — is completed before the program is even run. This is a special case of the general observation
+  that any change to the behavior of the type <code>Date</code> can and must be effected by changes to its members.
+  In particular, if we change the representation of a class, we need only change the member functions to take
+  advantage of the new representation. User code directly depends only on the public interface and need not be
+  rewritten (although it may need to be recompiled).</p>
+  <p>Another advantage is that a potential user need examine only the definitions of the member functions in order
+  to learn to use a class. A more subtle, but most significant, advantage is that focusing on the design of a good
+  interface simply leads to better code — thoughts and time otherwise devoted to debugging are expended on concerns
+  related to proper use.</p>
+  <p>The protection of private data relies on restriction of the use of the class member names. It can therefore
+  be circumvented by address manipulation (§7.4.1) and explicit type conversion (§11.5). But this, of course, is
+  cheating. C++ protects against accident rather than deliberate circumvention (fraud). Only hardware can offer
+  perfect protection against malicious use of a general-purpose language, and even that is hard to do in
+  realistic systems.</p>
+
+
+  <h3 id="s16024">16.2.4 class and struct</h3>
+  <p class="pages">Book pages 454–455</p>
+  <p>The construct</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 455</span><span class="name">class X</span></div>
+<pre><code data-quote="c16_class_vs_struct">class X { ... };</code></pre>
+  </div>
+
+  <p>is called a <em>class definition</em>; it defines a type called <code>X</code>. For historical reasons, a class
+  definition is often referred to as a class declaration. Also, like declarations that are not definitions, a class
+  definition can be replicated in different source files using <code>#include</code> without violating the
+  one-definition rule (§15.2.3).</p>
+  <p>By definition, a struct is a class in which members are by default public; that is,</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 455</span><span class="name">struct S</span></div>
+<pre><code data-quote="c16_struct_vs_class">struct S { /* ... */ };</code></pre>
+  </div>
+
+  <p>is simply shorthand for</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 455</span><span class="name">class S</span></div>
+<pre><code data-quote="c16_class_explicit_pub">class S { public: /* ... */ };</code></pre>
+  </div>
+
+  <p>These two definitions of <code>S</code> are interchangeable, though it is usually wise to stick to one
+  style. Which style you use depends on circumstances and taste. I tend to use <code>struct</code> for classes that I
+  think of as “just simple data structures.” If I think of a class as “a proper type with an invariant,” I use
+  <code>class</code>. Constructors and access functions can be quite useful even for structs, but as a shorthand
+  rather than guarantors of invariants (§2.4.3.2, §13.4).</p>
+  <p>By default, members of a class are private:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 455</span><span class="name">class Date1 — data first</span></div>
+<pre><code data-quote="c16_class_data_first">class Date1 {
+    int d, m, y;           // private by default
+public:
+    Date1(int dd, int mm, int yy);
+    void add_year(int n);  // add n years
+};</code></pre>
+  </div>
+
+  <p>However, we can also use the access specifier <code>private:</code> to say that the members following are
+  private, just as <code>public:</code> says that the members following are public:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 456</span><span class="name">struct Date2 — explicit private</span></div>
+<pre><code data-quote="c16_struct_explicit_priv">struct Date2 {
+private:
+    int d, m, y;
+public:
+    Date2(int dd, int mm, int yy);
+    void add_year(int n);  // add n years
+};</code></pre>
+  </div>
+
+  <p>Except for the different name, <code>Date1</code> and <code>Date2</code> are equivalent.</p>
+  <p>It is not a requirement to declare data first in a class. In fact, it often makes sense to place data members
+  last to emphasize the functions providing the public user interface. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 456</span><span class="name">class Date3 — data last</span></div>
+<pre><code data-quote="c16_class_data_last">class Date3 {
+public:
+    Date3(int dd, int mm, int yy);
+    void add_year(int n);  // add n years
+private:
+    int d, m, y;
+};</code></pre>
+  </div>
+
+  <p>In real code, where both the public interface and the implementation details typically are more extensive
+  than in tutorial examples, I usually prefer the style used for <code>Date3</code>.</p>
+  <p>Access specifiers can be used many times in a single class declaration. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 456</span><span class="name">class Date4 — repeated access specifiers</span></div>
+<pre><code data-quote="c16_class_multi_acc">class Date4 {
+public:
+    Date4(int dd, int mm, int yy);
+private:
+    int d, m, y;
+public:
+    void add_year(int n);  // add n years
+};</code></pre>
+  </div>
+
+  <p>Having more than one <code>public</code> section, as in <code>Date4</code>, tends to be messy, though, and
+  might affect the object layout (§20.5). So does having more than one <code>private</code> section. However, allowing
+  many access specifiers in a class is useful for machine-generated code.</p>
+
+
+  <h3 id="s16025">16.2.5 Constructors</h3>
+  <p class="pages">Book pages 455–457</p>
+  <p>The use of functions such as <code>init()</code> to provide initialization for class objects is inelegant and
+  error-prone. Because it is nowhere stated that an object must be initialized, a programmer can forget to do so —
+  or do so twice (often with equally disastrous results). A better approach is to allow the programmer to
+  declare a function with the explicit purpose of initializing objects. Because such a function constructs
+  values of a given type, it is called a <em>constructor</em>. A constructor is recognized by having the same
+  name as the class itself. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 457</span><span class="name">class Date — the simplest constructor</span></div>
+<pre><code data-quote="c16_ctor_decl">class Date {
+    int d, m, y;
+public:
+    Date(int dd, int mm, int yy);  // constructor
+    // ...
+};</code></pre>
+  </div>
+
+  <p>When a class has a constructor, all objects of that class will be initialized by a constructor call. If
+  the constructor requires arguments, these arguments must be supplied:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 457</span><span class="name">Constructor arguments must be supplied</span></div>
+<pre><code data-quote="c16_ctor_arg">Date today = Date(23,6,1983);
+Date xmas(25,12,1990);   // abbreviated form
+Date my_birthday;        // error: initializer missing
+Date release1_0(10,12);  // error: third argument missing</code></pre>
+  </div>
+
+  <p>Since a constructor defines initialization for a class, we can use the <code>{}</code>-initializer
+  notation:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 457</span><span class="name">Brace initialization</span></div>
+<pre><code data-quote="c16_ctor_brace">Date today = Date {23,6,1983};
+Date xmas {25,12,1990};   // abbreviated form
+Date release1_0 {10,12};  // error: third argument missing</code></pre>
+  </div>
+
+  <p>I recommend the <code>{}</code> notation over the <code>()</code> notation for initialization because it is
+  explicit about what is being done (initialization), avoids some potential mistakes, and can be used consistently
+  (§2.2.2, §6.3.5). There are cases where the <code>()</code> notation must be used (§4.4.1, §17.3.2.1), but they are
+  rare.</p>
+  <p>By providing several constructors, we can provide a variety of ways of initializing objects of a type. For
+  example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 457</span><span class="name">Several constructors</span></div>
+<pre><code data-quote="c16_multi_ctors">class Date {
+    int d, m, y;
+public:
+    // ...
+
+    Date(int, int, int);  // day, month, year
+    Date(int, int);       // day, month, today’s year
+    Date(int);            // day, today’s month and year
+    Date();               // default Date: today
+    Date(const char*);    // date in string representation
+};</code></pre>
+  </div>
+
+  <p>Constructors obey the same overloading rules as do ordinary functions (§12.3). As long as the
+  constructors differ sufficiently in their argument types, the compiler can select the correct one for a use:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 457</span><span class="name">Selecting a constructor</span></div>
+<pre><code data-quote="c16_multi_ctor_use">Date today {4};   // 4, today.m, today.y
+Date july4 {"July 4, 1983"};
+Date guy {5,11};  // 5, November, today.y
+Date now;         // default initialized as today
+Date start {};    // default initialized as today</code></pre>
+  </div>
+
+  <p>The proliferation of constructors in the Date example is typical. When designing a class, a programmer is
+  always tempted to add features just because somebody might want them. It takes more thought to carefully
+  decide what features are really needed and to include only those. However, that extra thought typically leads
+  to smaller and more comprehensible programs. One way of reducing the number of related functions is to use
+  <em>default arguments</em> (§12.2.5). For Date, each argument can be given a default value interpreted as
+  “pick the default: today.”</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 458</span><span class="name">Default arguments for a constructor</span></div>
+<pre><code data-quote="c16_ctor_default_args">class Date {
+    int d, m, y;
+public:
+    Date(int dd =0, int mm =0, int yy =0);
+    // ...
+};
+
+Date::Date(int dd, int mm, int yy)
+{
+    d = dd ? dd : today.d;
+    m = mm ? mm : today.m;
+    y = yy ? yy : today.y;
+
+    // check that the Date is valid
+}</code></pre>
+  </div>
+
+  <p>When an argument value is used to indicate “pick the default,” the value chosen must be outside the set
+  of possible values for the argument. For day and month, this is clearly so, but for year, zero may not be an
+  obvious choice. Fortunately, there is no year zero on the European calendar; 1AD (year == 1) comes immediately
+  after 1BC (year == −1).</p>
+  <p>Alternatively, we could use the default values directly as default arguments:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 458</span><span class="name">Default arguments from the class body</span></div>
+<pre><code data-quote="c16_ctor_default_args2">class Date {
+    int d, m, y;
+public:
+    Date(int dd =today.d, int mm =today.m, int yy =today.y);
+    // ...
+};
+
+Date::Date(int dd, int mm, int yy)
+{
+    // check that the Date is valid
+}</code></pre>
+  </div>
+
+  <p>However, I chose to use 0 to avoid building actual values into Date’s interface. That way, we have the
+  option to later improve the implementation of the default.</p>
+  <p>When a constructor allows implicit conversions, the compiler will automatically insert conversions when a
+  value of the argument type is used where a value of the class type is expected. Complex numbers are a
+  particularly obvious example. If we leave out the imaginary part, we get a complex number on the real axis.
+  That’s exactly what mathematics requires. However, in many cases, such conversions can be a significant source
+  of confusion and errors. Consider Date:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 458</span><span class="name">The complex&lt;double&gt; example</span></div>
+<pre><code data-quote="c16_ctor_complex">complex&lt;double&gt; d {1};  // d=={1,0} (§5.6.2)</code></pre>
+  </div>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 459</span><span class="name">Implicit conversions are obscure</span></div>
+<pre><code data-quote="c16_ctor_obscure">void my_fct(Date d);
+
+void f()
+{
+    Date d {15};  // plausible: x becomes {15,today.m,today.y}
+    // ...
+    my_fct(15);   // obscure
+    d = 15;       // obscure
+    // ...
+}</code></pre>
+  </div>
+
+  <div class="watch"><b>Watch out:</b> the book’s comment for <code>Date d {15};</code> reads <code>// plausible: x becomes {15,today.m,today.y}</code> (page 459) — the variable is <code>d</code>, not <code>x</code>. The text is kept as the book prints it.</div>
+
+  <p>At best, this is obscure. There is no clear logical connection between the number 15 and a Date
+  independently of the intricacies of our code.</p>
+
+
+  <h3 id="s16026">16.2.6 explicit Constructors</h3>
+  <p class="pages">Book pages 457–459</p>
+  <p>Fortunately, we can specify that a constructor is not used as an implicit conversion. A constructor declared
+  with the keyword <code>explicit</code> can only be used for initialization and explicit conversions.
+  For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 459</span><span class="name">explicit constructors</span></div>
+<pre><code data-quote="c16_ctor_explicit_class">class Date {
+    int d, m, y;
+public:
+    explicit Date(int dd =0, int mm =0, int yy =0);
+    // ...
+};
+
+Date d1 {15};          // OK: considered explicit
+Date d2 = Date{15};    // OK: explicit
+Date d3 = {15};        // error: = initialization does not do implicit conversions
+Date d4 = 15;          // error: = initialization does not do implicit conversions
+
+void f()
+{
+    my_fct(15);        // error: argument passing does not do implicit conversions
+    my_fct({15});      // error: argument passing does not do implicit conversions
+    my_fct(Date{15});  // OK: explicit
+    // ...
+}</code></pre>
+  </div>
+
+  <p><code>Date d1 {15};</code> — OK, considered explicit. <code>Date d2 = Date{15};</code> — OK, explicit.
+  <code>Date d3 = {15};</code> — error, since <code>=</code> initialization does not do implicit conversions.
+  <code>Date d4 = 15;</code> — error, same reason.</p>
+  <p>If a constructor is declared <code>explicit</code> and defined outside the class, that <code>explicit</code>
+  cannot be repeated:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 460</span><span class="name">explicit — cannot be repeated in the definition</span></div>
+<pre><code data-quote="c16_explicit_def">class Date {
+    int d, m, y;
+public:
+    explicit Date(int dd);
+    // ...
+};
+
+Date::Date(int dd) { /* ... */ }           // OK
+explicit Date::Date(int dd) { /* ... */ }  // error</code></pre>
+  </div>
+
+  <p>Most examples where <code>explicit</code> is important involve a single constructor argument. However,
+  <code>explicit</code> can also be useful for constructors with zero or more than one argument. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 460</span><span class="name">explicit with several arguments</span></div>
+<pre><code data-quote="c16_explicit_struct">struct X {
+    explicit X();
+    explicit X(int,int);
+};
+
+X x1 = {};           // error: implicit
+X x2 = {1,2};        // error: implicit
+
+X x3 {};             // OK: explicit
+X x4 {1,2};          // OK: explicit
+
+int f(X);
+
+int i1 = f({});      // error: implicit
+int i2 = f({1,2});   // error: implicit
+
+int i3 = f(X{});     // OK: explicit
+int i4 = f(X{1,2});  // OK: explicit</code></pre>
+  </div>
+
+  <p>The distinction between direct and copy initialization is maintained for list initialization
+  (§17.3.4.3).</p>
+
+  <h3 id="s16027">16.2.7 In-Class Initializers</h3>
+  <p class="pages">Book pages 459–460</p>
+  <p>When we use several constructors, member initialization can become repetitive. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 460</span><span class="name">Several constructors, via member initializers</span></div>
+<pre><code data-quote="c16_inclass_init">class Date {
+    int d, m, y;
+public:
+    Date(int, int, int);  // day, month, year
+    Date(int, int);       // day, month, today’s year
+    Date(int);            // day, today’s month and year
+    Date();               // default Date: today
+    Date(const char*);    // date in string representation
+    // ...
+};</code></pre>
+  </div>
+
+  <p>We can use in-class initializers to avoid repetition. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 461</span><span class="name">In-class member initializers</span></div>
+<pre><code data-quote="c16_inclass_init2">class Date {
+    int d {today.d};
+    int m {today.m};
+    int y {today.y};
+public:
+    Date(int, int, int);  // day, month, year
+    Date(int, int);       // day, month, today’s year
+    Date(int);            // day, today’s month and year
+    Date();               // default Date: today
+    Date(const char*);    // date in string representation
+    // ...</code></pre>
+  </div>
+
+  <p>The member initializer syntax (§17.4) initializes the members to the values of the class’s own members.
+  Note that this is possible only when a member of a class is initialized by a constructor argument that
+  consists of one or more of the constructor arguments:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 461</span><span class="name">Brace-initialized member</span></div>
+<pre><code data-quote="c16_inclass_init3">Date::Date(int dd)
+    :d{dd}
+{
+    // check that the Date is valid
+}</code></pre>
+  </div>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 461</span><span class="name">Brace-initialized members</span></div>
+<pre><code data-quote="c16_inclass_init4">Date::Date(int dd)
+    :d{dd}, m{today.m}, y{today.y}
+{
+    // check that the Date is valid
+}</code></pre>
+  </div>
+
+  <p>In-class member initializers give the user of default arguments a way to provide defaults without
+  repeating them in every constructor.</p>
+
+  <h3 id="s16028">16.2.8 In-Class Function Definitions</h3>
+  <p class="pages">Book pages 460–461</p>
+  <p>In the class definition, the function definitions can be given inline:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 461</span><span class="name">In-class function definition</span></div>
+<pre><code data-quote="c16_inclass_func">class Date {
+public:
+    void add_month(int n) { m+=n; }  // increment the Date’s m
+    // ...
+private:
+    int d, m, y;
+};</code></pre>
+  </div>
+
+  <p>Functions declared and defined inline in a class definition are implicitly <code>inline</code>. If you do not
+  want to give the function definition inline, you can omit it and add an <code>inline</code> keyword to the
+  definition outside the class:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 462</span><span class="name">An inline definition outside the class</span></div>
+<pre><code data-quote="c16_inline_func">class Date {
+public:
+    void add_month(int n) { m+=n; }  // increment the Date’s m
+    // ...
+private:
+    int d, m, y;
+};
+
+inline void Date::add_month(int n)   // add n months
+{
+    m+=n;                            // increment the Date’s m
+}</code></pre>
+  </div>
+
+  <p>In both cases, the user code sees the same interface: a <code>Date</code> with an <code>add_month()</code>
+  member function.</p>
+
+
+  <h3 id="s16029">16.2.9 Mutability</h3>
+  <p class="pages">Book pages 461–463</p>
+  <p>We can define a named object as a constant or as a variable. In other words, a name can refer to an
+  object that holds an immutable or a mutable value. Since the precise terminology can be a bit
+  clumsy, we end up referring to some variables as being constant or briefer still to <em>const</em> variables.
+  However odd that may sound to a native English speaker, the concept is useful and deeply embedded in
+  the C++ type system. Systematic use of immutable objects leads to more comprehensible code, to more errors
+  being found early, and sometimes to improved performance. In particular, immutability is a most useful
+  property in a multi-threaded program.</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 462</span><span class="name">Constrained accessors: const member functions</span></div>
+<pre><code data-quote="c16_const_class">class Date {
+    int d, m, y;
+public:
+    int day() const { return d; }
+    int month() const { return m; }
+    int year() const;
+
+    void add_year(int n);  // add n years
+    // ...
+};</code></pre>
+  </div>
+
+  <p>To be useful beyond just simple constants of built-in types, we must be able to define functions that
+  operate on const objects of user-defined types. For freestanding functions, that means functions that take
+  <code>const T&amp;</code> arguments. For classes, it means that we must be able to define member functions
+  that work on const objects — the notion of <em>constant (const) member functions</em>.</p>
+
+  <h3 id="s160291">16.2.9.1 Constant Member Functions</h3>
+  <p class="pages">Book page 461</p>
+  <p>The Date as defined so far provides member functions for giving a Date a value. To give access to
+  examining a Date, we add functions for reading the day, month, and year. The <code>const</code> after
+  the (empty) argument list in the function declarations indicates that these functions do not modify
+  the state of a Date. Naturally, the compiler will catch accidental attempts to violate this promise:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 463</span><span class="name">Modifying a const member function</span></div>
+<pre><code data-quote="c16_const_error">int Date::year() const
+{
+    return ++y;  // error: attempt to change member value in const function
+}</code></pre>
+  </div>
+
+  <p>When a const member function is defined outside its class, the <code>const</code> suffix is required:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 463</span><span class="name">const missing in the definition</span></div>
+<pre><code data-quote="c16_const_missing">int Date::year()  // error: const missing in member function type
+{
+    return y;
+}</code></pre>
+  </div>
+
+  <p>In other words, <code>const</code> is part of the type of <code>Date::day()</code>, <code>Date::month()</code>,
+  and <code>Date::year()</code>.</p>
+  <p>A const member function can be invoked for both const and non-const objects, whereas a non-const member
+  function can be invoked only for non-const objects:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 463</span><span class="name">Const member function usage</span></div>
+<pre><code data-quote="c16_const_use">void f(Date&amp; d, const Date&amp; cd)
+{
+    int i = d.year();   // OK
+    d.add_year(1);      // OK
+
+    int j = cd.year();  // OK
+    cd.add_year(1);     // error: cannot change value of a const Date
+}</code></pre>
+  </div>
+
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c16const.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c16const.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c16const" data-std="c++20">// c16const.cpp — const member functions (16.2.9.1).
+#include &lt;iostream&gt;
+
+using namespace std;
+
+struct Circle {
+    double r;
+    double area() const { return 3.14159265358979323846 * r * r; }
+    void grow(double dr) { r += dr; }
+};
+
+int main()
+{
+    const Circle fixed{2.0};
+    cout &lt;&lt; "fixed: area = " &lt;&lt; fixed.area() &lt;&lt; "\n";
+    Circle loose{2.0};
+    loose.grow(1.0);
+    cout &lt;&lt; "loose: area = " &lt;&lt; loose.area() &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c16const">fixed: area = 12.5664
+loose: area = 28.2743</pre>
+  </div>
+  </details>
+
+
+  <h3 id="s160292">16.2.9.2 Physical and Logical Constness</h3>
+  <p class="pages">Book pages 462–463</p>
+  <p>Occasionally, a member function is <em>logically const</em>, but it still needs to change the value of a member.
+  That is, to a user, the function appears not to change the state of its object, but some detail that the
+  user cannot directly observe is updated. This is called <em>logical constness</em>. For example,
+  the Date class might have a function returning a string representation. Constructing this representation
+  could be a relatively expensive operation. Therefore, it would make sense to keep a copy so that repeated
+  requests would simply return the copy, unless the Date’s value had been changed:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 463</span><span class="name">Logical constness</span></div>
+<pre><code data-quote="c16_logical_const">class Date {
+public:
+    // ...
+    string string_rep() const;   // string representation
+private:
+    bool cache_valid;
+    string cache;
+    void compute_cache_value();  // fill cache
+    // ...
+};</code></pre>
+  </div>
+
+  <p>From a user’s point of view, <code>string_rep()</code> doesn’t change the state of its Date, so it clearly
+  should be a const member function. On the other hand, the <code>cache</code> and <code>cache_valid</code> members
+  must change occasionally for the design to make sense. Such problems could be solved through brute force
+  using a cast, for example a <code>const_cast</code> (§11.5.2). However, there are also reasonably elegant
+  solutions that do not involve messing with type rules.</p>
+
+  <h3 id="s160293">16.2.9.3 mutable</h3>
+  <p class="pages">Book page 463</p>
+  <p>We can define a member of a class to be <em>mutable</em>, meaning that it can be modified even in a const object:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 464</span><span class="name">mutable members</span></div>
+<pre><code data-quote="c16_mutable">class Date {
+public:
+    // ...
+    string string_rep() const;         // string representation
+private:
+    mutable bool cache_valid;
+    mutable string cache;
+    void compute_cache_value() const;  // fill (mutable) cache
+    // ...
+};</code></pre>
+  </div>
+
+  <p>Now we can define <code>string_rep()</code> in the obvious way:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 464</span><span class="name">Definition of a const member function using mutable</span></div>
+<pre><code data-quote="c16_mutable_def">string Date::string_rep() const
+{
+    if (!cache_valid) {
+        compute_cache_value();
+        cache_valid = true;
+    }
+    return cache;
+}</code></pre>
+  </div>
+
+  <p>We can now use <code>string_rep()</code> for both const and non-const objects:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 464</span><span class="name">Use of mutable Date</span></div>
+<pre><code data-quote="c16_mutable_use">void f(Date d, const Date cd)
+{
+    string s1 = d.string_rep();
+    string s2 = cd.string_rep();  // OK!
+    // ...
+}</code></pre>
+  </div>
+
+
+  <h3 id="s160294">16.2.9.4 Mutability through Indirection</h3>
+  <p class="pages">Book pages 463–464</p>
+  <p>Declaring a member <code>mutable</code> is most appropriate when only a small part of a representation of a
+  small object is allowed to change. More complicated cases are often better handled by placing the changing
+  data in a separate object and accessing it indirectly:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 465</span><span class="name">Mutability through indirection</span></div>
+<pre><code data-quote="c16_indirection">struct cache {
+    bool valid;
+    string rep;
+};
+
+class Date {
+public:
+    // ...
+    string string_rep() const;         // string representation
+private:
+    cache* c;                          // initialize in constructor
+    void compute_cache_value() const;  // fill what cache refers to
+    // ...
+};
+
+string Date::string_rep() const
+{
+    if (!c-&gt;valid) {
+        compute_cache_value();
+        c-&gt;valid = true;
+    }
+    return c-&gt;rep;
+}</code></pre>
+  </div>
+
+  <p>The programming techniques that support a cache generalize to various forms of lazy evaluation.
+  Note that <code>const</code> does not apply (transitively) to objects accessed through pointers or references.
+  The human reader may consider such an object as “a kind of subobject,” but the compiler does not know such
+  pointers or references to be any different from any others. That is, a member pointer does not have any
+  special semantics that distinguish it from other pointers.</p>
+
+  <h3 id="s160210">16.2.10 Self-Reference</h3>
+  <p class="pages">Book pages 464–466</p>
+  <p>The state-update functions <code>add_year()</code>, <code>add_month()</code>, and <code>add_day()</code> were
+  defined not to return values. For such a set of related update functions, it is often useful to return a
+  reference to the updated object so that the operations can be chained:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 465</span><span class="name">Chaining member functions</span></div>
+<pre><code data-quote="c16_self_use">void f(Date&amp; d)
+{
+    // ...
+    d.add_day(1).add_month(1).add_year(1);
+    // ...
+}</code></pre>
+  </div>
+
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c16chain.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c16chain.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c16chain" data-std="c++20">// c16chain.cpp — self-reference: chaining member functions (16.2.10).
+#include &lt;iostream&gt;
+
+using namespace std;
+
+class Date {
+public:
+    Date(int d = 1, int m = 1, int y = 1900) : d_(d), m_(m), y_(y) {}
+    Date&amp; add_day(int n)   { d_ += n; return *this; }
+    Date&amp; add_month(int n) { m_ += n; return *this; }
+    Date&amp; add_year(int n)  { y_ += n; return *this; }
+    void print(const char* label) const {
+        cout &lt;&lt; label &lt;&lt; " = " &lt;&lt; d_ &lt;&lt; "." &lt;&lt; m_ &lt;&lt; "." &lt;&lt; y_ &lt;&lt; '\n';
+    }
+private:
+    int d_, m_, y_;
+};
+
+int main()
+{
+    Date d(15, 6, 1983);
+    d.add_day(1).add_month(1).add_year(1);  // chain: day -&gt; month -&gt; year
+    d.print("updated");
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c16chain">updated = 16.7.1984</pre>
+  </div>
+  </details>
+
+  <p>To do this, each function must be declared to return a reference to a Date:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 465–466</span><span class="name">Self-referential declaration</span></div>
+<pre><code data-quote="c16_self_class">class Date {
+    // ...
+    Date&amp; add_year(int n);   // add n years
+    Date&amp; add_month(int n);  // add n months
+    Date&amp; add_day(int n);    // add n days
+};</code></pre>
+  </div>
+
+  <p>Each (non-static) member function knows for which object it was invoked and can explicitly refer to it.
+  For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 466</span><span class="name">Explicit this</span></div>
+<pre><code data-quote="c16_self_this">Date&amp; Date::add_year(int n)
+{
+    if (d==29 &amp;&amp; m==2 &amp;&amp; !leapyear(y+n)) {  // beware of February 29
+        d = 1;
+        m = 3;
+    }
+    y += n;
+    return *this;
+}</code></pre>
+  </div>
+
+  <p>The expression <code>*this</code> refers to the object for which a member function is invoked.
+  In a non-static member function, the keyword <code>this</code> is a pointer to the object for which the
+  function was invoked. In a non-const member function of class <code>X</code>, the type of <code>this</code> is
+  <code>X*</code>. However, this is considered an rvalue, so it is not possible to take the address of
+  <code>this</code> or to assign to <code>this</code>. In a const member function of class <code>X</code>, the type of
+  <code>this</code> is <code>const X*</code> to prevent modification of the object itself (see also §7.5).</p>
+  <p>Most uses of <code>this</code> are implicit. In particular, every reference to a non-static member from within
+  a class relies on an implicit use of <code>this</code> to get the member of the appropriate object. For example,
+  the add_year function could equivalently, but tediously, have been defined like this:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 466</span><span class="name">this, more verbosely</span></div>
+<pre><code data-quote="c16_self_explicit">Date&amp; Date::add_year(int n)
+{
+    if (this-&gt;d==29 &amp;&amp; this-&gt;m==2 &amp;&amp; !leapyear(this-&gt;y+n)) {
+        this-&gt;d = 1;
+        this-&gt;m = 3;
+    }
+    this-&gt;y += n;
+    return *this;
+}</code></pre>
+  </div>
+
+  <p>One common explicit use of <code>this</code> is in linked-list manipulation. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 466</span><span class="name">Linked-list manipulation — insert</span></div>
+<pre><code data-quote="c16_self_link_insert">struct Link {
+    Link* pre;
+    Link* suc;
+    int data;
+
+    Link* insert(int x)  // insert x before this
+    {
+        return pre = new Link{pre,this,x};
+    }</code></pre>
+  </div>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 467</span><span class="name">Linked-list manipulation — remove</span></div>
+<pre><code data-quote="c16_self_link_remove">    void remove()  // remove and destroy this
+    {
+        if (pre) pre-&gt;suc = suc;
+        if (suc) suc-&gt;pre = pre;
+        delete this;
+    }
+
+    // ...
+};</code></pre>
+  </div>
+
+  <p>Explicit use of this is also required for access to members of base classes from a derived class that
+  is a template (§26.3.7).</p>
+
+  <h3 id="s160211">16.2.11 Member Access</h3>
+  <p class="pages">Book pages 466–467</p>
+  <p>A member of a class <code>X</code> can be accessed by applying the <code>.</code> (dot) operator to an object
+  of class <code>X</code> or by applying the <code>-&gt;</code> (arrow) operator to a pointer to an object of class
+  <code>X</code>:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 467</span><span class="name">Member access with dot and arrow</span></div>
+<pre><code data-quote="c16_member_access">struct X {
+    void f();
+    int m;
+};
+
+void user(X x, X* px)
+{
+    m = 1;      // error: there is no m in scope
+    x.m = 1;    // OK
+    x-&gt;m = 1;   // error: x is not a pointer
+    px-&gt;m = 1;  // OK
+    px.m = 1;   // error: px is a pointer
+}</code></pre>
+  </div>
+
+  <p>Obviously, there is a bit of redundancy here: the compiler knows whether a name refers to an <code>X</code>
+  or to an <code>X*</code>, so a single operator would have been sufficient. However, a programmer might be confused,
+  so from the first days of C the rule has been to use separate operators.</p>
+  <p>From inside a class, no operator is needed. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 467</span><span class="name">Access inside a class</span></div>
+<pre><code data-quote="c16_member_inside">void X::f()
+{
+    m = 1;  // OK: “this-&gt;m = 1;” (§16.2.10)
+}</code></pre>
+  </div>
+
+  <p>That is, an unqualified member name acts as if it had been prefixed by <code>this-&gt;</code>. Note that a
+  member function can refer to the name of a member before it has been declared:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 467</span><span class="name">Member used before its declaration</span></div>
+<pre><code data-quote="c16_member_before">struct X {
+    int f() { return m; }  // fine: return this X’s m
+    int m;
+};</code></pre>
+  </div>
+
+  <p>If we want to refer to a member in general, rather than to a member of a particular object, we qualify
+  by the class name followed by <code>::</code>:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 468</span><span class="name">Static members</span></div>
+<pre><code data-quote="c16_static_members">struct S {
+    int m;
+    int f();
+    static int sm;
+};
+
+int X::f() { return m; }   // X’s f
+int X::sm {7};             // X’s static member sm (§16.2.12)
+int (S::*) pmf() {&amp;S::f};  // X’s member f</code></pre>
+  </div>
+
+  <div class="watch"><b>Watch out:</b> the book defines the <code>struct S</code> with <code>int X::f() { return m; }</code> and <code>int X::sm {7};</code>, and labels the member functions <code>X’s f</code>, <code>X’s static member sm</code> and <code>X’s member f</code> (page 468). The class is <code>S</code> — the definitions should read <code>S::f()</code>, <code>S::sm</code> and <code>S::f</code>. The text is kept as the book prints it.</div>
+
+  <p>That last construct — a pointer to member — is fairly rare and esoteric; see §20.6. I mention it here
+  just to emphasize the generality of the rule for <code>::</code>.</p>
+
+
+  <h3 id="s160212">16.2.12 Static Members</h3>
+  <p class="pages">Book pages 467–469</p>
+  <p>The convenience of a default value for Dates was bought at the cost of a significant hidden problem.
+  Our Date class became dependent on the global variable <code>today</code>. This Date class can be used
+  only in a context in which today is defined and correctly used by every piece of code. This is the kind of
+  constraint that causes a class to be useless outside the context in which it was first written.</p>
+  <p>Fortunately, we can get the convenience without the encumbrance of a publicly accessible global variable.
+  A variable that is part of a class, yet is not part of an object of that class, is called a <em>static
+  member</em>. There is exactly one copy of a static member instead of one copy per object, as for ordinary
+  non-static members. Similarly, a function that needs access to members of a class, yet doesn’t need to be
+  invoked for a particular object, is called a <em>static member function</em>. Here is a redesign that
+  preserves the semantics of default constructor values for Date without the problems stemming from reliance
+  on a global:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 468</span><span class="name">A static member — Date class</span></div>
+<pre><code data-quote="c16_static_class">class Date {
+    int d, m, y;
+    static Date default_date;
+public:
+    Date(int dd =0, int mm =0, int yy =0);
+    // ...
+    static void set_default(int dd, int mm, int yy);  // set default_date to Date(dd,mm,yy)
+};</code></pre>
+  </div>
+
+  <p>We can now define the Date constructor to use <code>default_date</code> like this:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 468</span><span class="name">Definition of a static member function</span></div>
+<pre><code data-quote="c16_static_def">Date::Date(int dd, int mm, int yy)
+{
+    d = dd ? dd : default_date.d;
+    m = mm ? mm : default_date.m;
+    y = yy ? yy : default_date.y;
+
+    // ... check that the Date is valid ...
+}</code></pre>
+  </div>
+
+  <p>Using <code>set_default()</code>, we can change the default date when appropriate. A static member can
+  be referred to like any other member. In addition, a static member can be referred to without mentioning
+  an object. Instead, its name is qualified by the name of its class:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 469</span><span class="name">Calling a static member function</span></div>
+<pre><code data-quote="c16_static_use">void f()
+{
+    Date::set_default(4,5,1945);  // call Date’s static member set_default()
+}</code></pre>
+  </div>
+
+  <p>If used, a static member — a function or data member — must be defined somewhere. The keyword
+  <code>static</code> is not repeated in the definition of a static member:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 469</span><span class="name">Definitions of static members</span></div>
+<pre><code data-quote="c16_static_define">Date Date::default_date {16,12,1770};        // definition of Date::default_date
+
+void Date::set_default(int d, int m, int y)  // definition of Date::set_default
+{
+    default_date = {d,m,y};                  // assign new value to default_date
+}</code></pre>
+  </div>
+
+  <p>Now, the default value is Beethoven’s birth date — until someone decides otherwise.</p>
+  <p>Note that <code>Date{}</code> serves as a notation for the value of <code>Date::default_date</code>:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 469</span><span class="name">Date{} as a notation for the default</span></div>
+<pre><code data-quote="c16_static_default">Date copy_of_default_date = Date{};
+
+void f(Date);
+
+void g()
+{
+    f(Date{});
+}</code></pre>
+  </div>
+
+  <p>Consequently, we don’t need a separate function for reading the default date. Furthermore, where
+  the target type is unambiguously a Date, plain <code>{}</code> is sufficient:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 469</span><span class="name">Plain {} where the target is unambiguous</span></div>
+<pre><code data-quote="c16_static_brace">void f1(Date);
+
+void f2(Date);
+void f2(int);
+
+void g()
+{
+    f1({});      // OK: equivalent to f1(Date{})
+    f2({}):      // error: ambiguous: f2(int) or f2(Date)?
+    f2(Date{});  // OK</code></pre>
+  </div>
+
+  <p>In multi-threaded code, static data members require some kind of locking or access discipline to
+  avoid race conditions. Since multi-threading is now very common, it is unfortunate that use of static
+  members was quite popular in older code. Older code tends to use static members in ways that imply
+  race conditions.</p>
+
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c16static.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c16static.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c16static" data-std="c++20">// c16static.cpp — static members (16.2.12): one shared copy, static member function.
+#include &lt;iostream&gt;
+
+using namespace std;
+
+struct Date {
+    int d, m, y;
+    static Date default_date;                 // one copy, not one per object
+    Date(int dd = 0, int mm = 0, int yy = 0) {
+        d = dd ? dd : default_date.d;
+        m = mm ? mm : default_date.m;
+        y = yy ? yy : default_date.y;
+    }
+    static void set_default(int dd, int mm, int yy) {
+        default_date = {dd, mm, yy};
+    }
+    void print(const char* label) const {
+        cout &lt;&lt; label &lt;&lt; " = " &lt;&lt; d &lt;&lt; "." &lt;&lt; m &lt;&lt; "." &lt;&lt; y &lt;&lt; '\n';
+    }
+};
+
+Date Date::default_date = {1, 1, 1970};
+
+int main()
+{
+    Date d1;               // uses the default
+    d1.print("d1");
+    Date::set_default(20, 12, 2026);
+    Date d2;               // uses the new default
+    d2.print("d2");
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c16static">d1 = 1.1.1970
+d2 = 20.12.2026</pre>
+  </div>
+  </details>
+
+
+  <h3 id="s160213">16.2.13 Member Types</h3>
+  <p class="pages">Book pages 469–470</p>
+  <p>Types and type aliases can be members of a class. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 470</span><span class="name">Member alias, member enum, member class</span></div>
+<pre><code data-quote="c16_member_types_tree">template&lt;typename T&gt;
+class Tree {
+    using value_type = T;               // member alias
+    enum Policy { rb, splay, treeps };  // member enum
+    class Node {                        // member class
+        Node* right;
+        Node* left;
+        value_type value;
+    public:
+        void f(Tree*);
+    };
+    Node* top;
+public:
+    void g(const T&amp;);
+    // ...
+};</code></pre>
+  </div>
+
+  <p>A member class (often called a nested class) can refer to types and static members of its enclosing
+  class. It can only refer to non-static members when it is given an object of the enclosing class to
+  refer to. To avoid getting into the intricacies of binary trees, the book uses purely technical
+  “f() and g()”-style examples.</p>
+  <p>A nested class has access to members of its enclosing class, even to private members (just as a
+  member function has), but has no notion of a current object of the enclosing class:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 470</span><span class="name">Member class — member access</span></div>
+<pre><code data-quote="c16_member_types_f">template&lt;typename T&gt;
+void Tree::Node::f(Tree* p)
+{
+    top = right;                 // error: no object of type Tree specified
+    p-&gt;top = right;              // OK
+    value_type v = left-&gt;value;  // OK: value_type is not associated with an object
+}</code></pre>
+  </div>
+
+  <p>A class does not have any special access rights to the members of its nested class:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 470</span><span class="name">Member class — access patterns</span></div>
+<pre><code data-quote="c16_member_types_g">template&lt;typename T&gt;
+void Tree::g(Tree::Node* p)
+{
+    value_type val = right-&gt;value;   // error: no object of type Tree::Node
+    value_type v = p-&gt;right-&gt;value;  // error: Node::right is private
+    p-&gt;f(this);                      // OK
+}</code></pre>
+  </div>
+
+  <p>Member classes are more a notational convenience than a feature of fundamental importance. On the
+  other hand, member aliases are important as the basis of generic programming techniques relying on
+  associated types (§28.2.4, §33.1.3). Member enums are often an alternative to enum classes when it comes to
+  avoiding polluting an enclosing scope with the names of enumerators (§8.4.1).</p>
+
+</section>
+<section id="s163">
+  <h2><span class="num">16.3</span>Concrete Classes</h2>
+  <p class="pages">Book pages 470–472</p>
+  <p>The previous section discussed bits and pieces of the design of a Date class in the context of introducing
+  the basic language features for defining classes. Here, the emphasis is reversed: we discuss the design of a
+  simple and efficient Date class and show how the language features support this design.</p>
+  <p>Small, heavily used abstractions are common in many applications — Latin characters, Chinese characters,
+  integers, floating-point numbers, complex numbers, points, pointers, coordinates, transforms, (pointer,offset)
+  pairs, dates, times, ranges, links, associations, nodes, (value,unit) pairs, disk locations, source code
+  locations, currency values, lines, rectangles, scaled fixed-point numbers, numbers with fractions, character
+  strings, vectors, and arrays. Every application uses several of these. Often, a few of these simple concrete
+  types are used heavily, and a typical application uses a few directly and many more indirectly from libraries.</p>
+  <p>C++ directly supports a few of these abstractions as built-in types. However, most are not, and cannot be,
+  directly supported by the language because there are too many of them. Furthermore, the designer of a
+  general-purpose programming language cannot foresee the detailed needs of every application. Consequently,
+  mechanisms must be provided for the user to define small concrete types. Such types are called concrete types
+  or concrete classes to distinguish them from abstract classes (§20.4) and classes in class hierarchies
+  (§20.3, §21.2).</p>
+  <p>A class is called <em>concrete</em> (or a concrete class) if its representation is part of its definition.
+  This distinguishes it from abstract classes (§3.2.2, §20.4) which provide an interface to a variety of
+  implementations. Having the representation available allows us to:</p>
+  <ul>
+    <li>Place objects on the stack, in statically allocated memory, and in other objects</li>
+    <li>Copy and move objects (§3.3, §17.5)</li>
+    <li>Refer directly to named objects (as opposed to accessing through pointers and references)</li>
+  </ul>
+  <p>This makes concrete classes simple to reason about and easy for the compiler to generate optimal code for.
+  Thus, we prefer concrete classes for small, frequently used, and performance-critical types, such as complex
+  numbers (§5.6.2), smart pointers (§5.2.1), and containers (§4.4). Such types are a foundation of elegant
+  programming. As usual, the simple and the mundane is statistically far more significant than the complicated
+  and sophisticated. In this light, here is a better Date class:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 471–472</span><span class="name">Chrono::Date — the concrete class</span></div>
+<pre><code data-quote="c16_concrete_class">namespace Chrono {
+
+    enum class Month { jan=1, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec };
+
+    class Date {
+    public:                                                   // public interface:
+        class Bad_date { };                                   // exception class
+
+        explicit Date(int dd ={}, Month mm ={}, int yy ={});  // {} means “pick a default”
+    // nonmodifying functions for examining the Date:
+        int day() const;
+        Month month() const;
+        int year() const;
+
+        string string_rep() const;                    // string representation
+        void char_rep(char s[], in max) const;        // C-style string representation
+
+    // (modifying) functions for changing the Date:
+        Date&amp; add_year(int n);                        // add n years
+        Date&amp; add_month(int n);                       // add n months
+        Date&amp; add_day(int n);                         // add n days
+    private:
+        bool is_valid();                              // check if this Date represents a
+                                                      // date
+        int d, m, y;                                  // representation
+    };
+
+    bool is_date(int d, Month m, int y);              // true for valid date
+    bool is_leapyear(int y);                          // true if y is a leap year
+
+    bool operator==(const Date&amp; a, const Date&amp; b);
+    bool operator!=(const Date&amp; a, const Date&amp; b);
+
+    const Date&amp; default_date();                       // the default date
+
+    ostream&amp; operator&lt;&lt;(ostream&amp; os, const Date&amp; d);  // print d to os
+    istream&amp; operator&gt;&gt;(istream&amp; is, Date&amp; d);        // read Date from is into d
+}                                                     // Chrono</code></pre>
+  </div>
+
+  <div class="watch"><b>Watch out:</b> the book prints <code>void char_rep(char s[], in max) const;</code> — <code>in max</code>, not <code>int max</code> — in the <code>Date</code> interface (page 472). It is a typo, and the text on the page is kept as the book prints it.</div>
+
+  <p>This set of operations is fairly typical for a user-defined type:</p>
+  <ul>
+    <li>A constructor specifying how objects/variables of the type are to be initialized (§16.2.5).</li>
+    <li>A set of functions allowing a user to examine a Date. These functions are marked <code>const</code> to
+    indicate that they don’t modify the state of the object/variable for which they are called.</li>
+    <li>A set of functions allowing the user to modify Dates without actually having to know the details of
+    the representation or fiddle with the intricacies of the semantics.</li>
+    <li>Implicitly defined operations that allow Dates to be freely copied (§16.2.2).</li>
+    <li>A class, <code>Bad_date</code>, to be used for reporting errors as exceptions.</li>
+    <li>A set of useful helper functions. The helper functions are not members and have no direct access to
+    the representation of a Date, but they are identified as related by the use of the namespace <code>Chrono</code>.</li>
+  </ul>
+  <p>The book defined a <code>Month</code> type to cope with the problem of remembering the month/day order, for
+  example, to avoid confusion about whether the 7th of June is written <code>{6,7}</code> (American style) or
+  <code>{7,6}</code> (European style). It considered introducing separate types <code>Day</code> and <code>Year</code> to
+  cope with possible confusion of <code>Date{1995,Month::jul,27}</code> and
+  <code>Date{27,Month::jul,1995}</code>. However, these types would not be as useful as the <code>Month</code> type.
+  Almost all such errors are caught at run time anyway — the 26th of July year 27 is not a common date in the
+  book’s work. Dealing with historical dates before year 1800 or so is a tricky issue best left to expert
+  historians. Furthermore, the day of the month can’t be properly checked in isolation from its month and year.</p>
+  <p>To save the user from having to explicitly mention year and month even when they are implied by context,
+  the book added a mechanism for providing a default. Note that for <code>Month</code> the <code>{}</code> gives the
+  (default) value 0 just as for integers even though it is not a valid Month (§8.4). However, in this case,
+  that’s exactly what is wanted: an otherwise illegal value to represent “pick the default.” Providing a
+  default — an otherwise illegal value — is a tricky design problem. For some types, there is a conventional
+  default (e.g., 0 for integers); for others, no default makes sense; and finally, there are some types
+  (such as Date) where the question of whether to provide a default is nontrivial. In such cases, it is best —
+  at least initially — not to provide a default value. The author provides one for Date primarily to be able to
+  discuss how to do so.</p>
+  <p>The cache technique from §16.2.9 is omitted as unnecessary for a type this simple. If needed, it can be
+  added as an implementation detail without affecting the user interface.</p>
+  <p>Here is a small — and contrived — example of how Dates can be used:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 473</span><span class="name">Using Date</span></div>
+<pre><code data-quote="c16_concrete_use">void f(Date&amp; d)
+{
+    Date lvb_day {16,Month::dec,d.year()};
+
+    if (d.day()==29 &amp;&amp; d.month()==Month::feb) {
+        // ...
+    }
+
+    if (midnight()) d.add_day(1);
+
+    cout &lt;&lt; "day after:" &lt;&lt; d+1 &lt;&lt; '\n';
+
+    Date dd;  // initialized to the default date
+    cin&gt;&gt;dd;
+    if (dd==d) cout &lt;&lt; "Hurray!\n";
+}</code></pre>
+  </div>
+
+  <p>This assumes that the addition operator, <code>+</code>, has been declared for Dates. The book does that
+  in §16.3.3. Note the use of explicit qualification of <code>dec</code> and <code>feb</code> by <code>Month</code>. An
+  enum class (§8.4.1) is used specifically to be able to use short names for the months, yet also ensure that
+  their use would not be obscure or ambiguous.</p>
+  <p>Why is it worthwhile to define a specific type for something as simple as a date? After all, we could
+  just define a simple data structure:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 473</span><span class="name">The naive alternative</span></div>
+<pre><code data-quote="c16_concrete_agg">struct Date {
+    int day, month, year;
+};</code></pre>
+  </div>
+
+  <p>Each programmer could then decide what to do with it. If we did that, though, every user would
+  either have to manipulate the components of Dates directly or provide separate functions for doing so. In
+  effect, the notion of a date would be scattered throughout the system, making it hard to understand,
+  document, or change.</p>
+  <p>Also, even though the Date type seems simple, it takes some thought to get right. For example,
+  incrementing a Date must deal with leap years, with the fact that months are of different lengths, and so
+  on. Also, the day-month-and-year representation is rather poor for many applications. If we decided to
+  change it, we would need to modify only a designated set of functions. For example, to represent a Date
+  as the number of days before or after January 1, 1970, we would need to change only Date’s member
+  functions.</p>
+
+
+  <h3 id="s16311">16.3.1 Member Functions</h3>
+  <p class="pages">Book pages 473–475</p>
+  <p>To simplify, this chapter eliminates the notion of changing the default date. Doing so eliminates some
+  opportunities for confusion and the likelihood of race conditions in a multi-threaded program. The author
+  seriously considered eliminating the notion of a default date altogether — that would have forced users to
+  consistently explicitly initialize their Dates. However, that can be inconvenient and surprising, and more
+  importantly common interfaces used for generic code require default construction (§17.3.3). That means that
+  the designer of Date has to pick the default date. The chosen default is January 1, 1970, because that is
+  the starting point for the C and C++ standard-library time routines (§35.2, §43.6). Of course, eliminating
+  <code>set_default_date()</code> caused some loss of generality of Date. However, design — including class
+  design — is about making decisions, rather than just deciding to postpone them or to leave all options open
+  for users.</p>
+  <p>To preserve an opportunity for future refinement, the default date is declared as a helper function:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 474</span><span class="name">The default date as a helper</span></div>
+<pre><code data-quote="c16_default_date_decl">const Date&amp; Chrono::default_date();</code></pre>
+  </div>
+
+  <p>That doesn’t say anything about how the default date is actually set.</p>
+  <p>Naturally, an implementation for each member function must be provided somewhere. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 474</span><span class="name">Definition of the Date constructor</span></div>
+<pre><code data-quote="c16_default_date_def">Date::Date(int dd, Month mm, int yy)
+    :d{dd}, m{mm}, y{yy}
+{
+    if (y == 0) y = default_date().year();
+    if (m == Month{}) m = default_date().month();
+    if (d == 0) d = default_date().day();
+
+    if (!is_valid()) throw Bad_date();
+}</code></pre>
+  </div>
+
+  <p>The constructor checks that the data supplied denotes a valid Date. If not — say, for
+  <code>{30,Month::feb,1994}</code> — it throws an exception, which indicates that something went wrong. If the
+  data supplied is acceptable, the obvious initialization is done. Initialization is a relatively complicated
+  operation because it involves data validation. This is fairly typical. On the other hand, once a Date has
+  been created, it can be used and copied without further checking. In other words, the constructor establishes
+  the invariant for the class (in this case, that it denotes a valid date). Other member functions can rely on
+  that invariant and must maintain it. This design technique can simplify code immensely.</p>
+  <p>The value <code>Month{}</code> — which doesn’t represent a month and has the integer value 0 — is used to
+  represent “pick the default month.” An enumerator in Month could have been defined specifically for this, but
+  using an obviously anomalous value is better than giving the appearance that there are 13 months in a year.
+  Note that <code>Month{}</code>, meaning 0, can be used because it is within the range guaranteed for the
+  enumeration Month (§8.4).</p>
+  <p>The member initializer syntax (§17.4) is used to initialize the members. After that, the code checks for
+  0 and modifies the values as needed. This clearly does not provide optimal performance in the (hopefully rare)
+  case of an error, but the use of member initializers leaves the structure of the code obvious. This makes the
+  style less error-prone and easier to maintain than alternatives. Had the author aimed at optimal
+  performance, he would have used three separate constructors rather than a single constructor with default
+  arguments.</p>
+  <p>The author considered making the validation function <code>is_valid()</code> public. However, the resulting
+  user code was more complicated and less robust than code relying on catching the exception:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 475</span><span class="name">Vector-fill with exception handling</span></div>
+<pre><code data-quote="c16_fill_vector">void fill(vector&lt;Date&gt;&amp; aa)
+{
+    while (cin) {
+        Date d;
+        try {
+            cin &gt;&gt; d;
+        }
+        catch (Date::Bad_date) {
+            // ... my error handling ...
+            continue;
+        }
+        aa.push_back(d);  // see §4.4.2
+    }
+}</code></pre>
+  </div>
+
+  <p>However, checking that a {d,m,y} set of values is a valid date is not a computation that depends on
+  the representation of a Date, so <code>is_valid()</code> is implemented in terms of a helper function:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 475</span><span class="name">The validation helper</span></div>
+<pre><code data-quote="c16_is_valid">bool Date::is_valid()
+{
+    return is_date(d,m,y);
+}</code></pre>
+  </div>
+
+  <p>Why have both <code>is_valid()</code> and <code>is_date()</code>? In this simple example, we could manage
+  with just one, but the author can imagine systems where <code>is_date()</code> (as here) checks that a
+  (d,m,y)-tuple represents a valid date and where <code>is_valid()</code> does an additional check on whether
+  that date can be reasonably represented. For example, <code>is_valid()</code> might reject dates from before
+  the modern calendar became commonly used.</p>
+  <p>As is common for such simple concrete types, the definitions of Date’s member functions vary between the
+  trivial and the not-too-complicated. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 475</span><span class="name">Inlining trivial accessors</span></div>
+<pre><code data-quote="c16_inclass_day">inline int Date::day() const
+{
+    return d;
+}</code></pre>
+  </div>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 476</span><span class="name">Date::add_month</span></div>
+<pre><code data-quote="c16_add_month">Date&amp; Date::add_month(int n)
+{
+    if (n==0) return *this;
+
+    if (n&gt;0) {
+        int delta_y = n/12;                 // number of whole years
+        int mm = static_cast&lt;int&gt;(m)+n%12;  // number of months ahead
+        if (12 &lt; mm) {                      // note: dec is represented by 12
+            ++delta_y;
+            mm -= 12;
+        }
+
+        // ... handle the cases where the month mm doesn’t have day d ...
+
+        y += delta_y;
+        m = static_cast&lt;Month&gt;(mm);
+        return *this;
+    }
+
+    // ... handle negative n ...
+
+    return *this;
+}</code></pre>
+  </div>
+
+  <p>The author would not call the code for <code>add_month()</code> pretty. In fact, if all the details were
+  added, it might even approach the complexity of relatively simple real-world code. This points to a problem:
+  adding a month is conceptually simple, so why is the code getting complicated? In this case, the reason is
+  that the d,m,y representation isn’t as convenient for the computer as it is for us. A better representation
+  (for many purposes) would be simply a number of days since a defined “day zero” (e.g., January 1, 1970).
+  That would make computation on Dates simple at the expense of complexity in providing output fit for humans.</p>
+  <p>Note that assignment and copy initialization are provided by default (§16.2.2). Also, Date doesn’t need a
+  destructor because a Date owns no resources and requires no cleanup when it goes out of scope
+  (§3.2.1.2).</p>
+
+  <h3 id="s16312">16.3.2 Helper Functions</h3>
+  <p class="pages">Book pages 475–478</p>
+  <p>Typically, a class has a number of functions associated with it that need not be defined in the class itself
+  because they don’t need direct access to the representation:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 476</span><span class="name">Helper functions — declarations</span></div>
+<pre><code data-quote="c16_helper_proto">int diff(Date a, Date b);  // number of days in the range [a,b) or [b,a)
+
+bool is_leapyear(int y);
+bool is_date(int d, Month m, int y);
+
+const Date&amp; default_date();
+Date next_weekday(Date d);
+Date next_saturday(Date d);</code></pre>
+  </div>
+
+  <p>Defining such functions in the class itself would complicate the class interface and increase the number
+  of functions that would potentially need to be examined when a change to the representation was considered.</p>
+  <p>How are such functions “associated” with class Date? In early C++, as in C, their declarations were simply
+  placed in the same file as the declaration of class Date. Users who needed Dates would make them all available
+  by including the file that defined the interface (§15.2.2):</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 477</span><span class="name">Association via #include</span></div>
+<pre><code data-quote="c16_include_date">#include "Date.h"</code></pre>
+  </div>
+
+  <p>In addition (or alternatively), we can make the association explicit by enclosing the class and its
+  helper functions in a namespace (§14.3.1):</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 477</span><span class="name">Association via a namespace</span></div>
+<pre><code data-quote="c16_helper_namespace">namespace Chrono {  // facilities for dealing with time
+
+    class Date { /* ... */};
+
+    int diff(Date a, Date b);
+    bool is_leapyear(int y);
+    bool is_date(int d, Month m, int y);
+    const Date&amp; default_date();
+    Date next_weekday(Date d);
+    Date next_saturday(Date d);
+    // ...
+}</code></pre>
+  </div>
+
+  <p>The <code>Chrono</code> namespace would naturally also contain related classes, such as <code>Time</code> and
+  <code>Stopwatch</code>, and their helper functions. Using a namespace to hold a single class is usually an
+  overelaboration that leads to inconvenience.</p>
+  <p>Naturally, the helper function must be defined somewhere:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 477</span><span class="name">Definition of Chrono::is_date</span></div>
+<pre><code data-quote="c16_is_date">bool Chrono::is_date(int d, Month m, int y)
+{
+    int ndays;
+
+    switch (m) {
+    case Month::feb:
+        ndays = 28+is_leapyear(y);
+        break;
+    case Month::apr: case Month::jun: case Month::sep: case Month::nov:
+        ndays = 30;
+        break;
+    case Month::jan: case Month::mar: case Month::may: case Month::jul:
+    case Month::aug: case Month::oct: case Month::dec:
+        ndays = 31;
+        break;
+    default:
+        return false;
+    }
+
+    return 1&lt;=d &amp;&amp; d&lt;=ndays;
+}</code></pre>
+  </div>
+
+  <p>The author is deliberately being a bit paranoid here. A Month shouldn’t be outside the jan-to-dec range,
+  but it is possible (someone might have been sloppy with a cast), so the code checks.</p>
+  <p>The troublesome <code>default_date</code> finally becomes:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 478</span><span class="name">Definition of Chrono::default_date</span></div>
+<pre><code data-quote="c16_default_date_static">const Date&amp; Chrono::default_date()
+{
+    static Date d {1,Month::jan,1970};
+    return d;
+}</code></pre>
+  </div>
+
+
+  <h3 id="s16313">16.3.3 Overloaded Operators</h3>
+  <p class="pages">Book pages 477–478</p>
+  <p>It is often useful to add functions to enable conventional notation. For example, <code>operator==()</code>
+  defines the equality operator, <code>==</code>, to work for Dates:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 478</span><span class="name">operator==</span></div>
+<pre><code data-quote="c16_eq_op">inline bool operator==(Date a, Date b)  // equality
+{
+    return a.day()==b.day() &amp;&amp; a.month()==b.month() &amp;&amp; a.year()==b.year();
+}</code></pre>
+  </div>
+
+  <p>Other obvious candidates are:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 478</span><span class="name">Other operators</span></div>
+<pre><code data-quote="c16_ops">bool operator!=(Date, Date);                                // inequality
+bool operator&lt;(Date, Date);                                 // less than
+bool operator&gt;(Date, Date);                                 // greater than
+// ...
+
+Date&amp; operator++(Date&amp; d) { return d.add_day(1); }          // increase Date by one day
+Date&amp; operator--(Date&amp; d) { return d.add_day(-1); }         // decrease Date by one day
+
+Date&amp; operator+=(Date&amp; d, int n) { return d.add_day(n); }   // add n days
+Date&amp; operator-=(Date&amp; d, int n) { return d.add_day(-n); }  // subtract n days
+
+Date operator+(Date d, int n) { return d+=n; }              // add n days
+Date operator-(Date d, int n) { return d+=n; }              // subtract n days
+
+ostream&amp; operator&lt;&lt;(ostream&amp;, Date d);                      // output d
+istream&amp; operator&gt;&gt;(istream&amp;, Date&amp; d);                     // read into d</code></pre>
+  </div>
+
+  <div class="watch"><b>Watch out:</b> the book prints <code>Date operator-(Date d, int n) { return d+=n; }</code> with the comment <code>// subtract n days</code> (page 478) — it should subtract, not add. The text is kept as the book prints it. (The <code>operator+</code> line is equally consistent with the comment.)</div>
+
+  <p>These operators are defined in <code>Chrono</code> together with Date to avoid overload problems and to
+  benefit from argument-dependent lookup (§14.2.4). For Date, these operators can be seen as mere
+  conveniences. However, for many types — such as complex numbers (§18.3), vectors (§4.4.1), and
+  function-like objects (§3.4.3, §19.2.2) — the use of conventional operators is so firmly entrenched in
+  people’s minds that their definition is almost mandatory. Operator overloading is discussed in Chapter 18.</p>
+  <p>For Date, the author was tempted to provide <code>+=</code> and <code>-=</code> as member functions instead of
+  <code>add_day()</code>. Had he done so, he would have followed a common idiom (§3.2.1.1).</p>
+  <p>Note that assignment and copy initialization are provided by default (§16.3, §17.3.3).</p>
+
+  <h3 id="s16314">16.3.4 The Significance of Concrete Classes</h3>
+  <p class="pages">Book pages 478–479</p>
+  <p>The author calls simple user-defined types, such as Date, concrete types to distinguish them from abstract
+  classes (§3.2.2) and class hierarchies (§20.4), and also to emphasize their similarity to built-in types such as
+  <code>int</code> and <code>char</code>. Concrete classes are used just like built-in types. Concrete types have also
+  been called value types and their use value-oriented programming. Their model of use and the “philosophy” behind
+  their design are quite different from what is often called object-oriented programming (§3.2.4, Chapter 21).</p>
+  <p>The intent of a concrete type is to do a single, relatively simple thing well and efficiently. It is not
+  usually the aim to provide the user with facilities to modify the behavior of a concrete type. In particular,
+  concrete types are not intended to display run-time polymorphic behavior (§3.2.3, §20.3.2).</p>
+  <p>If you don’t like some detail of a concrete type, you build a new one with the desired behavior.
+  If you want to “reuse” a concrete type, you use it in the implementation of your new type exactly as you
+  would have used an <code>int</code>. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 479</span><span class="name">Composing concrete types</span></div>
+<pre><code data-quote="c16_date_and_time">class Date_and_time {
+private:
+    Date d;
+    Time t;
+public:
+    Date_and_time(Date d, Time t);
+    Date_and_time(int d, Date::Month m, int y, Time t);
+    // ...
+};</code></pre>
+  </div>
+
+  <p>Alternatively, the derived class mechanism discussed in Chapter 20 can be used to define new types
+  from a concrete class by describing the desired differences. The definition of Vec from vector
+  (§4.4.1.2) is an example of this. However, derivation from a concrete class should be done with care and only
+  rarely because of the lack of virtual functions and run-time type information (§17.5.1.4, Chapter 22).</p>
+  <p>With a reasonably good compiler, a concrete class such as Date incurs no hidden overhead in time or space.
+  In particular, no indirection through pointers is necessary for access to objects of concrete classes, and no
+  “housekeeping” data is stored in objects of concrete classes. The size of a concrete type is known at compile
+  time so that objects can be allocated on the run-time stack (that is, without free-store operations).
+  The layout of an object is known at compile time so that inlining of operations is trivially achieved.
+  Similarly, layout compatibility with other languages, such as C and Fortran, comes without special effort.</p>
+  <p>A good set of such types can provide a foundation for applications. In particular, they can be used to make
+  interfaces more specific and less error-prone. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 479</span><span class="name">Specific interfaces beat generic ones</span></div>
+<pre><code data-quote="c16_do_something_Month">Month do_something(Date d);</code></pre>
+  </div>
+
+  <p>This is far less likely to be misunderstood or misused than:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 479</span><span class="name">The weaker alternative</span></div>
+<pre><code data-quote="c16_do_something_int">int do_something(int d);</code></pre>
+  </div>
+
+  <p>Lack of concrete types can lead to obscure programs and time wasted when each programmer writes code to
+  directly manipulate “simple and frequently used” data structures represented as simple aggregates of built-in
+  types. Alternatively, lack of suitable “small efficient types” in an application can lead to gross run-time and
+  space inefficiencies when overly general and expensive classes are used.</p>
+
+</section>
+<section id="s164">
+  <h2><span class="num">16.4</span>Advice</h2>
+  <p class="pages">Book page 479</p>
+  <p>The book closes with advice:</p>
+  <ol class="advice">
+    <li>Represent concepts as classes; §16.1.</li>
+    <li>Separate the interface of a class from its implementation; §16.1.</li>
+    <li>Use public data (structs) only when it really is just data and no invariant is meaningful for the
+    data members; §16.2.4.</li>
+    <li>Define a constructor to handle initialization of objects; §16.2.5.</li>
+    <li>By default declare single-argument constructors <code>explicit</code>; §16.2.6.</li>
+    <li>Declare a member function that does not modify the state of its object <code>const</code>; §16.2.9.</li>
+    <li>A concrete type is the simplest kind of class. Where applicable, prefer a concrete type over
+    more complicated classes and over plain data structures; §16.3.</li>
+    <li>Make a function a member only if it needs direct access to the representation of a class;
+    §16.3.2.</li>
+    <li>Use a namespace to make the association between a class and its helper functions explicit;
+    §16.3.2.</li>
+    <li>Make a member function that doesn’t modify the value of its object a <code>const</code> member function;
+    §16.2.9.1.</li>
+    <li>Make a function that needs access to the representation of a class but needn’t be called for a
+    specific object a <code>static</code> member function; §16.2.12.</li>
+  </ol>
+
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all fifteen chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all sixteen chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -23496,6 +25392,9 @@ int main() {
     <li>C++20 modules (<code>export module</code> and <code>import</code>) provide the language-level form of the separation §15.3.2 describes: an interface (via <code>export</code>) and everything behind it in a single module — <code>.h</code> files are no longer the only unit of interface, and the interface need not be a file at all.</li>
     <li>C++20 <code>constinit</code> guarantees static initialization: a variable marked <code>constinit</code> is guaranteed to be statically initialized at compile time — exactly the fail-safe for the “constant initializer” benefit §15.4.1 discusses (§15.4.2 even lists constant-expression initialization as technique 1).</li>
     <li>C++17 broadened the rules for constant expressions, so more initializers can be evaluated at link time — reducing the “run-time initialization before <code>main()</code>” hazard §15.4.1 warns about. C++20 went further and added <code>consteval</code> (immediate functions) and <code>constinit</code> (static-initialization guarantees).</li>
+    <li>C++11 made the special member functions explicitly decidable: <code>= default</code> (explicitly defaulting a copy/move/destructor, making the “default copy” semantics of §16.2.2 explicit at the point of declaration) and <code>= delete</code> (stopping the implicit definition of a function) remove the manual “we do not want the default here” story.</li>
+    <li>C++11 made <code>constexpr</code> member functions possible, so a <code>const</code> member function (§16.2.9.1) can now also be <code>constexpr</code> — the “constant member function” pattern can be evaluated at compile time; C++20 added <code>consteval</code> (immediate functions) and <code>constinit</code>.</li>
+    <li>C++20 concepts and <code>requires</code> clauses give the class-template members of §16.2.13 a disciplined way to constrain <code>T</code> (e.g. <code>template&lt;std::integral T&gt;</code>), so the member-alias / member-enum / member-class pattern can be restricted to types that support the needed operations.</li>
     <li>Old-style dynamic exception specifications were removed in C++17, and the garbage-collection interface in C++23.</li>
     <li>C++26 failed its first ISO ballot in October 2026, was revised in November, and
         <a href="https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/">awaits a second ballot</a>.</li>
@@ -23503,7 +25402,7 @@ int main() {
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–15 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–16 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
