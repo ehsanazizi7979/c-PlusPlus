@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–17 Summary · The C++ Programming Language</title>
+<title>Chapters 1–18 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -633,6 +633,30 @@
     <li><a class="sub" href="#s170634">17.6.3.4 Partially Specified Invariants</a></li>
     <li><a class="sub" href="#s17064">17.6.4 deleted Functions</a></li>
     <li><a href="#s1707">17.7 Advice</a></li>
+  </ul>
+  <h2>Chapter 18</h2>
+  <ul>
+    <li><a href="#ch18">Chapter 18 overview</a></li>
+    <li><a href="#s181">18.1 Introduction</a></li>
+    <li><a href="#s182">18.2 Operator Functions</a></li>
+    <li><a class="sub" href="#s1821">18.2.1 Binary and Unary Operators</a></li>
+    <li><a class="sub" href="#s1822">18.2.2 Predefined Meanings for Operators</a></li>
+    <li><a class="sub" href="#s1823">18.2.3 Operators and User-Defined Types</a></li>
+    <li><a class="sub" href="#s1824">18.2.4 Passing Objects</a></li>
+    <li><a class="sub" href="#s1825">18.2.5 Operators in Namespaces</a></li>
+    <li><a href="#s183">18.3 A Complex Number Type</a></li>
+    <li><a class="sub" href="#s1831">18.3.1 Member and Nonmember Operators</a></li>
+    <li><a class="sub" href="#s1832">18.3.2 Mixed-Mode Arithmetic</a></li>
+    <li><a class="sub" href="#s1833">18.3.3 Conversions</a></li>
+    <li><a class="sub" href="#s18331">18.3.3.1 Conversions of Operands</a></li>
+    <li><a class="sub" href="#s1834">18.3.4 Literals</a></li>
+    <li><a class="sub" href="#s1835">18.3.5 Accessor Functions</a></li>
+    <li><a class="sub" href="#s1836">18.3.6 Helper Functions</a></li>
+    <li><a href="#s184">18.4 Type Conversion</a></li>
+    <li><a class="sub" href="#s1841">18.4.1 Conversion Operators</a></li>
+    <li><a class="sub" href="#s1842">18.4.2 explicit Conversion Operators</a></li>
+    <li><a class="sub" href="#s1843">18.4.3 Ambiguities</a></li>
+    <li><a href="#s185">18.5 Advice</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
 </nav>
@@ -650,7 +674,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch17">17</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch18">18</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -27547,11 +27571,1342 @@ void f()
     <li>When adding a new member to a class, check to see if there are user-defined constructors that need to be updated to initialize the member; §17.5.1.</li>
   </ol>
 </section>
+
+<header class="hero" id="ch18">
+  <p class="eyebrow">Chapter 18 · Study summary · Part II: Basic facilities</p>
+  <h1>Operator Overloading</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 527–548</p>
+  <blockquote class="epigraph">When I use a word it means just what I choose it to mean – neither more nor less.<cite>Humpty Dumpty, as quoted on the chapter 18 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  This chapter has <strong>no figures</strong> — the book illustrates it entirely with prose and code. The
+  <strong>code listings</strong> (reproduced, marked <span class="tag book">From the book</span> with the page) and
+  the folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++20 mode. The “Watch out” notes
+  flag the book’s own errors, which are kept verbatim.
+</div>
+
+<section id="ch18-overview">
+  <h2>Chapter 18 in one minute</h2>
+  <ul>
+    <li><strong>Operators are functions.</strong> The name of an operator function is <code>operator</code> plus the symbol; a use of the operator is just a shorthand for an explicit call of that function.</li>
+    <li><strong>Binary</strong> operators are defined either as non-static member functions with one argument or as nonmembers with two; <strong>unary</strong> operators similarly (zero arguments for members, one for nonmembers). Overload resolution picks the best match.</li>
+    <li>The built-in <code>=</code>, <code>&amp;</code> and <code>,</code> (comma) have <strong>predefined meanings</strong> for class objects — those meanings can be deleted or given new definitions.</li>
+    <li><strong>Passing objects:</strong> small objects are passed by value; large objects by const reference. Return large objects by value (move them); return the modified argument by reference.</li>
+    <li><strong>Namespaces:</strong> an operator is a member or a namespace-declared function; lookup considers the operand types, so helper functions live “near” their class in a namespace.</li>
+    <li><strong>Type conversion</strong> can be specified by a single-argument constructor or by a conversion operator — usually implicit, but <code>explicit</code> suppresses it where conversions would surprise.</li>
+  </ul>
+</section>
+
+
+<section id="s181">
+  <h2><span class="num">18.1</span>Introduction</h2>
+  <p class="pages">Book pages 527–528</p>
+  <p>Every technical field — and most nontechnical fields — has developed conventional shorthand notation to make convenient the presentation and discussion of frequently used concepts. Because of long acquaintance, the <code>x+y∗z</code> of a formula is clearer to us than “multiply y by z and add the result to x”. It is hard to overestimate the importance of concise notation for common operations.</p>
+  <p>Like most languages, C++ supports a set of operators for its built-in types. However, most concepts for which operators are conventionally used are not built-in types in C++, so they must be <em>user-defined types</em>. For example, if you need complex arithmetic, matrix algebra, logic signals, or character strings in C++, you use classes to represent these notions. Defining <strong>operators</strong> for such classes sometimes allows a programmer to provide a more conventional and convenient notation for manipulating objects than could be achieved using only basic functional notation. Consider:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 528</span><span class="name">class complex — a very simplified complex</span></div>
+<pre><code data-quote="c18_complex_class">class complex {  // very simplified complex
+    double re, im;
+public:
+    complex(double r, double i) :re{r}, im{i} { }
+    complex operator+(complex);
+    complex operator*(complex);
+};</code></pre>
+  </div>
+
+
+  <p>This defines a simple implementation of the concept of complex numbers. A complex is represented by a pair of double-precision floating-point numbers manipulated by the operators <code>+</code> and <code>*</code>. The programmer defines <code>complex::operator+()</code> and <code>complex::operator*()</code> to provide meanings for <code>+</code> and <code>∗</code>, respectively. For example, if <code>b</code> and <code>c</code> are of type <code>complex</code>, <code>b+c</code> means <code>b.operator+(c)</code>. We can now approximate the conventional interpretation of complex expressions:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 528</span><span class="name">void f() — complex arithmetic</span></div>
+<pre><code data-quote="c18_complex_f">void f()
+{
+    complex a = complex{1,3.1};
+    complex b {1.2, 2};
+    complex c {b};
+
+    a = b+c;
+    b = b+c*a;
+    c = a*b+complex(1,2);
+}</code></pre>
+  </div>
+
+
+  <p>The usual precedence rules hold, so the second statement means <code>b=b+(c∗a)</code>, not <code>b=(b+c)∗a</code>.</p>
+  <p>Note that the C++ grammar is written so that the <code>{}</code> notation can only be used for initializers and on the right-hand side of an assignment:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 528</span><span class="name">void g() — {} initialization in the grammar</span></div>
+<pre><code data-quote="c18_brace_init">void g(complex a, complex b)
+{
+    a = {1,2};           // OK: right hand side of assignment
+    a += {1,2};          // OK: right hand side of assignment
+    b = a+{1,2};         // syntax error
+    b = a+complex{1,2};  // OK
+    g(a,{1,2});          // OK: a function argument is considered an initializer
+    {a,b} = {b,a};       // syntax error
+}</code></pre>
+  </div>
+
+
+  <p>There seems to be no fundamental reason not to use <code>{}</code> in more places, but the technical problems of writing a grammar allowing <code>{}</code> everywhere in an expression (for example, how would you know if a <code>{</code> after a semicolon was the start of an expression or a block?), and also giving good error messages, led to a more limited use of <code>{}</code> in expressions.</p>
+</section>
+
+
+<section id="s182">
+  <h2><span class="num">18.2</span>Operator Functions</h2>
+  <p class="pages">Book pages 528–535</p>
+  <p>Many of the most obvious uses of operator overloading are for numeric types. However, the usefulness of user-defined operators is not restricted to numeric types — for example, the design of general and abstract interfaces often leads to the use of operators such as <code>-&gt;</code>, <code>[]</code>, and <code>()</code>.</p>
+  <p>Functions defining meanings for the following operators (§10.3) can be declared:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 529</span><span class="name">Operators that can be defined</span></div>
+<pre><code data-quote="c18_can_define">+ - * / % ˆ &amp;
+| ˜ ! = &lt; &gt; +=
+-= *= /= %= ˆ= &amp;= |=
+&lt;&lt; &gt;&gt; &gt;&gt;= &lt;&lt;= == != &lt;=
+&gt;= &amp;&amp; || ++ -- -&gt;* ,
+-&gt; [] () new new[] delete delete[]</code></pre>
+  </div>
+
+
+  <p>The following operators <strong>cannot</strong> be defined by a user:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 529</span><span class="name">Operators that cannot be defined</span></div>
+<pre><code data-quote="c18_cannot_define">::  // scope resolution (§6.3.4, §16.2.12)
+.  // member selection (§8.2)
+.*  // member selection through pointer to member (§20.6)</code></pre>
+  </div>
+
+
+  <p>They take a name, rather than a value, as their second operand, and provide the primary means of referring to members. Allowing them to be overloaded would lead to subtleties. The named “operators” <code>sizeof</code>, <code>alignof</code> and <code>typeid</code> cannot be overloaded because they report fundamental facts about their operands. Finally, the ternary conditional expression operator cannot be overloaded (for no particularly fundamental reason):</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 529</span><span class="name">Named “operators” and ?: cannot be overloaded</span></div>
+<pre><code data-quote="c18_fixed_ops">sizeof  // size of object (§6.2.8)
+alignof  // alignment of object (§6.2.9)
+typeid  // type_info of an object (§22.5)
+
+?:  // conditional evaluation (§9.4.1)</code></pre>
+  </div>
+
+
+  <p>In addition, user-defined literals (§19.2.6) are defined by using the operator<code>""</code> notation — a syntactic subterfuge, because there is no operator called <code>""</code>. Similarly, <code>operator T()</code> defines a conversion to a type <code>T</code> (§18.4).</p>
+  <p>It is not possible to define new operator tokens, but you can use the function-call notation when this set of operators is not adequate. For example, use <code>pow()</code>, not <code>**</code>. These restrictions may seem draconian, but more flexible rules can easily lead to ambiguities. For example, defining an operator <code>**</code> to mean exponentiation may seem an obvious and easy task, but think again: should <code>**</code> bind to the left (as in Fortran) or to the right (as in Algol)? Should the expression <code>a**p</code> be interpreted as <code>a∗(∗p)</code> or as <code>(a)∗∗(p)</code>? There are solutions to all such technical questions. However, it is most uncertain whether applying subtle technical rules will lead to more readable and maintainable code. If in doubt, use a named function.</p>
+  <p>The name of an operator function is the keyword <code>operator</code> followed by the operator itself, for example <code>operator<</code> (this page renders <code>&lt;&lt;</code>). An operator function is declared and can be called like any other function. A use of the operator is only a shorthand for an explicit call of the operator function. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 530</span><span class="name">An operator is a function call — shorthand vs. explicit</span></div>
+<pre><code data-quote="c18_shorthand">void f(complex a, complex b)
+{
+    complex c = a + b;           // shorthand
+    complex d = a.operator+(b);  // explicit call
+}</code></pre>
+  </div>
+
+
+  <p>Given the previous definition of <code>complex</code>, the two initializers are synonymous.</p>
+
+  <h3 id="s1821">18.2.1 Binary and Unary Operators</h3>
+  <p class="pages">Book page 530</p>
+  <p>A binary operator can be defined by either a non-static member function taking one argument or a nonmember function taking two arguments. For any binary operator <code>@</code>, <code>a@b</code> can be interpreted as either <code>a.operator@(b)</code> or <code>operator@(a,b)</code>. If both are defined, overload resolution (§12.3) determines which, if any, interpretation is used. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 530</span><span class="name">A binary operator — member or nonmember</span></div>
+<pre><code data-quote="c18_binary">class X {
+public:
+    void operator+(int);
+    X(int);
+};
+
+void operator+(X,X);
+void operator+(X,double);
+
+void f(X a)
+{
+    a+1;    // a.operator+(1)
+    1+a;    // ::operator+(X(1),a)
+    a+1.0;  // ::operator+(a,1.0)
+}</code></pre>
+  </div>
+
+
+  <p>A unary operator, whether prefix or postfix, can be defined by either a non-static member function taking no arguments or a nonmember function taking one argument. For any prefix unary operator <code>@</code>, <code>@a</code> can be interpreted as either <code>a.operator@()</code> or <code>operator@(a)</code>. If both are defined, overload resolution (§12.3) determines which, if any, interpretation is used. For any postfix unary operator <code>@</code>, <code>a@</code> can be interpreted as either <code>a.operator@(int)</code> or <code>operator@(a,int)</code>. This is explained further in §19.2.4. If both are defined, overload resolution determines which interpretation is used. An operator can be declared only for the syntax defined for it in the grammar (§iso.A). For example, a user cannot define a unary <code>%</code> or a ternary <code>+</code>. Consider:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 530–531</span><span class="name">A unary operator — member or nonmember</span></div>
+<pre><code data-quote="c18_unary">class X {
+public:                 // members (with implicit this pointer):
+
+    X* operator&amp;();     // prefix unary &amp; (address of)
+    X operator&amp;(X);     // binary &amp; (and)
+    X operator++(int);  // postfix increment (see §19.2.4)
+    X operator&amp;(X,X);   // error: ternary
+    X operator/();      // error: unary /
+};
+
+// nonmember functions :
+
+X operator-(X);        // prefix unary minus
+X operator-(X,X);      // binary minus
+X operator--(X&amp;,int);  // postfix decrement
+X operator-();         // error: no operand
+X operator-(X,X,X);    // error: ternary
+X operator%(X);        // error: unary %</code></pre>
+  </div>
+
+
+  <p>Operator <code>[]</code> is described in §19.2.1, operator <code>()</code> in §19.2.2, operator <code>-&gt;</code> in §19.2.3, operators <code>++</code> and <code>--</code> in §19.2.4, and the allocation and deallocation operators in §11.2.4 and §19.2.5.</p>
+  <p>The operators <code>operator=</code> (§18.2.2), <code>operator[]</code> (§19.2.1), <code>operator()</code> (§19.2.2), and <code>operator-&gt;</code> (§19.2.3) must be non-static member functions.</p>
+  <p>The default meaning of <code>&&</code>, <code>||</code> and <code>,</code> (comma) involves sequencing: the first operand is evaluated before the second (and for <code>&&</code> and <code>||</code> the second operand is not always evaluated). This special rule does <strong>not</strong> hold for user-defined versions of <code>&&</code>, <code>||</code> and <code>,</code> (comma); instead these operators are treated exactly like other binary operators.</p>
+
+  <h3 id="s1822">18.2.2 Predefined Meanings for Operators</h3>
+  <p class="pages">Book pages 531–532</p>
+  <p>The meanings of some built-in operators are defined to be equivalent to some combination of other operators on the same arguments. For example, if <code>a</code> is an <code>int</code>, <code>++a</code> means <code>a+=1</code>, which in turn means <code>a=a+1</code>. Such relations do not hold for user-defined operators unless the user defines them to. For example, a compiler will not generate a definition of <code>Z::operator+=()</code> from the definitions of <code>Z::operator+()</code> and <code>Z::operator=()</code>.</p>
+  <p>The operators <code>=</code> (assignment), <code>&amp;</code> (address-of), and <code>,</code> (sequencing; §10.3.2) have predefined meanings when applied to class objects. These predefined meanings can be eliminated (“deleted”; §17.6.4):</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 531</span><span class="name">=, &amp; and , can be deleted or given new meanings</span></div>
+<pre><code data-quote="c18_delete_ops">class X {
+public:
+    // ...
+    void operator=(const X&amp;) = delete;
+    void operator&amp;() = delete;
+    void operator,(const X&amp;) = delete;
+    // ...
+};
+
+void f(X a, X b)
+{
+    a = b;  // error: no operator=()
+    &amp;a;     // error: no operator&amp;()
+    a,b;    // error: no operator,()
+}</code></pre>
+  </div>
+
+
+  <p>Alternatively, they can be given new meanings by suitable definitions.</p>
+
+  <h3 id="s1823">18.2.3 Operators and User-Defined Types</h3>
+  <p class="pages">Book page 532</p>
+  <p>An operator function must either be a member or take at least one argument of a user-defined type (functions redescribing the <code>new</code> and <code>delete</code> operators need not). This rule ensures that a user cannot change the meaning of an expression unless the expression contains an object of a user-defined type. In particular, it is not possible to define an operator function that operates exclusively on pointers. This ensures that C++ is extensible but not mutable (with the exception of operators <code>=</code>, <code>&amp;</code>, and <code>,</code> for class objects).</p>
+  <p>An operator function intended to accept a built-in type (§6.2.1) as its first operand cannot be a member function. For example, consider adding a complex variable <code>a</code> to the integer <code>2</code>: <code>a+2</code> can, with a suitably declared member function, be interpreted as <code>a.operator+(2)</code>, but <code>2+a</code> cannot because there is no class <code>int</code> for which to define <code>+</code> to mean <code>2.operator+(a)</code>. Even if there were, two different member functions would be needed to cope with <code>2+a</code> and <code>a+2</code>. Because the compiler does not know the meaning of a user-defined <code>+</code>, it cannot assume that the operator is commutative and so interpret <code>2+a</code> as <code>a+2</code>. This example is trivially handled using one or more nonmember functions (§18.3.2, §19.4).</p>
+  <p>Enumerations are user-defined types, so that we can define operators for them. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 532</span><span class="name">Operators for an enumeration</span></div>
+<pre><code data-quote="c18_enum_day">enum Day { sun, mon, tue, wed, thu, fri, sat };
+
+Day&amp; operator++(Day&amp; d)
+{
+    return d = (sat==d) ? sun : static_cast&lt;Day&gt;(d+1);
+}</code></pre>
+  </div>
+
+
+  <p>Every expression is checked for ambiguities. Where a user-defined operator provides a possible interpretation, the expression is checked according to the overload-resolution rules in §12.3.</p>
+
+  <h3 id="s1824">18.2.4 Passing Objects</h3>
+  <p class="pages">Book pages 532–533</p>
+  <p>When we define an operator, we typically want to provide a conventional notation, for example <code>a=b+c</code>. Consequently, we have limited choices of how to pass arguments to the operator function and how it returns its value. For example, we cannot require pointer arguments and expect programmers to use the address-of operator, or return a pointer and expect the user to dereference it: <code>*a=&amp;b+&amp;c</code> is not acceptable.</p>
+  <p>For arguments, we have two main choices (§12.2):</p>
+  <ul>
+    <li><strong>Pass-by-value</strong></li>
+    <li><strong>Pass-by-reference</strong></li>
+  </ul>
+  <p>For small objects, say one to four words, call-by-value is typically a viable alternative and often the one that gives the best performance. However, performance of argument passing and use depends on machine architecture, compiler interface conventions (Application Binary Interfaces; ABIs), and the number of times an argument is accessed (it almost always is faster to access an argument passed by value than one passed by reference). For example, assume that a <code>Point</code> is represented as a pair of <code>int</code>s:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 532</span><span class="name">Pass by value — a small object</span></div>
+<pre><code data-quote="c18_pass_by_value">void Point::operator+=(Point delta);  // pass-by-value</code></pre>
+  </div>
+
+
+  <p>Larger objects, we pass by reference. For example, because a <code>Matrix</code> (a simple matrix of doubles; §17.5.1) is most likely larger than a few words, we use pass-by-reference:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 533</span><span class="name">Pass by const reference — a large object</span></div>
+<pre><code data-quote="c18_pass_by_ref">Matrix operator+(const Matrix&amp;, const Matrix&amp;);  // pass-by-const-reference</code></pre>
+  </div>
+
+
+  <p>In particular, we use <code>const</code> references to pass large objects that are not meant to be modified by the called function (§12.2.1).</p>
+  <p>Typically, an operator returns a result. Returning a pointer or a reference to a newly created object is usually a very bad idea: using a pointer gives notational problems, and referring to an object on the free store (whether by a pointer or by a reference) results in memory-management problems. Instead, return objects by value. For large objects, such as a <code>Matrix</code>, define move operations to make such transfers of value efficient (§3.3.2, §17.5.2). For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 533</span><span class="name">Return by value — a large object</span></div>
+<pre><code data-quote="c18_return_by_value">Matrix operator+(const Matrix&amp; a, const Matrix&amp; b)  // return-by-value
+{
+    Matrix res {a};
+    return res+=b;
+}</code></pre>
+  </div>
+
+
+  <p>Note that operators that return one of their argument objects can — and usually do — return a reference. For example, we could define <code>Matrix</code>’s <code>operator +=</code> like this:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 533</span><span class="name">Return by reference — in-place</span></div>
+<pre><code data-quote="c18_return_by_ref">Matrix&amp; Matrix::operator+=(const Matrix&amp; a)  // return-by-reference
+{
+    if (dim[0]!=a.dim[0] || dim[1]!=a.dim[1])
+        throw std::exception("bad Matrix += argument");
+
+    double* p = elem;
+    double* q = a.elem;
+    double* end = p+dim[0]*dim[1];
+    while(p!=end)
+        *p++ += *q++
+
+    return *this;
+}</code></pre>
+  </div>
+
+  <div class="watch"><b>Watch out:</b> the book’s <code>Matrix::operator+=()</code> (page 533) shows <code>*p++ += *q++</code> — the loop statement is missing its semicolon; it should read <code>*p++ += *q++;</code>. The text is kept as the book prints it.</div>
+
+
+  <p>This is particularly common for operator functions that are implemented as members.</p>
+  <p>If a function simply passes an object to another function, an rvalue-reference argument should be used (§17.4.3, §23.5.2.1, §28.6.3).</p>
+
+  <h3 id="s1825">18.2.5 Operators in Namespaces</h3>
+  <p class="pages">Book pages 533–535</p>
+  <p>An operator is either a member of a class or defined in some namespace (possibly the global namespace). Consider this simplified version of string I/O from the standard library:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 533–534</span><span class="name">Operators and namespaces — simplified std</span></div>
+<pre><code data-quote="c18_std_namespace">namespace std {  // simplified std
+
+    class string {
+        // ...
+    };
+    class ostream {
+        // ...
+        ostream&amp; operator&lt;&lt;(const char*);          // output C-style string
+    };
+
+    extern ostream cout;
+
+    ostream&amp; operator&lt;&lt;(ostream&amp;, const string&amp;);  // output std::string
+}                                                  // namespace std
+
+int main()
+{
+    const char* p = "Hello";
+    std::string s = "world";
+    std::cout &lt;&lt; p &lt;&lt; ", " &lt;&lt; s &lt;&lt; "!\n";
+}</code></pre>
+  </div>
+
+
+  <p>Naturally, this writes out <code>Hello, world!</code>. But why? Note that I didn’t make everything from <code>std</code> accessible by writing:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 534</span><span class="name">using namespace std;</span></div>
+<pre><code data-quote="c18_using_namespace">using namespace std;</code></pre>
+  </div>
+
+
+  <p>Instead, I used the <code>std::</code> prefix for <code>string</code> and <code>cout</code>. In other words, I was on my best behavior and didn’t pollute the global namespace or in other ways introduce unnecessary dependencies.</p>
+  <p>The output operator for C-style strings is a member of <code>std::ostream</code>, so by definition <code>std::cout &lt;&lt; p</code> means:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 534</span><span class="name">std::cout &lt;&lt; p  means  std::cout.operator&lt;&lt;(p)</span></div>
+<pre><code data-quote="c18_cout_member">std::cout &lt;&lt; p
+
+std::cout.operator&lt;&lt;(p)</code></pre>
+  </div>
+
+
+  <p>However, <code>std::ostream</code> doesn’t have a member function to output a <code>std::string</code>, so <code>std::cout &lt;&lt; s</code> means:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 534</span><span class="name">std::cout &lt;&lt; s  means  operator&lt;&lt;(std::cout, s)</span></div>
+<pre><code data-quote="c18_cout_nonmember">std::cout &lt;&lt; s
+
+operator&lt;&lt;(std::cout,s)</code></pre>
+  </div>
+
+
+  <p>Operators defined in namespaces can be found based on their operand types just as functions can be found based on their argument types (§14.2.4). In particular, <code>cout</code> is in namespace <code>std</code>, so <code>std</code> is considered when looking for a suitable definition of <code>&lt;&lt;</code>. In that way, the compiler finds and uses:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 534</span><span class="name">The compiler finds std::operator&lt;&lt; for user types</span></div>
+<pre><code data-quote="c18_lookup">std::operator&lt;&lt;(std::ostream&amp;, const std::string&amp;)</code></pre>
+  </div>
+
+
+  <p>Consider a binary operator <code>@</code>. If <code>x</code> is of type <code>X</code> and <code>y</code> is of type <code>Y</code>, <code>x@y</code> is resolved like this:</p>
+  <ul>
+    <li>If <code>X</code> is a class, look for <code>operator@</code> as a member of <code>X</code> or as a member of a base of <code>X</code>; and</li>
+    <li>look for declarations of <code>operator@</code> in the context surrounding <code>x@y</code>; and</li>
+    <li>if <code>X</code> is defined in namespace <code>N</code>, look for declarations of <code>operator@</code> in <code>N</code>; and</li>
+    <li>if <code>Y</code> is defined in namespace <code>M</code>, look for declarations of <code>operator@</code> in <code>M</code>.</li>
+  </ul>
+  <p>Declarations for several <code>operator@</code>s may be found, and the overload-resolution rules (§12.3) are used to find the best match, if any. This lookup mechanism is applied only if the operator has at least one operand of a user-defined type. Therefore, user-defined conversions (§18.3.2, §18.4) will be considered. Note that a type alias is just a synonym and not a separate user-defined type (§6.5). Unary operators are resolved analogously.</p>
+  <p>Note that in operator lookup no preference is given to members over nonmembers. This differs from lookup of named functions (§14.2.4). The lack of hiding of operators ensures that built-in operators are never inaccessible and that users can supply new meanings for an operator without modifying existing class declarations. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 535</span><span class="name">Operators are never hidden — built-in ! is never lost</span></div>
+<pre><code data-quote="c18_nohiding">X operator!(X);
+
+struct Z {
+    Z operator!();                         // does not hide ::operator!()
+    X f(X x) { /* ... */ return !x; }      // invoke ::operator!(X)
+    int f(int x) { /* ... */ return !x; }  // invoke the built-in ! for ints
+};</code></pre>
+  </div>
+
+
+  <p>In particular, the standard iostream library defines <code>&lt;&lt;</code> member functions to output built-in types, and a user can define <code>&lt;&lt;</code> to output user-defined types without modifying class <code>ostream</code> (§38.4.2).</p>
+</section>
+
+
+<section id="s183">
+  <h2><span class="num">18.3</span>A Complex Number Type</h2>
+  <p class="pages">Book pages 535–543</p>
+  <p>The implementation of complex numbers presented in §18.1 is too restrictive to please anyone. For example, we would expect this to work:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 535</span><span class="name">void f() — what we would expect of complex</span></div>
+<pre><code data-quote="c18_expectations">void f()
+{
+    complex a {1,2};
+    complex b {3};
+    complex c {a+2.3};
+    complex d {2+b};
+    b = c*2*c;
+}</code></pre>
+  </div>
+
+
+  <p>In addition, we would expect to be provided with a few additional operators, such as <code>==</code> for comparison and <code>&lt;&lt;</code> for output, and a suitable set of mathematical functions, such as <code>sin()</code> and <code>sqrt()</code>.</p>
+  <p>Class <code>complex</code> is a concrete type, so its design follows the guidelines from §16.3. In addition, users of complex arithmetic rely so heavily on operators that the definition of <code>complex</code> brings into play most of the basic rules for operator overloading. The complex type developed in this section uses <code>double</code> for its scalars and is roughly equivalent to the standard-library <code>complex&lt;double&gt;</code> (§40.4).</p>
+
+  <h3 id="s1831">18.3.1 Member and Nonmember Operators</h3>
+  <p class="pages">Book pages 536–537</p>
+  <p>I prefer to minimize the number of functions that directly manipulate the representation of an object. This can be achieved by defining only operators that inherently modify the value of their first argument, such as <code>+=</code>, in the class itself. Operators that simply produce a new value based on the values of their arguments, such as <code>+</code>, are then defined outside the class and use the essential operators in their implementation:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 536</span><span class="name">member +=, nonmember +</span></div>
+<pre><code data-quote="c18_member_nonmember">class complex {
+    double re, im;
+public:
+    complex&amp; operator+=(complex a);  // needs access to representation
+    // ...
+};
+
+complex operator+(complex a, complex b)
+{
+    return a += b;                   // access representation through +=
+}</code></pre>
+  </div>
+
+
+  <p>The arguments to this <code>operator+()</code> are passed by value, so <code>a+b</code> does not modify its operands. Given these declarations, we can write:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 536</span><span class="name">r1 vs. r2 — the same computation via +=</span></div>
+<pre><code data-quote="c18_r1_r2">void f(complex x, complex y, complex z)
+{
+    complex r1 {x+y+z};  // r1 = operator+(operator+(x,y),z)
+
+    complex r2 {x};      // r2 = x
+    r2 += y;             // r2.operator+=(y)
+    r2 += z;             // r2.operator+=(z)
+}</code></pre>
+  </div>
+
+
+  <p>Except for possible efficiency differences, the computations of <code>r1</code> and <code>r2</code> are equivalent.</p>
+  <p>Composite assignment operators such as <code>+=</code> and <code>*=</code> tend to be simpler to define than their “simple” counterparts <code>+</code> and <code>*</code>. This surprises most people at first, but it follows from the fact that three objects are involved in a <code>+</code> operation (the two operands and the result), whereas only two objects are involved in a <code>+=</code> operation. In the latter case, run-time efficiency is improved by eliminating the need for temporary variables. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 536</span><span class="name">complex::operator+=() — a simple, inline function</span></div>
+<pre><code data-quote="c18_inline_+=">inline complex&amp; complex::operator+=(complex a)
+{
+    re += a.re;
+    im += a.im;
+    return *this;
+}</code></pre>
+  </div>
+
+
+  <p>This does not require a temporary variable to hold the result of the addition and is simple for a compiler to inline perfectly. A good optimizer will generate close to optimal code for uses of the plain <code>+</code> operator also. However, we don’t always have a good optimizer, and not all types are as simple as <code>complex</code>, so §19.4 discusses ways of defining operators with direct access to the representation of classes.</p>
+
+  <h3 id="s1832">18.3.2 Mixed-Mode Arithmetic</h3>
+  <p class="pages">Book pages 537–538</p>
+  <p>To cope with <code>2+z</code>, where <code>z</code> is a complex, we need to define operator <code>+</code> to accept operands of different types. In Fortran terminology, we need <strong>mixed-mode arithmetic</strong>. We can achieve that simply by adding appropriate versions of the operators:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 537</span><span class="name">Two operator+= variants: complex and double</span></div>
+<pre><code data-quote="c18_mixed_+=">class complex {
+    double re, im;
+public:
+    complex&amp; operator+=(complex a)
+    {
+        re += a.re;
+        im += a.im;
+        return *this;
+    }
+
+    complex&amp; operator+=(double a)
+    {
+        re += a;
+        return *this;
+    }
+
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>The three variants of <code>operator+()</code> can be defined outside <code>complex</code>:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 537</span><span class="name">Three operator+ variants</span></div>
+<pre><code data-quote="c18_mixed_plus">complex operator+(complex a, complex b)
+{
+    return a += b;  // calls complex::operator+=(complex)
+}
+
+complex operator+(complex a, double b)
+{
+    return {a.real()+b,a.imag()};
+}
+
+complex operator+(double a, complex b)
+{
+    return {a+b.real(),b.imag()};
+}</code></pre>
+  </div>
+
+
+  <p>The access functions <code>real()</code> and <code>imag()</code> are defined in §18.3.5. Given these declarations of <code>+</code>, we can write:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 537</span><span class="name">void f() — mixed-mode calls</span></div>
+<pre><code data-quote="c18_mixed_f">void f(complex x, complex y)
+{
+    auto r1 = x+y;  // calls operator+(complex,complex)
+    auto r2 = x+2;  // calls operator+(complex,double)
+    auto r3 = 2+x;  // calls operator+(double,complex)
+    auto r4 = 2+3;  // built-in integer addition
+}</code></pre>
+  </div>
+
+
+  <p>I added the integer addition for completeness.</p>
+
+  <h3 id="s1833">18.3.3 Conversions</h3>
+  <p class="pages">Book pages 538–539</p>
+  <p>To cope with assignments and initialization of complex variables with scalars, we need a conversion of a scalar (integer or floating-point number) to a complex. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 538</span><span class="name">complex b {3}; — implicit conversion</span></div>
+<pre><code data-quote="c18_scalar_conv">complex b {3};  // should mean b.re=3, b.im=0
+
+void comp(complex x)
+{
+    x = 4;      // should mean x.re=4, x.im=0
+    // ...
+}</code></pre>
+  </div>
+
+
+  <p>We can achieve that by providing a constructor that takes a single argument. A constructor taking a single argument specifies a conversion from its argument type to the constructor’s type. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 538</span><span class="name">A single-argument constructor is a conversion</span></div>
+<pre><code data-quote="c18_scalar_ctor">class complex {
+    double re, im;
+public:
+    complex(double r) :re{r}, im{0} { }  // build a complex from a double
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>The constructor specifies the traditional embedding of the real line in the complex plane.</p>
+  <p>A constructor is a prescription for creating a value of a given type. The constructor is used when a value of a type is expected and when such a value can be created by a constructor from the value supplied as an initializer or assigned value. Thus, a constructor requiring a single argument need not be called explicitly. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 538</span><span class="name">complex b {3}; means complex b {3,0};</span></div>
+<pre><code data-quote="c18_scalar_means">complex b {3};
+complex b {3,0};</code></pre>
+  </div>
+
+
+  <p>A user-defined conversion is implicitly applied only if it is unique (§12.3). If you don’t want a constructor to be used implicitly, declare it <code>explicit</code> (§16.2.6).</p>
+  <p>Naturally, we still need the constructor that takes two doubles, and a default constructor initializing a complex to <code>{0,0}</code> is also useful:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 538</span><span class="name">Three constructors</span></div>
+<pre><code data-quote="c18_ctors3">class complex {
+    double re, im;
+public:
+    complex() : re{0}, im{0} { }
+    complex(double r) : re{r}, im{0} { }
+    complex(double r, double i) : re{r}, im{i} { }
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>Using default arguments, we can abbreviate:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 539</span><span class="name">Default arguments — one constructor</span></div>
+<pre><code data-quote="c18_ctors_def">class complex {
+    double re, im;
+public:
+    complex(double r =0, double i =0) : re{r}, im{i} { }
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>By default, copying complex values is defined as copying the real and imaginary parts (§16.2.2). For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 539</span><span class="name">Default copying of complex</span></div>
+<pre><code data-quote="c18_copy_default">void f()
+{
+    complex z;
+    complex x {1,2};
+    complex y {x};  // y also has the value {1,2}
+    z = x;          // z also has the value {1,2}
+}</code></pre>
+  </div>
+
+
+  <h3 id="s18331">18.3.3.1 Conversions of Operands</h3>
+  <p class="pages">Book pages 539–540</p>
+  <p>We defined three versions of each of the four standard arithmetic operators:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 539</span><span class="name">Three versions of operator+</span></div>
+<pre><code data-quote="c18_variants">complex operator+(complex,complex);
+complex operator+(complex,double);
+complex operator+(double ,complex);
+// ...</code></pre>
+  </div>
+
+
+  <p>This can get tedious, and what is tedious easily becomes error-prone. What if we had three alternatives for the type of each argument for each function? We would need three versions of each single-argument function, nine versions of each two-argument function, 27 versions of each three-argument function, etc. Often these variants are very similar. In fact, almost all variants involve a simple conversion of arguments to a common type followed by a standard algorithm.</p>
+  <p>The alternative to providing different versions of a function for each combination of arguments is to rely on conversions. For example, our complex class provides a constructor that converts a double to a complex. Consequently, we could simply declare only one version of the equality operator for complex:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 539</span><span class="name">bool operator==() via conversions</span></div>
+<pre><code data-quote="c18_bool_eq">bool operator==(complex,complex);
+
+void f(complex x, complex y)
+{
+    x==y;  // means operator==(x,y)
+    x==3;  // means operator==(x,complex(3))
+    3==y;  // means operator==(complex(3),y)
+}</code></pre>
+  </div>
+
+
+  <p>There can be reasons for preferring to define separate functions. For example, in some cases the conversion can impose overhead, and in other cases, a simpler algorithm can be used for specific argument types. Where such issues are not significant, relying on conversions and providing only the most general variant of a function — plus possibly a few critical variants — contains the combinatorial explosion of variants that can arise from mixed-mode arithmetic.</p>
+  <p>Where several variants of a function or an operator exist, the compiler must pick “the right” variant based on the argument types and the available (standard and user-defined) conversions. Unless a best match exists, an expression is ambiguous and is an error (see §12.3).</p>
+  <p>An object constructed by explicit or implicit use of a constructor in an expression is automatic and will be destroyed at the first opportunity (see §10.3.4).</p>
+  <p>No implicit user-defined conversions are applied to the left-hand side of a <code>.</code> (or a <code>-&gt;</code>). This is the case even when the <code>.</code> is implicit. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 540</span><span class="name">No implicit conversions on the left of . or -&gt;</span></div>
+<pre><code data-quote="c18_no_lhs_conv">void g(complex z)
+{
+    3+z;              // OK: complex(3)+z
+    3.operator+=(z);  // error: 3 is not a class object
+    3+=z;             // error: 3 is not a class object
+}</code></pre>
+  </div>
+
+
+  <p>Thus, you can approximate the notion that an operator requires an lvalue as its left-hand operand by making that operator a member. However, that is only an approximation because it is possible to access a temporary with a modifying operation, such as <code>operator+=()</code>:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 540</span><span class="name">A temporary can be modified</span></div>
+<pre><code data-quote="c18_temp_modify">complex x {4,5}
+complex z {sqrt(x)+={1,2}};  // like tmp=sqrt(x), tmp+={1,2}</code></pre>
+  </div>
+
+
+  <p>If we don’t want implicit conversions, we can use <code>explicit</code> to suppress them (§16.2.6, §18.4.2).</p>
+
+  <h3 id="s1834">18.3.4 Literals</h3>
+  <p class="pages">Book pages 540–541</p>
+  <p>We have literals of built-in types. For example, <code>1.2</code> and <code>12e3</code> are literals of type <code>double</code>. For complex, we can come pretty close to that by declaring constructors <code>constexpr</code> (§10.4). For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 540</span><span class="name">constexpr constructors</span></div>
+<pre><code data-quote="c18_constexpr">class complex {
+public:
+    constexpr complex(double r =0, double i =0) : re{r}, im{i} { }
+    // ...
+}</code></pre>
+  </div>
+
+  <div class="watch"><b>Watch out:</b> the book’s <code>constexpr complex</code> listing (page 540) closes the class with <code>}</code> — no semicolon —; it should read <code>};</code>. The text is kept as the book prints it.</div>
+
+
+  <p>Given that, a complex can be constructed from its constituent parts at compile time just like a literal from a built-in type. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 540</span><span class="name">constexpr complex — compile-time construction</span></div>
+<pre><code data-quote="c18_constexpr_use">complex z1 {1.2,12e3};
+constexpr complex z2 {1.2,12e3};  // guaranteed compile-time initialization</code></pre>
+  </div>
+
+
+  <p>When constructors are simple and inline, and especially when they are <code>constexpr</code>, it is quite reasonable to think of constructor invocations with literal arguments as literals.</p>
+  <p>It is possible to go further and introduce a user-defined literal (§19.2.6) in support of our complex type. In particular, we could define <code>i</code> to be a suffix meaning “imaginary”. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 540</span><span class="name">An imaginary literal</span></div>
+<pre><code data-quote="c18_i_literal">constexpr complex&lt;double&gt; operator "" i(long double d)  // imaginary literal
+{
+    return {0,d};                                       // complex is a literal type
+}</code></pre>
+  </div>
+
+
+  <p>This would allow us to write:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 541</span><span class="name">The imaginary literal — two styles</span></div>
+<pre><code data-quote="c18_i_literal_use">complex z1 {1.2+12e3i};
+
+complex f(double d)
+{
+    auto x {2.3i};
+    return x+sqrt(d+12e3i)+12e3i;
+}
+
+complex z1 {1.2,12e3};
+
+complex f(double d)
+{
+    complex x {0,2.3};
+    return x+sqrt(complex{d,12e3})+complex{0,12e3};
+}</code></pre>
+  </div>
+
+
+  <p>I suspect that the choice of style of literal depends on your sense of aesthetics and the conventions of your field of work. The standard library <code>complex</code> uses <code>constexpr</code> constructors rather than a user-defined literal.</p>
+
+  <h3 id="s1835">18.3.5 Accessor Functions</h3>
+  <p class="pages">Book pages 541–542</p>
+  <p>So far, we have provided class <code>complex</code> with constructors and arithmetic operators only. That is not quite sufficient for real use. In particular, we often need to be able to examine and change the value of the real and imaginary parts:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 541</span><span class="name">real() and imag() — semantic accessors</span></div>
+<pre><code data-quote="c18_accessors">class complex {
+    double re, im;
+public:
+    constexpr double real() const { return re; }
+    constexpr double imag() const { return im; }
+
+    void real(double r) { re = r; }
+    void imag(double i) { im = i; }
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>I don’t consider it a good idea to provide individual access to all members of a class; in general, it is not. For many types, individual access (sometimes referred to as get-and-set functions) is an invitation to disaster. If we are not careful, individual access could compromise an invariant, and it typically complicates changes to the representation. For example, consider the opportunities for misuse from providing getters and setters for every member of the <code>Date</code> from §16.3 or (even more so) for the <code>String</code> from §19.3. However, for <code>complex</code>, <code>real()</code> and <code>imag()</code> are semantically significant: some algorithms are most cleanly written if they can set the real and imaginary parts independently.</p>
+  <p>For example, given <code>real()</code> and <code>imag()</code>, we can simplify simple, common, and useful operations, such as <code>==</code>, as nonmember functions (without compromising performance):</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 542</span><span class="name">== via the accessors</span></div>
+<pre><code data-quote="c18_accessor_eq">inline bool operator==(complex a, complex b)
+{
+    return a.real()==b.real() &amp;&amp; a.imag()==b.imag();
+}</code></pre>
+  </div>
+
+
+  <h3 id="s1836">18.3.6 Helper Functions</h3>
+  <p class="pages">Book pages 542–543</p>
+  <p>If we put all the bits and pieces together, the complex class becomes:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 542</span><span class="name">The completed complex class</span></div>
+<pre><code data-quote="c18_final_complex">class complex {
+    double re, im;
+public:
+    constexpr complex(double r =0, double i =0) : re(r), im(i) { }
+
+    constexpr double real() const { return re; }
+    constexpr double imag() const { return im; }
+
+    void real(double r) { re = r; }
+    void imag(double i) { im = i; }
+
+    complex&amp; operator+=(complex);
+    complex&amp; operator+=(double);
+
+    // -=, *=, and /=
+};</code></pre>
+  </div>
+
+
+  <p>In addition, we must provide a number of helper functions:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 542</span><span class="name">Helper functions</span></div>
+<pre><code data-quote="c18_helper_decls">complex operator+(complex,complex);
+complex operator+(complex,double);
+complex operator+(double ,complex);
+
+// binary -, *, and /
+
+complex operator-(complex);              // unary minus
+complex operator+(complex);              // unary plus
+
+bool operator==(complex,complex);
+bool operator!=(complex,complex);
+
+istream&amp; operator&gt;&gt;(istream&amp;,complex&amp;);  // input
+ostream&amp; operator&lt;&lt;(ostream&amp;,complex);   // output</code></pre>
+  </div>
+
+
+  <p>Note that the members <code>real()</code> and <code>imag()</code> are essential for defining the comparisons. The definitions of most of the following helper functions similarly rely on <code>real()</code> and <code>imag()</code>.</p>
+  <p>We might provide functions to allow users to think in terms of polar coordinates:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 543</span><span class="name">Polar coordinates</span></div>
+<pre><code data-quote="c18_polar">complex polar(double rho, double theta);
+complex conj(complex);
+
+double abs(complex);
+double arg(complex);
+double norm(complex);
+
+double real(complex);  // for notational convenience
+double imag(complex);  // for notational convenience</code></pre>
+  </div>
+
+
+  <p>Finally, we must provide an appropriate set of standard mathematical functions:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 543</span><span class="name">Standard mathematical functions</span></div>
+<pre><code data-quote="c18_math_helpers">complex acos(complex);
+complex asin(complex);
+complex atan(complex);
+// ...</code></pre>
+  </div>
+
+
+  <p>From a user’s point of view, the complex type presented here is almost identical to the <code>complex&lt;double&gt;</code> found in &lt;complex&gt; in the standard library (§5.6.2, §40.4).</p>
+</section>
+
+
+<section id="s184">
+  <h2><span class="num">18.4</span>Type Conversion</h2>
+  <p class="pages">Book pages 543–546</p>
+  <p>Type conversion can be accomplished by:</p>
+  <ul>
+    <li>A constructor taking a single argument (§16.2.5)</li>
+    <li>A conversion operator (§18.4.1)</li>
+  </ul>
+  <p>In either case the conversion can be:</p>
+  <ul>
+    <li><em>Explicit</em>; that is, the conversion is only performed in a direct initialization (§16.2.6), i.e., as an initializer not using a <code>=</code>.</li>
+    <li><em>Implicit</em>; that is, it will be applied wherever it can be used unambiguously (§18.4.3), e.g., as a function argument.</li>
+  </ul>
+
+  <h3 id="s1841">18.4.1 Conversion Operators</h3>
+  <p class="pages">Book pages 544–545</p>
+  <p>Using a constructor taking a single argument to specify type conversion is convenient but has implications that can be undesirable. Also, a constructor cannot specify:</p>
+  <ol>
+    <li>an implicit conversion from a user-defined type to a built-in type (because built-in types are not classes), or</li>
+    <li>a conversion from a new class to a previously defined class (without modifying the declaration for the old class).</li>
+  </ol>
+  <p>These problems can be handled by defining a conversion operator for the source type. A member function <code>X::operator T()</code>, where <code>T</code> is a type name, defines a conversion from <code>X</code> to <code>T</code>. For example, we could define a 6-bit non-negative integer, <code>Tiny</code>, that can mix freely with integers in arithmetic operations. <code>Tiny</code> throws <code>Bad_range</code> if its operations overflow or underflow:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 544</span><span class="name">class Tiny — a bounded 6-bit non-negative integer</span></div>
+<pre><code data-quote="c18_tiny">class Tiny {
+    char v;
+    void assign(int i) { if (i&amp;˜077) throw Bad_range(); v=i; }
+public:
+    class Bad_range { };
+
+    Tiny(int i) { assign(i); }
+    Tiny&amp; operator=(int i) { assign(i); return *this; }
+
+    operator int() const { return v; }  // conversion to int function
+};</code></pre>
+  </div>
+
+
+  <p>The range is checked whenever a <code>Tiny</code> is initialized by an <code>int</code> and whenever an <code>int</code> is assigned to one. No range check is needed when we copy a <code>Tiny</code>, so the default copy constructor and assignment are just right.</p>
+  <p>To enable the usual integer operations on <code>Tiny</code> variables, we define the implicit conversion from <code>Tiny</code> to <code>int</code>, <code>Tiny::operator int()</code>. Note that the type being converted to is part of the name of the operator, and cannot be repeated as the return value of the conversion function:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 544</span><span class="name">Conversion operator — right and error</span></div>
+<pre><code data-quote="c18_tiny_conv">Tiny::operator int() const { return v; }      // right
+int Tiny::operator int() const { return v; }  // error</code></pre>
+  </div>
+
+
+  <p>In this respect also, a conversion operator resembles a constructor.</p>
+  <p>Whenever a <code>Tiny</code> appears where an <code>int</code> is needed, the appropriate <code>int</code> is used. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 544</span><span class="name">int main() — Tiny arithmetic</span></div>
+<pre><code data-quote="c18_tiny_main">int main()
+{
+    Tiny c1 = 2;
+    Tiny c2 = 62;
+    Tiny c3 = c2-c1;  // c3 = 60
+    Tiny c4 = c3;     // no range check (not necessary)
+    int i = c1+c2;    // i = 64
+
+    c1 = c1+c2;       // range error: c1 can’t be 64
+    i = c3-64;        // i = -4
+    c2 = c3-64;       // range error: c2 can’t be -4
+    c3 = c4;          // no range check (not necessary)
+}</code></pre>
+  </div>
+
+
+  <p>Conversion functions appear to be particularly useful for handling data structures when reading (implemented by a conversion operator) is trivial, while assignment and initialization are distinctly less trivial.</p>
+  <p>The <code>istream</code> and <code>ostream</code> types rely on a conversion function to enable statements such as:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 544</span><span class="name">while (cin &gt;&gt; x) cout &lt;&lt; x;</span></div>
+<pre><code data-quote="c18_cin_cout">while (cin&gt;&gt;x)
+    cout&lt;&lt;x;</code></pre>
+  </div>
+
+
+  <p>The input operation <code>cin &gt;&gt; x</code> returns an <code>istream&amp;</code>. That value is implicitly converted to a value indicating the state of <code>cin</code>. This value can then be tested by the <code>while</code> (see §38.4.4). However, it is typically not a good idea to define an implicit conversion from one type to another in such a way that information is lost in the conversion.</p>
+  <p>In general, it is wise to be sparing in the introduction of conversion operators. When used in excess, they lead to ambiguities. Such ambiguities are caught by the compiler, but they can be a nuisance to resolve. Probably the best idea is initially to do conversions by named functions, such as <code>X::make_int()</code>. If such a function becomes popular enough to make explicit use inelegant, it can be replaced by a conversion operator <code>X::operator int()</code>.</p>
+  <p>If both user-defined conversions and user-defined operators are defined, it is possible to get ambiguities between the user-defined operators and the built-in operators. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 545</span><span class="name">User-defined conversions vs. user-defined operators</span></div>
+<pre><code data-quote="c18_ambiguous">int operator+(Tiny,Tiny);
+
+void f(Tiny t, int i)
+{
+    t+i;  // error, ambiguous: “operator+(t,Tiny(i))” or “int(t)+i”?
+}</code></pre>
+  </div>
+
+
+  <p>It is therefore often best to rely on user-defined conversions or user-defined operators for a given type, but not both.</p>
+
+  <h3 id="s1842">18.4.2 explicit Conversion Operators</h3>
+  <p class="pages">Book pages 545–546</p>
+  <p>Conversion operators tend to be defined so that they can be used everywhere. However, it is possible to declare a conversion operator <code>explicit</code> and have it apply only for direct initialization (§16.2.6), where an equivalent explicit constructor would have been used. For example, the standard-library unique_ptr (§5.2.1, §34.3.1) has an explicit conversion to bool:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 545</span><span class="name">An explicit conversion to bool</span></div>
+<pre><code data-quote="c18_unique_ptr">template &lt;typename T, typename D = default_delete&lt;T&gt;&gt;
+class unique_ptr {
+public:
+    // ...
+    explicit operator bool() const noexcept;  // does *this hold a pointer (that is not
+                                              // nullptr)?
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>The reason to declare this conversion operator <code>explicit</code> is to avoid its use in surprising contexts. Consider:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 545</span><span class="name">void use() — the errors the explicit operator shows</span></div>
+<pre><code data-quote="c18_unique_ptr_use">void use(unique_ptr&lt;Record&gt; p, unique_ptr&lt;int&gt; q)
+{
+    if (!p)       // OK: we want this use
+        throw Invalid_uninque_ptr{};
+
+    bool b = p;   // error ; suspicious use
+    int x = p+q;  // error ; we definitely don’t want this
+}</code></pre>
+  </div>
+
+  <div class="watch"><b>Watch out:</b> the book’s <code>use()</code> (page 545) throws <code>Invalid_uninque_ptr{}</code> — the name has a typo (“uninque”); it should read <code>Invalid_unique_ptr{}</code>. The text is kept as the book prints it.</div>
+
+
+  <p>Had unique_ptr’s conversion to bool not been explicit, the last two definitions would have compiled. The value of <code>b</code> would have become <code>true</code> and the value of <code>x</code> would have become 1 or 2 (depending on whether <code>q</code> was valid or not).</p>
+
+  <h3 id="s1843">18.4.3 Ambiguities</h3>
+  <p class="pages">Book pages 546–547</p>
+  <p>An assignment of a value of type <code>V</code> to an object of class <code>X</code> is legal if there is an assignment operator <code>X::operator=(Z)</code> so that <code>V</code> is <code>Z</code> or there is a unique conversion of <code>V</code> to <code>Z</code>. Initialization is treated equivalently.</p>
+  <p>In some cases, a value of the desired type can be constructed by repeated use of constructors or conversion operators. This must be handled by explicit conversions; only one level of user-defined implicit conversion is legal. In some cases, a value of the desired type can be constructed in more than one way; such cases are illegal. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 546</span><span class="name">void k1() — explicit conversion only one level deep</span></div>
+<pre><code data-quote="c18_amb_k1">class X { /* ... */ X(int); X(const char*); };
+class Y { /* ... */ Y(int); };
+class Z { /* ... */ Z(X); };
+
+X f(X);
+Y f(Y);
+
+Z g(Z);
+
+void k1()
+{
+    f(1);          // error: ambiguous f(X(1)) or f(Y(1))?
+    f(X{1});       // OK
+    f(Y{1});       // OK
+
+    g("Mack");     // error: two user-defined conversions needed; g(Z{X{"Mack"}}) not tried
+    g(X{"Doc"});   // OK: g(Z{X{"Doc"}})
+    g(Z{"Suzy"});  // OK: g(Z{X{"Suzy"}})
+}</code></pre>
+  </div>
+
+
+  <p>User-defined conversions are considered only if a call cannot be resolved without them (i.e., using only built-in conversions). For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 546</span><span class="name">void h() — standard conversions beat user-defined ones</span></div>
+<pre><code data-quote="c18_amb_h">class XX { /* ... */ XX(int); };
+
+void h(double);
+void h(XX);
+
+void k2()
+{
+    h(1);  // h(double{1}) or h(XX{1})? h(double{1})!
+}</code></pre>
+  </div>
+
+
+  <p>The call <code>h(1)</code> means <code>h(double(1))</code> because that alternative uses only a standard conversion rather than a user-defined conversion (§12.3).</p>
+  <p>The rules for conversion are neither the simplest to implement, nor the simplest to document, nor the most general that could be devised. They are, however, considerably safer, and the resulting resolutions are typically less surprising than alternatives. It is far easier to manually resolve an ambiguity than to find an error caused by an unsuspected conversion.</p>
+  <p>The insistence on strict bottom-up analysis implies that the return type is not used in overload resolution. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 547</span><span class="name">The return type is not used in overload resolution</span></div>
+<pre><code data-quote="c18_quad">class Quad {
+public:
+    Quad(double);
+    // ...
+};
+
+Quad operator+(Quad,Quad);
+
+void f(double a1, double a2)
+{
+    Quad r1 = a1+a2;        // double-precision floating-point add
+    Quad r2 = Quad{a1}+a2;  // force quad arithmetic
+}</code></pre>
+  </div>
+
+
+  <p>The reason for this design choice is partly that strict bottom-up analysis is more comprehensible and partly that it is not considered the compiler’s job to decide which precision the programmer might want for the addition.</p>
+  <p>Once the types of both sides of an initialization or assignment have been determined, both types are used to resolve the initialization or assignment. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 547</span><span class="name">Real — the target type selects the conversion</span></div>
+<pre><code data-quote="c18_real">class Real {
+public:
+    operator double();
+    operator int();
+    // ...
+};
+
+void g(Real a)
+{
+    double d = a;  // d = a.double();
+    int i = a;     // i = a.int();
+
+    d = a;         // d = a.double();
+    i = a;         // i = a.int();
+}</code></pre>
+  </div>
+
+
+  <p>In these cases, the type analysis is still bottom-up, with only a single operator and its argument types considered at any one time.</p>
+</section>
+
+
+<section id="s185">
+  <h2><span class="num">18.5</span>Advice</h2>
+  <p class="pages">Book pages 547–548</p>
+  <p>The book closes with advice:</p>
+  <ol class="advice">
+    <li>Define operators primarily to mimic conventional usage; §18.1.</li>
+    <li>Redefine or prohibit copying if the default is not appropriate for a type; §18.2.2.</li>
+    <li>For large operands, use const reference argument types; §18.2.4.</li>
+    <li>For large results, use a move constructor; §18.2.4.</li>
+    <li>Prefer member functions over nonmembers for operations that need access to the representation; §18.3.1.</li>
+    <li>Prefer nonmember functions over members for operations that do not need access to the representation; §18.3.2.</li>
+    <li>Use namespaces to associate helper functions with “their” class; §18.2.5.</li>
+    <li>Use nonmember functions for symmetric operators; §18.3.2.</li>
+    <li>Use member functions to express operators that require an lvalue as their left-hand operand; §18.3.3.1.</li>
+    <li>Use user-defined literals to mimic conventional notation; §18.3.4.</li>
+    <li>Provide “set() and get() functions” for a data member only if the fundamental semantics of a class require them; §18.3.5.</li>
+    <li>Be cautious about introducing implicit conversions; §18.4.</li>
+    <li>Avoid value-destroying (“narrowing”) conversions; §18.4.1.</li>
+    <li>Do not define the same conversion as both a constructor and a conversion operator; §18.4.3.</li>
+  </ol>
+
+  <h3 id="s185a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you open it; each compiles with g++ 12 in C++20 mode with no warnings and prints the shown output.</p>
+
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>complex.h, complex.cpp, main_complex.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">complex.h</span><span class="std">C++20</span></div>
+<pre><code data-test="c18complex" data-std="c++20" data-file="complex.h">#pragma once
+#include &lt;ostream&gt;
+
+class Complex {
+public:
+    constexpr Complex(double re = 0, double im = 0) : re{re}, im{im} {}
+    constexpr double real() const { return re; }
+    constexpr double imag() const { return im; }
+    void real(double r) { re = r; }
+    void imag(double i) { im = i; }
+    constexpr Complex&amp; operator+=(Complex a)
+    {
+        re += a.re;
+        im += a.im;
+        return *this;
+    }
+    constexpr Complex&amp; operator+=(double a)
+    {
+        re += a;
+        return *this;
+    }
+private:
+    double re;
+    double im;
+};
+Complex operator+(Complex a, Complex b);
+Complex operator+(Complex a, double b);
+Complex operator+(double a, Complex b);
+bool operator==(Complex a, Complex b);
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Complex&amp; a);</code></pre>
+  </div>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">complex.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c18complex" data-std="c++20" data-file="complex.cpp">#include "complex.h"
+
+Complex operator+(Complex a, Complex b)
+{
+    return a += b;
+}
+Complex operator+(Complex a, double b)
+{
+    return {a.real() + b, a.imag()};
+}
+Complex operator+(double a, Complex b)
+{
+    return {a + b.real(), b.imag()};
+}
+bool operator==(Complex a, Complex b)
+{
+    return a.real() == b.real() &amp;&amp; a.imag() == b.imag();
+}
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Complex&amp; a)
+{
+    return os &lt;&lt; "(" &lt;&lt; a.real() &lt;&lt; ", " &lt;&lt; a.imag() &lt;&lt; ")";
+}</code></pre>
+  </div>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">main_complex.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c18complex" data-std="c++20" data-file="main_complex.cpp">#include &lt;iostream&gt;
+#include "complex.h"
+
+int main()
+{
+    Complex a {2.0, 3.0};
+    Complex b {1.0, 1.0};
+    constexpr Complex z {1.2, 12e3};
+    static_assert(z.real() == 1.2 &amp;&amp; z.imag() == 12e3);
+
+    auto c = a + b;
+    std::cout &lt;&lt; "a = " &lt;&lt; a &lt;&lt; '\n';
+    std::cout &lt;&lt; "c = a + b = " &lt;&lt; c &lt;&lt; '\n';
+    std::cout &lt;&lt; "a + 2.5 = " &lt;&lt; (a + 2.5) &lt;&lt; '\n';
+    std::cout &lt;&lt; "2.5 + b = " &lt;&lt; (2.5 + b) &lt;&lt; '\n';
+    std::cout &lt;&lt; "a == b ? " &lt;&lt; (a == b) &lt;&lt; '\n';
+    std::cout &lt;&lt; "a == Complex{2, 3} ? " &lt;&lt; (a == Complex{2.0, 3.0}) &lt;&lt; '\n';
+
+    Complex d {1.0, 1.0};
+    d += a;
+    std::cout &lt;&lt; "d += a = " &lt;&lt; d &lt;&lt; '\n';
+
+    std::cout &lt;&lt; "constexpr z = " &lt;&lt; z &lt;&lt; '\n';
+}</code></pre>
+  </div>
+<pre class="output" data-for="c18complex">a = (2, 3)
+c = a + b = (3, 4)
+a + 2.5 = (4.5, 3)
+2.5 + b = (3.5, 1)
+a == b ? 0
+a == Complex{2, 3} ? 1
+d += a = (3, 4)
+constexpr z = (1.2, 12000)</pre>
+  </details>
+
+
+  <p>A <strong>complex number type</strong>, built the way §18.3 builds one: constexpr constructors, member <code>operator+=</code> variants, nonmember <code>operator+</code>, and an <code>operator==</code>. The output shows mixed-mode arithmetic (<code>a + 2.5</code>), the equivalence <code>a == Complex{2, 3}</code>, the member <code>+=</code>, and a <code>constexpr</code> complex.</p>
+
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>tiny.h, tiny.cpp, main_tiny.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">tiny.h</span><span class="std">C++20</span></div>
+<pre><code data-test="c18tiny" data-std="c++20" data-file="tiny.h">#pragma once
+#include &lt;ostream&gt;
+
+class Tiny {
+public:
+    class Bad_range {};
+
+    Tiny(int i = 0) { assign(i); }
+    Tiny(const Tiny&amp; other) : v{other.v} {}
+    Tiny&amp; operator=(const Tiny&amp; other)
+    {
+        if (this != &amp;other) v = other.v;
+        return *this;
+    }
+    Tiny&amp; operator=(int i) { assign(i); return *this; }
+    operator int() const { return v; }
+    int value() const { return v; }
+private:
+    char v = 0;
+    void assign(int i)
+    {
+        if (i &lt; 0 || i &gt; 63) throw Bad_range{};   // range check (§18.4.1)
+        v = static_cast&lt;char&gt;(i);
+    }
+};
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Tiny&amp; t);</code></pre>
+  </div>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">tiny.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c18tiny" data-std="c++20" data-file="tiny.cpp">#include "tiny.h"
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Tiny&amp; t)
+{
+    return os &lt;&lt; t.value();
+}</code></pre>
+  </div>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">main_tiny.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c18tiny" data-std="c++20" data-file="main_tiny.cpp">#include &lt;iostream&gt;
+#include "tiny.h"
+
+int main()
+{
+    try {
+        Tiny c1 = 2;
+        Tiny c2 = 62;
+        Tiny c3 = c2 - c1;             // int(62) - int(2) -&gt; Tiny(60)
+        Tiny c4 = c3;                  // no range check
+        int i = c1 + c2;               // i = 64, via built-in int arithmetic
+        std::cout &lt;&lt; "c1 = " &lt;&lt; c1 &lt;&lt; '\n';
+        std::cout &lt;&lt; "c2 = " &lt;&lt; c2 &lt;&lt; '\n';
+        std::cout &lt;&lt; "c3 = c2 - c1 = " &lt;&lt; c3 &lt;&lt; '\n';
+        std::cout &lt;&lt; "c4 = c3 (copy, no range check) = " &lt;&lt; c4 &lt;&lt; '\n';
+        std::cout &lt;&lt; "i = c1 + c2 = " &lt;&lt; i &lt;&lt; '\n';
+        c1 = c1 + c2;                  // throws: c1 would become 64
+    } catch (Tiny::Bad_range&amp;) {
+        std::cout &lt;&lt; "c1 = c1 + c2 -&gt; Bad_range thrown: no room for 64 in 6 bits\n";
+    }
+}</code></pre>
+  </div>
+<pre class="output" data-for="c18tiny">c1 = 2
+c2 = 62
+c3 = c2 - c1 = 60
+c4 = c3 (copy, no range check) = 60
+i = c1 + c2 = 64
+c1 = c1 + c2 -&gt; Bad_range thrown: no room for 64 in 6 bits</pre>
+  </details>
+
+
+  <p>A <strong>bounded 6-bit integer</strong>, as in §18.4.1: a conversion operator <code>operator int()</code> for arithmetic, a range check on assignment, and the usual copy operations. The output shows the arithmetic via the implicit conversion, the range error, and that copying a <code>Tiny</code> needs no range check.</p>
+
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>imag.h, imag.cpp, main_imag.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">imag.h</span><span class="std">C++20</span></div>
+<pre><code data-test="c18literal" data-std="c++20" data-file="imag.h">#pragma once
+#include &lt;ostream&gt;
+
+class Imag {
+public:
+    constexpr Imag(double re = 0, double im = 0) : re{re}, im{im} {}
+    constexpr double real() const { return re; }
+    constexpr double imag() const { return im; }
+private:
+    double re, im;
+};
+constexpr Imag operator"" _imag(long double d) { return {0, static_cast&lt;double&gt;(d)}; }
+constexpr Imag operator+(Imag a, Imag b) { return {a.real() + b.real(), a.imag() + b.imag()}; }
+constexpr Imag operator+(double a, Imag b) { return {a + b.real(), b.imag()}; }
+constexpr Imag operator+(Imag a, double b) { return {a.real() + b, a.imag()}; }
+constexpr bool operator==(Imag a, Imag b)
+{
+    return a.real() == b.real() &amp;&amp; a.imag() == b.imag();
+}
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Imag&amp; a);</code></pre>
+  </div>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">imag.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c18literal" data-std="c++20" data-file="imag.cpp">#include "imag.h"
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Imag&amp; a)
+{
+    return os &lt;&lt; "(" &lt;&lt; a.real() &lt;&lt; ", " &lt;&lt; a.imag() &lt;&lt; ")";
+}</code></pre>
+  </div>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">main_imag.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c18literal" data-std="c++20" data-file="main_imag.cpp">#include &lt;iostream&gt;
+#include "imag.h"
+
+constexpr auto z = 1.2 + 12e3_imag;   // compile-time construction via a user-defined literal
+static_assert(z.real() == 1.2 &amp;&amp; z.imag() == 12e3);
+
+int main()
+{
+    std::cout &lt;&lt; "z = " &lt;&lt; z &lt;&lt; '\n';
+
+    auto x = 2.3_imag;                 // imaginary literal
+    std::cout &lt;&lt; "x = " &lt;&lt; x &lt;&lt; '\n';
+
+    auto y = z + 0.1_imag;             // literal in the middle of an expression
+    std::cout &lt;&lt; "z + 0.1_imag = " &lt;&lt; y &lt;&lt; '\n';
+
+    std::cout &lt;&lt; "y == z + 0.1_imag ? " &lt;&lt; (y == z + 0.1_imag) &lt;&lt; '\n';
+
+    std::cout &lt;&lt; "x + 1.5 = " &lt;&lt; (x + 1.5) &lt;&lt; '\n';
+    std::cout &lt;&lt; "1.5 + x = " &lt;&lt; (1.5 + x) &lt;&lt; '\n';
+}</code></pre>
+  </div>
+<pre class="output" data-for="c18literal">z = (1.2, 12000)
+x = (0, 2.3)
+z + 0.1_imag = (1.2, 12000.1)
+y == z + 0.1_imag ? 1
+x + 1.5 = (1.5, 2.3)
+1.5 + x = (1.5, 2.3)</pre>
+  </details>
+
+
+  <p>An <strong>imaginary literal</strong>, as in §18.3.4: a <code>constexpr</code> constructor plus a user-defined literal <code>operator"" _imag(long double d)</code>. The <code>static_assert</code> proves that <code>1.2 + 12e3_imag</code> is a compile-time constant, and the output shows the literal used inside an expression.</p>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all seventeen chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all eighteen chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -27681,6 +29036,9 @@ void f()
     <li>C++11 made move semantics usable, with rvalue references <code>T&amp;&amp;</code> and <code>std::move()</code> at the heart of §17.5.2: the standard containers could move elements instead of copying them, and a function can return a large object by value without a hidden <code>new</code>.</li>
     <li>C++11 added <code>std::initializer_list</code>, the mechanism of §17.3.4, and C++17 added class template argument deduction, so <code>vector v{1, 2, 3};</code> works without writing the element type.</li>
     <li>C++11 made constructors <code>constexpr</code>-able (§17.2) and added default member initializers (§17.4.4), so objects can be initialized at compile time and a default value can live in the class declaration instead of in each constructor.</li>
+    <li>C++20’s defaulted three-way comparison lets a class that defines <code>==</code> inherit <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code> and <code>&gt;=</code> from one line — the hand-written <code>operator==()</code> of §18.3.5 becomes a single <code>operator&lt;=&gt;</code>.</li>
+    <li>C++20 concepts let a generic operator function reject bad argument types at the call site (<code>template&lt;std::integral T&gt;</code>), so an <code>operator+()</code> in a templated scalar type is constrained instead of silently degrading.</li>
+    <li>C++20 made <code>std::complex</code> usable at compile time (a literal type) — the imaginary-literal pattern of §18.3.4 works because the type has <code>constexpr</code> constructors and a literal type.</li>
     <li>Old-style dynamic exception specifications were removed in C++17, and the garbage-collection interface in C++23.</li>
     <li>C++26 failed its first ISO ballot in October 2026, was revised in November, and
         <a href="https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/">awaits a second ballot</a>.</li>
@@ -27688,7 +29046,7 @@ void f()
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–17 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–18 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
