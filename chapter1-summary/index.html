@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–22 Summary · The C++ Programming Language</title>
+<title>Chapters 1–23 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -754,6 +754,32 @@
     <li><a href="#s226">22.6 Uses and Misuses of RTTI</a></li>
     <li><a href="#s227">22.7 Advice</a></li>
     <li><a class="sub" href="#s227a">Three programs — the chapter in code</a></li>
+  </ul>
+  <h2>Chapter 23</h2>
+  <ul>
+    <li><a href="#ch23">Chapter 23 overview</a></li>
+    <li><a href="#s23-1">23.1 Introduction and Overview</a></li>
+    <li><a href="#s23-2">23.2 A Simple String Template</a></li>
+    <li><a class="sub" href="#s23-2-1">23.2.1/23.2.2 Defining a Template / Template Instantiation</a></li>
+    <li><a href="#s23-3">23.3 Type Checking</a></li>
+    <li><a class="sub" href="#s23-3-1">23.3.1 Type Equivalence</a></li>
+    <li><a class="sub" href="#s23-3-2">23.3.2 Error Detection</a></li>
+    <li><a href="#s23-4">23.4 Class Template Members</a></li>
+    <li><a class="sub" href="#s23-4-1">23.4.1 Data Members</a></li>
+    <li><a class="sub" href="#s23-4-2">23.4.2/23.4.3 Member Functions / Member Type Aliases</a></li>
+    <li><a class="sub" href="#s23-4-4">23.4.4 static Members</a></li>
+    <li><a class="sub" href="#s23-4-5">23.4.5 Member Types</a></li>
+    <li><a class="sub" href="#s23-4-6">23.4.6 Member Templates</a></li>
+    <li><a class="sub" href="#s23-4-7">23.4.7 Friends</a></li>
+    <li><a href="#s23-5">23.5 Function Templates</a></li>
+    <li><a class="sub" href="#s23-5-1">23.5.1 Function Template Arguments</a></li>
+    <li><a class="sub" href="#s23-5-2">23.5.2 Function Template Argument Deduction</a></li>
+    <li><a class="sub" href="#s23-5-2-1">23.5.2.1 Reference Deduction</a></li>
+    <li><a class="sub" href="#s23-5-3">23.5.3 Function Template Overloading</a></li>
+    <li><a href="#s23-6">23.6 Template Aliases</a></li>
+    <li><a href="#s23-7">23.7 Source Code Organization</a></li>
+    <li><a href="#s23-8">23.8 Advice</a></li>
+    <li><a class="sub" href="#s23-8-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
 </nav>
@@ -771,7 +797,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch22">22</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch23">23</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -35769,11 +35795,1898 @@ dereferencing a null Shape*: bad_typeid caught</pre>
     dereference — <code>bad_typeid</code> is the one thing RTTI guarantees. The output order matches the book’s
     example of <code>void f(Shape&amp; r, Shape* p)</code>.</p>
 </section>
+
+<header class="hero" id="ch23">
+  <p class="eyebrow">Chapter 23 · Study summary · Part II: Abstraction</p>
+  <h1>Templates</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 666–698</p>
+  <blockquote class="epigraph">Templates provide direct support for generic programming in the form of programming using types as parameters.<cite>Chapter 23 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  This chapter has <strong>one figure</strong> — the deduction-rules table of §23.5.2, reproduced as a copied image, marked
+  <span class="tag book">From the book</span> with the page. The <strong>code listings</strong> (reproduced, marked <span class="tag book">From the book</span> with the page) and
+  the folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++20 mode. Any “Watch out”
+  notes flag the book’s own errors and leftovers, which are kept verbatim.
+</div>
+
+<section id="ch23-overview">
+  <h2>Chapter 23 in one minute</h2>
+  <ul>
+    <li><strong>A template</strong> (§23.2) is a <em>specification of how to generate</em> a class or a function from a set of template arguments; <code>template&lt;typename T&gt;</code> declares it. One String <em>template</em> — not many String <em>classes</em>.</li>
+    <li><strong>Instantiation</strong> (§23.2.2) is the implementation’s job: the implementation generates the classes/functions actually used. Code generated for a tiny operation is often a single machine instruction.</li>
+    <li><strong>Type checking</strong> (§23.3) happens only after instantiation, at a low level of abstraction. There is no direct way to state requirements on template arguments — the design problem §23.3 names and §24.3 (concepts) will solve.</li>
+    <li><strong>Class template members</strong> (§23.4) follow the ordinary rules for members; a <em>member type</em> that does not depend on every template parameter is a mistake; <em>static members</em> and <em>member types</em> follow the usual rules for ordinary classes.</li>
+    <li><strong>Function templates</strong> (§23.5) are the main use of templates: arguments are <em>deduced</em> from the function arguments, and <em>overload resolution</em> generalizes the ordinary rules. Argument substitution failure (SFINAE) is the key tool for picking among templates.</li>
+    <li><strong>Source code organization</strong> (§23.7): templates must be #included in every translation unit that uses them; <strong>advice</strong> (§23.8) is mostly about exercising restraint.</li>
+  </ul>
+</section>
+
+<section id="s23-1">
+  <h2><span class="num">23.1</span>Introduction and Overview</h2>
+  <p class="pages">Book page 666</p>
+  <p>Templates provide direct support for generic programming <em>in the form of programming using types as
+    parameters</em>. The C++ template mechanism allows a type or a value to be a parameter in the definition of a class,
+    a function, or a type alias. The resulting classes and functions can match handwritten, less general code
+    in run-time and space efficiency. A template depends only on the properties that it actually uses from
+    its parameter types and does not require types used as arguments to be explicitly related. In particular,
+    the argument types used for a template need not be part of an inheritance hierarchy. Built-in types are
+    acceptable and very common as template arguments.</p>
+  <p>Every major standard-library abstraction is represented as a template (<code>string</code>, <code>ostream</code>, <code>regex</code>, <code>complex</code>,
+    <code>list</code>, <code>map</code>, <code>unique_ptr</code>, <code>thread</code>, <code>future</code>, <code>tuple</code>, <code>function</code>), and so are the
+    key operations (string comparisons, the output operator <code>&lt;&lt;</code>, complex arithmetic, list insertions and deletions, <code>sort()</code>).</p>
+  <p>This chapter focuses on the most basic template facilities and fundamental programming techniques for using them:
+    the simple string template (§23.2), type checking (§23.3), class template members (§23.4), function templates
+    (§23.5), template aliases (§23.6), source code organization (§23.7), and advice (§23.8). The following chapters
+    extend the same mechanisms: Chapter 24 (generic programming), Chapter 25 (specialization), Chapter 26 (instantiation),
+    Chapter 27 (hierarchies), Chapter 28 (metaprogramming), and Chapter 29 (matrix design).</p>
+</section>
+
+<section id="s23-2">
+  <h2><span class="num">23.2</span>A Simple String Template</h2>
+  <p class="pages">Book pages 668–671</p>
+  <p>Consider a string of characters. A string is a class that holds characters and provides operations —
+    subscripting, concatenation, comparison — that we usually associate with the notion of a “string.”
+    We would like to provide that behavior for many different kinds of characters: strings of signed characters,
+    unsigned characters, Chinese characters, Greek characters, etc. So we want to represent the notion of
+    “string” with minimal dependence on a specific kind of character. The definition of a string relies on
+    the fact that a character can be copied, and little else. Thus we can make a more general string type
+    by taking the <code>string</code> of <code>char</code> from §19.3 and making the character type a parameter:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 668</span><span class="name">template&lt;typename C&gt; class String — a class template</span></div>
+<pre><code data-quote="c23_string_class">template&lt;typename C&gt;
+class String {
+public:
+    String();
+    explicit String(const C*);
+    String(const String&amp;);
+    String operator=(const String&amp;);
+    // ...
+    C&amp; operator[](int n) { return ptr[n]; }  // unchecked element access
+    String&amp; operator+=(C c);                 // add c at end
+    // ...
+private:
+    static const int short_max = 15;         // for the short string optimization
+    int sz;
+    C* ptr;                                  // ptr points to sz Cs
+};</code></pre>
+  </div>
+
+  <p>The <code>template&lt;typename C&gt;</code> prefix specifies that a template is being declared and that a type argument <code>C</code>
+    will be used in the declaration. After its introduction, <code>C</code> is used exactly like other type names; its
+    scope is the end of the declaration prefixed by <code>template&lt;typename C&gt;</code>. You may prefer the shorter, equivalent
+    form <code>template&lt;class C&gt;</code>. In either case, <code>C</code> is a type name — it need not be the name of a class.
+    Mathematicians will recognize <code>template&lt;typename C&gt;</code> as a variant of the traditional “for all C” — more
+    specifically “for all types C” — or even “for all C, such that C is a type.”</p>
+  <p>C++ lacks a fully general mechanism for specifying the required properties of a template parameter:
+    there is no way to say “for all C, such that …” where the “…” is a set of requirements for C.
+    That is, C++ does not offer a direct way to say what kind of type a template argument <code>C</code> is
+    supposed to be (§24.3). The name of a class template followed by a type bracketed by <code>&lt; &gt;</code> is the
+    name of a class (as defined by the template) and can be used exactly like other class names. For
+    example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 668</span><span class="name">String&lt;char&gt; / String&lt;unsigned char&gt; / String&lt;wchar_t&gt; / String&lt;Jchar&gt;</span></div>
+<pre><code data-quote="c23_string_types">String&lt;char&gt; cs;
+String&lt;unsigned char&gt; us;
+String&lt;wchar_t&gt; ws;
+
+struct Jchar { /* ... */ };  // Japanese character
+
+String&lt;Jchar&gt; js;</code></pre>
+  </div>
+
+  <p>Except for the special syntax of its name, <code>String&lt;char&gt;</code> works exactly as if it had been defined using the
+    definition of <code>String</code> in §19.3. Making <code>String</code> a template allows us to provide the facilities we had
+    for String of <code>char</code> for Strings of any kind of character. For example, if we use the standard-library
+    <code>map</code> and the String template, the word-counting example of §19.2.1 becomes:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 669</span><span class="name">main() — the word-counting example over String&lt;char&gt;</span></div>
+<pre><code data-quote="c23_main_char">int main()  // count the occurrences of each word on input
+{
+    map&lt;String&lt;char&gt;,int&gt; m;
+    for (String&lt;char&gt; buf; cin&gt;&gt;buf;)
+        ++m[buf];
+    // ... write out result ...
+}</code></pre>
+  </div>
+
+  <p>The version for our Japanese-character type <code>Jchar</code> would be:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 669</span><span class="name">main() — the same example over String&lt;Jchar&gt;</span></div>
+<pre><code data-quote="c23_main_jchar">int main()  // count the occurrences of each word on input
+{
+    map&lt;String&lt;Jchar&gt;,int&gt; m;
+    for (String&lt;Jchar&gt; buf; cin&gt;&gt;buf;)
+        ++m[buf];
+    // ... write out result ...
+}</code></pre>
+  </div>
+
+  <p>The standard library provides the template class <code>basic_string</code> that is similar to the templatized String
+    (§19.3, §36.3). In the standard library, <code>string</code> is a synonym for <code>basic_string&lt;char&gt;</code> (§36.3):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 669</span><span class="name">using string = std::basic_string&lt;char&gt;;</span></div>
+<pre><code data-quote="c23_using_string">using string = std::basic_string&lt;char&gt;;</code></pre>
+  </div>
+
+  <p>This allows us to write the word-counting program like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 669</span><span class="name">main() — the word-counting example over std::string</span></div>
+<pre><code data-quote="c23_main_stdstring">int main()  // count the occurrences of each word on input
+{
+    map&lt;string,int&gt; m;
+    for (string buf; cin&gt;&gt;buf;)
+        ++m[buf];
+    // ... write out result ...
+}</code></pre>
+  </div>
+
+  <p>In general, type aliases (§6.5) are useful for shortening the long names of classes generated from templates.
+    Also, we often prefer not to know the details of how a type is defined, and an alias allows us to hide the
+    fact that a type is generated from a template.</p>
+  <p>Because of the template, <code>String&lt;char&gt;</code> works exactly the same as the <code>String</code> of §19.3 but
+    can’t be used to define the implementation of <code>String</code> itself; the template is a specification, not an
+    instance. With that in place, §23.2.1 (defining a template) and §23.2.2 (instantiation) take over.</p>
+</section>
+
+<section id="s23-2-1">
+  <h3 id="s23-2-1a">23.2.1 Defining a Template</h3>
+  <p class="pages">Book pages 670–671</p>
+  <p>Members of a class template are declared and defined exactly as they would have been for a non-template class.
+    A template member need not be defined within the template class itself. In that case, its definition
+    must be provided somewhere else, just as for non-template class members (§16.2.1). Members of a template
+    class are themselves templates parameterized by the parameters of their template class. When such a member
+    is defined outside its class, it must explicitly be declared a template. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 670</span><span class="name">template constructor and assignment — the String&lt;C&gt; definitions</span></div>
+<pre><code data-quote="c23_ctor_assign">template&lt;typename C&gt;
+String&lt;C&gt;::String()  // String&lt;C&gt;'s constructor
+    :sz{0}, ptr{ch}
+{
+    ch[0] = {};      // terminating 0 of the appropriate character type
+}
+
+template&lt;typename C&gt;
+String&amp; String&lt;C&gt;::operator+=(C c)
+{
+    // ... add c to the end of this string ...
+    return *this;
+}</code></pre>
+  </div>
+
+  <p>A template parameter, such as <code>C</code>, is a parameter rather than the name of a specific type. However,
+    that doesn’t affect the way we write the template code using the name. Within the scope of <code>String&lt;C&gt;</code>,
+    qualification with <code>&lt;C&gt;</code> is redundant for the name of the template itself, so <code>String&lt;C&gt;::String</code>
+    is the name for the constructor.</p>
+  <p>Just as there can be only one function defining a class member function in a program, there can be only
+    one function template defining a class template member function in a program. However, specialization
+    (§25.3) enables us to provide alternative implementations for a template given specific template arguments.
+    For functions, we can also use overloading to provide different definitions for different argument types
+    (§23.5.3).</p>
+  <p>It is not possible to overload a class template name, so if a class template is declared in a scope,
+    no other entity can be declared there with the same name. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 671</span><span class="name">error — no overloading a class template name (double definition)</span></div>
+<pre><code data-quote="c23_errors_def">template&lt;typename T&gt;
+class String { /* ... */ };
+
+class String { /* ... */ };  // error: double definition</code></pre>
+  </div>
+
+  <p>A type used as a template argument must provide the interface expected by the template. For example,
+    a type used as an argument to <code>String</code> must provide the usual copy operations (§17.5, §36.2.2). Note that
+    there is no requirement that different arguments for the same template parameter should be related by
+    inheritance. See also §25.2.1 (template type parameters), §23.5.2 (template parameter deduction), and
+    §24.3 (requirements on template arguments).</p>
+
+  <h3 id="s23-2-1b">23.2.2 Template Instantiation</h3>
+  <p class="pages">Book pages 671–672</p>
+  <p>The process of generating a class or a function from a template plus a template argument list is
+    often called <em>template instantiation</em> (§26.2). A version of a template for a specific template argument
+    list is called a <em>specialization</em>. In general, it is the implementation’s job — not the programmer’s —
+    to ensure that specializations of a template are generated for each template argument list used. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 671</span><span class="name">String&lt;char&gt; cs; + String&lt;Jchar&gt; in f() — instantiation on use</span></div>
+<pre><code data-quote="c23_instance">String&lt;char&gt; cs;
+
+void f()
+{
+    String&lt;Jchar&gt; js;
+
+    cs = "It's the implementation's job to figure out what code needs to be generated";
+}</code></pre>
+  </div>
+
+  <p>For this, the implementation generates declarations for classes <code>String&lt;char&gt;</code> and <code>String&lt;Jchar&gt;</code>,
+    for their destructors and default constructors, and for <code>String&lt;char&gt;::operator=(char*)</code>. Other member
+    functions are not used and will not be generated. Generated classes are perfectly ordinary classes that
+    obey all the usual rules for classes. Similarly, generated functions are ordinary functions that obey all
+    the usual rules for functions.</p>
+  <p>Obviously, templates provide a powerful way of generating lots of code from relatively short definitions.
+    Consequently, a certain amount of caution is in order to avoid flooding memory with almost identical
+    function definitions (§25.3). On the other hand, templates can be written to enable otherwise unachievable
+    quality of generated code. In particular, composition using templates combined with simple inlining can
+    be used to eliminate many direct and indirect function calls. For example, that is how simple operations
+    on critical data structures (such as <code>&lt;</code> in a sort() and <code>+</code> for scalars in a matrix computation) are
+    reduced to single machine instructions in heavily parameterized libraries. Thus, incautious use of templates
+    leading to the generation of very similar large functions can cause <em>code bloat</em>, whereas the use of templates
+    to enable inlining of tiny functions can lead to significant code shrinkage (and speedup) compared to alternatives.
+    In particular, the code generated for a simple <code>&lt;</code> or <code>[]</code> is often a single machine instruction,
+    which is both much faster than any function call and smaller than the code needed to invoke a function and
+    receive its result.</p>
+  <div class="watch"><b>Watch out:</b> §23.2.2’s example has <code>void f() { String&lt;Jchar&gt; js; cs = "It’s the implementation’s job to figure out what code needs to be generated"; }</code>. In the book’s code, <code>String&lt;char&gt; cs;</code> is <em>not declared</em> inside f(); the <code>cs</code> in the assignment must be visible in scope. The book’s intent is that <code>cs</code> comes from the enclosing scope. <strong>Kept verbatim.</strong></div>
+
+</section>
+
+<section id="s23-3">
+  <h2><span class="num">23.3</span>Type Checking</h2>
+  <p class="pages">Book pages 672–673</p>
+  <p>Template instantiation takes a template plus a set of template arguments and generates code from them.
+    Because so much information is available at instantiation time, weaving together the information from the
+    template definition and the template argument types provides wonderful degrees of flexibility and can yield
+    unparalleled run-time performance. Unfortunately, this flexibility also implies complexity of type checking
+    and difficulties for accurate reporting of type errors.</p>
+  <p>Type checking is done on the code generated by template instantiation (exactly as if the programmer had
+    expanded the templates by hand). This generated code may contain much that the user of a template has
+    never heard of (such as names of details of a template implementation) and often happens uncomfortably
+    late in the build process. This mismatch between what the programmer sees/writes and what the compiler
+    type checks can be a major problem, and we need to design our programs to minimize its consequences.</p>
+  <p>The fundamental weakness of the template mechanism is that it is not possible to directly express
+    requirements on a template argument. For example, we cannot say:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 672</span><span class="name">template — a pseudo-code idea for a concept-constrained find_index (not yet possible)</span></div>
+<pre><code data-quote="c23_find_index">template&lt;Container Cont, typename Elem&gt;
+    requires Equal_comparable&lt;Cont::value_type ,Elem&gt;()  // requirements for types Cont and
+                                                         // Elem
+int find_index(Cont&amp; c, Elem e);                         // find the index of e in c</code></pre>
+  </div>
+
+  <p>That is, we have no way in C++ itself to directly say that <code>Cont</code> should be a type that can act as a container
+    and that the type <code>Elem</code> should be a type that allows us to compare a value to an element of <code>Cont</code>.
+    Work is being done to make this possible in future versions of C++ (without loss of flexibility, without loss of
+    run-time performance, and without significant increases in compile time), but for now we will have to do without.</p>
+  <p>The first step in dealing effectively with problems related to template argument passing is to establish a
+    framework and vocabulary for discussing requirements. Think of a set of requirements on template arguments
+    as a <em>predicate</em>. For example, we can think of “<code>C</code> must be a container” as a predicate that takes a type <code>C</code>
+    as an argument and returns true if <code>C</code> is a container (however we may have defined “container”) and false
+    if it is not. For example, <code>Container&lt;vector&lt;int&gt;&gt;()</code> and <code>Container&lt;list&lt;string&gt;&gt;()</code>
+    should be true whereas <code>Container&lt;int&gt;()</code> and <code>Container&lt;shared_ptr&lt;string&gt;&gt;()</code> should
+    be false. We call such a predicate a <em>concept</em>. A concept is not (yet) a language construct in C++; it is a
+    notion that we can use to reason about requirements on template arguments, use in comments, and sometimes
+    support with our own code (§24.3).</p>
+  <p>For starters, think of a concept as a design tool: specify <code>Container&lt;T&gt;()</code> as a set of comments saying what
+    properties a type <code>T</code> must have for <code>Container&lt;T&gt;()</code> to be true. For example: <code>T</code> must have
+    a subscript operator, a <code>size()</code> member function, and a member type <code>value_type</code> which is the type of
+    its elements.</p>
+  <p>Note that this list is incomplete (what does <code>[]</code> take as an argument and what does it return?) and fails to
+    address most semantic issues (what does <code>[]</code> actually do?). However, even a partial set of requirements can be
+    useful; even something very simple allows us to hand-check our uses and catch obvious errors. For example,
+    <code>Container&lt;int&gt;()</code> is obviously false because <code>int</code> does not have a subscript operator. Dennis Ritchie
+    famously said, “C is a strongly typed, weakly checked language.” You could say the same about C++’s templates,
+    except that the checking of template argument requirements (concepts) is actually done, but it is done too late
+    in the compilation process and at an unhelpfully low level of abstraction.</p>
+</section>
+
+<section id="s23-3-1">
+  <h3 id="s23-3-1a">23.3.1 Type Equivalence</h3>
+  <p class="pages">Book page 673</p>
+  <p>Given a template, we can generate types by supplying template arguments. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 673</span><span class="name">String&lt;Uchar&gt; / String&lt;uchar&gt; / Buffer&lt;char,20-10&gt; — type equivalence</span></div>
+<pre><code data-quote="c23_type_equiv">String&lt;char&gt; s1;
+String&lt;unsigned char&gt; s2;
+String&lt;int&gt; s3;
+
+using Uchar = unsigned char;
+using uchar = unsigned char;
+
+String&lt;Uchar&gt; s4;
+String&lt;uchar&gt; s5;
+String&lt;char&gt; s6;
+
+template&lt;typename T, int N&gt;  // §25.2.2
+    class Buffer;
+Buffer&lt;String&lt;char&gt;,10&gt; b1;
+Buffer&lt;char,10&gt; b2;
+Buffer&lt;char,20-10&gt; b3;</code></pre>
+  </div>
+
+  <p>When using the same set of template arguments for a template, we always refer to the same generated type.
+    However, what does “the same” mean in this context? Aliases do not introduce new types, so
+    <code>String&lt;Uchar&gt;</code> and <code>String&lt;uchar&gt;</code> are the same type as <code>String&lt;unsigned char&gt;</code>.
+    Conversely, because <code>char</code> and <code>unsigned char</code> are different types (§6.2.3), <code>String&lt;char&gt;</code>
+    and <code>String&lt;unsigned char&gt;</code> are different types.</p>
+  <p>The compiler can evaluate constant expressions (§10.4), so <code>Buffer&lt;char,20−10&gt;</code> is recognized to be the same
+    type as <code>Buffer&lt;char,10&gt;</code>.</p>
+  <p>Types generated from a single template by different template arguments are different types. In particular,
+    generated types from related arguments are not automatically related. For example, assume that a <code>Circle</code>
+    is a kind of <code>Shape</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 673</span><span class="name">no vector&lt;Circle&gt;* to vector&lt;Shape&gt;* conversion</span></div>
+<pre><code data-quote="c23_no_conversion">Shape* p {new Circle(p,100)};             // Circle* converts to Shape*
+vector&lt;Shape&gt;* q {new vector&lt;Circle&gt;{}};  // error: no vector&lt;Circle&gt;* to vector&lt;Shape&gt;*
+                                          // conversion
+vector&lt;Shape&gt; vs {vector&lt;Circle&gt;{}};      // error: no vector&lt;Circle&gt; to vector&lt;Shape&gt;
+                                          // conversion
+vector&lt;Shape*&gt; vs {vector&lt;Circle*&gt;{}};    // error: no vector&lt;Circle*&gt; to vector&lt;Shape*&gt;
+                                          // conversion</code></pre>
+  </div>
+
+  <p>Had such conversions been allowed, type errors would have resulted (§27.2.1). If conversions between generated
+    classes are needed, the programmer can define them (§27.2.2).</p>
+</section>
+
+<section id="s23-3-2">
+  <h3 id="s23-3-2a">23.3.2 Error Detection</h3>
+  <p class="pages">Book pages 674–675</p>
+  <p>A template is defined and then later used in combination with a set of template arguments. When the template
+    is defined, the definition is checked for syntax errors and possibly also for other errors that can be detected
+    in isolation from a particular set of template arguments. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 674</span><span class="name">three mistakes in a template — syntax / type / name-lookup errors</span></div>
+<pre><code data-quote="c23_errors_link">template&lt;typename T&gt;
+struct Link {
+    Link* pre;
+    Link* suc                                        // syntax error: missing semicolon
+    T val;
+};
+
+template&lt;typename T&gt;
+class List {
+    Link&lt;T&gt;* head;
+public:
+    List() :head{7} { }                              // error: pointer initialized with int
+    List(const T&amp; t) : head{new Link&lt;T&gt;{0,o,t}} { }  // error: undefined identifier o
+    // ...
+    void print_all() const;
+};</code></pre>
+  </div>
+
+  <p>A compiler can catch simple semantic errors at the point of definition or later at the point of use.
+    Users generally prefer early detection, but not all “simple” errors are easy to detect. Here, I made three
+    mistakes:</p>
+  <ul>
+    <li>A simple syntax error: Leaving out a semicolon at the end of a declaration.</li>
+    <li>A simple type error: Independently of what the template parameter is, a pointer cannot be initialized by the integer <code>7</code>.</li>
+    <li>A name lookup error: The identifier <code>o</code> (a mistyped <code>0</code>, of course) cannot be an argument to <code>Link&lt;T&gt;</code>’s constructor because there is no such name in scope.</li>
+  </ul>
+  <p>A name used in a template definition must either be in scope or in some reasonably obvious way depend on a
+    template parameter (§26.3). The most common and obvious ways of depending on a template parameter <code>T</code> are
+    to explicitly use the name <code>T</code>, to use a member of a <code>T</code>, and to take an argument of type <code>T</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 674</span><span class="name">template void List&lt;T&gt;::print_all() const — p depends on T</span></div>
+<pre><code data-quote="c23_print_all">template&lt;typename T&gt;
+void List&lt;T&gt;::print_all() const
+{
+    for (Link&lt;T&gt;* p = head; p; p=p-&gt;suc)  // p depends on T
+        cout &lt;&lt; *p;                       // &lt;&lt; depends on T
+}</code></pre>
+  </div>
+
+  <p>Errors that relate to the use of template parameters cannot be detected until the template is used.
+    For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 674</span><span class="name">class Rec — the meaningless argument type for List&lt;Rec&gt;</span></div>
+<pre><code data-quote="c23_rec">class Rec {
+    string name;
+    string address;
+};</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 675</span><span class="name">void f(const List&lt;int&gt;&amp;, const List&lt;Rec&gt;&amp;) — the earliest point of instantiation</span></div>
+<pre><code data-quote="c23_f_print_all">void f(const List&lt;int&gt;&amp; li, const List&lt;Rec&gt;&amp; lr)
+{
+    li.print_all();
+    lr.print_all();
+}</code></pre>
+  </div>
+
+  <p>The <code>li.print_all()</code> checks out fine, but <code>lr.print_all()</code> gives a type error because there is no
+    <code>&lt;&lt;</code> output operator defined for <code>Rec</code>. The earliest that errors relating to a template parameter can
+    be detected is at the first point of use of the template for a particular template argument. That point is called
+    the <em>first point of instantiation</em> (§26.3.3). The implementation is allowed to postpone essentially all
+    checking until the program is linked, and for some errors link time is also the earliest point when complete
+    checking is possible. Independently of when checking is done, the same set of rules is checked. Naturally,
+    users prefer early checking.</p>
+</section>
+
+<section id="s23-4">
+  <h2><span class="num">23.4</span>Class Template Members</h2>
+  <p class="pages">Book page 675</p>
+  <p>Exactly like a class, a template class can have members of several kinds:</p>
+  <ul>
+    <li>Data members (variable and constant); §23.4.1</li>
+    <li>Member functions; §23.4.2</li>
+    <li>Member type aliases; §23.4.3</li>
+    <li>static members (function and data); §23.4.4</li>
+    <li>Member types (e.g., a member class); §23.4.5</li>
+    <li>Member templates (e.g., a member class template); §23.4.6.3</li>
+  </ul>
+  <p>In addition, a class template can declare friends, just as an “ordinary class” can; §23.4.7.</p>
+  <p>The rules for class template members are those for their generated classes. That is, if you want to know what the
+    rules of a template member are, just look for the rules for a member of an ordinary class (§16, §17, §20); that will
+    answer most questions.</p>
+</section>
+
+<section id="s23-4-1">
+  <h3 id="s23-4-1a">23.4.1 Data Members</h3>
+  <p class="pages">Book pages 675–676</p>
+  <p>As for an “ordinary class,” a class template can have data members of any type. A non-static data member can
+    be initialized in its definition (§17.4.4) or in a constructor (§16.2.5). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 675</span><span class="name">struct X with a default member initializer</span></div>
+<pre><code data-quote="c23_struct_x">template&lt;typename T&gt;
+struct X {
+    int m1 = 7;
+    T m2;
+    X(const T&amp; x) :m2{x} { }
+};
+
+X&lt;int&gt; xi {9};
+X&lt;string&gt; xs {"Rapperswil"};</code></pre>
+  </div>
+
+  <p>Non-static data members can be <code>const</code>, but unfortunately not <code>constexpr</code>.</p>
+</section>
+
+<section id="s23-4-2">
+  <h3 id="s23-4-2a">23.4.2 Member Functions</h3>
+  <p class="pages">Book page 676</p>
+  <p>As for an ordinary class, a non-static member function of a class template can be defined in-class or
+    outside the class. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 676</span><span class="name">struct X — in-class vs. out-of-class member functions</span></div>
+<pre><code data-quote="c23_member_fns">template&lt;typename T&gt;
+struct X {
+    void mf1() { /* ... */ }    // defined in-class
+    void mf2();
+};
+
+template&lt;typename T&gt;
+void X&lt;T&gt;::mf2() { /* ... */ }  // defined out of class</code></pre>
+  </div>
+
+  <p>Similarly, a member function of a template can be virtual or not. However, a virtual member function cannot
+    also be a member function template (§23.4.6.2).</p>
+
+  <h3 id="s23-4-2b">23.4.3 Member Type Aliases</h3>
+  <p class="pages">Book page 676</p>
+  <p>Member type aliases, whether introduced using <code>using</code> or <code>typedef</code> (§6.5), play a major role in the
+    design of class templates. They define related types of a class in a way that is easy to access from outside the
+    class. For example, we specify a container’s iterator and element types as aliases:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 676</span><span class="name">template&lt;typename T&gt; class Vector — value_type / iterator aliases</span></div>
+<pre><code data-quote="c23_vector_alias">template&lt;typename T&gt;
+class Vector {
+public:
+    using value_type = T;
+    using iterator = Vector_iter&lt;T&gt;;  // Vector_iter is defined elsewhere
+    // ...
+};</code></pre>
+  </div>
+
+  <p>The template argument name, <code>T</code>, is only accessible to the template itself, so for other code to refer to
+    the element type, we must provide an alias. Type aliases play a major role in generic programming by allowing the
+    designer of classes to provide common names for types in different classes (and class templates) with common
+    semantics. Type names as member aliases are often referred to as <em>associated types</em>. The <code>value_type</code>
+    and <code>iterator</code> names are borrowed from the standard library’s container design (§33.1.3). If a class is missing a
+    desired member alias, a trait can be used to compensate (§28.2.4).</p>
+</section>
+
+<section id="s23-4-4">
+  <h3 id="s23-4-4a">23.4.4 static Members</h3>
+  <p class="pages">Book pages 676–677</p>
+  <p>A static data or function member that is not defined in-class must have a unique definition in a program.
+    For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 676–677</span><span class="name">struct X with static members — the constant-initialized m1 and the error on m2</span></div>
+<pre><code data-quote="c23_static_x">template&lt;typename T&gt;
+struct X {
+    static constexpr Point p {100,250};  // Point must be a literal type (§10.4.3)
+    static const int m1 = 7;
+    static int m2 = 8;                   // error: not const
+    static int m3;
+    static void f1() { /* ... */ }
+    static void f2();
+};
+
+template&lt;typename T&gt; int X&lt;T&gt;::m1 = 88;  // error: two initializers
+template&lt;typename T&gt; int X&lt;T&gt;::m3 = 99;
+
+template&lt;typename T&gt; void X::&lt;T&gt;::f2() { /* ... */ }</code></pre>
+  </div>
+
+  <p>As for non-template classes, a <code>const</code> or <code>constexpr</code> static data member of literal type can be initialized
+    in-class and need not be defined outside the class (§17.4.5, §iso.9.2). A static member need only be defined if it is
+    used (§iso.3.2, §iso.9.4.2, §16.2.12). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 677</span><span class="name">member m1 and m3 — static data members need only be defined when used</span></div>
+<pre><code data-quote="c23_static_use">template&lt;typename T&gt;
+struct X {
+    static int a;
+    static int b;
+};
+
+int* p = &amp;X&lt;int&gt;::a;</code></pre>
+  </div>
+
+  <p>If this is all the mention of <code>X&lt;int&gt;</code> in a program, we will get a “not defined” error for
+    <code>X&lt;int&gt;::a</code>, but not for <code>X&lt;int&gt;::b</code>.</p>
+</section>
+
+<section id="s23-4-5">
+  <h3 id="s23-4-5a">23.4.5 Member Types</h3>
+  <p class="pages">Book page 678</p>
+  <p>As for an ordinary class, we can define types as members. As usual, such a type can be a class or an enumeration.
+    For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 677</span><span class="name">member types — enum class and struct need definitions; enums may not be incomplete</span></div>
+<pre><code data-quote="c23_member_types">template&lt;typename T&gt;
+struct X {
+    enum E1 { a, b };
+    enum E2;                          // error: under lying type not known
+    enum class E3;
+    enum E4 : char;
+
+    struct C1 { /* ... */ };
+    struct C2;
+};
+
+template&lt;typename T&gt;
+enum class X&lt;T&gt;::E3 { a, b };         // needed
+
+template&lt;typename T&gt;
+enum class X&lt;T&gt;::E4 : char { x, y };  // needed
+
+template&lt;typename T&gt;
+struct X&lt;T&gt;::C2 { /* ... */ };        // needed</code></pre>
+  </div>
+
+  <p>The out-of-class definition of a member enumeration is only allowed for an enumeration for which we know the
+    underlying type (§8.4). As usual, the enumerators of a non-class enum are placed in the scope of the enumeration;
+    that is, for a member enumeration, the enumerators are in the scope of its class.</p>
+</section>
+
+<section id="s23-4-6">
+  <h3 id="s23-4-6a">23.4.6 Member Templates</h3>
+  <p class="pages">Book page 678</p>
+  <p>A class or a class template can have members that are themselves templates. This allows us to represent related
+    types with a pleasing degree of control and flexibility. For example, complex numbers are best represented as pairs
+    of values of some scalar type:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 678</span><span class="name">template&lt;typename Scalar&gt; class complex — narrowing conversion rejected at instantiation</span></div>
+<pre><code data-quote="c23_complex">template&lt;typename Scalar&gt;
+class complex {
+    Scalar re, im;
+public:
+    complex() :re{}, im{} {}            // default constructor
+    template&lt;typename T&gt;
+    complex(T rr, T ii =0) :re{rr}, im{ii} { }
+
+    complex(const complex&amp;) = default;  // copy constructor
+    template&lt;typename T&gt;
+        complex(const complex&lt;T&gt;&amp; c) : re{c.real()}, im{c.imag()} { }
+    // ...
+};</code></pre>
+  </div>
+
+  <p>This allows mathematically meaningful conversions among complex types, while prohibiting the undesirable narrowing
+    conversions (§10.5.2.6):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 678</span><span class="name">complex&lt;float&gt; cf; / cd {cf}; / cf2 {cd} — the narrowing rules</span></div>
+<pre><code data-quote="c23_complex_conv">complex&lt;float&gt; cf;                // default value
+complex&lt;double&gt; cd {cf};          // OK: uses float to double conversion
+complex&lt;float&gt; cf2 {cd};          // error: no implicit double-&gt;float conversion
+
+complex&lt;float&gt; cf3 {2.0,3.0};     // error: no implicit double-&gt;float conversion
+complex&lt;double&gt; cd2 {2.0F,3.0F};  // OK: uses float to double conversion
+
+class Quad {
+    // no conversion to int
+};
+
+complex&lt;Quad&gt; cq;
+complex&lt;int&gt; ci {cq};             // error: no Quad to int conversion</code></pre>
+  </div>
+
+  <p>Given this definition of <code>complex</code>, we can construct a <code>complex&lt;T1&gt;</code> from a <code>complex&lt;T2&gt;</code>
+    or from a pair of <code>T2</code> values if and only if we can construct a <code>T1</code> from a <code>T2</code>. That seems reasonable.</p>
+  <p>Be warned that the narrowing error in the <code>complex&lt;double&gt;</code> to <code>complex&lt;float&gt;</code> case will not be
+    caught until the instantiation of <code>complex&lt;float&gt;</code>’s template constructors and then only because I used the
+    <code>{}</code> initialization syntax (§6.3.5) in the constructor’s member initializers. That syntax does not allow narrowing.</p>
+  <p>Using the (old) <code>()</code> syntax would leave us open to narrowing errors. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 679</span><span class="name">complex — old-style, ()-initialization, narrowing allowed</span></div>
+<pre><code data-quote="c23_complex_old">template&lt;typename Scalar&gt;
+class complex {                         // old style
+    Scalar re, im;
+public:
+    complex() :re(0), im(0) { }
+    template&lt;typename T&gt;
+    complex(T rr, T ii =0) :re(rr), im(ii) { }
+
+    complex(const complex&amp;) = default;  // copy constructor
+    template&lt;typename T&gt;
+        complex(const complex&lt;T&gt;&amp; c) : re(c.real()), im(c.imag()) { }
+    // ...
+};
+
+complex&lt;float&gt; cf4 {2.1,2.9};           // ouch! narrows
+complex&lt;float&gt; cf5 {cd};                // ouch! narrows</code></pre>
+  </div>
+
+  <p>I consider this yet another reason to be consistent in the use of the <code>{}</code> notation for initialization.</p>
+
+  <h3 id="s23-4-6-1a">23.4.6.1 Templates and Constructors</h3>
+  <p class="pages">Book page 678</p>
+  <p>To minimize the chances of confusion, I explicitly added a default copy constructor. Leaving it out would not
+    change the meaning of the definition: complex would still get a default copy constructor. For technical reasons,
+    a template constructor is never used to generate a copy constructor, so without the explicitly declared copy
+    constructor, a default copy constructor would have been generated. Similarly, copy assignments, move constructors,
+    and move assignments (§17.5.1, §17.6, §19.3.1) must be defined as non-template operators or the default versions
+    will be generated.</p>
+
+  <h3 id="s23-4-6-2a">23.4.6.2 Templates and virtual</h3>
+  <p class="pages">Book page 679</p>
+  <p>A member template cannot be virtual. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 679</span><span class="name">error — virtual template</span></div>
+<pre><code data-quote="c23_virtual_error">class Shape {
+    // ...
+    template&lt;typename T&gt;
+        virtual bool intersect(const T&amp;) const =0;  // error: virtual template
+};</code></pre>
+  </div>
+
+  <p>This must be illegal. If it were allowed, the traditional virtual function table technique for implementing
+    virtual functions (§3.2.3) could not be used. The linker would have to add a new entry to the virtual table for class
+    <code>Shape</code> each time someone called <code>intersect()</code> with a new argument type. Complicating the implementation of
+    the linker in this way was considered unacceptable. In particular, handling dynamic linking would require implementation
+    techniques rather different from what is most commonly used.</p>
+
+  <h3 id="s23-4-6-3a">23.4.6.3 Use of Nesting</h3>
+  <p class="pages">Book pages 680–682</p>
+  <p>In general, it is a good idea to keep information as local as possible. That way, a name is easier to find and less
+    likely to interfere with anything else in a program. This line of thinking leads to types being defined as members.
+    Doing so is often a good idea. However, for members of class templates we must consider whether the parameterization
+    is appropriate for a member type. Formally, a member of a template depends on all of a template’s arguments. That
+    can have unfortunate side effects in cases where the behavior of the member does not in fact use every template
+    argument. A famous example is a link type of a linked list. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 680</span><span class="name">struct Link member of template — code bloat from extra parameter dependence</span></div>
+<pre><code data-quote="c23_link_member">template&lt;typename T, typename Allocator&gt;
+class List {
+private:
+    struct Link {
+        T val;
+        Link* succ;
+        Link* prev;
+    };
+    // ...
+};</code></pre>
+  </div>
+
+  <p>Here, <code>Link</code> is an implementation detail of <code>List</code>. Thus, it seems a perfect example of a type best
+    defined in the scope of <code>List</code> and even kept private. This has been a popular design and generally works very
+    well. But surprisingly, it can imply performance cost compared to using a nonlocal <code>Link</code> type. Assume that no
+    member of <code>Link</code> depends on the <code>Allocator</code> parameter, and that we need <code>List&lt;double,My_allocator&gt;</code>
+    and <code>List&lt;double,Your_allocator&gt;</code>. Now <code>List&lt;double,My_allocator&gt;::Link</code> and
+    <code>List&lt;double,Your_allocator&gt;::Link</code> are different types, so code using them cannot (without clever optimizers)
+    be identical. That is, making <code>Link</code> a member when it uses only one of <code>List</code>’s two template parameters
+    implies some code bloat. This leads us to consider a design where <code>Link</code> isn’t a member:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 680</span><span class="name">outside Link — Link&lt;T&gt; as a non-member with List as a friend</span></div>
+<pre><code data-quote="c23_link_outside">template&lt;typename T, typename Allocator&gt;
+class List;
+
+template&lt;typename T&gt;
+class Link {
+    template&lt;typename U, typename A&gt;
+        friend class List;
+    T val;
+    Link* succ;
+    Link* prev;
+};
+
+template&lt;typename T, typename Allocator&gt;
+class List {
+    // ...
+};</code></pre>
+  </div>
+
+  <p>I made all members of <code>Link</code> private and granted <code>List</code> access. Except for making the name <code>Link</code>
+    non-local, this preserves the design intent that <code>Link</code> is an implementation detail of <code>List</code>.</p>
+  <p>But what if a nested class is not considered an implementation detail? That is, what if we need an associated type
+    that is meant for a variety of users? Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 681</span><span class="name">class Iterator as a member — dependence on the unused allocator argument</span></div>
+<pre><code data-quote="c23_iterator_member">template&lt;typename T, typename A&gt;
+class List {
+public:
+    class Iterator {
+        Link&lt;T&gt;* current_position;
+    public:
+        // ... usual iterator operations ...
+    };
+
+    Iterator&lt;T,A&gt; begin();
+    Iterator&lt;T,A&gt; end();
+    // ...
+};</code></pre>
+  </div>
+
+  <p>Here, the member type <code>List&lt;T,A&gt;::Iterator</code> (obviously) does not use the second template argument <code>A</code>.
+    However, because <code>Iterator</code> is a member and therefore formally depends on <code>A</code> (the compiler doesn’t know
+    anything to the contrary), we can’t write a function to process lists independently of how they were constructed
+    using allocators:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 681</span><span class="name">fct / user — Iterator as member, user can’t write allocation-independent fct</span></div>
+<pre><code data-quote="c23_iterator_user1">void fct(List&lt;int&gt;::Iterator b, List&lt;int&gt;::Iterator e)  // error: List takes two arguments
+{
+    auto p = find(b,e,17);
+    // ...
+}
+
+void user(List&lt;int,My_allocator&gt;&amp; lm, List&lt;int,Your_allocator&gt;&amp; ly)
+{
+    fct(lm.begin(),lm.end());
+    fct(ly.begin(),ly.end());
+
+}</code></pre>
+  </div>
+
+  <p>Instead, we need to write a function with a dependence on the allocator argument:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 681</span><span class="name">fct with a concrete allocator — breaks the user() contract</span></div>
+<pre><code data-quote="c23_fct_alloc">void fct(List&lt;int,My_allocator&gt;::Iterator b, List&lt;int,My_allocator&gt;::Iterator e)
+{
+
+    auto p = find(b,e,17);
+    // ...
+}</code></pre>
+  </div>
+
+  <p>However, that breaks our <code>user()</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 681</span><span class="name">user() with two allocators — the call site fails to compile</span></div>
+<pre><code data-quote="c23_user_broken">void user(List&lt;int,My_allocator&gt;&amp; lm, List&lt;int,Your_allocator&gt;&amp; ly)
+{
+    fct(lm.begin(),lm.end());
+    fct(ly.begin(),ly.end());  // error: fct takes List&lt;int,My_allocator&gt;::Iterators
+}</code></pre>
+  </div>
+
+  <p>We could make <code>fct</code> a template and generate separate specializations for each allocator. However, that would
+    generate a new specialization for every use of <code>Iterator</code>, so this could lead to significant code bloat
+    [Tsafrir,2009]. Again, we solve the problem by moving <code>Link</code> out of the class template:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 682</span><span class="name">struct Iterator outside — one type per T, works for all allocators</span></div>
+<pre><code data-quote="c23_iterator_outside">template&lt;typename T&gt;
+struct Iterator {
+    Link&lt;T&gt;* current_position;
+};
+
+template&lt;typename T, typename A&gt;
+class List {
+public:
+    Iterator&lt;T&gt; begin();
+    Iterator&lt;T&gt; end();
+    // ...
+};</code></pre>
+  </div>
+
+  <p>This makes iterators for every <code>List</code> with the same first template argument interchangeable as far as their types
+    are concerned. In this case, that was exactly what we wanted. Our <code>user()</code> now works as defined. Had
+    <code>fct()</code> been defined to be a function template, there would have been only one copy (instantiation) of the definition
+    of <code>fct()</code>. My rule of thumb is “<strong>A void nested types in templates unless they genuinely rely on every template
+    parameter</strong>.” This is a special case of the general rule to avoid unnecessary dependencies in code.</p>
+</section>
+
+<section id="s23-4-7">
+  <h3 id="s23-4-7a">23.4.7 Friends</h3>
+  <p class="pages">Book pages 682–683</p>
+  <p>As shown in §23.4.6.3, a template class can designate functions as friends. Consider the <code>Matrix</code> and
+    <code>Vector</code> example from §19.4. Typically, both <code>Matrix</code> and <code>Vector</code> will be templates:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 682</span><span class="name">Vector / Matrix friends — templated friend declarations</span></div>
+<pre><code data-quote="c23_friend_vec_mat">template&lt;typename T&gt; class Matrix;
+
+template&lt;typename T&gt;
+class Vector {
+    T v[4];
+public:
+    friend Vector operator*&lt;&gt;(const Matrix&lt;T&gt;&amp;, const Vector&amp;);
+    // ...
+};
+
+template&lt;typename T&gt;
+class Matrix {
+    Vector&lt;T&gt; v[4];
+public:
+    friend Vector&lt;T&gt; operator*&lt;&gt;(const Matrix&amp;, const Vector&lt;T&gt;&amp;);
+    // ...
+};</code></pre>
+  </div>
+
+  <p>The <code>&lt;&gt;</code> after the name of the friend function is needed to make clear that the friend is a template function.
+    Without the <code>&lt;&gt;</code>, a non-template function would be assumed. The multiplication operator can then be defined to
+    access data from <code>Vector</code> and <code>Matrix</code> directly:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 683</span><span class="name">template&lt;typename T&gt; Vector&lt;T&gt; operator*&lt;&gt;(const Matrix&lt;T&gt;&amp;, const Vector&lt;T&gt;&amp;)</span></div>
+<pre><code data-quote="c23_op_star">template&lt;typename T&gt;
+Vector&lt;T&gt; operator*(const Matrix&lt;T&gt;&amp; m, const Vector&lt;T&gt;&amp; v)
+{
+    Vector&lt;T&gt; r;
+    // ... use m.v[i] and v.v[i] for direct access to elements ...
+    return r;
+}</code></pre>
+  </div>
+
+  <p>Friends do not affect the scope in which the template class is defined, nor do they affect the scope in which
+    the template is used. Instead, friend functions and operators are found using a lookup based on their argument
+    types (§14.2.4, §18.2.5, §iso.11.3). Like a member function, a friend function is instantiated only if it is used
+    (§26.2.1).</p>
+  <p>Like other classes, a class template can designate other classes as friends. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 683</span><span class="name">friend classes — C / C2 / C3 / C4</span></div>
+<pre><code data-quote="c23_friend_classes">class C;
+using C2 = C;
+
+template&lt;typename T&gt;
+class My_class {
+    friend C;         // OK: C is a class
+    friend C2;        // OK: C2 is an alias for a class
+    friend C3;        // error: no class C3 in scope
+    friend class C4;  // OK: introduces a new class C4
+};</code></pre>
+  </div>
+
+  <p>Naturally, the interesting cases are those where the friend depends on a template argument. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 683</span><span class="name">friend templates — T / My_class&lt;T&gt; / class T (error)</span></div>
+<pre><code data-quote="c23_friend_templates">template&lt;typename T&gt;
+class my_other_class {
+    friend T;            // my argument is my friend!
+    friend My_class&lt;T&gt;;  // My_class with the corresponding argument is my friend
+    friend class T;      // error: redundant "class"
+};</code></pre>
+  </div>
+
+  <p>As ever, friendship is neither inherited nor transitive (§19.4). For example, <code>C</code> has not become a friend of
+    <code>My_other_class&lt;int&gt;</code> even though <code>My_class&lt;int&gt;</code> is a friend and <code>C</code> is a friend of
+    <code>My_class&lt;int&gt;</code>.</p>
+  <p>We cannot directly make a template a friend of a class, but we can make a friend declaration a template. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 683</span><span class="name">template friend declaration — friend class List&lt;&gt;</span></div>
+<pre><code data-quote="c23_template_friend">template&lt;typename T, typename A&gt;
+class List;
+
+template&lt;typename T&gt;
+class Link {
+    template&lt;typename U, typename A&gt;
+        friend class List;
+    // ...
+};</code></pre>
+  </div>
+
+  <p>Unfortunately, there is no way of saying that <code>Link&lt;X&gt;</code> should only be a friend of <code>List&lt;X&gt;</code>.
+    Friend classes are designed to allow the representation of small clusters of closely related concepts. A complicated
+    pattern of friendship is almost certainly a design error.</p>
+</section>
+
+<section id="s23-5">
+  <h2><span class="num">23.5</span>Function Templates</h2>
+  <p class="pages">Book pages 683–685</p>
+  <p>For many people, the first and most obvious use of templates is to define and use container classes such as
+    <code>vector</code> (§31.4), <code>list</code> (§31.4.2), and <code>map</code> (§31.4.3). Soon after, the need for function templates to
+    manipulate such containers arises. Sorting a <code>vector</code> is a simple example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 684</span><span class="name">template&lt;typename T&gt; void sort(vector&lt;T&gt;&amp;) — declaration</span></div>
+<pre><code data-quote="c23_sort_decl">template&lt;typename T&gt; void sort(vector&lt;T&gt;&amp;);  // declaration
+
+void f(vector&lt;int&gt;&amp; vi, vector&lt;string&gt;&amp; vs)
+{
+    sort(vi);                                // sort(vector&lt;int&gt;&amp;);
+    sort(vs);                                // sort(vector&lt;string&gt;&amp;);
+}</code></pre>
+  </div>
+
+  <p>When a function template is called, the types of the function arguments determine which version of the template
+    is used; that is, the template arguments are deduced from the function arguments (§23.5.2). Naturally, the function
+    template must be defined somewhere (§23.7):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 684</span><span class="name">template&lt;typename T&gt; void sort(vector&lt;T&gt;&amp; v) — definition (Shell sort)</span></div>
+<pre><code data-quote="c23_sort_def">template&lt;typename T&gt;
+void sort(vector&lt;T&gt;&amp; v)               // definition
+    // Shell sort (Knuth, Vol. 3, pg. 84)
+{
+    const size_t n = v.size();
+
+    for (int gap=n/2; 0&lt;gap; gap/=2)
+        for (int i=gap; i&lt;n; i++)
+            for (int j=i-gap; 0&lt;=j; j-=gap)
+                if (v[j+gap]&lt;v[j]) {  // swap v[j] and v[j+gap]
+                    T temp = v[j];
+                    v[j] = v[j+gap];
+                    v[j+gap] = temp;
+                }
+}</code></pre>
+  </div>
+
+  <p>Please compare this definition to the <code>sort()</code> defined in §12.5. This templatized version is cleaner and shorter
+    because it can rely on more information about the type of the elements it sorts. Typically, it is also faster because
+    it doesn’t rely on a pointer to function for the comparison. This implies that no indirect function calls are needed
+    and that inlining a simple <code>&lt;</code> is easy.</p>
+  <p>A further simplification is to use the standard-library template <code>swap()</code> (§35.5.2) to reduce the action to
+    its natural form:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 684</span><span class="name">the stdlib swap() one-liner</span></div>
+<pre><code data-quote="c23_swap_oneliner">if (v[j+gap]&lt;v[j])
+    swap(v[j],v[j+gap]);</code></pre>
+  </div>
+
+  <p>This does not introduce any new overhead. Better yet, the standard-library <code>swap()</code> uses move semantics, so
+    we may see a speedup (§35.5.2).</p>
+  <p>In this example, <code>operator&lt;</code> is used for comparison. However, not every type has a <code>&lt;</code> operator.
+    This limits the use of this version of <code>sort()</code>, but the limitation is easily avoided by adding an argument
+    (see §25.2.3). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 685</span><span class="name">template&lt;typename T, typename Compare = std::less&lt;T&gt;&gt; — the Compare parameter</span></div>
+<pre><code data-quote="c23_sort_compare">template&lt;typename T, typename Compare = std::less&lt;T&gt;&gt;
+void sort(vector&lt;T&gt;&amp; v)  // definition
+    // Shell sort (Knuth, Vol. 3, pg. 84)
+{
+    Compare cmp;         // make a default Compare object
+    const size_t n = v.size();
+
+    for (int gap=n/2; 0&lt;gap; gap/=2)
+        for (int i=gap; i&lt;n; i++)
+            for (int j=i-gap; 0&lt;=j; j-=gap)
+                if (cmp(v[j+gap],v[j]))
+                    swap(v[j],v[j+gap]);
+}</code></pre>
+  </div>
+
+  <p>We can now sort using the default comparison operation (<code>&lt;</code>) or supply our own:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 685</span><span class="name">struct No_case — case-insensitive comparison + 4 sort() calls</span></div>
+<pre><code data-quote="c23_no_case">struct No_case {
+    bool operator()(const string&amp; a, const string&amp; b) const;  // compare case insensitive
+};
+
+void f(vector&lt;int&gt;&amp; vi, vector&lt;string&gt;&amp; vs)
+{
+    sort(vi);                                                 // sort(vector&lt;int&gt;&amp;)
+    sort&lt;int,std::greater&lt;int&gt;&gt;(vi);                          // sort(vector&lt;int&gt;&amp;) using
+                                                              // greater
+
+    sort(vs);                                                 // sort(vector&lt;string&gt;&amp;)
+    sort&lt;string,No_case&gt;(vs);                                 // sort(vector&lt;string&gt;&amp;) using
+                                                              // No_case
+}</code></pre>
+  </div>
+
+  <p>Unfortunately, the rule that only trailing template arguments can be specified leads us to have to specify (rather
+    than deduce) the element type when we specify the comparison operation. The explicit specification of function
+    template arguments is explained in §23.5.2.</p>
+</section>
+
+<section id="s23-5-1">
+  <h3 id="s23-5-1a">23.5.1 Function Template Arguments</h3>
+  <p class="pages">Book pages 685–686</p>
+  <p>Function templates are essential for writing generic algorithms to be applied to a wide variety of container
+    types (§3.4.2, §32.2). The ability to deduce template arguments for a call from the function arguments is crucial.</p>
+  <p>A compiler can deduce type and non-type arguments from a call, provided the function argument list uniquely
+    identifies the set of template arguments. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 686</span><span class="name">Buffer / lookup / f — function template argument deduction</span></div>
+<pre><code data-quote="c23_buffer_lookup">template&lt;typename T, int max&gt;
+struct Buffer {
+    T buf[max];
+public:
+    // ...
+};
+
+template&lt;typename T, int max&gt;
+T&amp; lookup(Buffer&lt;T,max&gt;&amp; b, const char* p);
+
+Record&amp; f(Buffer&lt;string,128&gt;&amp; buf, const char* p)
+{
+    return lookup(buf,p);  // use the lookup() where T is string and i is 128
+}</code></pre>
+  </div>
+
+  <p>Here, <code>lookup()</code>’s <code>T</code> is deduced to be <code>string</code> and <code>max</code> is deduced to be <code>128</code>.</p>
+  <p>Note that class template parameters are <em>never</em> deduced. The reason is that the flexibility provided by several
+    constructors for a class would make such deduction impossible in many cases and obscure in many more. Instead, the
+    specialization (§25.3) provides a mechanism for implicitly choosing between alternative definitions of a template.
+    If we need to create an object of a deduced type, we can often do that by calling a function to do the deduction
+    (and creation). For example, consider a simple variant of the standard library’s <code>make_pair()</code> (§34.2.4.1):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 686</span><span class="name">template&lt;typename T1, typename T2&gt; pair&lt;T1,T2&gt; make_pair — argument deduction</span></div>
+<pre><code data-quote="c23_make_pair">template&lt;typename T1, typename T2&gt;
+pair&lt;T1,T2&gt; make_pair(T1 a, T2 b)
+{
+    return {a,b};
+}
+
+auto x = make_pair(1,2);                     // x is a pair&lt;int,int&gt;
+auto y = make_pair(string("New York"),7.7);  // y is a pair&lt;string,double&gt;</code></pre>
+  </div>
+
+  <p>If a template argument cannot be deduced from the function arguments (§23.5.2), we must specify it explicitly.
+    This is done in the same way that template arguments are explicitly specified for a template class (§25.2, §25.3).
+    For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 686</span><span class="name">create&lt;T&gt;() — the explicit-specification-needed case</span></div>
+<pre><code data-quote="c23_create">template&lt;typename T&gt;
+T* create();                 // make a T and return a pointer to it
+
+void f()
+{
+    vector&lt;int&gt; v;           // class, template argument int
+    int* p = create&lt;int&gt;();  // function, template argument int
+    int* q = create();       // error: can't deduce template argument
+}</code></pre>
+  </div>
+
+  <p>This use of explicit specification to provide a return type for a function template is very common. It allows us
+    to define families of object creation functions (e.g., <code>create()</code>) and conversion functions (e.g., §27.2.2). The
+    syntax for <code>static_cast</code>, <code>dynamic_cast</code>, <code>static_cast</code>, etc. (§11.5.2, §22.2.1), matches the
+    explicitly qualified function template syntax. Default template arguments can be used to simplify explicit qualification
+    in some cases (§25.2.5.1).</p>
+</section>
+
+<section id="s23-5-2">
+  <h3 id="s23-5-2a">23.5.2 Function Template Argument Deduction</h3>
+  <p class="pages">Book pages 686–687</p>
+  <p>A compiler can deduce a type template argument, <code>T</code> or <code>TT</code>, and a non-type template argument, <code>I</code>,
+    from a template function argument with a type composed of the following constructs (§iso.14.8.2.1):</p>
+  <figure class="bookfig">
+    <div class="paper"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABVwAAAGgCAIAAADZ/TubAAAACXBIWXMAAA7EAAAOxAGVKw4bAACahUlEQVR4nOzdefxWY/748XYhoWlhsmRvyE5j+Y0wDNnGNnztzBAajOxbHpbS0KCJiNFiSbJVCmOUIqFN+RYpRGQL+bZIi7p+76v7nnOu67rPOfd9n3v93Of1fFx/fD5nu8997nO/r+t63+dcp54CAAAAAACJVK/SOwAAAAAAACqDpAAAAAAAAAlFUgAAAAAAgIQiKQAAAAAAQEKRFAAAAAAAIKFICgAAAAAAkFAkBQAAAAAASCiSAgAAAAAAJBRJAQAAAAAAEoqkAAAAAAAACUVSAAAAAACAhCIpAAAAAABAQpEUAAAAAAAgoUgKAAAAAACQUCQFAAAAAABIKJICAAAAAAAkVLUkBb744otPAAAAAABAPhYtWlRIZ7wqkgJ33313PQAAAAAAkKfGjRsvWLAgdn+8KpICV199tbyTW2655e8AAAAAACA3xx9/vPSm//d//zd2f7wqkgLXXnutvI3/+7//q/SOAAAAAABQZzzwwAMkBQAAAAAASCKSAgAAAAAAJBRJAQAAAAAAEoqkAAAAAAAACUVSAAAAAACAhCIpAAAAAABAQpEUAAAAAAAgoUgKAAAAAACQUCQFAAAAAABIKJICAAAAAAAkFEkBAAAAAAASiqQAAAAAAAAJRVIgbcWKOGXVqiK+CQBAHojbAGrSypV+yFq9uuQvJ83nWbP8Iq/uWbPGip8l8ssvMeP52rWl2iUgaUgKpDVsqOrVy7ucdFIR3wQAIA/EbQA1aZdd/JB1zjklf7knnrCC5Icf+rOefdaa9dlnJdmBHj3iBHMps2aVZH+ABCIpkEbjEgAqZcYM3fD1yqJFOa1F3AZQk4qeFIiOsSQFAJAUSKNxCQCVMnq0FVoXLMhpLeI2gJpU9KRAdIwlKQCApEAajUsAqBSSAgDgKXNSYNgwtfHGfpk7159FUgBICJICacuWuUUiphl39tknYJmffy7imwCAhIqXFCBuA6hJZU4KRChPUmDVqoBYffHF1ksPHx6wzJo1JdkfIIFICoSSjZnB6Le/LeK2ASCmxYvVyy+rgQNVv35qyBA1fboetzmrhQvVk0+qnj1Vt27qhhvUP/+pJk/Ob9zmFSvUq6+q/v11kfZl1tv+JYS++KK65x51yy2qVy81eLB6773QhWM3WDNflLgNoLhWr7ZGvA8Muc74+U5nVf595x3Vp4+6/nodhO+4Qz31lPr++9BXzCUpIB3pt99WQ4fqukDC8ogR6tNPQzcYHWOdRwyYVUOOSYGlS9WoUXpP7rpLPfaYmjSpCM8F+NvfrJf+978L3SCACCQFQtG4BFBVPvlEnXKKatTIvX6ydWvVvbv+zSTQxx+rE05Q9esHXHjZtq0aNCig6fbII/4ybdroKdLubNnSWrdJE9WliwoMutI67NpVNW0a8Irt2qmHH7YWvugitfXWqlUrd8dk4oEH5n2IiNsAik663GZgkV59pr/+1Vrm/ffT06W/LUFvs80C4qGEZQnpgd3s6KTADz+oyy9XG24YsM2ddlJ9+1pPMcwlxhYypsDXX6vzz1eNGwfUL336FPRLPkkBoJxICoSicQmgerz2mtpoo4AmoFekESmNM8fEiVnWknL22W67zUkKDBkSuu4++6jly611pbW6887ZX9Fz0kmhi0mbNV/EbQBFJ2HN7PT+5jcBy2yzjb/AnnumJ0rn/NRTs8TDTTbR1205IpICX32ldtwxyzY7ddLXEaTkEmNjJwXefVdtvnnUnhx8cPw7tkgKAOVEUiAUjUsAVWLuXLXBBllagVKOPNJaa/787BmBVLn2WmtFMymw/vpZXvqee6x1TzjBmtuggf6FSjbirPXkk+nlSQoAqH5//GNU31h60YFR8bLLcorAm26qu/qmiKTAaafltE1vH0qXFPjmG501zronp54a85iTFADKiaRAKBqXAKrEIYdY4WjnndW99+of8C+/XF/Gb86aOtVfq3Nna9Zuu+kb+ydNUq+8oq/8l+662XWfPt1f0UwKpMq22+phCEaPVv/6l3shwP77+yvOnWvNuumm9HUEa9bodZs392d5l63KDsus7t2tFWU/ZeLYsXkfKOI2gFJw+sYPPWTNlYBshtNUD/+dd6xVGjXSvdwxY/R0CaTOr/0nnmhtMCwpMG+etZYs9txzauZMHdh79bJuLssrxsZLCjjpicMP1wtPmKArC+duBal0YiApAJQTSYFQNC4BVAOJz2Ys2ndf64r9oUOtuddfn57+3nvW9AMOcK/hHDTIWuD00/1ZTlJgm23Ujz/6cxct0r9reXM32sifNXCgteLSpdYr3nijP6txY+uuVwYaBFDNVqyw0prHH2/NPewwf9Yf/pCe6Fw29cIL1iqLF6sOHawF5szx54YlBcyA36iR+vJLa5vnnuvP3WILa1Z0jI2RFJAtmA+FPe44a3ga5zq1gw/OdnyDkBQAyomkQCgalwCqgfMA58zfz3/9a39u587piVdfba317rsBW95vP3+BJk10qzfFSQo4v4mJU06xFvCGJOjb15p+2mnWEwekESxtTa+YI3iTFABQ5f78Zz+2NGvm37S/bJl1xdbjj+uJS5ZYfeZjjw3Y4CuvWPHq5pv9WWFJgQkTdI2QKk5klj75kUf6a/3qV9bcoicFnBSwN7Ci59prrfzFTz9FHtwgJAWAciIpEIrGJYBqcMwxfiBaf32/JeqRYPX99+ni/aRvdvjDbs7v3duKctLcTHGSAmYDMcW5Udbr3r/4ojU9Vdq00UmEvn3VjBmh75GkAIAqN26cFV7Gj09PHznSCtGpK6ScDv/gwQEbXLNGJxe8ZQ491J+VyyMJ1bpM69Sput/eo4fq2NF6xVInBS64wJ/YvLl+OOI771ilZ09rxddfz/Ew+0gKAOVEUiAUjUsA1WCPPfxA1L59rmuZI0I7AxB6Ro2yopy0C1OcpMCiRe6KV14ZnBRYtUptv31AXsArbduqW27Rv6E5SAoAqHJr1+pr8r3w4o3P2qWLP9G7D+vhh61YNGlS8Db32stfZrvt/OnRSYHZs9Ull2QJtqVOChx3XNSrZ5Zhw3I/0mkkBYByIikQisYlgGrQrp0fiDp2zHUt8xHWJ58cvMz48VaU69cvPd1JCixb5q4YlhQQH32kRzSMbh1uuaVyKh2SAgCq3zXX+OFl993TE81Mgddx/cc/rFiUeXV9SqdO/jItW/rTI5IC999vDSjoJALKlhQw9zyX8uijeR1pjaQAUE4kBULRuARQDXbYwQ9E0t/OUS5XCjjNxNStsKqwpIBad03s00/r0Q3WWy8qL2AOl0hSAED1mznTijBffWVNad3aD4Y5Ximw997+Mttu608PSwo4dyWk1jrrLNWnj847mLfxlzopYD7dpkULdcQRWcqrr+Z9tEkKAOVEUiAUjUsA1cAcHaBVq4AFPv5YzZqVLvPmpSea95e2axe8Zee3LO8W2QKTAh7p9o8dqx9MKG/BfAJi5g9HJAUA1AnmlVCDBqk77/T/lU6s5+WXQ8OdZ+1aa4j+Tp38WWFJgYMPtrriXtBOueKK8iUFzjjDn7jHHjkfvnyQFADKiaRAKBqXAKrBhReGNtfUumal+YDAP/0pPd1sHUoxnwLgOfBAf4FGjfyf7mMnBfr10z9YpYrzlISFC91dko14SAoAqBPuusuPMKecYl1FP22av5jEovr1/VnOIwxTxoyx4tUNN/izApMCEu0bN/an33KLu8ETTyxfUsDMKUv1YT62tlhICgDlRFIgFI1LANXg6aetWHT22dZcZ7DABx9MT5882ZouLdeVK60VhwyxFpDWpCd2UmCrrfyJmcMfrFljtWhvusmf5TRYP/001pEibgMoMelOe7395s395w7utJO7pHmBfWafVuKqOYisFLMpHpgUWLzYWl665abvv7euO4hOCjgxNkZSYPp0a/rll7tv/9hj/bkNGuidzxdJAaCcSAqEonEJoBpIZ75VKyscnXWWeuMN9e67qn9/tckm/vSNN7YaXoccYq21777qmWf0LQZvvqm6dbOeoV3PvuU1dlLAvKC03rofvrwnFyxfbv3CJmXECH+DToP1jjvUBx/o2yLyRdwGUGpOaE2Vnj3dxV5/3VpgvfXU9dfrR/fNnKmefFJ16GDNPeooa92wKwWaNPGn77VX+vGHYto0tc8+1gY33dTaYHSMjZEUEAcd5FZMU6boi8ImT7auWahnXMKWF5ICQDmRFAhF4xJAlRg0KKANmlmkM2+SBt8GG+S04mWXWSvGTgrMmBEwdkCbNvpJhOY1AlK23966cmHq1IC92nrrvA8UcRtAqQ0cGBCvzN6yx3xaYUTZaCM1f761YtiYAkccYa3YooUeZcAcjNYrEvxN0TE2XlJg+nTrMTdhpWVL9cUXcY4zSQGgnEgKhKJxCaB6OCMLZJZrrglY67XXsucFTj1VrV5trVXIQIMPPJC9jdi8uXXzrVixQj+PgKQAgOq3eLH7aJXf/S54yZUr1R//mD0j8Oab7ophSYEpU0Kf6tKmjR5lIKwDHx1j4yUFxNixOjER8e5atXKjfe5ICgDlRFIgFI1LAFVF+tstWwa0ujbbTA0dGrrW7Nnq6KNDG5EPPaRv9XcU+PSBMWPUnnsGv2L9+uqYY9QnnwTs57vvWk9MICkAoGqdfLIVah5+OHRJCY/33x8cuuutG4Dwo48C1gpLCqh1qV6ney9xVfbn66/V559b0/fay1oxIsbGTgqIr75S552nxxrMjPZnnKF3KTaSAkA5kRQAgDpj5Uo1bpx+CJZ0y7t1U71763/DnghoknbbY4+p225Tl16qn2V9zz361tZcVoxt9mz9FK5bb9X7edVVqkcP3biU3Yj2/ff6MteJE/UPYnPmlHD3AKBsVq/WlwPcfbe+pOuyy9Ttt+t++LffxtzaqlXqpZdUr146wA4a5N56EK1EMfaHH3SE79lTR3vZsaeeUt99V7SNAygDkgIAAAAAACQUSQEAAAAAABKKpAAAAAAAAAlFUgAAAAAAgIQiKQAAAAAAQEKRFAAAAAAAIKFICgAAAAAAkFAkBQAAAAAASCiSAgAAAAAAJBRJAQAAAAAAEoqkAAAAAAAACUVSAAAAAACAhCIpAAAAAABAQpEUAAAAAAAgoUgKAAAAAACQUCQFAAAAAABIKJICAAAAAAAkFEkBAAAAAAASiqQAAAAAAAAJRVIAAAAAAICEIikAAAAAAEBCkRQAAAAAACChSAoAAAAAAJBQJAXSVqyIU1atKuKbAADXL7/EjE5r11Z61wGgJhQYhz/7TI0fH1AWLqz0GwPqGunqzZrll5UrK7kz06cHf7VXr67kXsVGUiCtYUNVr17e5aSTivgmAMDVo0ec0CRFKstMX3yhrrtO7b23atlStWih9tpL3Xyz+v77sr8rAKg7CozDt9wSPPeppyr9xoC65oknrC/Rhx9WcmcOPDD4q11Hm1UkBdJICgCoQkVMCjz3nNpww4AlN9tMTZ1aifcGAHUBSYECyRE455x0GTiw0ntTffuD3JEUKB2SAmkkBQBUoWIlBWbMUI0ahS7curX68ccKvUMAqG4kBQq0997+u/7LXyq9N9W3P8hdVSUFjjhCbbyxLs2akRTQSAoAQKkUKynwP//jz9p0U9Wzp7rzTn2NgDexd+8KvUMAqG5FTApILyKBqq0TXm37g9wNG5buh6fK3LmV3qF1Pv6YpIBWI0mBZcvcsmCB9QHvs0/AMj//XMQ3AQCuVasCIs/FF1vRafjwgGXWrLG207atv/xzz6Un/vvf/sTjjy//mwOAOqDAOExSoNo64dW2P6jrSAqk1EhSIJNszPyAf/vbXFdcsUKP3TV4cBH3BQB8f/ubFZ2kb5/VRhv5y7/3XnriBx/4E486qqS7DAA1Jfc4nFdSYPFi9fLL+kb3fv3UkCF6ePNffsm+MwsXqief1JeAdeumbrhB/fOfavLk/J5BI23XV19V/fvrMnq0WrQoy/LSSH7xRXXPPfrd9eqlG71ezZIp9074V1+pkSP127/vPr3NiRPz+/ntk0/05eX3368ee0zfNFf4/sQza5be+d699Yc4fHiRu4irVwc8BE2O0pgx+rgNG6Zmzgxd13w0hvfLwZw5em//9a+A5ZcuVaNG6Xdx1136kE6alP2kyuvEiLGW7HYuD1qSxd55R/Xpo66/Xn8p7rhD362T7weR4+mkSAr8F0kB14QJevn11ivivgCAL0ZSYOed/eVl9RRpO3oTL7mkpLsMADWl6EkB6YGcckrA4C+tW6vu3fV1B4GkN3LCCap+/YCbF9q2VYMGBfSaHnnEX6ZNGz1l6FD9SBpz3SZNVJcuKrBZLR3Frl1V06YBr9iunXr4YX9J6W1uvbUujRv7y2y4YXris89am33pJauv7hV5oVNPDRg617z8rX9/9cMP6rjj3HV32klnWOLtTzzPPKNf1NmNhg112t250P2mm9xDJ11cz9dfWwMDN2igszwpV17pnk7Sad90U2tr7dvrznwm6ZuYZ+ySJfo+6NS/v/qVtaTswPnnWwfKO6mkp+1cipiS+4lRyFpZxxSQfZO1zLsjvSJfE/mKffZZwG7EOJ1MJAVSSAq45Iskp92uuxZxXwDAFyMpcM01Vr34yivqoYd0O8Ob+J//lH6/AaBWFDcp8Npr1vVcmWWXXXTz0jFxYpa1pJx9ttuFc5ICQ4aErrvPPmr5cmtd6SyZKeawV0yRnnzEYuYVtXffnWWbTZq4vVyzF3fPPWr33UPXHTYs7/2JQQ6ydG4jti/93uHD/eVXrlQdOlgL9Orlz/3zn61ZN9zgz3KSAk5ywSy33+7upJkUePFFddhh/r9mUuDdd9Xmm0e9l4MPdq/gyOvEKGSt6KTA6tU6hRS9wU028TMsnhink4mkQApJAa1PH31H7uuvp/896CD/qyjBt3NnHe4BoChiJAW++cYaHddJ/0uMAgDkrohJgblz1QYbZOnJSDnySGut+fOzZwRS5dprrRXNpMD662d5aekgmU44wZrboIFq1UpvxFnrySf1wjl2wj/4wMpQhxXptUpH2mP24mQfIlZs3Tqd2ihpUiDsGRNmkQM1bZq/ytSp1jDnG26o755Q654WZF76seuu1hs3kwLO9R2ZZehQayfNpMAf/uAe3hRpLbRpk/29SN879olRyFrRSYHLLsu+5/XWDbecOtSeGKeTiaRACkkBTeamvs+pC5y6d1dvvKH/GDQovfqNNxZx1wAkWoykgHj88eAa7tBD1U8/lXiPAaC2FDEpcMgh1qZ23lnde6/+Af/yy/Uv5OYs6UZ6One2Zu22m+7WTpqkLwTr0sXqZsvf06f7K5pJgVTZdls9DMHo0frGcueX2/3391ecO9eaddNN6d7RmjV63ebN/VkHHqinL1mip0vZbjt/1uGHpyd+8UV6s+ecY+3qtdfqKyCkOT1qlDrgAOsVx4zxd8bsxaXKuefqq/dHjlSXXupmGVKXwuW4PzHMnm1145s108/3ef11vTPe9fmpst9+1ormTXxS5FAIqZS9KY0a6d/tTWZSIFWkF33mmfrjkNWdPJH0b827EsykgFO8pMBpp1nT5fg8+6y+M1rOEKe3LGdavBOjkLUikgLvvGPNkkMnX1I5Z2S6nNg77mjNPfFE66jGOJ1MJAVSSApoCxaoCy5Qe+yhz6px4+Sw6juX7rtPn9O/+50ed9D8TgJAIWIkBVav1k/Vyvw15u9/D745EAAQoVhJAWmBm9vZd1/rd8ihQ62511+fnv7ee9Z06Tw7l3N7P0qlyumn+7OcpMA226gff/TnLlpk3aAunUzPwIHWikuXWq94443+rMaNdaXjiR7Yz+ytde1qzZo/33rFAQP8WU4vrm/f0GNeL+N6h6IPNHjRRf4GpZ6dMsWa65wq3mXFat1NBE4Wpnt3699bb3Vfy0kKbLGFmjfPn/vZZ+6V/0OG+HOdpID8K13xadP0nSnSkVHrujPmxQvHHWeNSeFcnHLwwenp8U6MeGtFJAWc6w5eeMHa4OLF7v0a0lPzFHI6KZIC/0VSwPLNN+q22/S5JRFn8GCeWQig+PJNCkg137GjtYpXpEHgueQS/VtBqoSNpgMAUMVLCvToYW1n7Fh3gV//2p/r3ep19dXWWs6PySn77ecv0KSJ/+uUkxR46CF3xVNOsRbwEsfSUzKnn3aaNUS8dLqkh+YV86EJ0Z3wO+7QByFVZs+2Zr39tvWK99/vzzJ7cXKInPEUZTtOT9tU9KTAllv6Gzz5ZHeudHfNnrY5QICYMiX07ok997RyKylOUuCZZ9wFBgywFjj/fH+WkxTIrOidjvr777sLXHutP7dRo/RlhvFOjHhrhSUFliyxDvKxx7p7Ll55xVr35pv9WYWcToqkwH+RFLDMmaOj2267qaOP1mF34cIi7hEAaHklBebPV1ttFdzgSBVvyOUDD/QnZg71DADwFCspcMwx/tz11/cfMueR5qj0MVLF+0nf7PBvvXXw6/bube3hhAnp6U5SIHP8dufGbK8/9uKLATVImzY6iSAdvKI8AnDNGv2795gxOlXRpYs1FE698KSAc3+7kANlrujcw1vcpMDXX1uv1a2bvl7dKe3a+Qt4P7B7rrsu4MA2bhz8cEEzKdC0qTXcQMry5daTCzp29GeZSYF99gnY+AUX+As0b66TMs4b6dnT2snUVQ/xTox4a4UlBZwOf+AIEXJ2mWfUoYf6swo5nRRJgf8iKaAtWKB/ZNtuO/21nzZN3zggp+mQIXr4ln331V+hzCgPAPHk3hiVKlAqfnPhM8/UI56YA/lImJIq4Ntv/UdhbbRRQDsDAOApVlJgjz38ue3b5/rq5iXizgCEnlGjrD2U3lSKkxRYtMhd0fkt2ksKSFN2++0DOnJekZ6VvNklS9wNZu2Ey5YHDtSD4UePehiWFLj0UneDy5ZF9eKKmxSYPj1qnzNL5qe8YoX6zW/cxcyHEZjMT2evvYKXMQfPl4/MYyYFunQJWDHzOXzRJTUUf7wTI95aYUmBhx+2pk+aFHxk5Ih5y0ivzVPI6aRICvwXSQFt//31MltumR6n5Kqr0qNQvPpqup2deakJAMSTe2P0ueesJWXFlKeesqa3a6fOO8//94wzyvM+AKCuKlZSwPwN2fxRN5r5U3Dm9eop48dbe9ivX3q6kxSQDo8jLCkgPvpIXwwb3VGUxrDTrYjuhH/5pZu89sqvfmX9G5YUkB12lDMp4BznrEU+8Ux33eUuJv3MQOanc9hhwcvIaeYts8UW/nQzKeA8kyKlU6f83sujj6ZXjHdixFgrLCnwj39Y0zNvfMh8gy1b+tMLOZ0USYH/Iimg3XCD/mZ6h3GXXfzG99NP6wFgRowo4q4BSLTcG6NmV1/qP3PE02uuCa2DX321DG8CAOqwYiUFdtjBnysdpBzlcqXA6NHWHj7+eHp6IUkBte4CNGnZdu4cNZS9dOTM4RIjOuFr17qPGGjaVD+OQWqo55/XVzGYs6ozKTB5svVaHTvqTzminH22u4UFC9TGG7vH8NBD3TvbU8xPJ/NOhBTz8hPpknjMjyzwsWjmIy1atMjyRqSYrYUYJ0aMtQq8UsD86Lfd1p9OUkCRFIgQb0wBtS7vlTqDAaAUcm+Mmk+6chqjUhNLUzKz9g1rZAAAPMVKCpijA7RqFbC69DdmzUoXb5x5c+zYwF+eVcZvp+PHp6cXmBTwSD9t7Fg9Wq28hcyh8rzfkFVkJ/z11621zjtPjzDnWbq0DiQFnA7hyJF5byGwLpby4IMBC5ufTuBHL5X7Jpv4y0gzwJM1KXDGGf4Ce+yR9xtJyf3EiLFWWFLg5Zezv8ratdbTEzp18meRFFAkBSLETgpMmaKXb96cB30BKIncG6Nm1t/8uSDlxx/dO/qaNVOfflrKXQeAmlCspMCFFwZ3clKkG2M+IPBPf0pPv+IKay1z2HaPOXZso0b+b62xkwL9+qk+fdLFeUrCwoXuLpk9q4hOuDlwXdOm7kO7Zs6sA0kBOT7S5vc2eNVV+a3ufBxm2XDDgBrZ+XQyRwUePjz0g8iaFDATSXLOmM+qjBDvxIi3VlhSQHpt9ev7048/PmA/x4yx1jUfA0FSQJEUiBA7KbBmjX6qynPPFXFfAMCXe2PUuUfgqaesuYsXqz/8wVqgSRM92jAAIFqxkgJPP21tx7m23Bks0Pvp2LlkvVMnd3TYIUOsBU480Z8VOylgPsgmc/gDaf02buwvYD7v1uyEO2/w8sv9Wc2auduUblupkwKZF/PHYI7P17y5+vxza658WGZ/1cwazJ9v/XYtR1jeo7nnhxzi3kTgfDry0Zs3Bv70k3uXvvncwaxJAWfQRPl0HMce689t0CB9WUe8EyPeWmFJAWX/CpL5lZRTwryrQorZ+SUpoEgKRIidFACAksq9MTpzptUWadhQZ9/HjtXPpurZUz/7x9xOqrRu7TZoAACOYiUFpDPfqpW1qbPO0s+Iefdd1b+/dR34xhtbl9abd4dJ2Xdf/cj6WbPUm2/qp+KZz2yvZ99iHTspYF5bXm/dD63ekwuWL3eHyjPH0jI74TvuqHdmzhyVarM7j7gbOtTf4N//7l5G3revv81iJQWc/Yln3Djr5bbYQg0apDv8UgYM0AP6eLOkRvYeNCi9/d//3lpRPkHpDO+5pzXxgQes13I+HSm/+Y3+1V06/3LCOE8xaNfOumw5a1JAHHSQezZOmaJ/up88WaeWzFnedSvxTox4a0UkBZxbUeTNXn+9/p1DDviTT6oOHay5Rx1lvWuSAoqkQASSAgCqU+6NUXHxxW4DImvZffeAZiIAwFOspICQDmQukVk68ybph0Q/wM8rl11mrRg7KTBjRsDN3m3a6A6V+aNuvXWPwTOvXDj66IC9Sj1J/p133Ol77aUf6WVekO+V3r39bRbSi4vYn9hOPz2nz8Ic8//BB61Z0htPmTDBmu7cRGB+OmbSP7CMHm3tZC5JgenTrWdbhJWWLdMPXFNxT4x4a0UkBUSXLjl9ChttpPM1JpICiqRABJICAKpTXkkBqUoPPzyqdmzYUP/I8Mc/WhOPPz543GMAgCpqUkBljCyQWa65JmCt117Lnhc49VS1erW1ViEDDT7wQPYel/Tnp02zNhi4ltcJd35/NkvXrtYPvOec42+zkF5c9P7Es2qVOuWULEdGuqze7/bz5ll9b+neS2/c86c/WSsefLBfI5ufzrbb6l/yw16uZ093J3NJCoixY/WjByLeSKtWOX3E8U6M6LWikwLS4HEaM5llo4301TQOkgKKpEAEkgIAqlNeSQEhLUJplTZr5laN0go59NB0dbt0qR6J0JxrjsEDADAVNymg1nWQzOvMvbLZZv5F9Zlmzw7+3bveuh9dH3ooYNDrAp8+MGaMe327Waccc4z65BN3g7KF6693f/z3OuHLl+vR/pwfvaWTJt0/ZT9YV8oLL6TXKqQXF70/hZBPaqedAo7Mlluqxx7zF5MevnOVfpcu1nbmz9fDLpoLeDcRmJ/Odtvp+r1rV/foycs9+2zA7uWYFBBffaWPfKNGAR/xGWcE32MY48SIsVZ0UkCt+3Dvvz/4q1Rv3Q8eH30UsBskBRRJAQBICOn2jx6tevVSV1+t7rhDP7DHu/YPAFAiOSYF1LrfOceNU3feqbsl3brpq+Xl37AnApqkCyd9zttuU5deqi9Qv+cefSt1LivGNnu2rkRuvVXv51VX6QG2pRcquxFBuq/ShXvnHfXWW/rScafNPm+eTmF0767uvVdnWEq687nsT2zS4Z82TQ9/cP31uvcof0yeXMznkTlJgRTppcvHIWeOHMM33yzay/3wg/5Ye/bUH7E0Hp56Sn33XZZVYpwYsdeKIB+uHIe779aX2Fx2mbr9dp1N+Pbb+BuMRlIghaQAAAAAECD3pACQVWBSAJVFUiCFpAAAAAAQwEwKdOqkFixIl+XLK71nsL30kvrrX/Mus2aVdSdJClSPhQvT32VnbEiSApVEUgAAAADVxkwKmOWppyq9Z7CFfVLRxRnhv9RIClSPAw8MPiVIClQSSQEAAABUG5ICKCKSAtWDpICDpAAAAAAQgKQAioikQPUgKeAgKQAAAAAEkB7Chx8GlCVLKr1nqIMGDNAPoUyV88+v9N4k2/z5wV/tMjw7oxRICgAAAAAAkFAkBQAAAAAASCiSAgAAAAAAJBRJAQAAAAAAEoqkAAAAAAAACUVSAAAAAACAhCIpAAAAAABAQpEUAAAAAAAgoUgKAAAAAACQUCQFAAAAAABIKJICAAAAAAAkFEkBAAAAAAASiqQAAAAAAAAJRVIAAAAAAICEIikAAAAAAEBCkRQAAAAAACChSAoAAAAAAJBQJAVqzfjxAWXyZH+BFSv8snJleuL06cErrl5dkTcBoFDy7fa+6XyRa8OaNVYAR2L98ot1JuRe1q6t9K4nDHG49hCH4XFCsZwbdRpJgVpTr15A2Wknf4GNNw6YfuCBwSt+/31F3gSAQu2yi/9FPuecSu8NiuHZZ634/Nlnld4hVEiPHsFVdtYya1aldz1hiMO1hzgMT58+1snw1FOV3qHCkBSw3HKLjtqpMnBgUXat3EgKAFCJbIzWQACPVorGaM0ftJpEUqCuSFocnjHDjydSFi2q9A6VQNHjcBIOWq0iKeCoqaTA3nv7H+1f/lKUXSu3eEmBI47Q06U0a0ZSAKgFSWuMqpoI4NFKkRSo+YNWk0gK1BVJi8OjR1vn24IFld6hEih6HE7CQatVJAUcJAWqi3l2vvNOwAKBSQHPxx+TFABqQdIao6omAng0kgJIISlQVyQtDiehf0tSAB6SAg6SAtWFpAAAlbzGqKqJAB6NpABSVq1Sy5a55eKLrdNj+PCAZer6OFh1TtLicBL6tyQF4CEp4EhEUkAq4KzDSzpDUHpj/AZOlL730KH6Bs6XX1ZLlmTfsaVL1ahRql8/dddd6rHH1KRJoWMIkxQAatvixTpuSPSQgDBkiH50iASfTLk0RiWyvf22jkWyqf791YgR6tNPs++ABNoXX1T33KNvR+/VSw0erN57L/taUss88ojq2VOvJfXoSy+poo8Mm3v/dtYsvdu9e+s3Ln2nvAKd9KzeeEPH4eefVx9+6M6VTaU+Hdnsd98FbyF2pZBjY/Srr9TIkXpT992n3+bEiernn0PfTnkOWjxyfF59VZ+ZUqTdnPVW23jns2nuXH3oHn1Uvfaa+uknd+60aWrYMD1XquCsvevca+28yIcrX/lAf/ubdXr8+98By8gZ+8knRdgNVDwOx4uopY7DufdvC/yC1FIcLttBi6fMcbjwT9ZUomrLi8OBSYG6G2ZJCmhz5qitt9alcWP/o91ww/RE+f7ffrv1qctJkOnMM/0FGjZMn6xycju9dAkfhx9uTWzSRF14ofrhh+B9+/prdf751o6lStu2ejcy2yUkBYBaJdXMKaeoRo3caNC6tereXUcbU3RjVALO5ZfrKOdsKhUW+vYNfnqWtEi6dlVNmwas1a6devjh4N1+5RXVoUPAKvJG5O0UXndmDeCmZ57Rb9DZE4nYRx2lO4QOaTd7y8jxFNK8+9WvrHV//3v1zTd6lnQSzj7b+nQaNNCHy3lmVSGVQtbGqDTxzU6+V+QjO/VU69Lx0h20eKSj4m25TRs9RdqULVu6h6VLl+A+TIzz2VxG3u+8eXpsHXNiixbqoYfSC0tTeJttrLk77qhefz34veRba+dC2tnPPacPuJxUN94YvEwuSYHUce7USbe5M7MeyEXF43C8iFrqOHzRRTp0tGrlnvMy8cADrSXz/YLUcBwu3UGLp8xxuBSfrKcU1VZmHA5MCtTdMEtSQJOvaOYZ7JXBg92uspyjjrVrdX3gLXDkkenpTtwZNkz9+tfBr7L99rpR4nj3XbX55lH7dvDBburRCXOZSAoAddFrr6mNNoqKBlKnSrvBE9EY/eor3aWJ2FSqPpP6zyT1/c47Z1lL6mzHgw9mWWWTTfQPsIXIGsBTpNkkDYiIJaXFNny4tWWnyXLXXcErSvtvyRK1667Bc6UBYf6YU0ilEN0YvfvuLIdaGnOjRpX8oMXjNEaHDAl9xX32UcuXW+vGO5/Nuf37qy23DF5xxAjdsAuctd56AXmBGLV2tPfeU5ddZjWUC08KpIrEkwsu0L/pIXcVj8PxImoZ4vBJJ4VuXLq4nhhfkBqOw6U7aPGUOQ6X4pNVpam2wuJwRFIgVepWmCUpoOXSPOrY0Z/SuLF7WZF8Y81VpA2R4sQdJx3olN12szJe33yjv5PRXzApp55q7Yk5i6QAUBvmzlUbbJA9GnjpSBXZGD3ttOybknLPPdZaJ5xgzW3QQAe09dd313rySX+V6dP1YubcZs3cnx1SgaiQHzpy7N+a7Y+wIm/HbBmbqzRvHvDboFfat4/arHlMCqkUIhqjH3zgHurAIm2alStLe9DiMVtRssHos905M+Odz+aszHPSK1tuGXCSe0UawWZ7NF6tHWjRInX//WrPPQNWL1ZSwDx7e/dO/xyHCBWPw/EiannicC7923hfkBqOw6U7aPGUOQ6X4pNVRa22ssbhrEkB8y1Uf5glKaBJD3/0aF22287//A4/PD3xiy/0Mv/8p/XpPvectYU77vBnNW3qpwycuJMqe+yhrrxSXXONzrQ5s+6919+m8wWT/ZFINGGC3hMnfr3yir+WOZ2kAFAbDjnE+mLuvLOOFUOG6Ev1mjSxZk2dml4lrDE6b561vCwm0WzmTH13Yq9eVq1sXr4orWFzrZtuSv9KII1ICZJSnQeuZQaxbbbxhx6QevGUU6wNjhkT/+DkEsBnz1b16/tzpU185536Z96RI91m2X77+VvObFscfbT+NeO22/TPR5mx/Y9/1Dcuypa33daafswx/jYLqRQiGqPyEXvTpVV67bX6Flbp+Y8apQ44IOBQl+6gxZPZipJjKJWd7My//uVeorL//v6K8c5nlfH43s02U1dfrRusZ59tvetUkUb5zTfruwnM45wqZssyXq1tki+UdOb/9Cf3e20WOS0D5ZIUGDw4dLMNG6rjjtNXRgResg5VBXE4XkQtTxyWtyzf1u7drQ3K+SYTx44N2JPcvyA1HIdLd9DiKXMcLsUnW5RqK/c4HJgUqLthlqSAJWLIJYmeZv7v3HOtuQcd5M86+WR/embccXL88q85V74GKQsW6FPHmy7nkPlzxPz51gVsBx/szzK3RlIAqAESn81v5b77WpftDR1qzb3++vT0sMaoubxU1V9+ab2WRDZv7hZb+NMHDrReZelSay0zjjVu7Nd25iXZV1xhrSKxcb31/LnSCChcRAC/6CJ/lkTyKVOsuU5vyrsm3GmyeMdW/Pije+vjpZf6c6W+MH9jkRaM+cbjVQoqsjFqXrfZtau1QakvzLUGDCjtQYvHaYxK10WOsGfRIrXppv5cqf488c5nZdeVsnHzkm9nFCFpVpqHWs5kc+7jj6enx661Uz76SJ9gbdu6p4dXNtlEX4Y6fnzo0GK5JAXUun5It25RVyO3bq27Rh98ELx6YlVDHI4XUcsZhyPGzIv9Ban5OFyKgxZPmeNwKT7ZAqutfONw2NMH6miYJSlgiR6H+bDD/LmtWvnfzCVLrDTY88/7qzhxp0MH9+os+XerraxlUt8lpwn+/vuZb9n6BnpDWZhrkRQAaoDzTHLvBwSPeTNk587piWGN0QkT9AZTxRtHLUVi2pFH+mtJlezp29fah9NOs544sHixHm7XK94o3GYDQrY2ZIhe0vPJJ/4qRbmmLiKAm81iM2+bsnSp1fC64Yb0dKfJIuHR5PzIJu0zkzlmVcuW/vTYlYKKbIzecYf/sc6ebW3w7bette6/v7QHLR6nMeqcmSrjaHsHLd75rOy68owzrFlyAM25zm8Ab71lze3XLz09Xq0th1FW/H//z1rXLE2b6vc+cmT6euMIOSYFUuQASiT585+ty3yc8tvf6kNqfmeTrBricLyIWs44HNG/jd2srfk4XIqDFk+Z43ApPtl41VbsOBz9SMI6F2ZJCliikwKDBlkf5KRJ6enDh/sT5YM3bz1y4s7ttwe86G23Wcu8/LKeeMEF1jYlmkgP3yw9e1preekucyJJAaAGHHOM/5Vcf3133Cm17hmB8lVNFS+vn+PzsaUqmjpVt3KkLjdHTnEq7xdfDKjM2rTR1WTfvmrGjOCNZ16EKfWxVIFXXaXDpvkTRFGEBfCvv7b2oVs3N5xKadfOX8D7vcVpsjjjKl1yiT9rvfXcnTEbNBJ1PbErBZXzo7CkITJvnr48VZoaXbroH7rNtXJMCsQ+aPE4jdHMJ1Fddpm1QODj31TO57Oy68qrr7Zm/fCDNffvf7fmOikD72lEMWrtSy8NHqm73rrfuI44Qo9PlMtDi1PySgp4pMXy/PP6wlrzF2OzSMw588xyPPmsylVDHI4XUcsZhyP6t7GbtTUfh0tx0OIpcxwu+icbr9oqJA5HJwU8dSXMkhSwRCcF5Cw3P87u3dPTL7zQn+j8pODEHW/EUdOIEdYyQ4boiccdF3zehJVhw9JbMyeSFABqwB57+F/J9u1zXSu6MSodG6lxA2/bC6y8pQUcvXDbtrqCdypOJ5HqFGmYdu5caCPGFBbAp0/PL5x6B9lpsjgNoCuvDGiUeE491Z+7ySb+9NiVgsrWGJXPaOBAfUVb9OhQOSYFYh+0eJzGaOajsM2jnflZ5Hs+K7uudK4cdj4j5yHE0lA25/7zn+npMWrtwItUpbd2333q22/zPobxkgIeaeHIF1bOn8CR0sJa/8lRDXE4XkQtZxyO6N/GbtbWfBwuxUGLp8xxuOifbLxqq5A4nGNSwFPlYZakgCU6KSBOPNFfYM890xO33tqf+J//WMs7cWfixIBtStfdXCZ1o1GnTvmd2Y8+mt6aOZGkAFADzMR2x465rhXRGJXmSNgwv+ZdfE4n6qOP9CDM0YFoyy2VU5v06BE1pHCqSGemKMIC+Pjx+YVTOeApxWqybLqpPz12paAiG6Nffhnwe2DmZ1ov56RA7IMWj9MYdR72riIbo/HOZ3OxQpICffump8eotZ3G6LbbFvTkqgKTAp45cwLOpYq3ViuuSuJwvIhatjgc0b+N3ayt+ThcioMWT5njcNE/2XjVViFxON+kgKc6wyxJAUvWpMBzz7lfXbN90Lq1+4k6cScwFztypLWMhBvRubM/pUULfflKdHn11fTWzE2RFABqwA47+F9J6ZbnKKwx+sorbj0kVeBZZ+m67f33rRsUncaoWnc95NNP6+gUdglcvXV5AeciwE8/1Zt1hgt2itNTjScsgE+ebL2WNOijw+nZZ6dXLFaTRWK4J3aloMIbo2vXukNbN22qR0q/5hp9yeKiRVGHuugHLZ7YjdHY57O5SiFJgfvuS0+PUWtn/kLVsKGe9fjj7lieuSgwKbBypb6YPOwC14q3ViuueuJwvIhanjgc0b+N3ayt+ThcioMWT5njcNE/2XjVViFxON+kQJWHWZIClqxJgRUrrOEiHn7YelThJZe4yztxJzCHd++91jJvvKEnnnGGP2WPPfJ4C+amSAoANWC//fyvZKtWAQvI13bWrHSZNy89MawxevDBVlU6fry1KXNk9czGqEe6/WPH6gcTyr5lXgUX9mOF7OeAATq4tW7trlLg78wpYQHcCWvS1MtRGRqjuVcKKrwxKi1ac/p551mjFkmzxpybY1Ig9kGLJ3ZjNPb5bG6tKEmBGLW2fDHDfltbf319Co0aFXDveph4SYE1a9S4cfqjN9sGZqlfX4/pVcgT7GtDFcbheBG1pHE4on8bu1lb83G4FActnjLH4aJ/svGqrULicI5JgboSZkkKWLImBZT9aI3jjrMG1XzrLXdhJ+6cdFLABp0rclM35f7jH/4UOVlzHwnG3BRJAaAGmKOW1MsY+2ftWmtw6T/9KT09sDEqCzdu7E/PfOC5eYeUWXn366crv1Rxht1euNB9SJvU5WLaNH8VKeaoyKkK0rzxKrD9ka+wAC5NDTOZe9VVuW6wWE0W80jGrhRUeGPUHGuqaVP188/W1mbOtNbKMSkQ+6DFE68xGvt8VsVLCnjHM16tLV8f6Xvsuqu1TbNIe1ciwIQJ2cegyjcpMH26PqoRD9/adls9ANvnn+f0RmpexeNwvIha5jgc0b+N3ayt+ThcioMWT5njcNE/2djVVuw4nDUpULfCLEkBi9k8CrsY8tVX/WXWX1+X1N8SWDNlPgrVG7805YknrLnejWrOaBmXX+5u+dhj/bkNGvj5SHMtkgJADXj6aetb6YSmUaOsuQ8+mJ4e2BiVQGEuLA0Ok3zfzYcem5W3+XCmzPtppXFptgluuklPdEa3ckKfynga/OrVBRyjdSICuDlckzQanAp48mSdp89sSRSryRLxKKzcKwUV3hiVCsKb2KyZuyc33GCtFZEUKMpBiydeYzT2+ayKlxTwHkkYu9ZOkc5b1656xCzn9PCKfAevvVZ3LcLkmBSYN0/fYd6+fegLbbCBPhNef73yQ2FXlYrH4XgRtcxx2OnffvqpPyv2F6Tm43ApDlo8ZY7DpfhkC6y28o3DYUmBOhpmSQpYzObRjjvqhw7OmaOcrcpZ26ZNwAd83XUBG8yMO40a6WyTxJQXXlAXX+xeeTtwoL/uQQdZs846S02ZorNZck6bWbd6Rk5akRQAas7KlfpqVScavPGGevdd1b+/VXvJt9trE4T9QtWkiT99r738W+akLnSGvTGHZTIvYqy37um+3rjEy5eru+6y5o4Yoac7wWSHHfRgTl799/77aued/bm7716EAxURwMeNs3Zmiy10W3n+fF0GDNBNCm+WtBi8+r5YTRbzYuNCKoVcfqGSMnRoerp8NH//u7tBb2C8Eh20eGL/QhXvfFbFSwo88IA/K16tbVqxQo8f/oc/WC1XpziPSPTkkhSQcyNss1IOOEB/ELk/BDFRKh6H40XUMsdhp397xx3qgw/858/H+4LUfBwuxUGLp8xxuBSfbFGqrdzjcGBSoO6GWZIClqOPDvj8Bg92F3Me1JkqgcfQiTsRp1e9dZlI8ysxfXrokzPNIqf4F1/4a5mzSAoAtSH6mVJekZrGE3Yv6xFHWKu0aKHvBjTH0PLKBhv4a82YETB2QJs2+qI48xoBKdtvr1vPKU6TJbXNrbbSL+pMN5tcsUUH8NNPz+kYXnutv8EyNEbzqhTCGqPOKNn11jXL9t/fupDSK717l/agxRP7XtZ457MqTVIgXq0dSBaQPsZ22wWs7uytJ5ekgHOcU2XzzfUnOGdOll1CxeNwvIhazjg8dWrAW/AupI33Ban5OFyKgxZPmeNwKT5ZVdRqK2scDkwK1N0wS1LAIrV75geZmRSYNMldZuedgzfoxJ1rrgl9cqmcc/Pnu6uPHRsQtc0i34Rp06xVzLkkBYCa4dzRmlkkvJjCGqNTpoQ+O0A6+U4lbT5sKTA8OkVaP2ZEkgBi/gwVVs46qzhX0EUH8FWr1CmnZNmTLl2skX6K1WRp3dqfXkilEPEorMx2v1e6dlUdOgSfDKU4aPHEbozGPp/N6YUkBbwLxVNi1NrR3nhDf2TmSVKspEDjxvpW6pdeqvyQ13VIZeNwvIhazji8YoV+AI2zZfPu2hhfkJqPw6U4aPGUOQ6X4pNVpam2wuJw1qRA3QqzJAUs8pldf72b1ctMCgjnsS49egRv0Ik7TzyhByN01q1fX8fihQuDt/DVV3oI08yBMWWtM84IGJrCXIakAFBLpP9mXvzmlc02869U9EQ8H/u119wmiMSTk09WX3+tQ4o5fa+9rBXHjFF77hlcxcoWjjlGffKJuxtLl+pLq8J+6Pj1r/WtlcW6py6XAC4HSuJe5p7IAXnsMXeDxWqySKvIU0ilENEYXb5cDxPo/N7Vtq3evpBKxJz+wgslPGjxFPJ87Hjnszm9kKRA//7uruZba+dCvkcDB6oDDwzYW0/uSYHdd9dXL1O/x1PZOBwvopYzDr/7rv5p3dy+M+RWvl+QJMThoh+0eMoch0vxyXpKUW1lxuGIpEBdDLMkBQKsXq1rfelRS4yYMcMdUyDluutCg4IpM+6odY2wsWP1mXT33foE+vbb7Lv0ww86DPXsqUfF6NVLr/Xdd8FLmi8XmBSIRlIAqGYrV+pb5u68U9eX3brpSxDl3xgZ6FWrdOpagsmtt6bvuMvd7Nn6AU6youyARKQePXR0kiZLBKlK//MfPf6QRE5pm0ptKm3QiRNLkjvPGsCl7Tttmq6tpTMseyJ/TJ5cvkcBFatSCDRvnnroIdW9ux5IWfqEuR/eKj9oWRVyPpdI7rV2XubOVW+/HX91aexNn16E3Ui4isfheBG1nHFYWo9Tp+qNT5kSfMl0ib4gOarOOFzlBy2raovDpau2ouNw3Q2zJAVi+stf/Gjyu9+FLhYYd0qKpAAAVK3yVwoAABNxGMhEUiCODz7QzyD1osnjj4cuWdmkwAsv6OedSvnmmyxrLVyYXnLCBJICACrjpZfUX/+ad5k1q9L7nY/abozG+PjuuqvSOw3AkIRvcQ3H4SRUoygRkgJ5kO/MEUeo/fazRuFu2VKPERKmskkBr2SOHeBI3SGTWUgKACgb5w7DHMvo0ZXe73zUcGNUhVRA0WXvvSu90wAMSfgW13AcTkI1ihIhKZCHN98M+CL16hW1CkkBAICnhhujAFAnEIeBTCQF8pCZFOjQQf38c9QqJAUAAB4aowBQWcRhIBNJgTxMm6YfWLLFFmqHHdTBB6vbbw9+MIHp55/V0Uf7Zdy4ku6g9uGHAWXevCxrzZ8fvGKdeK4mANQV5a8UAAAm4jCQiaQAAAAAAAAJRVIAAAAAAICEIikAAAAAAEBCkRQAAAAAACChSAoAAAAAAJBQJAUAAAAAAEgokgIAAAAAACQUSQEAAAAAABKKpAAAAAAAAAlFUgAAAAAAgIQiKQAAAAAAQEKRFAAAAAAAIKFICgAAAAAAkFAkBQAAAAAASCiSAgAAAAAAJBRJAQAAAAAAEoqkAAAAAAAACUVSIG3Fijhl1Sr1yy8x1127Nuaulv8VAVRKpb7vzuuuWVOk9wMAdQ3tLgA1j6RAWsOGql69vMtJJ6kePeKsKGXWrJi7Wv5XBFAplfq+9+ljbe2pp4r0fgCgrqHdBaDmkRRIIykAoAqRFACAyqLdBaDmkRRIIykAoAqRFACAyqLdBaDmkRRIIykAoAqRFACAyqLdBaDmkRRIW7bMLQsWWJF9n30Clvn5Zz3WYOb0iy+21h0+PGCZ2AN3lf8VAVRKpb7vJAUAIIV2F4CaR1IglGzMDPe//W0e6/7tb9a6//53cXZJapdXXgkezDaXV/zwQ/XJJ8XZEwAVVIYIE5gUIIYAQEpJ4/B//qMzEQBQNiQFQlVVUuDjj9WNN6otttBb++WXmK/4yCN6VqdO6rHH1E8/FbpLACqlDBEmMClADAGAlJLG4bZtVcuW6vLL1cyZxdhXAMiGpECoakgKLFumBg9WBx1kba3ApECqbLSRuuAC9fbbMXcMQAWVIcJEJAWIIQBQ0jjctq11++qDD6qitnABwEVSIFRlkwJvvqn+/GfVrJm1nSImBbzSvr3q3Vt9803eewigUsoQYbImBYghAJKspHHYTAqkynrrqdNOU2PGBN9DCgAFIikQqiJJgS+/VL16qR12CKghUqVhw/hJgcGDozZ73HFqxAi1enUebxNARZQhwgQmBYghAJBS0ji89dahc2XWLbeozz4r5XsDkDwkBUKVMymwcqV65hnVubNq0CC0GthvP3Xfferbbwt6xalTVbduavPNQ1+ldWt15ZXqgw/yeLMAyqwMESbs6QPEEABQJY7D0gQdNEj9/veqfv3QhQ89VA0Zoh+DBQCFIykQqjxJgenT1aWXqhYtQoN++/b6AblZR/zOq3Jas0aNHasvWmvePPR15f0+9JBavDiPdw2gPMoQYaIfSUgMAZBw5Wnpff21jsb77hu67sYbqwsvVJMnl+6NAkgEkgKhSp0UmDRJ7b57aJRv21ZddZWuSIr4iplWrFDPP69OOknfqxa4G+uvr848kxvYgOpShggTnRTwEEMAJFOZW3pz56pbb4266WCXXfSzDAEgHpICoUqdFAgcsmuTTfSA3uPH6x/i8lLggDeLF+sL1Q47LPiqtsBRDABUShkiTI5JAQ8xBECilL+llxJxD9eNNxb4ngAkF0mBUOVPClx+efx7w4r1aJw5c/TDb2jQA9WsDBEm36SAhxgCIAnK39IzrVmj7rpLNW5MUgBAcZAUCFWRKwVS15LNmJH33haYFFi5Ug0fHnoNMA16oKqUIcLkmxQghgBIlPK39FI+/ljddpvacUeuFABQTCQFQpU6KTBhgtpmm4CYnio776x69lSfflrMV8y0Zo0aN0795S96oJrA3ahfXx1+eMwr3ACUSBkiTI5JAWIIgGQqc0vvm29U376qY8fQrW22mXr22aK+QwBJQlIgVBmePrB2rb6p7Oyz9VhcYVH+gAPkQ1LffVecV/RMn64fG9a2bejrbrutuv129fnnebxrAOVRhgiTNSlADAGQZOVp6S1Zoh59VP3hD6EPMmzUSJ14oho9mguyABSEpECo8jySMEWC/iOP6FohrMKQoH/UUerJJ9VPPxX0ivPm6cfetG8f+kIbbKCrrtdfZ7RwoHqVIcKEJQWIIQCgShyHV61SI0eqU05RTZuGLr/rrjpQZ/3RCAByQVIgVDmTAp4PP5T3EjyorNfgDkwG5/KKQ4eGbjaVqJbqSiotAFWuDBEmMClADAGAlJLG4Z12Cp27ySbqr39V06aV8r0BSB6SAqEqkhRIkUb5iy/qIbuccWVTJXZSIHDAG6mWpHKaMye/PQRQQWWIMIFJAWIIAKSUNA5n3plVv7464gg1bJhasaI07wdAspEUCFXBpIDn++/VP/+pdtut+EkBqYSkKnrpJW5CA+qeMkSYrEkBYgiAJCtpHDaTAtttp8cj/OKLou49ANhICoSqhqSA59131SWXqE03LUJSYPfd9QC2UgkBqKPKEGEikgLEEAAoaRxu21ZtuKE691z1xhvF2FcAyIakQF2yYoV6+un4D/eST3n69KLuEIAakjXCEEMAoKRScfiZZ9TSpZXeFQBJQlIAAAAAAICEIikAAAAAAEBCkRQAAAAAACChSAoAAAAAAJBQJAUAAAAAAEgokgIAAAAAACQUSQEAAAAAABKKpAAAAAAAAAlFUgAAAAAAgIQiKQAAAAAAQEKRFAAAAAAAIKFICgAAAAAAkFAkBQAAAAAASCiSAgAAAAAAJBRJAQAAAAAAEoqkAAAAAAAACUVSAAAAAACAhCIpAAAAAABAQpEUAAAAAAAgoUgKAAAAAACQUCQFAAAAAABIKJICAAAAAAAkFEkBAAAAAAASiqRA2ooVccqqVUV8EwDg+uWXmNFp7dqozRLxAAAp1AgASAqkNWyo6tXLu5x0UhHfBAC4evSIE5qkzJoVtVkiHgAghRoBAEmBtNIFxBkz1Dnn+GXRotj7CCBxSAoAQDWo4eYcNQIAkgJppQuIo0dbqyxYEHsfASQOSQEAqAY13JyjRgBAUiCNpACAKkRSAACqQQ0356gRAJAUSFu2zC0S7s3Yt88+Acv8/HP2LddwLQKg1FatCog8F19sRZXhwwOWWbMmarOli3gAUJNquDlHjQCApEAo2ZgZEH/725jbCatF1q61BnFduTJ49cCBXgPHGP/4YzV0qBo4UL38slqyJKd9mzVLDR6sevdW/frpfsX338d8j3mRfb75Zv26AOL529+sqPLvfxdhm8WKeHkhGgCoK0rRnFu9OmCidLbHjNHNuWHD1MyZOe1b0Ztz1AhA0pAUCFV4QLzoIrX11qpVK2s7bdvqiQceqJYvV82a+dNbtNDPHnN88om1rvQE1LqErjnxnXfUZ5+pww+3JjZpoi68UP3wQ+i+PfOM2mkn90qwhg3VUUepuXODV5Fq5okn0mXEiIBd9eZKmTcv9KUnTNCvtd562Q8ggEAVTwpk/b5HhwsP0QBA9StRc05ceaU/8Ygj9BTp1W+6qbVw+/Zq1KjQfYvRnMsFNQKQNCQFQhWeFDjppNAbsaQiEWeeaU188013Cw88YC0waZKe6CQFhg1Tv/518Ktsv31AaF6zRnXtGrpjUpo21eE7k+yzt8x227lzBw+2NiJxP8zXX6v69dWuu+ZxJAGYKp4UyPp9jw4XHqIBgOpXouacykgK3HRT6Avdfru7zdjNuVxQIwBJQ1IgVBmSAi+/bE287jp3C8ce68/dZpv0RCcp4KSunbLbbvpyLNMtt0Qtnyrrr6+mTXN3ppCkQJ8+6vjj1euvp/896CC/envkEdW5s3rttXyPLpBcdTopQDQAULeUqDmn7KRAy5ZZ2mZDh1rbjN2cywU1ApA0JAVCFZ4UmDpV34HWvbu1HQmdMnHsWL3A6tVWHdChg7X6qlVqww39uTfemJ7uJAVSZY89dNVyzTV6MBhn1r33+tucPVtnYb1ZzZqpO+/UsXjkSLfO228/9+0UkhSQoycT5e2kRkSXY/LGG/qPQYPcdwcgqzqdFCAaAKhbStScU3ZSwOvGn3mmvmTgnHPURhtZs1q18n/mKaQ5lwtqBCBpSAqEKvVAgynOpV+ffebPGjfOmvX+++npmUkBJ2LKv+bc7bf3Z110kT+9QQM1ZYq1otPT8BK3KYUkBeRdX3CBzly0bavf1wMPqDlz1H33qebN1e9+p8eVcS5nABChTicFiAYA6qKiN+dURlJgiy2suz5lI5tvbi0wZEh6ViHNuVxQIwBJQ1IgVHmSAhMnWnP79fNnXXONP928w8pJCnTo4D57TP7daitrmS+/TM/ackt/4sknu7u6dKn1rNobbrDmjh2r30uqZF7N9cUX/lwpYY/q+eYbddttOvTvvbeuRXieDRBDxZMCWb/v0eEihWgAoA4penNOZSQFnnnGfdEBA6wFzj8/Pb2Q5lwuqBGApCEpEKo8SYG1a60E6pFH+rN2282f3quXP91JCmSOPSMksJrLvPyynvj119bEbt30kwuc0q6dv8DBB8d8yxHmzFF33KHf2tFH67vFFi4s/ksANa/iSYGiIBoAqEOK3pxTdlKgadOAxxkuX27detCxo55YhuYcNQKQNCQFQpUnKSCuu86fu9566qef9EQn4n/6qb+8kxQIfFDNiBHWMqnrzaZPtyZmLe3bx3zLmeRdX3KJvmZMaqlp0/SFYR9+qPdqgw3Uvvuqnj39x/MCyKpOJwWIBgDqoqI355SdFNhrr+DX3X13f5nUDaFlaM5RIwBJQ1IgVNmSAjNnWgu88IKeaN6gtf/+1vJOUmDixIAXfecda5kBA/TE8ePzq0UkQBeLvAXZ4JZb6mvMxFVXqf/8R//x6quqUSM9q3v3or0WUPPqdFKAaACgLip6c07ZSYHDDgt+3SOO8JfZYgs9pQzNOWoEIGlICoQqW1JAdOjgL3DBBXrKqaf6U+67z1rYSQoEjh8zcqS1zLPP6omTJ1sTO3bUNU1EOfvsmG850w036NrOO8122UX3alKeflodcIC+tAFAjup0UoBoAKAuKnpzTtlJgbCL/PfYw19GAqYqS3OOGgFIGpICocqZFOjVy19g883VL7+oFi3S/zZooL791lrYSQo8+mjABu+911om9XyXjz+2Jo4cGfMdFeijj9JZYQDx1OmkgIloAKCuKHpzTtlJgcDf89esUZts4i9zyCF6Yhmac9QIQNKQFAhVzqTAZ59Zy/Tv7/99+OHuwk5S4KSTAjZojmojZckSPVEqp+bN/YlXXRXzHRVoyhT96rInzkMTAOSoZpICRAMAdUXRm3Mq4+kDs2a5Cwwfbi0gy6uyNOeoEYCkISkQqkRJAWeMGc8BB/jL/OpX/t+DBrlLOkmBev99uIDniSesuamxalOOO86fLmH388+tFSdPVvXrh1Yzl1yir4JLlcsuc/fq9df9uVImTAg9IBLre/RQzz0XugCAaBVPCmT9vkeHCw/RAEBdUfTmnMpICnTqpFas8Of+9JP7G4/X3iukOZcLagQgaUgKhCpRUuCOO9QHH+hLvxz9+rldfSlNmqjM95SZFGjUSF14oR444IUX1MUX60vUzLkDB/rrjhtnzdpiC11LzZ+vy4ABqmVLf5ZUJzNnWq9rPmtnu+3cvTKH0pHyxBMxDxeArCqeFMj6fY8OFwBQ5xS9OacykgJSfvMbvQXp/Pfvr/82Z7Vr5/+EXkhzLhfUCEDSkBQIVaykwNSpAdWDxEfHwoWqYUN3sRNOCNigkxQwk8GZpWNHfZmZ6fTTo5b3yrXXuq9LUgCoEiQFAKDMit6cU3ZSILo5J2X0aGvd2M25XFAjAElDUiBUsZICK1boQVOy1iLiyCPdxZ55JmAxJylwzTX6aa6BNYFE3vnz3dVXrVKnnJKlCunSJeCGLpICQJUgKQAAZVb05pyykwLbbqvOOiu0Ydazp7tu7OZcLqgRgKQhKRCqiIOsvPuu/sU+ay3y+OPWMs2aqZ9/DljMSQpI8H3rLV2XmBPr19dVy8KFobs0dKjaaaeA+kMqvMceC16FpABQJUgKAED5Fbc5p+ykgITK1atV167uJQPSMEs9WDpQjOZcLqgRgKQhKVA+33+vrz2bOFEPrzpnTsACS5eqxo39uHnuucHbyUwKqHVD0Y4dq/r0UXffrZ56KuCxN5nWrlXTpqm+fdX116sbb9R/TJ7MiK8AAAChitWcUxlJgZTPP9dPm77zTvXQQ+rNN7M3zGjOASgcSYEqItWA2dt/7bXgxQKTAgAAAKi4HJtzKiQpAADlR1KgWqxZo847z6ob1q4NXpKkAAAAQBXKvTmnSAoAqBokBSrvuuvUYYepX//a6urffXfo8iQFAAAAqkq+zTlFUgBA1SApUHm//707PEyLFvqGtDAkBQAAAKpKvs05RVIAQNUgKVB5mbXI449HLU9SAAAAoKrk25xTJAUAVA2SApV3zjlqq6102W03dfrpUQPSpPz8szr6aL+MG1eOnQQAAECYfJtzYsAAvzl3/vml30UACEFSAAAAAACAhCIpAAAAAABAQpEUAAAAAAAgoUgKAAAAAACQUCQFAAAAAABIKJICAAAAAAAkFEkBAAAAAAASiqQAAAAAAAAJRVIAAAAAAICEIikAAAAAAEBCkRQAAAAAACChSAoAAAAAAJBQJAUAAAAAAEgokgIAAAAAACQUSQEAAAAAABKKpAAAAAAAAAlFUgAAAAAAgIQiKZC2YkWcsmpVfq8ydap6+GE1YIBatizvPVyzRv3rX6p/f13ef7/kL1fNpk1LH4fHHqv0rgAoNidwlSc4FyjfoPTLL/oNSkifMKHEe1ZeMeopoPrJFzZeIFq7Nr9XqcmwUE6E4hRCMWIgKZDWsKGqVy/vctJJebzEN9+oVq30WgcdFHMnL7gg/bo77qiWLy/5y1WtTz9VjRunD4VEcwA1IzNwlSE4Fy7foHTzzemFx40r+b6VWV71FFAn9OgRJwpJmTUrj1ep4bBQNoRiD6EY+SIpkFaGdudxx6XXeuutmDv51VdqvfXSG7niipK/XDW79NL0u9toI/Xll5XeG6DEZsxQ55zjl0WLKr1DJZMZuOpEUkDlE5SmTlUNGuglDz+8XDtXRnnVU0CdUIakQFhYSE7wLxZCcQqhGPkiKZBW6nbn88+nVykw9HjBTnZYqopSv1zVMoNd+Vv/QJmNHm1FngULKr1DpREYuOpKUiDHoPTLL2rPPdOLTZxYxv0roxzrKaCuKHVSICIsJCT4FxGh2EMoRl5ICqSVtN25erXaeuv0KuPHx95H7fPP03lNKYccUvKXq2bnn+9/EG+8Uem9AUopCe3CsMBVV5ICKreg9K9/pRfo1Kms+1ZOudRTQB1S6qRARFhIQvAvOkJxCqEYeSEpkLZsmVsk8pqBeJ99Apb5+eecNj5wYHoje+wRewd9xx7r79WYMSV/uar17rv+cTjggErvDVBKSWgXhgWukgbn4soalFavVttsk15g5Miy718ZZa2ngDpk1aqAIHPxxVYgGj48YJk1a7JvPDosJCH4Fx2h2EMoRu5ICoSSjZmB+Le/jbmdtWvVDjukN/LAA1kWfv11ddVVav78qGWeecbfq8zMX+4vJ5Xc22+roUNVv356eNIRI/QALYHMcXdXrkxPlDb3Sy/pdTNPnu++01t78EHdypfQnCJVozkkbyA55i++qO65R91yi+rVSw0erN57L+ot7LwzFwsgESLahfJFNr9ZgW1QZ+js1IDY0irKHKtfvtfSbpBv7rBhaubMnPZt1iz9Ve3dW0cDaRZ//32cN5hXnCxWcM6LHKWbb9bvNFp0UHriifSszTbTH0qEr77STVX5IO67T7/oxImhaY7AT3/OHL3Wv/7lLizHedIk9fjj+iDLh/Xjj+npEti9jYTtmIT6Rx5RPXvq+Nynj47/EVVudD0F1IC//c0KRP/+d8ztRIeFsOAv32Xzu++1zRyBz2SpquCfL0IxoRglQlIgVLHanePG+Rv55pssCx96qF5M+sMRli3zb5eSMndu3i/3ww/q8svVhhtabzBVdtpJ9e2rKwzT3//uHgcJkS1bpqfcf7+/5LffqtNOcy/37dhRffSRH4KlyP47li5VXbuqpk0DdqldO/18skA33eQvdvrpUQcNqKMuukhfVJ8akN8rbdvqiQceqBe4/XZrljQRMp15pr+AfD2/+05PvPJKf+IRR+gp0rDbdFNra+3bq1GjQvdNWhsSMZwvrGz/qKPcuJRVXnEyr+As7S0JPqkyYkScBVImTAiOXY7ooHTQQelZ8rGGkRbe3nsHREIJj6eeGnA1slkdSLdkyRJ960Tq31/9ylry6afVllta21x/fXXnnXrWdtv5EyXgO155RXXoELBLjRqpU05Rn3wS8C6i6ymgBhQrKRAWFqKD//Llqlkzf3qLFgF9SPlumuvKDqdUJPgTij2EYlQnkgKhipUUOOus9Bb23DP7whKeZMnnn8+yWCp3kCrXX5/fy331lX48SWZMMUunTtZTvp2kwGuvWd1+LynwxRdqq62CN7j55uquu/x/nWj+ww9WTjewnH12wHtJ1Q1emC7q5w9UBa9VkVmkaSg+/tia+Pvfu1tYu1a1bu0vcOSR6elOu9BsQjnl9tvdba5Zo7N4EV9Y+T5KCy93ecXJvIKzN06BFGlvxVgg5euvVf36atdds+xbRFAyG+gvvBC8+t13Z4mETZq4LXWzwffii+qww/x/zZaokzwyy623RrVEH3wwyy5tsol+NnimiHoKqAFFSQpEhIWswd/M9kp580134w88YC0waVJ6ekWCP6E4hVCMqkVSIFRRkgK//KK/paktXHJJwAKffaZv+LnhhvQV9ePG6R/wUw8U/fRT9ec/q/POC1jLe7CqlN/8Jo+XE6edliWspMo99/irmEkBebm2ba0lU0kBqSc6doza4EYb+X87SYETTrCWbNBAp8bXX9/dwpNPuu9FDprEZW+Bp5+O/DCAOihru1CYX73GjfUPFCbz7kopjz2Wnm62C70Lf8LK0KHWNm+5JXsMka9wYAMlUy6By1S2pECfPur44/VdXSkHHeQ3kR95RHXurDOkjoigJEHVm/7DDwF78sEH/qBQEUXal+alwmZL9A9/cJdMca5Adoq86AYb+P+aLdHp091datYs4GzZaaeA+1bC6imgNhQlKRARFrIG/5dftiZed527cfN+8m228adXJPgTihWhGNWNpECooiQF3nnH38LAgQELSC2SmnvuufrfVat0KBHSrN9lFz1dgtqyZe5azz5r7Zt3j1nWl5s3z1pRXuK55/TNY5Mm6XsWGjXyZ6WuTE4xkwKZJZUUGDzYnX7EEbryuPbagGvMzKTA3LnWrJtuSudEJK5J9GzePHiXPKmjlCrnn5/LZwLUJVOn6i9C9+7W10S+bjJx7Nj0Mv/8pzVXvtSmO+7wZzVt6qcMzHah15I780z9HTznHCuLJ6VVK38okNmz9Q81ZtPkzjt1c23kSLcVu99+Ob3HrIHLUbakgGxZJm64YfpKUfkUUvemDhqUXv7GGwM2GBaUJCSmJm65ZfCuymE3W4cSPCdO1C89apQeK8t8y+Z4UWZL1Cmplugvv6htt7Wmt26tky89eugcsRn262W0RM0ksnQqvEFevvlGX60atkspYfUUUBuKkhSICAtZg//q1Va3sEMHa3VpT5p3iZrBqiLBn1BMKEaVIykQqihJgX/8w99C2HNQJcR37qwju8Qs6f9ffrm+tEniqcSOk0/WYwFmmjHD2jevD5D15YYO9ReQAPTll9bcc8/1526xhT89Mykgu/f88zrFIPFo8WK9zD77WAs8+qi/utRbzuUJZlLAG3I8VZYutXZJAr03q3Fjd7AD8cc/htaIQM2IHoBavobmbwipDKPHu3lSioQUj9MulK+8fKM9n32m7/oxFxgyJD0rdZeT12CaMsV6Oaeh7P22EyGXOGkqW1JAjvMFF+inIbRtqy/jeuABPWrUfffpZOXvfqd/fgkcMzUwKK1d698AfNhhwbtq3tjVtas1a/586y0PGODPclqi8q+07KdN0xfZps6TF1+0FthzT39QKzFpkju+jNkSNW98veIKa5ecW1Vvu819O2H1FFAbCk8K5BIWooO/cyW/xG2POVCLlPff92dVJPgTignFqHIkBUIVJSlgdrOjnykgceqVV9TRR+vRYiT2RT/bVvrh5r716JHry02YoBdOlYcecnfgyCP91c07oJykwIEHup1zCXnmAt5Nyx6JWbJBM1Z6+va11j3tNOuJA/JOP/zQL5nj6Fx+ub9ukyZZRpEF6qisT6Uyb19s1Sr9fAG17poj8/cHc7wSp134zDPuNqW5Yy7g/dJitk7MLEPK0qXWmCM33JD93eUeJ1PyCs5jx+qjlyqZl5jmsoBal3aRlpa0R/feW6dxo593GBiUzKakk7Xx3HGHH59nz7Zmvf229ZbN4V2dlujLL7ub7dLFWsC7r9jjRHizJWqOPSYxXPoGqSxwyief+ME5c3jIsHoKqA2FJwVyCQvRwX/iRGtuv37+rGuu8ac7d+BXJPgTignFqHIkBUIVJSmw//7+FqKD1/LleryT887TudIrrlBvvZXl8bbmFVxevM795VIkUkydqq8skhjhjAgQkRR48UV3O7Ln5gKBFwD/+c/+AmZSwEmdpkqbNvqCqL59dYIz2q23Wis61z4AtSFrUsC7itJpbQwf7k9s3tz6OcVsFzZtGvBEKwlK5g8XEiJURgawWzd98b9T2rXzFzj44OzvLt/AVf5HEs6Zo5uJu+2m87aPPKIWLoxaODAo/ec//hRprGcl8X/ePH0h6EMP6aakOcx4REt0n30CNrXnnv4CgZfLfvFFaEvUuQSs3roBxuWAX3WV9RitMIH1FFAbCk8K5BIWooP/2rXWD+zmTzISr7zpzjOtqif454tQTChG6ZAUCFWUdmf79v4WvN/uHE88oW9wkmgi3+1Vq9Rf/6of7HfYYbpbfvrpOsgGMuO19J9zfzm17q6wSy5R22/vhhizRCQFpGJw9O9vLRC4z+YVwmZSQN5y9J60bavHJnDGTgvcrBQnpwvUhqxJgcWLrRZJ9+7p6Rde6E90fhUx24V77RX8urvv7i8j31O1brijiG9rZpGglFWOgctTtqSAHGcJldttp1u606bpq1U//FD/RLPBBmrfffVjos2ntHgCg9KwYf4UCWhhZIMDB+r4bw43lVnCWqLSZs3Upo2/QOrxY5nMCsVsiTrJpsxWaefOUXeIBNZTQG0oPCmQS1jIGvyvu85qXP30k57odOA//dRapXqCf44IxYRilAFJgVBFaXd6A/U3ahS8gJezvPVW/e+yZenh9FauTA+FIvEosD9sXo3/xz/m+nJCQljmcCapYm4zIimQee9W794BkddhPkzFefrARx9ZKe3AsuWWKvAslbdjLpb1ygKgLsraLhQnnugv4D3Yz/wRSaKNyWwXht1a6Q3IVO+/44yMH59fu1DacFnlErhMZUsKpC5hkODzxRf636uuSh/DV19NR1Ev+WIKDEqPPOJPkSZsoC+/DPg5KDM4R7REr702YLNmozasOWg+tNJ5DlaPHqFVhle85587AuspoDYUnhTIJSxkDf4zZ1oLpJ6xZ479LHHMUT3BP0eEYkUoRumRFAhVlHan2SIPvN39gw/0KCk33ZT+99lndcLv++/130uW6Bvs5dubeWWXMIeHPeusXF/ulVfcCLLttnr1Pn30IDQSxczA53GSAplbdp6e+tZbAS9tbsRJCqh1F2g9/bTOdEYM3yr1QerBBCbz0TJSzMFygJqRS1LguefcZT780P9XmhrON9dsF4Zd57nHHv4yu+yip0yebL1Kx4667RhRzj47+7vLGrgcZUsK3HCDbjF79aMcAa/JJfHqgAPUiBEBawUGJbON7gV809q17rjWTZuqQw7RF7g+/7xatCinlmjgENxmK/Pww4PfqbxWWEtUrXs+rtQOzrjZTjF3yRNYTwG1ofCkQNawoHIL/h06+AtccIGecuqp/pT77nOXr57gnyNCcQqhGCVFUiBUUdqdu+7qbyHsAnjT6afrJc3hTMOYo7lcemmuLyfR31ugRQud9zVdcYU/N6+kgHnfspS+fQNe+n/+x18gMyngkW7/2LE6Uu+3X8BzYs2HGqT06GEtIPEaqD25tAtXrLAe4fnww9ajCi+5xF3ebBcG/qSzZo3aZBN/GWkViY8/tvZk5MgivLt842T5xxRQ6y5oqhf+CCtTYFCS1qQ3pVu3gLVef91a67zzrHGkli6N3xI1r8OSwJ45Ws2cOdbGM1uiHvn0pXo64wyrdRtxCgXWU0BtKDwpkDUsqNyCf69e/gKbb64badLAS/0r7ahvv3WXr57gHwOhWBGKURokBUIVpd15zDH+FlJXPUU76ii95D/+kWWxH3+09s0bbzb65dau1U/18xbIvJnKvPw4r6TAl19aC0jgc4Ld119b1039//bOBdyrKf//dbrILUllUhTKpRqX0JCniyQSYXL5oyYURpOZmB4TQ09NJ41QGFIoVPNrUKkhhnTTvc6pPJ1DmaSLkoQnKely1v+z2nv2uuy1L9/vd3+/3913v1/PenpOa6+99lrru9fn81mfvS6yU4AK/8wzdnDOXbfYvl3xU1AgTabxxz+aywxAIRHGLmTqNv5duyrnibjn72gbULtPPNGcfVbvo+4vux7694+gdqnKybw4BZYv58+iuvtvAcs8hFJpqYi86y7DXUOHigQ1augbLmozhFOyRHv3Vu51n0eliVnHEqUyO8KZgrVW2YIaYc4cZYoHhZ9+UrL10lMAFAaZOwUCxQILJ/w3bFDSyNs8Gb9Ix0f4pwFEMUQxyBJwCngSid1JQtPJ4eOPg9N/8gk/Q8VaPuCfTC6b88Hf/3HaqSSa64EeKs8vSskpQFxwgZKmTx+x6mHLFt568lXZKXDKKSLe2uFWhuSd7Mhwz/W6/npxtV27gHYD4DBFswu1XaMcZs4UaY48kgfrb7IY3Gh2IXUfebsQMju0nT6cA5a6dhWRZJlt2qRku2yZstFxGMMxVTmZknDu25fPpLUC2YhpJLAgWVRcHOqEZ6NQkr8vWZ/dNOTTs445Rr/6yCPpW6Lay1OvHj90xuGll/Q5WY4lqm1t5T5ha8gQJYF2VK2XngKgMMjcKRAoFlho4S/PeJcXkFMvdpMX4Q9RDFEMYg6cAp5E4hSQ5ykZRXN6TJ4ssqUxM8m4MI+rqOAntToJWrYUN5aW6ruqHH+8uDGMU2DSJCWNJe86d2aXX27YJkB2Ctx+u3KJBK6zBGDPHjZ8uHLVvWyseXNxdcCAtFoTgNijGROPP863I1m3Tk9GfVPe39i/a2h2IYWzz+bfEMjgGD2a/y1fatxYfJaZM0e51LAhlzYbN/IwdiyrU0dcIgNx9erg2qUqJ1MSzvInlNNPTydBqngJJWeVxCmnGO6SP09RIIlqQWKQJLBmLMpLtAItUfrh5PMdrNCqFd+wpmlTw9viWKLabGFKvHChOB6ivJw1ayaunnuu/lwvPQVAYZC5U4AFiQUWWviT6Hb3ZTL5jHZxXoQ/RDFEMYg5cAp4EolTYMcO4Tft1y+yssk7AsqezsDHydvJVjq0rUD79mZhdNRR4q4wTgGC5Jo7H1l5OH/LToFVqwx7B9DApkEDZY5ApUOH4mh7Lu7erdwb5hsjAIcjJSWGPmX8/i9PmHSCUcLLdqH8eccYyDCVsXY/CQzGHZjdpCon4+wU8BFK8k/jPlZ6yRK99Vq25Htuy/N1nfDkk+LGQEuUWLpUF6dyIFNezkReyCqvKXNUA1nSzoplJ4wbpz/US08BUBhE4hTwFwsstPDfvl1ZN26FG24wPzQvwh+imEEUg3gDp4AnUS1b7dDBzuGiiyIrW5s2omAjR6bwuOXLPbf3p3H4oEFKzIYN9l0hnQI//6xMLZNDx47KN39to8FRo4IVDInj0lL9ibNniwQnnKDPmAKgYNi7l++rpHUKo1OAbA4tWbNm5jxlu9A6hcSr97nPbdq3j5+o5N9n77kneM2nQ0pyMs5OAR+hNH++uPTee4Z73WafE/r0UTYY79lT3BXGEiVoxCIvEHNC9er8VBrZ3pUt0R07lG9QXoFeHuezlYOPngKgAIjEKRAoFsILf3kTGSu89Zb5oXkR/hDFFhDFILbAKeBJVE6BcePsHIqKgjcLCFkwxx9crRr79tvUHkeCUlMwlSuzG2/kewFu2qTEt2xp3xLSKWAxeTLr1EksZj7jDO4O+OUXPufNyeHoo/W7PvqIn6xulHFUvGuuYV98YXiWrNi8du4FoDBYsYLPMwy0CwntvKLiYnMyufuQBUY2E5k72lcjkhXUo72YNImdeaahz9Jd48enVruU5GScnQI+QolsNWcLFeOEiD17WK9e+k/QoAGbOJFfvfNOJd46jZyFtkTZoQ1f6bmnnirkcNeubOVKfkleWaZtN7NrF/+wRomN8vmkk/iqWrcZ6q+nACgAInEKBIoFFlr4T5igpDnmGH2TPIe8CH+IYgeIYhBP4BTIOiRcnOk9kWwrQFLJkQI33ZTO4/bt487RYcPY4MH2erBsQPJLnu3ft68o9q9+Zb7ls8/4oYNUKpLg/fvzwQzppK1bPR/RpInIs7w84vIDEENowFxSwtcTLl/Ojy8yMmCAYis4U340NLvQYtMm3gefeIKNGcMWLAj+1E8mSGkpX1f58MPcDKI/li1LYYKAQ+RyMl/4CyVnwpSXQ4dYv543/mOP8U86NMzwd8KmB40Bdu4U5uN33ykvDD3dDcnzDz/kRiq9XWSY0m9NBii9h17F89dTAACHMGKBhRD+1Enlqel33OGZVayEf5aAKLaAKAbhgVMgFwwcaHfIDh0iyM2ZZ0th8eKsPy4MJNHWrRNB25DWomVLUezWrSN4qDwBrFOnCDIEoDDo1Ut0jTZtPJMZ7cI8knvBFTmBQumHH8TsUEqcG2gsIctn7bQq4p13FEt05swIHhqopwAAFlGJBW2y5+zZninjJvwjB6LYAaIYhAdOgVywcyffzN/qk14f90IiH5HasWPWHxceeR1UjRr8GEKZ115TJJ115m2GdOsmMly4MIIMASgAPv2Ud0Cna0yY4JkybnZhXgRXtIQRSsXFdoJbb81RqUaMUMSvdtYXqU35+LGqVc27naVEGD0FAHDIXCwcPKhMayeR7p5J7hA34R85EMUWEMUgJeAUyBHPP293y969M8rHOcCvqIgvM8v248KjbUhbuza7/34uAYcN4wcTypcqV2ZlZZk+jsYMzr6yXvvrApAcqE9deSW7+GJlv+U6dZTTpzViaBfmXnBFSEihtHu3vZyVbD6vI8ej5fPPFQlM4fLL+SqtZ57h61rr11cuRTK/NKSeAgBYZCIWBgzg472TTlI68tNP+90SQ+EfIRDFDhDFICXgFMgRBw/a8+czkT4kUBxJ179/1h+XEuvXs1q1dHlnDO7NbNOge3c7N3ro5s0RZAjAYc2CBYa+NmyY3y0xtAtzL7giJLxQmjYt174PbUc0r9CokT7JKw3C6ykAgEPaYoEGllpHrl074Cz6GAr/CIEotoAoBqkCp0DuKCuztxUlgZUeN91kd+8LLlD28MvS41KlvFyZ++QOxx3Hnn02ggetXi12hZ0yJYIMATjccTsFWrTw3HraIp52Ye4FVySkKpSsqVVVqrA1a7JfuEPeloEDlX2t3YGGFuvXR/CslPQUAMAhPbHgdgr4rBqziKfwjwSIYgeIYpAqcArklBkz+JahTz/N9/9Plb17+Y10O4WQ8iKTx6VHRQV/aK9e/HzBunX50Sn167PmzfmRh2PGRHMiIzF3rt0O1vEwAIDSUn4SYcOGrGlT1r49GzKEBYrDsWNZly52iNV0/dwLrsxJVSj98IOd/uOPs1wyia++4ntuX3kl/wx13HE80DvTujUpUDZvXjSPSENPAQAs0hMLPXvyafAUzjmHD3F99hd0iK3wzxyIYguIYpAGcAoAAAAAAAAAAAAJBU4BAAAAAAAAAAAgocApAAAAAAAAAAAAJBQ4BQAAAAAAAAAAgIQCpwAAAAAAAAAAAJBQ4BQAAAAAAAAAAAASCpwCAAAAAAAAAABAQoFTAAAAAAAAAAAASChwCgAAAAAAAAAAAAkFTgEAAAAAAAAAACChwCkAAAAAAAAAAAAkFDgFAAAAAAAAAACAhAKnAAAAAAAAAAAAkFDgFAAAAAAAAAAAABIKnAIAAAAAAAAAAEBCgVMAAAAAAAAAAABIKHAKAAAAAAAAAAAACQVOgYRSUsJeeomNHct++infRTlsKS1lo0fzMH58qPQHDvAGf/llNn9+lkt2OECtsXdvOqGiwnD7wYM8kv6l5rV+lPLy/NYvMjJsqPBPkV/O3Dw0c9AHMwF9EABgBBohgUAjADgFksi2baxuXVapEmvbNt9FOZz58ktWrRpvRgqkVwIZONBOPGdO1ssWf4qL7dZINZSV8dufeUaJ/Ne/7GzvvtuOOeMMtmdPHusXGRk2VEi0lzM3D80c9MFMQB8EABiBRkgg0AgATgGFQYNYz552GDcukqLFka5d7S66aJESn5DqR8j999steeyxbMsWv5QlJayoiKe84opcFS7eZEn9bN3KjjjCjnzwwTzWLzJyYI25X87DxQRk6IMZgD4IQEqsWiVsJArff5/vAmUHaIRkAo0A4BRQuOAC8UL36hVJ0WLH1Kl2Bd1yMAnVjxZZ2HXr5pnswAF2/vl2soULc1i+GJMl9cMkm6BKFW7DHe5k2xozvpyHkQmIPpg26IMApMS77yrv/Fdf5btAWQAaIbFAIwA4BRQKflS8fz9r1Miu4Ny5+tWCr3426N1bNNrHH5vTvPyynaBdu5yWLc5kT/1s2mS7/ylcdlm+6hcZ2bbGjC/nYWQCMvTBdEEfBCAlkuAUgEZILNAIAE4BhYIfFY8bZ9fuvPMMVwu++tlgxQrRaK1bGxLs389OPdVOMH16zssXV/bt45tcauG++xSl8vbbhjTW7jU+6oe49lpx6aOP8lK/yMiwofzxejmz+tDIQR9MD/RBAFKi4J0C0AhJBhoBwCmg4DUqpq7i3lRTQ9t409lz1Ri5bh2bNIkP0d9/n/34Y3DBdu1i77zDXniBDR/Od1VdujSdPV3plqZN7dqNGmVI4FV9ulGuxS+/mPOX01CLuSPzW/00oDIPHMheey0gWbNmfm7piRPtS7/6FX9JvKAWW7yYNwtVc/RoNm0a3zLHp2Dut3HtWl7Ul1/WE1NbUYtNmMB/dBLoP/xgx9Pv6GTiVTCSDK+8woYO5ftNkMR/7z2W1d08//QnRan85z+eKf3Vz1tviUsF6ZYO31D+hHw5o31oSqAPog8CEBO8nAKZ2Eg0QHVH/vwzHziRjfTGG2z16lBlKyvjwufJJ7n4IiGzY0c6FYRGkIFGYNAICQNOAQ7120aNeHC2LaVw9NF25OTJbMgQ5V2nV99N9+4iQZUq7NtveeRPPyk3LlnCNmzgi/nlyOrV2b33su++M5ft66/5VCi5YFZo0IAXIyUv7Jw54vZt21Ko/p497JhjxKXatQ3S6osvlOKRHMlj9UnIktC3Aslxd1GdqxTWr/dssfnz+bOOOMK3WRl79FFRsNtu06+2bWtf+v3vzbdT3fv14w2u1ZHCmWey557jRoOGs2TOktE//sjXzln/PeEEJeWbb7KTT1byPPJI9sQT/NLpp4vIv/9df8QHH7AWLQxFqlqV3Xwzb8NsEJX6oRdPbqLPP89KafNIVNZY4MuZ9kPRBx3QBwuyD4JEQaKDzCHr2CbZDqHISy9N30Yi/vxnEXnllTyGhqDHH68kPuss/l3ECxpukZjSpARZoVdfnXK/g0awgEZwgEZIFHAKcMrKDN3MCa+9xr9syzGXX67nUFHB6tUTCa66yo7XRsVvvMFOOsn8lCZNDHJwxQpWv75f2dq35x7lkPToYd91/vmpVZ+pLg8KCxbomY8apSRYujSf1Xf2TaBAQlaDaiRnQhrIi6+/ZpUrs1//OqBhLS1lhRo1FK+tbAf8+9+Ge7du5ce0+NSx0qE1b84HBAtZts6YwTp2FP+V1Y/mzJLD4MF+6ufFFwOKVKsWPxA4cqJSP0SHDuLqww9HX9T8EolTIPDlzOSh6IMW6IOF2gdBonAGeO5Aso6layMxl1NAHs1qgYSJxsGDrE8fPylBwpBG4yGBRrCARpCBRkgUcApwwoyKW7USMdWq6ZPe5SVMFMaPt+O1UbHmZtbCOefwKUMO27axE08MkAIUbrklVB0PHOAiw7qlb9+Uq//++0rkgAF6/vJ6oVNPzXP1M1E/JNeuv57Nm2f/t21boYlfeYV17sxmz9YzpGJXry4yfPNNcWnECBFvnA1x663BdaRA+cjI6qdTJyWlo360iY5aKCpiRx0l/iurn5UrxZYwVjjmGFanjp7DmWdGv1wwQvXjnD9M4eyzIy5n3onEKRD4cmbyUPRBhj5Y0H0QJIpAp0B6NhJTnQLuPq6FSZOUPAcNChZcRx4ZdqwIjWABjSADjZAo4BTg0Aif+ioF2Ut3xRV25ObNPM2zzyqv+5QpSg6PPy4u1aghXAbaqNgK553H1cBDD7ELL9QvjRwp8tQEE5Vn8mTu/qSSaKPrDz4IruOSJSL9uHEpV3//fkUAtWih5LBvnzLP6q9/zXP1M1E/v/kNj6TqWPupPvaYvSDt1Vf12sk0by4y7N1bxF95pR158smGu9avV0pCmdB7tXo1/4YwbBifEuZcuvRS5UZZ/WjBUj8HDrDTTlPi69XjzqDiYt6wcs5u9SO3PNkun3xix2/bxqeoyXdFvltMhOqH3hY5QYHtCBWJU8D/5czwoeiD6IOF3QdBoigp4eYQySL5lSY5RpGzZvEE6dlITHUKWIGG8d278ykDPXuyY49VLpHx43w7+ewz/s3cuUSjxCee4CPn6dN1F8bFF4eqIzQCg0ZwAY2QKOAUUPDZfp/6nuyou+MO5aqzQonCjTeKePeoWBNe9F/5apMmdjz1lipVRHzXrsrWehs3Kqqiffvgqj31lEjvdSir/+kD2iy1DRvEJXm3Agrl5Xmufibqhx59993cc9GgAa/XqFF8z4V//IPVrMnatOGeTnk6g8N114kMHWuAyuysM+zY0XDXpEniLlIJW7YoV+kdc642bKhc0tQP/ZcMiNJSPrPOkrMzZigJzj9f7GRDkHrTFsvJ6kde7fbgg8pztVVhf/uboVKZEKH6WbVKSaB58Q53MncKBL6cGT4UfRB9sLD7IEgg/qcPpGEjMZdTgOSMvJSSMtEWUf7zn/al3/9eRJJ1uny5UhitIzuf2b2ARrCARtCARkgUcAoo+I+K5TVCdeuKYeqPPypOvqlTxS3aqJgEkza3h/57yilKGksGOWcHulXI/6qsSK7duwOqJssyGlSnUf2FC5UivfCCuPTQQyJeXuuVr+rPmmVPc6Dgnle2ebO4SsHLW7ltGxevpISoWUhj+e/d0K+fKE/16vYmQ9TOTqTmRbKYP587ia0wZoxyid6uq64St2sb1Wjq5/339ZzvuUdJ4CxfdCB946V+5C2O6LlkguzcKa5+8QVbs8YO8naVkRCh+qEyywmohQuJzJ0CgS9nhg9FH0QfLOw+CBKIv1MgDRuJuZwCb72lP3TsWCWB89FbHijK36Isdu1Svqw88khA1aARLKARNKAREgWcAgr+o2JnqpLWpd9+W0TWrKn4LLVRsXufGIJknFuU3H23kufixXz+vxyGDlXuCnQDX3KJSOwlSf2rTwJR9vU6mykS55wj4ocNi2P102DtWr4qhKrWpQtft7Z9u1/iwYOV8liujQ8/FDFkEwRCErOkhM+wIlkp72Hhr34uvNCQ1fnniwTGOXKkg73Uj3tZB9kWv/kN699fOTsnG0Sofgh5aqU8e7AAyNwpkOrLGclDUwV9EH0QgPjg7xRIw0ZiqlOgRg3DcYZ79ijfkEkusUP77ckleeAB3Uai0LixSBA4nxQawQg0AjRCooBTQMF/VEzSQe72jz1mx997r4jUXI/aqNh4qMy0aUoaa25Y1666CPAPb7wRULWzzhKJ5an44atPDBggElBTWN/nNeUkn+Man+qHh9R83758ehsp1NJSPkVtzRpeqqOOYhddxJ0R2pazFvLqDAqffcYjqVROzKBBnk+kxPTEJk38Kuijfu65x5CnvEejdcqRG9nOkNWP5vxyq6LOnbPihWFRqx+5gjffnJUC54vMrbGQL2e0Dw0J+iD6IAAxxN8pwFK3kZjqFGjZ0vzcc88VaaxVlitXBhhFWiAL0B9oBBloBAdohEQBp4BC4Kj4t78VCZyD/WTf8IcfKum1UbFxMb+8BSCFsWN5ZLt2qUn8118PqFqDBnbKqlXTr/7q1cpDrdNc5MVgl1wS0+qHx5pScfLJ9g6L/fvbv+nMmfYiEccZJPP880p5Vq3ika+8ImJIbxmhG90bzDgqJ4z6+ctfDNnKe9h6SV75EE3t8JviYs9SOcE5ZjlColU/cgNed130pc0jmVtjYV7OyB8aEvRBhj4IQPwIdAqkaiMx1SngtZjf2Ruv0v+Wss+dGyActEDDaX+gEeQboREcoBESBZwCCoGj4ilTdJWwZo34L/Vna9mSgzYqNnrypk9X0kyezCM7dxYxtWtzleAfSDj6I3sutEKGrz7RooVIc/fdPOaWW0TMP/4R0+qH55FHuGJ2ekTz5kLOvvkma92aT21wIx9yQ8HaKEg2BR591HDXBx/oMv2001iPHly2lpcr+yb4qB/jvruyarniCnNNa9TwVD/El1/yAmib5WqBdGe0RKt+5N0oqVULicytscCXMxsPDQn6oAX6IACxItApwFK0kZjqFPCa5H/eeSINyUNi2TKlJK1aBdhIv/tdQNWgESygETSgERIFnAIKgaPivXv5EncnzUsvKUcV9u2rp9dGxcYP2iNHKmmso1Zuv13EkD7InF//WmTonJioEcYpMGyYSFO/Pvcv0KDd+m9REfvmGyVxfKqfHv/9Ly9AmON5iouVWnz/PY+cOlXEPPCA4S6yAJwE1Ixz5ypXH3wwffUjr2Cke91H165dqxTYrX4c1q3j0zfoF5FVmhUCPz6kSrTqR95m6f77Iy5qfsncGgt8ObPx0DRAH2TogwDEgzBOgZRsJKY6BYzdmURHrVoizWWX8UiSCXJJpk/PtGrQCBbQCBrQCIkCTgGFMKNieRv/rl2VzUgXLdITa6Pibt0MGcqSotL/RuzyaqiqVSPYR+Saa0SG1hQsN2Gqv2GDUtrRo8Xfbt9nfKqfHsuX8wLUrGkQ3xp//KNBVZSWisi77tJvqahg1aqJBO7lbfJalVTVT+/eSqu6j36RdZusfqjMJNmdIB/rQI0wZ44y5YQC/cQREqH6oXdGTiBvBF0AZG6N+b+cWXpoGqAPog8CEBPCOAVSspGY6/SBsjI9gbyVNQVKzw4dei9/oOrfP9OqQSMwaAQT0AiJAk4BBXlU7DXbauZMkebII3mw/qZu6UYbFVdynVMycaJy1dpXlrl2kenXT8/52mvF1aIi5XgSI6QznPTW1/j0qk+0bq2IRefvV1+NS/X79uUT9qxAikFj3jxxlcL8+Z41JYFbXBzqMNXrrxfladfOjty1S0Ra3n0Z7XSWp55Sru7YocyzSlX9aLZLvXp8B12Hl17ijWZUP9p+Nu5jdYYMURLs3x/cOOGJUP188omSQPP3H+5kbo35v5yZPxR9EH2wsPsgSCBap9a2DHQIbyMxl1OAZJd8ghWNALUPJ45AkPdjpkHypk1KtsuWKTu9B3oNoBEYNIIJaIREAaeAgjwqPuMMfujg2rVMy/XAAWUTUScMGGDI0D0qrlqVn1YweTLfgea++3QpMG6cuLdtW+VSjx7cRbp9O5f1sreSwk03BVdNnjRl1Ewhq0+88IKh+tWrG1Lmq/qy3/T00/Wr8qIyChMnBrdeIM2bm98EZ9XGKafot1RU8EZz7mrZkqsri9JS/QSa449X7g1UP6Q45fMmrNCqFd/ZpWlTw8/nqB9tUiIlXrhQHFdRXs6aNRNXzz0344ZTiVD90DvmXK1WTbRtYRDJJxqflzPzh6IPog8Wdh8ECUQb1z3+OPv0U95hNcLbSMzlFKBw9tk8Bxr7jR7N/5YvNW4svpDPmaNcatiQm3YbN/IwdiyrU0dcqlyZ74AYCDQCNIIbaIREAaeAQpcuhp5J0kpDnpXkBGMbaqNi2XHrDiQd5C0AV65UTu/wCiT6vZYDyOzYIZ7u/vCeUvVpZC6vC7LCDTfEqPo5Vj+7dyveDXkihvyquBdByFsKVzq0gK19e7N6OOoo5cZA9UMsXapMhHO3m5yJvHpN87lYTyf16SyMdILsxImECNWPvCFQyO8ehxGROAX8X84MH4o+yNAHC7oPggRSUmLoyO5ZouFtJKY6BfxtJArvvqvce9ttAemtYNwM3w00AoNGcAGNkCjgFFAYNcrQUd2jYurYWppmzcwZaqPihx5STiWRA0nJjRv122fNMvR5OdSty/2XIenQwb7roosyqj4h76RghbfeilH1c6x+Zs8WuZ1wgjJ3a/58cem99/Qbly9XdIAcTjyRr2eTYzZsEDeGUT8EiW95tpsTqlfnW+zKKxJl9bNjh+J49go9eghfdVREqH7atBFXR46MuJx5JxKngP/LmeFD0Qct0AcLtQ+CBLJ3L9/iTuuGxqWjIW0kpjoFrI3uvfq7+wi9ffv44Xb+UuKee4KX31tAIzBoBBfQCIkCTgGFAwfYww8r3bKSx6hYOxSkuNicoTYqJkm3aJF+b+XKvCdv327OYetWduedhuNJ6a7bb9dXkfkzbpx9b1ERFzGZVH/CBCXNMcewn3+OUfVzrH5kpa7tZ0sC+pRT7EvGCRqkujQjg6p2443s66957eT4li3FXSHVD0H50HNPPdVOfPTRfCHiypX8kjxNTls7t2sX96Z7zdQ46SR+7E3kuodFp35IEjgfaqpVY99+G31R80skToHAlzOTh6IPOqAPFmQfBMlkxQo+q1F+841OgZA2ElNlF4lKGr726aNPGSABZZ3WbGTSJHbmmQYpQXeNH59C1aARLKARZKAREgWcAgZIKK9Zw5Ys4SPYVavMy8AGDFDeftlfKOMeFbNDY+9Zs3j/efpp3m3cR9S4+e47rhKGDuW7xQwbxu9Ko0ft2SM+vHttK8DCVZ/EkzwJ6o47zFnFqvrZo0kTUcfycv3q8OF+pgM75Ox/7z1er8GD7TWB2YB+1p07hc6gJpV/mjFjDLfQr/zhh1wz0dtO2oj0HGmdhQuVVR7xRN7AMsyOG4kl8OU8XEAfjBvog6CA2bGDLyWgnrh8Od96yU1IG4m5nAIWNPh8/XX2xBNcLCxYEPypn6RKaSl77jn+XYekBP2xbFnYCQIy0AgW0AiRA41wWACnQJr06iXe7zZtPJMZR8V5ZOBAuyQdOmSUj+YunT3bnCxu1c8G8lS0Tp0MCX74QUy+8NlTN1rIZFm3TgT3ETXvvKP8NDNn5qhgucFZKUNh8eJ8lybG5OXljBz0wRiCPgiSTEgbiXk4BfIFNEL2gEaARog/cAqkw6efsho1xPs9YYJnyriNinfu5DumWoUxurfDcPAgn9IvqzGvOUtxq3426NZNVHDhQnOa4mI7wa235qhUI0YoLa+dAEQdRT7lqGrVULsKefGHP6Qchg/PsH5+rF4tqtaxYxYfVBjk/uWMHPRB9EEA4kN4G4nFzCnAoBGyBjQCNEL8gVMgBcrK+MakF1+sbGpap45yqKxGDEfFzz9vF6Z375TvHTCA9+eTTlIq9fTTnuljWP1oWbtWvAxeewuzQxvhWmvYSNB7nWwcLZ9/rrQ8hcsv5xPhnnmGL2arX1+5lOFULu1BYcIFF0RUTxO3324/hX6aFSuy+KDCIPcvZ7SgDzL0QQDiQao2EoufUwAaIUtAI0AjxB84BVJgwQJDRxo2zO+WGI6KDx7km6OkJwpJhGnVr13b76zRGFY/Wrp3t6tWq1bAwZDTptkp0/DFpIe2PYxXaNSIbdmSoyLlANK7jkHQv3++S3OYkPuXM0LQB+MG+iBILKnaSCx+TgEGjZA1oBGgEWIOnAIp4HYKtGjhuaOsRTxHxWVl9h6nJD1Twq3wfJZOsLhWPypWrxZbBE+ZEpzeOlK4ShW+j2MOOHiQbyEhb2brDvSDrl+fi8LkjJtuEm7vX37Jd2kOH3L8ckYF+mAMQR8EiSVVG4nF0inAoBGyAzQCNELMgVMgBUpL+XF6DRuypk1Z+/ZsyBDzzvwyP//MunQRYc6crBYwBWbM4PuXPv0032Q1PD178glXFM45hwtTn71zLGJb/UiYO5e3IYWQzo4ffrDTf/xxlksm8dVXfKnYlVdy3/Nxx/FA73Dr1tRl2Lx5uStGbti7l7/SViMXmFrNNnl5OTMHfTBuoA+CJJOqjUSMHStspPh8mYdGyB7QCCC2wCkAAAAAAAAAAAAkFDgFAAAAAAAAAACAhAKnAAAAAAAAAAAAkFDgFAAAAAAAAAAAABIKnAIAAAAAAAAAAEBCgVMAAAAAAAAAAABIKHAKAAAAAAAAAAAACQVOAQAAAAAAAAAAIKHAKQAAAAAAAAAAACQUOAUAAAAAAAAAAICEAqcAAAAAAAAAAACQUOAUAAAAAAAAAAAAEgqcAgAAAAAAAAAAQEKBUwAAAAAAAAAAAEgocAoAAAAAAAAAAAAJBU4BAAAAAAAAAAAgocApAAAAAAAAAAAAJBQ4BWz27k0n7NuX2lNKSthLL7GxY9lPP6Vd0kRz8CB7+WU2ejQP5eWhbkGbyxw4kOarXlFhuJ1+DqK01P5Fxo/Pb+VAgZBJn4WIyJAMVaEc+csvdiREBAAAABBz4BSwqVKFVaqUcujWLYVHbNvG6tbld7Vtm3YxAbv7brvxzziD7dkTkBhtrlFcnM57TqGsjN/+zDNK5L/+xSO//JJVq2bH0MgKgEzIvM9CRGRChqrwuONE5Jln2pEQEQAAAEDMgVPAJgdOga5d7bsWLVLiBw1iPXvaYdy4tGuQFLZuZUccYbfkgw8GJPZq88SSDacAcf/9dsyxx7ItW/JYv4Jl1SohJSh8/32+C5Q1Mu+zEBGZkA2nAIOIAAAAAOINnAI22XYKTJ1q33LFFfqlCy4QGfbqlXYNEoRjX9KvRoMlL3zaPLFkySkgD8NS8pSBkLz7rtLyX32V7wJlh6j6LERE2mTJKQARAQAAAMQZOAVssuoU2L+fNWpk3zJ3rn4VToFU2bSJFRXZLXbZZeY0/m2eWLLkFCB69xbxH3+cr/oVLElwCkTYZyEi0iZLTgEGEQEAAADEGDgFbH76SQ9kdstGz4UXGtL8/HOozMeNszM57zzDVTgF0uDaa0WjffSRIYF/myeWffsMr/F99ymv+ttvG9JYewr6OAVWrBDxrVvnq34FSxKcAtH2WYiI9MhQFfo4BSAiAAAAgNgCp4AnlJlsCf3mN2nmU1HBmja1Mxk1ypDAyylA4zf3Tu8a2m7w1hbxjJkj161jkyZxU/j999mPPwaXfNcu9s477IUX2PDhfNfopUtFVlll3jzWvz/buNEvzVtviUZzfwkMbHMHauTFi3mzUDVHj2bTpvE9sYzITe3sqk2m8Hvv8XvdPejbb3luL77IG5ysYQv6EeWfxgi9eDNmsBEj+GYTw4ax115jn3ziV4XM+dOflFf9P//xTOnjFCCaNcOXwGzh4xRIW1Ds32/YPZ5eaRpC00v7xhts9epQZSsr42/pk0/yjvD222zHjnQqGL7PMoiI3IqIlFShj1OAQUQAAAAAcQVOAU+icgrMmSMy2bZNxK9dyyevUnC2ZaZw9NF25OTJbMgQpQA0HnPTvbtIUKUKtzLZoU898o1LlrANG/iiWTmyenV2773su+/MZf76az7VUy6YFRo04MUwjjq++IJNnCjC+vUpJ3Do0IE/i4xdH6iOzgpVCp9/rlz1anMZqnu/frzBtTpatuxzz/Ehk8zf/66/DNOnszp17Jjnnxcpv/mG3XqrPgu3VSv23//yijsxVH6NXbtYnz6sRg1DkRo35qemZYmonAKPPiou3XZbtkqbNH7/ey4QrB3y5Z5IkZdeyhOkLSj+/GcReeWVPIbGrscfr+R21lncM+gFDbyps2jvKuV/9dV6lwwkTJ91gIjIpYiI0CkAEQEAAADEEzgFPInKKdCjh53D+ecr8WVlBsPOCa+9xj/syzGXX67nXFHB6tUTCa66yo7XnAJvvMFOOsn8lCZNDIPzFStY/fp+ZWvf3rBuggospyHTNtUEDjQKogRTpwY0rDUwsMLDDyuXvNrcYetWflyZTx0ptGsnPp8yl8U/e7Zi0zsW/+bN7JRTzBlSqw4f7mnx0whE/oxmDL/7XUCbpEdUToH588UlGrdE2h2TS7dunu9Do0Y8QdqCQnMKyAM2LQwZoud58CAfnfq8q/QCvP12CtUM7LMyEBG5FBEROgUgIgAAAIB4AqeAJ5E4BQ4cYLVq2Tn07atcCnQKEK1aiZhq1fQ5//ISTQrjx9vxmlNA+8aohXPOUSapbtvGTjwxwO6kcMstek0zcQps2MAXAD/yiF2SOXP41znrgPEvv2R33cXuvNPQtgMHitzOPjtUmzvcemtwHSmMGCFukS1+elyDBkpKy+KnkZL8k7nDscd6Wvw33KCkLCriP9yRR+o5/N//mWuUCVE5Bejnq15dXH3zzeiLmkACnQIsXUEhOwWcD9peYdIkJc9Bg4K7D729paWh6hjYZyEiWP5ERIROAYgIAAAAIJ7AKeBJJE6BJUtEDuPGKZfIcH/3XR5OP12kueIKO3LzZp7m2WeVMkyZouTw+OPiUo0aYiSgOQWscN55fAzw0EN8myjt0siRIk/NFKbyTJ7MP+9QSTTnwgcfKIXJxClAo1Ar8o47+H/37WOdOtlN1Lw5jyc7kiqlQQWTM3RWWfu0ucX69cqN9Ahq2NWr+aYJw4axqlXFJWt6toVs8buDZfFrdax06AMsDZ/+8hfDLGvZ4v/8c+XSo4/aAx4aQtDLULOmuUhREZVTgLB+Lyv07h19URNISQl/Bx57TGl5etMoctYsO016gkJ2CliBRpjdu/PXr2dPZXRa6ZBv0fEefvYZq1xZXDrmGPbEE3yd//Tpugvj4otD1TGwz0JE5FFEROgUYBARAAAAQCyBU8CTSJwCTz0lcli40JzG5/SBbdvEwVqOQezQtq24dOONIt7tFPjrX5Ub6b/y1SZN7HgymuX5rl27KjsLbtyojBPat1fyzHD5AF3t3Jl/riQzkcrfrx/fg4BGFKedxqu2eLGh3VatMg+EAtt80iSRgOz7LVuUq9TIztWGDUW82+Kn4k2dyscP9DPt3MnTaA6X118Xt+/frztcZIvf2QjdCrt2KUWSf69q1fSVzJkToVPguuvE1RYtIi5nkvE/fSA9QaE5BehtlxcTbdigLyP65z/tS9bsfSvQc5cvVx6nvU7z5gXXLoychIjIl4iI1ikAEQEAAADEEDgFPInEKSCbj157ZfsfSdixo7hat64Ypf/4o/LBSl5eqzkFyPDStgak/2qLWi2rV7M7y8v1wvzlL4qtvHu3uLR5sz3HwQruI9MCE7BDi58/+IB16cJq12Z3381XWPhARrZc2uJiOz6wzefP54mtMGaMXoCrrhK3n3CCuKRZ/JdeqlveX3+tJHBWbjvQ70IZGi3+555T7qWxgbydONV0zRoRDhzwa5Y0iNApQEM152r16tEXNbEEHkmYhqDQnAJvvaXnOXasksD5rnvyySJS9jJY0HhV9i0+8khw7cLISQuIiNyLiGidAhARAAAAQAyBU8CTSJwCl1wicnBvzmfh7xR49VWlGEuX2vFvvy0ia9ZU9gXQnALuTcKIv/1NSfP++zySjGw5z8WL+TxbOQwdqtwV5htgSuzZw/79b748uFEj9uCDbNEi80kHDvIcZmfEEqbNZcieLinhM41pAKAt9/Wx+GfM0POhkssJjNOS77rLbPFTbvK9VjjxRHbzzXwwsGpVcC0yIUKnwODBSgLtEytIm0CnQBqCQnYK1KghTtFzoP4o771PvYO5RrYPPKBLCQqNG4sE2pQiI+H7LERE7kVEtE4BiAgAAAAghsAp4EkkToGzzhI5yFPxZfydAmSPygdrPfaYHX/vvSJSmy2sOQWMJ4pNm6aksSYGd+1qsDt9whtvpNMmRiZO5Gtrqab9+/MFw3/4Az+1q2NHbnPfdhsfZhiRRyxkHFuEaXN2aF1037586YRPBX0sfhoaaYwerSQwllmetyxb/FRl/5I0aMAXHmsbyEVFhE4BuYIUqJFBJAQ6BdIQFLJToGVL83PPPVeksdYZrVyZmpSg/hhImD4LEZEvERGtUwAiAgAAAIghcAp4EolTwNmAumpVzzT+TgHit78VCZwDtBo1EpEffqik15wCxkWz8lZbFMaO5ZHt2qVm7ssLYjOBym9lOHiwXX5rr6xffuHDAIo/6iizsStPtb3uOjsyTJs//7wyp1qz8sNY/PIXV4snnww2dl980WzxE//9Lz8Jwr/BTz6ZZdBVPYnQKUANKyfI9hyH5BDoFGCpCwrZKUCjayNWB7SCtX5+7tzUpETjxsG1C+yzEBEsfyIiWqcARAQAAAAQQ+AU8CQSp4BskXstngx0CkyZoo8H1qwR/61XT89ZcwoYJ/lPn66kmTyZR3buLGJq1+bWtn+YOTOdNnHz6aesTRu+n7YFFaZKFbZjB/+bDP1bb+XWvHtuMyFvfNijhx0Z2OYffKBb0qedxm+nEW95ubJvgo/F785ZtuYpLFpkeLSciWbxs0N7Pbz5Jv8V5E++bqPf2nU8QiJ0CowYoSSQN64DmRDGKZCqoJCdAl6T/M87T6Rp3pzHLFumPKVVqwAp8bvfBdcusM9CRFjkRURE6xSAiAAAAABiCJwCnkTiFPj1r0UOXhM7A50Ce/cqJ0699JJyApn7nG3NKWD8nj9ypJLm44955O23ixgaDOSL227jBbAmL/gj72d2//12ZGCb0/jHSVC7Nv/yKfPgg2la/PLibQrPPWd49P/7f34WvwPZ9LNm8SHQxRcru8r7/KCZEKFToLhYSfD99xEXNbGEcQqkKihkp4Dxez4NQWvVEmkuu4xHrlunlGT69AhqF0ZOykBE5FJEROsUgIgAAAAAYgicAp5E4hS45hqRw+bN5jSBTgGmbpfdtauy/bX7c5PmFOjWzZChNg3Vsozl1Z5Vq7Iffkinyplz9dW8AFQYf6h4chVeeMGO92/zigp+ZJeTYNAgPYE8Bzsli3/LFiUBtbC2BdrXX/NJzkaLnwpP420rOIfPW2zfrgxCKNBYLloidAr88Y/m1gMZEsYpwFIUFNrpA+6d/LVBrPXi0Zsvux7694+gdmHkpAxEhEy2RUS0TgGICAAAACCGwCngSSROAbKYnRysr/FuZKeA11TbmTNFmiOP5MH6u1EjQ2LNKVDpf4cLOEycqFy1NhVnri3E+vXTc772WnG1qMg+edti3jx2yy0izJ+v3xuYwOGTT/ijrbnBPlAyubTO1zz/NtdOKdPGFfRQeb5xShY/U39KCn36iCnNNB6gV0i+Klv88gmRzs/hQCMHeZTiTKKOigidAtdfL662axdxOZOM5hT48ktzspQEheYUoN9LXga/e7fuOnTEiLwjac2abNMmJdtly5Q9/8N4DcLISRmICI2siohonQIQEQAAAEAMgVPAk0icAlOnihxefdWcRjYTzziDnyW2di3TqkL25YknKuWxwoABhgzdToGqVfkm5JMn8zOx7rtPn24qn4zVtq1yqUcPtnw5/xJFhr78fYzCTTcpD33tNeXqxIl6qQITpApVx8mNDOJdu+x4/zavqOCHYzsJWrYUN5aWsgsvVAp5/PHixjAW/6RJesvXq8cXAF9+uWENsGzxyws3Kh062t2ZVbtnDxs+XLk6bVqmTacRoVOgefOAlxOkh+YUePxxvsx+3To9WUqCQnMKUDj7bP5Fmgb/o0fzv+VLjRuLz9pz5iiXGjbkHW3jRh7GjmV16ohLlSuz1auDaxdGTqYBREQkROsUgIgAAAAAYgicAp5E4hTYsUN8NHN/eLfo0sVgxNMQWkOedekE4w+nOQXkr3bu0KqVYryuXKkc4uUVyO7Xpt3m3ikgb/dlrXa2CGxzeUP1SofWDLdvz5o2NVTzqKPEXWEsfuK66/zajYZPRot/1SrDwmAa3TVooHwArHToWDjjhmqZEJVTYPdupRZhPvmCkJSUGF4n4/f/8IJCdgr4SwkK776r3Gut6g8M1EnDEEZOpgFERCRE6BSAiAAAAADiCZwCnkTiFCA6dLBzuOgic4JRowymodspsHSpnqZZM3OGmlPgoYeUdapyOP10/nFPY9YsbgT7mK116/IvZhq5dwq0aSNyGzlSueTf5suXe+7dTUb2oEFKzIYN9l0hLf6ff1YmV8uhY0flg562i5jxNdBCzZqGls+cqJwCs2eLSyecwPbvj76oiWXvXr6rvPY+GJ0C4QWF7BSwdtf3evGGDtXv3beP3XxzwOt6zz36mnkfAuVkGkBEREKETgGICAAAACCewCngSVROgXHj7ByKisyLYMl2fPhhZe+uSianAEGGu5ymuNj8RM0pQMPvRYv0eytX5mOA7dvNOWzdyu6803BMN911++36EmKLHDsF6Ndx9hWvVo19+61yNbDNyTbVhlhUtRtv5Bt9Ue3k+JYt7VtCWvwWkyezTp3Eiu4zzuC2/i+/8FnfTg5HH63f9dFH/Hh5o61PxbvmGvbFF2k3mB9ROQXkQeYDD2SlqElmxQo+r0duf6NTgIUWFPLvdfrpfITWp48+ZYC6iXVeqZFJk/jAz/260l3jx6dWu8A+myoQEVERoVMAIgIAAACIJ3AKZJ09e8SHd5/lsmSRr1nDlizhA/hVq/Q9BSwGDFCMM+cLlYbbKcAOuR5mzeKDuqef5mO5b74JLvl333HLdehQvi/XsGH8Ls2wziPyXona7gYsXJvv28fee4/Xa/Bge0V0Nti1S5nK27evKPavfmW+5bPP+IliVCoymqnlaURHv8LWrVkpXrQ0aSJqV16e79IUKDSCLSlhCxfyr9lr15rThBQUmlPAgka89Po98QQbM4YtWBD8qb+ign+afu457tn861/5H8uWpTBBwCGknAwPREQMgYgAAAAA4gmcArlg4EDbDOrQIaN8evUSFlWbNp7JjE6BAsOZ/Uth8WJDgqjaPDw0Olq3TgTjfIqWLUWxW7fOUcFyw/z5omqdOuW7NMkmpKAwOgXySLR9FiIibkBEAAAAALEFToFcsHMn36TaMoa8Pu4F8umnrEYNYVRNmOCZsuCdAqtXi9p17GhOE0mbp4q8BoR+rC1blKvaAooMzxL/wx9SDsOHZ/REf7p1E1VbuDCLDwL+hBcUcXMKRNhnISIYRAQAAAAAQgOnQI54/nnbGOrdO7Uby8r4VtgXX6xs2lynjnKiuEbBOwWc07moTVas8EyWdpunjbYle+3a7P772YgRfAZy587KpcqV+S+bCXJuIcMFF0RUTxc0pnLezxtuyNZTgA9pCIq4OQVYdH0WIoJBRAAAAAAgNHAK5IiDB+15oVWrsi+/TOHGBQsMphtZkD4UtlPg88+Fcdm/v1/KtNs8bdavZ7VqhTK+3du5H9Z0727Xi6qvnVUJckMagiKGToFI+ixERAyBiAAAAADiDJwCuaOsjFWvzq0iMo/C47b1W7Tgh1r5UNhOgZtuEh+1Ao/jTq/NM6G8nJ1zjp+tf9xx7Nlnc1SY3LB6tdiyfsqUfJcmqaQhKGLoFGBR9FmIiLgBEQEAAADEHDgFcsqMGeypp/j+//v2hb2ltJQfMNawIWvalLVvz4YMMR9MIEMjgS5dRJgzJ7NCx4m9e3nrURtSWL8+1C1ptHmGVFTwh/bqxQ8Pq1uXnytWvz5r3pyfZzZmTDTHrcWKuXPtX6TA3E+HF2kIirFjhZTI2fz5MGTSZyEiYghEBAAAABBz4BQAAAAAAAAAAAASCpwCAAAAAAAAAABAQoFTAAAAAAAAAAAASChwCgAAAAAAAAAAAAkFTgEAAAAAAAAAACChwCkAAAAAAAAAAAAkFDgFAAAAAAAAAACAhAKnAAAAAAAAAAAAkFDgFAAAAAAAAAAAABJKQTkF5s6dWwIAAAAAAAAAAIBwWKPpw94p8NRTT1UCAAAAAAAAAABAihQVFa1fvz7t8XgsnAIHDx6cMGHCGAAAAAAAAAAAAKTC3LlzMxmPx8IpAAAAAAAAAAAAgNwDpwAAAAAAAAAAAJBQ4BQAAAAAAAAAAAASCpwCAAAAAAAAAABAQvn/9QSAkVmBrUQAAAAASUVORK5CYII=" style="width:640px" alt="The deduction-rules table (§23.5.2): <em>T</em> and <em>TT</em> match template type arguments, <em>I</em> matches non-type template arguments."></div>
+    <figcaption><span class="tag book">From the book · p. 687</span>The deduction-rules table (§23.5.2): <em>T</em> and <em>TT</em> match template type arguments, <em>I</em> matches non-type template arguments.</figcaption>
+  </figure>
+
+  <p>Here, <code>args_TI</code> is a parameter list from which a <code>T</code> or an <code>I</code> can be determined by recursive application
+    of these rules, and <code>args</code> is a parameter list that does not allow deduction. If not all parameters can be deduced
+    in this way, a call is ambiguous. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 687</span><span class="name">template&lt;typename T, typename U&gt; f(const T*, U(*)(U)) — deduction failure</span></div>
+<pre><code data-quote="c23_f_deduce_u">template&lt;typename T, typename U&gt;
+void f(const T*, U(*)(U));
+
+int g(int);
+
+void h(const char* p)
+{
+    f(p,g);  // T is char, U is int
+    f(p,h);  // error: can't deduce U
+}</code></pre>
+  </div>
+
+  <p>Looking at the arguments of the first call of <code>f()</code>, we easily deduce the template arguments. Looking at
+    the second call of <code>f()</code>, we see that <code>h()</code> doesn’t match the pattern <code>U(*)(U)</code> because
+    <code>h()</code>’s argument and return types differ.</p>
+  <p>If a template parameter can be deduced from more than one function argument, the same type must be the result of
+    each deduction. Otherwise, the call is an error. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 687</span><span class="name">template&lt;typename T&gt; f(T i, T* p) — same-parameter deduction from 2 arguments</span></div>
+<pre><code data-quote="c23_f_deduce_ambig">template&lt;typename T&gt;
+void f(T i, T* p);
+
+void g(int i)
+{
+    f(i,&amp;i);           // OK
+    f(i,"Remember!");  // error, ambiguous: T is int or T is const char?
+}</code></pre>
+  </div>
+
+  <p>Looking at the arguments of the first call of <code>f()</code>, we easily deduce the template arguments. Looking at
+    the second call, we see that the deduction is ambiguous because the first argument deduces <code>T = int</code> while the
+    second deduces <code>T = const char*</code>.</p>
+</section>
+
+<section id="s23-5-2-1">
+  <h3 id="s23-5-2-1a">23.5.2.1 Reference Deduction</h3>
+  <p class="pages">Book pages 688–689</p>
+  <p>It can be useful to have different actions taken for lvalues and rvalues. Consider a class for holding an {integer,
+    pointer} pair:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 688</span><span class="name">template&lt;typename T&gt; class Xref — move/copy, lvalue/rvalue distinction</span></div>
+<pre><code data-quote="c23_xref">template&lt;typename T&gt;
+class Xref {
+public:
+    Xref(int i, T* p)   // store a pointer: Xref is the owner
+        :index{i}, elem{p}, owner{true}
+    { }
+
+    Xref(int i, T&amp; r)   // store a pointer to r, owned by someone else
+        :index{i}, elem{&amp;r}, owner{false}
+    { }
+
+    Xref(int i, T&amp;&amp; r)  // move r into Xref, Xref is the owner
+        :index{i}, elem{new T{move(r)}}, owner{true}
+    { }
+
+    ~Xref()
+    {
+        if(owned) delete elem;
+    }
+    // ...
+private:
+    int index;
+    T* elem;
+    bool owned;
+};</code></pre>
+  </div>
+
+  <p>So:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 688</span><span class="name">string x / Xref r1 / r2 / r3 — lvalue/rvalue deduction in action</span></div>
+<pre><code data-quote="c23_xref_uses">string x {"There and back again"};
+
+Xref&lt;string&gt; r1 {7,"Here"};               // r1 owns a copy of string{"Here"}
+Xref&lt;string&gt; r2 {9,x};                    // r2 just refers to x
+Xref&lt;string&gt; r3 {3,new string{"There"}};  // r3 owns the string{"There"}</code></pre>
+  </div>
+
+  <p>Here, <code>r1</code> picks <code>Xref(int,string&amp;&amp;)</code> because <code>"Here"</code> is an rvalue. Similarly,
+    <code>r2</code> picks <code>Xref(int,string&amp;)</code> because <code>x</code> is an lvalue.</p>
+  <p>Lvalues and rvalues are distinguished by template argument deduction: an lvalue of type <code>X</code> is deduced as
+    an <code>X&amp;</code> and an rvalue as <code>X</code>. This differs from the binding of values to non-template argument rvalue
+    references (§12.2.1) but is especially useful for argument forwarding (§35.5.1). Consider writing a factory function
+    that makes <code>Xref</code>s on the free store and returns <code>unique_ptr</code>s to them:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 688</span><span class="name">template&lt;typename T&gt; forward — the lvalue/rvalue pair</span></div>
+<pre><code data-quote="c23_forward">template&lt;typename T&gt;
+    T&amp;&amp; std::forward(typename remove_reference&lt;T&gt;::type&amp; t) noexcept;  // §35.5.1
+template&lt;typename T&gt;
+    T&amp;&amp; std::forward(typename remove_reference&lt;T&gt;::type&amp;&amp; t) noexcept;</code></pre>
+  </div>
+
+  <p>For example, the <code>make_unique()</code> factory function:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 689</span><span class="name">unique_ptr make_unique — an rvalue-reference parameter with forward()</span></div>
+<pre><code data-quote="c23_make_unique">template&lt;typename TT, typename A&gt;
+unique_ptr&lt;TT&gt; make_unique(int i, A&amp;&amp; a)  // simple variant of make_shared (§34.3.2)
+{
+    return unique_ptr&lt;TT&gt;{new TT{i,forward&lt;A&gt;(a)}};
+}</code></pre>
+  </div>
+
+  <p>We want <code>make_unique&lt;T&gt;(arg)</code> to construct a <code>T</code> from an <code>arg</code> without making any spurious
+    copies. To do that, it is essential that the lvalue/rvalue distinction is maintained. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 689</span><span class="name">make_unique&lt;Xref&lt;string&gt;&gt;(7,"Here") — rvalue forwarding</span></div>
+<pre><code data-quote="c23_p1">auto p1 = make_unique&lt;Xref&lt;string&gt;&gt;(7,"Here");</code></pre>
+  </div>
+
+  <p>“Here” is an rvalue, so <code>forward(string&amp;&amp;)</code> is called, passing along an rvalue, so that <code>Xref(int,string&amp;&amp;)</code>
+    is called to move from the string holding “Here”. The more interesting (subtle) case is:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 689</span><span class="name">make_unique&lt;Xref&lt;string&gt;&gt;(9,x) — lvalue, no spurious copies</span></div>
+<pre><code data-quote="c23_p2">auto p2 = make_unique&lt;Xref&lt;string&gt;&gt;(9,x);</code></pre>
+  </div>
+
+  <p>Here, <code>x</code> is an lvalue, so <code>forward(string&amp;)</code> is called, passing along an lvalue: <code>forward()</code>’s
+    <code>T</code> is deduced to <code>string&amp;</code> so that the return value becomes <code>string&amp; &amp;</code>, which means
+    <code>string&amp;</code> (§7.7.3). Thus, <code>Xref(int,string&amp;)</code> is called for the lvalue <code>x</code>, so that
+    <code>x</code> is copied.</p>
+  <p>Unfortunately, <code>make_unique()</code> is not part of the standard library, but it is widely supported nevertheless.
+    Defining a <code>make_unique()</code> that can take arbitrary arguments is relatively easy using a variadic template for
+    forwarding (§28.6.3).</p>
+</section>
+
+<section id="s23-5-3">
+  <h3 id="s23-5-3a">23.5.3 Function Template Overloading</h3>
+  <p class="pages">Book pages 689–690</p>
+  <p>We can declare several function templates with the same name and even declare a combination of function templates
+    and ordinary functions with the same name. When an overloaded function is called, overload resolution is necessary
+    to find the right function or function template to invoke. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 689</span><span class="name">sqrt() overloads — template vs. ordinary function vs. template-template</span></div>
+<pre><code data-quote="c23_sqrt_overload">template&lt;typename T&gt;
+    T sqrt(T);
+template&lt;typename T&gt;
+    complex&lt;T&gt; sqrt(complex&lt;T&gt;);
+double sqrt(double);
+
+void f(complex&lt;double&gt; z)
+{
+    sqrt(2);    // sqrt&lt;int&gt;(int)
+    sqrt(2.0);  // sqrt(double)
+    sqrt(z);    // sqrt&lt;double&gt;(complex&lt;double&gt;)
+}</code></pre>
+  </div>
+
+  <p>In the same way that a function template is a generalization of the notion of a function, the rules for resolution
+    in the presence of function templates are generalizations of the function overload resolution rules. Basically,
+    for each template we find the specialization that is best for the set of function arguments. Then, we apply the
+    usual function overload resolution rules to these specializations and all ordinary functions (§iso.14.8.3):</p>
+  <ol>
+    <li>Find the set of function template specializations (§23.2.2) that will take part in overload resolution. Do this by
+      considering each function template and deciding which template arguments, if any, would be used if no other
+      function templates or functions of the same name were in scope. For the call <code>sqrt(z)</code>, this makes
+      <code>sqrt&lt;double&gt;(complex&lt;double&gt;)</code> and <code>sqrt&lt;complex&lt;double&gt;&gt;(complex&lt;double&gt;)</code>
+      candidates. See also §23.5.3.2.</li>
+    <li>If two function templates can be called and one is more specialized than the other (§25.3.3), consider only the
+      most specialized template function in the following steps. For the call <code>sqrt(z)</code>, this means that
+      <code>sqrt&lt;double&gt;(complex&lt;double&gt;)</code> is preferred over <code>sqrt&lt;complex&lt;double&gt;&gt;(complex&lt;double&gt;)</code>:
+      any call that matches <code>sqrt&lt;T&gt;(complex&lt;T&gt;)</code> also matches <code>sqrt&lt;T&gt;(T)</code>.</li>
+    <li>Do overload resolution for this set of functions, plus any ordinary functions, as for ordinary functions
+      (§12.3). If a function template’s argument has been determined by template argument deduction (§23.5.2), that argument
+      cannot also have promotions, standard conversions, or user-defined conversions applied. For
+      <code>sqrt(2)</code>, <code>sqrt&lt;int&gt;(int)</code> is an exact match, so it is preferred over <code>sqrt(double)</code>.</li>
+    <li>If a function and a specialization are equally good matches, the function is preferred. Consequently,
+      <code>sqrt(double)</code> is preferred over <code>sqrt&lt;double&gt;(double)</code> for <code>sqrt(2.0)</code>.</li>
+    <li>If no match is found, the call is an error. If we end up with two or more equally good matches, the call is
+      ambiguous and is an error.</li>
+  </ol>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 690</span><span class="name">max() — the two ambiguities</span></div>
+<pre><code data-quote="c23_max_ambiguity">template&lt;typename T&gt;
+T max(T,T);
+
+const int s = 7;
+
+void k()
+{
+    max(1,2);      // max&lt;int&gt;(1,2)
+    max('a','b');  // max&lt;char&gt;('a','b')
+    max(2.7,4.9);  // max&lt;double&gt;(2.7,4.9)
+    max(s,7);      // max&lt;int&gt;(int{s},7) (trivial conversion used)
+
+    max('a',1);    // error: ambiguous: max&lt;char,char&gt;() or max&lt;int,int&gt;()?
+    max(2.7,4);    // error: ambiguous: max&lt;double,double&gt;() or max&lt;int,int&gt;()?
+}</code></pre>
+  </div>
+
+  <p>The problem with the last two calls is that we don’t apply promotions and standard conversions until after template
+    parameters have been uniquely determined. There is no rule telling the compiler to prefer one resolution over the
+    other. In most cases, it is probably good that the language rules leave subtle decisions in the hands of the
+    programmer. The alternative to surprising ambiguity errors is surprising results from unexpected resolutions.
+    People’s “intuitions” about overload resolution differ dramatically, so it is impossible to design a perfectly
+    intuitive set of overload resolution rules.</p>
+
+  <h3 id="s23-5-3-1a">23.5.3.1 Ambiguity Resolution</h3>
+  <p class="pages">Book page 691</p>
+  <p>We could resolve the two ambiguities by explicit qualification:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 691</span><span class="name">explicit qualification resolves the ambiguities</span></div>
+<pre><code data-quote="c23_explicit_qual">void f()
+{
+    max&lt;int&gt;('a',1);     // max&lt;int&gt;(int('a'),1)
+    max&lt;double&gt;(2.7,4);  // max&lt;double&gt;(2.7,double(4))
+}</code></pre>
+  </div>
+
+  <p>Alternatively, we could add suitable declarations:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 691</span><span class="name">inline overloads — the practical fix</span></div>
+<pre><code data-quote="c23_inline_overloads">inline int max(int i, int j) { return max&lt;int&gt;(i,j); }
+inline double max(int i, double d) { return max&lt;double&gt;(i,d); }
+inline double max(double d, int i) { return max&lt;double&gt;(d,i); }
+inline double max(double d1, double d2) { return max&lt;double&gt;(d1,d2); }
+
+void g()
+{
+    max('a',1);  // max(int('a'),1)
+    max(2.7,4);  // max(2.7,4)
+}</code></pre>
+  </div>
+
+  <p>For ordinary functions, ordinary overloading rules (§12.3) apply, and the use of <code>inline</code> ensures that no
+    extra overhead is imposed. The definition of <code>max()</code> is trivial, so we could have implemented the comparison
+    directly rather than calling a specialization of <code>max()</code>. However, using an explicit specialization of the template
+    is an easy way of defining such resolution functions and can help maintenance by avoiding almost identical code in
+    several functions.</p>
+
+  <h3 id="s23-5-3-2a">23.5.3.2 Argument Substitution Failure</h3>
+  <p class="pages">Book pages 691–693</p>
+  <p>When looking for a best match for a set of arguments for a function template, the compiler considers whether the
+    argument can be used in the way required by the complete function template declaration (including the return type).
+    For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 691</span><span class="name">mean #1 — the substitution failure example</span></div>
+<pre><code data-quote="c23_mean_decl">template&lt;typename Iter&gt;
+typename Iter::value_type mean(Iter first, Iter last);
+
+void f(vector&lt;int&gt;&amp; v, int* p, int n)
+{
+    auto x = mean(v.begin(),v.end());  // OK
+    auto y = mean(p,p+n);              // error
+}</code></pre>
+  </div>
+
+  <p>Here, the initialization of <code>x</code> succeeds because the arguments match and <code>vector&lt;int&gt;::iterator</code> has
+    a member called <code>value_type</code>. The initialization of <code>y</code> fails because even though the arguments match,
+    <code>int*</code> does not have a member called <code>value_type</code>, so we cannot say:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 691</span><span class="name">the garbage declaration int*::value_type mean(int*,int*)</span></div>
+<pre><code data-quote="c23_garbage_decl">int*::value_type mean(int*,int*);  // int* does not have a member called value_type</code></pre>
+  </div>
+
+  <p>However, what if there were another definition of <code>mean()</code>?</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 692</span><span class="name">mean #1 + #2 — SFINAE picks the right one</span></div>
+<pre><code data-quote="c23_mean_two">template&lt;typename Iter&gt;
+typename Iter::value_type mean(Iter first, Iter last);  // #1
+
+template&lt;typename T&gt;
+T mean(T*,T*);                                          // #2
+
+void f(vector&lt;int&gt;&amp; v, int* p, int n)
+{
+    auto x = mean(v.begin(),v.end());                   // OK: call #1
+    auto y = mean(p,p+n);                               // OK: call #2
+}</code></pre>
+  </div>
+
+  <p>This works: both initializations succeed. But why didn’t we get an error when trying to match <code>mean(p,p+n)</code>
+    with the first template definition? The arguments match perfectly, but by substituting in the actual template argument
+    (<code>int*</code>), we get the function declaration:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 691</span><span class="name">the garbage declaration int*::value_type mean(int*,int*)</span></div>
+<pre><code data-quote="c23_garbage_decl">int*::value_type mean(int*,int*);  // int* does not have a member called value_type</code></pre>
+  </div>
+
+  <p>That is garbage, of course: a pointer does not have a member <code>value_type</code>. Fortunately, considering this possible
+    declaration is not by itself an error. There is a language rule (§iso.14.8.2) that says that such a substitution failure
+    is not an error. It simply causes the template to be ignored; that is, the template does not contribute a specialization
+    to the overload set. That done, <code>mean(p,p+n)</code> matches declaration #2, which is called.</p>
+  <p>Without the “substitution error is not a failure” rule, we would get compile-time errors even when error-free alternatives
+    (such as #2) are available. More, this rule gives us a general tool for selecting among templates. Techniques based
+    on this rule are described in §28.4. In particular, the standard library provides <code>enable_if</code> to simplify conditional
+    definition of templates (§35.4.2).</p>
+  <p>The rule is known under the unpronounceable acronym <strong>SFINAE</strong> (Substitution Failure Is Not An Error).
+    <code>SFINAE</code> is often used as a verb with the “F” pronounced as a “v”: “I SFINAEd away that constructor.”
+    That sounds quite impressive, but I tend to avoid this jargon. “The constructor was eliminated by a substitution
+    failure” is clearer for most people and does less violence to the English language.</p>
+  <p>So, if — in the process of generating a candidate function to resolve a function call — the compiler finds itself
+    generating a template specialization that would be nonsensical, that candidate is not entered into the overloading set.
+    A template specialization is considered nonsensical if it would lead to a type error. In this, we consider only a
+    declaration; template function definitions and the definition of class members are not considered (or generated) unless
+    they are actually used. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 692–693</span><span class="name">mean #1 body + #2 — ambiguity / instantiation-time error</span></div>
+<pre><code data-quote="c23_mean_body">template&lt;typename Iter&gt;
+Iter mean(Iter first, Iter last)  // #1
+{
+    typename Iter::value_type = *first;
+    // ...
+}
+
+template&lt;typename T&gt;
+T* mean(T*,T*);                   // #2
+
+void f(vector&lt;int&gt;&amp; v, int* p, int n)
+{
+    auto x = mean(v.begin(),v.end());  // OK: call #1
+    auto y = mean(p,p+n);              // error: ambiguous
+}</code></pre>
+  </div>
+
+  <p>Here, the result is an ambiguity error. Had <code>mean()</code> #2 not been present, declaration #1 would have been chosen
+    and we would have suffered an instantiation-time error. Thus, a function may be chosen as the best match yet still
+    fail to compile.</p>
+
+  <h3 id="s23-5-3-3a">23.5.3.3 Overloading and Derivation</h3>
+  <p class="pages">Book page 693</p>
+  <p>The overload resolution rules ensure that function templates interact properly with inheritance:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 693</span><span class="name">class B / class D — overloading and derivation</span></div>
+<pre><code data-quote="c23_overload_derivation">template&lt;typename T&gt;
+    class B { /* ... */ };
+template&lt;typename T&gt;
+    class D : public B&lt;T&gt; { /* ... */ };
+
+template&lt;typename T&gt; void f(B&lt;T&gt;*);
+
+void g(B&lt;int&gt;* pb, D&lt;int&gt;* pd)
+{
+    f(pb);  // f&lt;int&gt;(pb) of course
+    f(pd);  // f&lt;int&gt;(static_cast&lt;B&lt;int&gt;*&gt;(pd));
+                // standard conversion D&lt;int&gt;* to B&lt;int&gt;* used
+}</code></pre>
+  </div>
+
+  <p>In this example, the function template <code>f()</code> accepts a <code>B&lt;T&gt;*</code> for any type <code>T</code>. We have an
+    argument of type <code>D&lt;int&gt;*</code>, so the compiler easily deduces that by choosing <code>T</code> to be <code>int</code>, the call
+    can be uniquely resolved to a call of <code>f(B&lt;int&gt;*)</code>.</p>
+
+  <h3 id="s23-5-3-4a">23.5.3.4 Overloading and Non-Deduced Parameters</h3>
+  <p class="pages">Book pages 693–694</p>
+  <p>A function argument that is not involved in the deduction of a template parameter is treated exactly as an
+    argument of a non-template function. In particular, the usual conversion rules hold. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 693</span><span class="name">template&lt;typename T, typename C&gt; T get_nth(C&amp; p, int n)</span></div>
+<pre><code data-quote="c23_get_nth_decl">template&lt;typename T, typename C&gt;
+T get_nth(C&amp; p, int n);  // get the nth element</code></pre>
+  </div>
+
+  <p>This function presumably returns the value of the nth element of a container of type <code>C</code>. Because <code>C</code>
+    has to be deduced from an actual argument of <code>get_nth()</code> in a call, conversions are not applicable to the first
+    argument. However, the second argument is perfectly ordinary, so the full range of possible conversions is considered.
+    For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 694</span><span class="name">struct Index — non-deduced parameter gets conversion rules</span></div>
+<pre><code data-quote="c23_get_nth">struct Index {
+    operator int();
+    // ...
+};
+
+void f(vector&lt;int&gt;&amp; v, short s, Index i)
+{
+    int i1 = get_nth&lt;int&gt;(v,2);  // exact match
+    int i2 = get_nth&lt;int&gt;(v,s);  // standard conversion: short to int
+    int i3 = get_nth&lt;int&gt;(v,i);  // user-defined conversion: Index to int
+}</code></pre>
+  </div>
+
+  <p>This notation is sometimes called explicit specialization (§23.5.1).</p>
+</section>
+
+<section id="s23-6">
+  <h2><span class="num">23.6</span>Template Aliases</h2>
+  <p class="pages">Book pages 694–695</p>
+  <p>We can define an alias for a type with the <code>using</code> syntax or with the <code>typedef</code> syntax (§6.5). The
+    <code>using</code> syntax is more general in the important sense that it can be used to define an alias for a template
+    with some of its arguments bound. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 694</span><span class="name">template&lt;int N&gt; using int_exact — alias for a fixed type</span></div>
+<pre><code data-quote="c23_aliases">template&lt;typename T, typename Allocator = allocator&lt;T&gt;&gt; vector;
+
+using Cvec = vector&lt;char&gt;;                 // both arguments are bound
+
+Cvec vc = {'a', 'b', 'c'};                 // vc is a vector&lt;char,allocator&lt;char&gt;&gt;
+
+template&lt;typename T&gt;
+using Vec = vector&lt;T,My_alloc&lt;T&gt;&gt;;         // vector using my allocator (2nd argument is
+                                           // bound)
+
+Vec&lt;int&gt; fib = {0, 1, 1, 2, 3, 5, 8, 13};  // fib is a vector&lt;int,My_alloc&lt;int&gt;&gt;</code></pre>
+  </div>
+
+  <p>In general, if we bind all arguments of a template, we get a type, but if we bind only some, we get a template.
+    Note that what we get from <code>using</code> in an alias definition is always an alias. That is, when we use the alias,
+    it is completely equivalent to a use of the original template. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 694</span><span class="name">alias/template equivalence — specializations propagate through the alias</span></div>
+<pre><code data-quote="c23_alias_equiv">vector&lt;char,alloc&lt;char&gt;&gt; vc2 = vc;        // vc2 and vc are of the same type
+vector&lt;int,My_alloc&lt;int&gt;&gt; verbose = fib;  // verbose and fib are of the same type</code></pre>
+  </div>
+
+  <p>The equivalence of the alias and the original template implies that if you specialize the template, you (correctly)
+    get the specializations when you use the alias. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 694–695</span><span class="name">int_exact — alias picks up specializations; int_exact&lt;8&gt; is an int of 8 bits</span></div>
+<pre><code data-quote="c23_int_exact">template&lt;int&gt;
+struct int_exact_traits {  // idea: int_exact_traits&lt;N&gt;::type is a type with exactly N bits
+    using type = int;
+};
+
+template&lt;&gt;
+struct int_exact_traits&lt;8&gt; {
+    using type = char;
+};
+template&lt;&gt;
+struct int_exact_traits&lt;16&gt; {
+    using type = short;
+};
+
+template&lt;int N&gt;
+using int_exact = typename int_exact_traits&lt;N&gt;::type;  // define alias for convenient
+                                                       // notation
+
+int_exact&lt;8&gt; a = 7;                                    // int_exact&lt;8&gt; is an int with 8 bits</code></pre>
+  </div>
+
+  <p>If specializations did not get used through the alias, we couldn’t claim that <code>int_exact</code> was simply an alias for
+    <code>int_exact_traits&lt;N&gt;::type</code>; they would behave differently. On the other hand, you cannot define a specialization
+    of an alias. If you had been able to, it would have been rather easy for a human reader to get confused about what
+    was specialized, so no syntax is provided for specializing an alias.</p>
+</section>
+
+<section id="s23-7">
+  <h2><span class="num">23.7</span>Source Code Organization</h2>
+  <p class="pages">Book pages 695–697</p>
+  <p>There are three reasonably obvious ways of organizing code using templates:</p>
+  <ol>
+    <li>Include template definitions before their use in a translation unit.</li>
+    <li>Include template declarations (only) before their use in a translation unit. Include definitions of templates
+      later in the translation unit (potentially after their use).</li>
+    <li>Include template declarations (only) before their use in a translation unit. Define the templates in some
+      other translation unit.</li>
+  </ol>
+  <p>For technical and historical reasons, option [3], the separate compilation of template definitions and their uses,
+    is not offered. By far the most common approach is to include (usually <code>#include</code>) the definition of the templates
+    you use in every translation unit in which you use them and rely on your implementation to optimize compile times
+    and eliminate object code duplication. For example, I might provide a template <code>out()</code> in a header
+    <code>out.h</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 695</span><span class="name">out.h — template definitions in a header</span></div>
+<pre><code data-quote="c23_out_h">// file out.h:
+
+    #include&lt;iostream&gt;
+
+    template&lt;typename T&gt;
+    void out(const T&amp; t)
+    {
+        std::cerr &lt;&lt; t;
+    }</code></pre>
+  </div>
+
+  <p>We would <code>#include</code> this header wherever <code>out()</code> was needed. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 695–696</span><span class="name">user1.cpp / user2.cpp — #include both</span></div>
+<pre><code data-quote="c23_out_user">// file user1.cpp:
+
+    #include "out.h"
+    // use out()
+
+// file user2.cpp:
+
+    #include "out.h"
+    // use out()</code></pre>
+  </div>
+
+  <p>That is, the definition of <code>out()</code> and all declarations on which it depends are <code>#included</code> in several
+    different compilation units. It is up to the compiler to generate code when needed (only) and to optimize the process
+    of reading redundant definitions. This strategy treats template functions the same way as inline functions.</p>
+  <p>An obvious problem with this strategy is that users may accidentally come to depend on declarations included only
+    for the benefit of the definition of <code>out()</code>. This danger can be limited by taking approach [2] “include template
+    definitions later,” by using namespaces, by avoiding macros, and generally by reducing the amount of information
+    included. The ideal is to minimize a template’s dependency on its environment. To use the “include template definitions
+    later” approach for our simple <code>out()</code> example, we first split <code>out.h</code> into two. The declarations go into a
+    <code>.h</code> file:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 696</span><span class="name">outdecl.h + out.cpp — declarations / definitions split</span></div>
+<pre><code data-quote="c23_out_decl">// file outdecl.h:
+
+    template&lt;typename T&gt;
+    void out(const T&amp; t);
+
+// file out.cpp:
+
+    #include&lt;iostream&gt;
+
+    template&lt;typename T&gt;
+    void out(const T&amp; t)
+    {
+        std::cerr &lt;&lt; t;
+    }</code></pre>
+  </div>
+
+  <p>A user now <code>#includes</code> both:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 696</span><span class="name">user3.cpp — #include both</span></div>
+<pre><code data-quote="c23_out_user3">// file user3.cpp:
+
+    #include "out.h"
+    // use out()
+    #include "out.cpp"</code></pre>
+  </div>
+
+  <p>This minimizes the chances of the implementation of the template having undesirable effects on the user code.
+    Unfortunately, it also increases the chances that something in the user code (say, a macro) will have an undesirable
+    effect on the template definitions.</p>
+  <p>As ever, non-inline, non-template functions and static members (§16.2.12) must have a unique definition in some
+    compilation unit. This implies that such members are best not used for templates that are otherwise included in
+    many translation units. As shown with <code>out()</code>, the definition of a template function may be replicated in different
+    translation units, so beware of contexts that might subtly change the meaning of a definition:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 697</span><span class="name">user1.cpp / user4.cpp — same header, two meanings</span></div>
+<pre><code data-quote="c23_out_macro">// file user1.cpp:
+
+    #include "out.h"
+    // use out()
+
+// file user4.cpp:
+
+    #define std MyLib
+    #include "out.c"
+    // use out()</code></pre>
+  </div>
+
+  <p>This sneaky and error-prone use of a macro changes the definition of <code>out</code> so that <code>user4.cpp</code>’s
+    definition differs from <code>user1.cpp</code>’s. This is an error, but it is an error that an implementation may not catch.
+    This kind of error can be very hard to detect in large programs, so be careful to minimize context dependencies of
+    templates and be very suspicious about macros (§12.6). If you need more control over the context of instantiation, you
+    can use explicit instantiation and extern templates (§26.2.2).</p>
+
+  <h3 id="s23-7-1a">23.7.1 Linkage</h3>
+  <p class="pages">Book page 697</p>
+  <p>The rules for linkage of templates are the rules for linkage of the generated classes and functions (§15.2,
+    §15.2.3). This implies that if the layout of a class template or the definition of an inline function template changes,
+    all code that uses that class or function must be recompiled. For templates defined in header files and included
+    “everywhere” this can imply a lot of recompilation because templates tend to include a lot of information in header
+    files, more than non-template code using .cpp files. In particular, if dynamically linked libraries are used, care
+    has to be taken that all uses of a template are consistently defined.</p>
+  <p>Sometimes, it is possible to minimize the exposure to changes in complicated template libraries by encapsulating
+    their use in functions with non-template interfaces. For example, I might like to implement some computations using a
+    general numerical library supporting a wide variety of types (e.g., Chapter 29, §40.4, §40.5, §40.6). However, I often
+    know the type used for my calculations. For example, in a program I may consistently use doubles and <code>vector&lt;double&gt;</code>.
+    In that case, I could define:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 697</span><span class="name">double accum — a non-template interface to a template library</span></div>
+<pre><code data-quote="c23_accum">double accum(const vector&lt;double&gt;&amp; v)
+{
+    return accumulate(v.begin(),v.end(),0.0);
+}</code></pre>
+  </div>
+
+  <p>Given that, I can use the simple non-templated declaration of <code>accum()</code> in my code:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 697</span><span class="name">the non-templated declaration of accum()</span></div>
+<pre><code data-quote="c23_accum_decl">double accum(const vector&lt;double&gt;&amp; v);</code></pre>
+  </div>
+
+  <p>The dependence on <code>std::accumulate</code> has disappeared into a <code>.cpp</code> file that is not seen by the rest of my
+    code. Also, I suffer the compilation-time overhead of a <code>#include&lt;numeric&gt;</code> only in that <code>.cpp</code> file.</p>
+  <p>Note that I took the opportunity to simplify the interface to <code>accum()</code> compared to <code>std::accumulate()</code>. The
+    generality that is a key attribute of good template libraries can be seen as a source of complexity in a particular
+    application. I suspect that I would not use this technique for standard-library templates. Those are stable over
+    years and known to the implementations. In particular, I did not bother to try to encapsulate <code>vector&lt;double&gt;</code>.
+    However, for more complex, esoteric, or frequently changing template libraries, such encapsulation can be useful.</p>
+</section>
+
+<section id="s23-8">
+  <h2><span class="num">23.8</span>Advice</h2>
+  <p class="pages">Book page 698</p>
+  <ol class="advice">
+    <li>Use templates to express algorithms that apply to many argument types; §23.1.</li>
+    <li>Use templates to express containers; §23.2.</li>
+    <li>Note that <code>template&lt;class T&gt;</code> and <code>template&lt;typename T&gt;</code> are synonymous; §23.2.</li>
+    <li>When defining a template, first design and debug a non-template version; later generalize by adding parameters; §23.2.1.</li>
+    <li>Templates are type-safe, but checking happens too late; §23.3.</li>
+    <li>When designing a template, carefully consider the concepts (requirements) assumed for its template arguments; §23.3.</li>
+    <li>If a class template should be copyable, give it a non-template copy constructor and a non-template copy assignment; §23.4.6.1.</li>
+    <li>If a class template should be movable, give it a non-template move constructor and a non-template move assignment; §23.4.6.1.</li>
+    <li>A virtual function member cannot be a template member function; §23.4.6.2.</li>
+    <li>Define a type as a member of a template only if it depends on all the class template’s arguments; §23.4.6.3.</li>
+    <li>Use function templates to deduce class template argument types; §23.5.1.</li>
+    <li>Overload function templates to get the same semantics for a variety of argument types; §23.5.3.</li>
+    <li>Use argument substitution failure to provide just the right set of functions for a program; §23.5.3.2.</li>
+    <li>Use template aliases to simplify notation and hide implementation details; §23.6.</li>
+    <li>There is no separate compilation of templates: #include template definitions in every translation unit that uses them; §23.7.</li>
+    <li>Use ordinary functions as interfaces to code that cannot deal with templates; §23.7.1.</li>
+    <li>Separately compile large templates and templates with nontrivial context dependencies; §23.7.</li>
+  </ol>
+
+  <h3 id="s23-8-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you
+    open it; each compiles with g++ 12 in C++20 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>string.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">string.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c23string" data-std="c++20" data-file="string.cpp">// Section 23.2 — a String&lt;C&gt; class template: one String class, many character types.
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+template&lt;typename C&gt;
+class String {
+public:
+    static const int short_max = 15;
+    String() : sz{0} {}
+    explicit String(const C* s) { assign(s); }
+    String(const String&amp; o) : sz{o.sz} {
+        for (int i = 0; i &lt; sz; ++i) data[i] = o.data[i];
+    }
+    String&amp; operator=(const String&amp; o) {
+        if (this != &amp;o) { sz = o.sz; for (int i = 0; i &lt; sz; ++i) data[i] = o.data[i]; }
+        return *this;
+    }
+    C&amp; operator[](int n) { return data[n]; }                 // unchecked element access
+    String&amp; operator+=(C c) {                                 // add c at end
+        if (sz &lt; short_max) data[sz++] = c;
+        return *this;
+    }
+    int size() const { return sz; }
+    bool operator==(const String&amp; o) const {
+        if (sz != o.sz) return false;
+        for (int i = 0; i &lt; sz; ++i)
+            if (data[i] != o.data[i]) return false;
+        return true;
+    }
+private:
+    void assign(const C* s) {
+        sz = 0;
+        while (s[sz] &amp;&amp; sz &lt; short_max) { data[sz] = s[sz]; ++sz; }
+    }
+    int sz;
+    C data[short_max]{};
+};
+
+int main()
+{
+    String&lt;char&gt; cs;
+    cs = String&lt;char&gt;("Hello");
+    cs += ' ';
+    cs += 'W'; cs += 'o'; cs += 'r'; cs += 'l'; cs += 'd';
+
+    String&lt;unsigned char&gt; us;
+    for (const char* p = "Molokai"; *p; ++p) us += static_cast&lt;unsigned char&gt;(*p);
+
+    String&lt;char&gt; cs2 = String&lt;char&gt;("Hello World");
+    std::cout &lt;&lt; "cs : ";
+    for (int i = 0; i &lt; cs.size(); ++i) std::cout &lt;&lt; cs[i];
+    std::cout &lt;&lt; "\n";
+    std::cout &lt;&lt; "us: " &lt;&lt; us.size() &lt;&lt; " unsigned-char elements\n";
+    std::cout &lt;&lt; "cs == cs2? " &lt;&lt; (cs == cs2 ? "yes" : "no") &lt;&lt; '\n';
+    std::cout &lt;&lt; "Name of String&lt;char&gt; and String&lt;unsigned char&gt;: same class, different types\n";
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c23string">cs : Hello World
+us: 7 unsigned-char elements
+cs == cs2? yes
+Name of String&lt;char&gt; and String&lt;unsigned char&gt;: same class, different types</pre>
+  </details>
+
+  <p><strong>A class template</strong>, as in §23.2: <code>String&lt;C&gt;</code> is the same String class for different character types —
+    <code>String&lt;char&gt;</code> and <code>String&lt;unsigned char&gt;</code> are different types (§23.3.1) with the same interface.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>sort.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">sort.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c23sort" data-std="c++20" data-file="sort.cpp">// Section 23.5 — a class-agnostic sort() with the standard-library Compare parameter.
+#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// templatized Shell sort (Knuth, Vol. 3, pg. 84)
+template&lt;typename T, typename Compare = std::less&lt;T&gt;&gt;
+void sort(std::vector&lt;T&gt;&amp; v)
+{
+    Compare cmp;
+    const size_t n = v.size();
+    for (int gap = n/2; 0 &lt; gap; gap /= 2)
+        for (int i = gap; i &lt; (int)n; ++i)
+            for (int j = i - gap; 0 &lt;= j; j -= gap)
+                if (cmp(v[j+gap], v[j]))
+                    std::swap(v[j], v[j+gap]);
+}
+
+// case-insensitive comparison
+struct No_case {
+    bool operator()(const std::string&amp; a, const std::string&amp; b) const {
+        return std::lexicographical_compare(
+            a.begin(), a.end(), b.begin(), b.end(),
+            [](char x, char y) { return std::tolower((unsigned char)x) &lt; std::tolower((unsigned char)y); });
+    }
+};
+
+template&lt;typename T&gt;
+void show(const std::vector&lt;T&gt;&amp; v)
+{
+    for (const auto&amp; x : v) std::cout &lt;&lt; x &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector&lt;int&gt; vi{5, 2, 9, 0, 7, 1};
+    sort(vi);                               // deduced: T = int, Compare = less&lt;int&gt;
+    std::cout &lt;&lt; "ints, default : "; show(vi);
+
+    sort&lt;int, std::greater&lt;int&gt;&gt;(vi);       // deduced: T = int, Compare = greater&lt;int&gt;
+    std::cout &lt;&lt; "ints, greater : "; show(vi);
+
+    std::vector&lt;std::string&gt; vs{"banana", "Cherry", "apple", "Date"};
+    sort(vs);                               // deduced: T = string, Compare = less&lt;string&gt;
+    std::cout &lt;&lt; "strings, default: "; show(vs);
+
+    sort&lt;std::string, No_case&gt;(vs);         // deduced: T = string, Compare = No_case
+    std::cout &lt;&lt; "strings, No_case: "; show(vs);
+
+    std::cout &lt;&lt; "same template, arguments deduced from the function call\n";
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c23sort">ints, default : 0 1 2 5 7 9
+ints, greater : 9 7 5 2 1 0
+strings, default: Cherry Date apple banana
+strings, No_case: apple banana Cherry Date
+same template, arguments deduced from the function call</pre>
+  </details>
+
+  <p><strong>A function template with a Compare parameter</strong>, as in §23.5: one <code>sort()</code> template, deduced for
+    <code>int</code> (default and greater-than) and <code>string</code> (default and case-insensitive). Trailing-argument deduction
+    (§23.5.2) handles the rest.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>alias.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">alias.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c23alias" data-std="c++20" data-file="alias.cpp">// Section 23.6 — template aliases: notation for a specialized template.
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+// a "traits" class giving a type with exactly N bits (the idea from §23.6)
+template&lt;int N&gt;
+struct int_exact_traits {
+    using type = int;
+    static constexpr int bits = sizeof(int) * 8;
+};
+
+template&lt;&gt;
+struct int_exact_traits&lt;8&gt; {
+    using type = char;
+    static constexpr int bits = 8;
+};
+
+template&lt;&gt;
+struct int_exact_traits&lt;16&gt; {
+    using type = short;
+    static constexpr int bits = 16;
+};
+
+// the alias: never written as a specialization, used as one
+template&lt;int N&gt;
+using int_exact = typename int_exact_traits&lt;N&gt;::type;
+
+int main()
+{
+    // using the alias — specializations are picked up automatically
+    int_exact&lt;8&gt; a = 7;
+    int_exact&lt;16&gt; b = 300;
+    int_exact&lt;32&gt; c = 42;
+
+    std::cout &lt;&lt; "sizeof(int_exact&lt; 8&gt;) = " &lt;&lt; sizeof(int_exact&lt;8&gt;) &lt;&lt; " byte(s)\n";
+    std::cout &lt;&lt; "sizeof(int_exact&lt;16&gt;) = " &lt;&lt; sizeof(int_exact&lt;16&gt;) &lt;&lt; " byte(s)\n";
+    std::cout &lt;&lt; "sizeof(int_exact&lt;32&gt;) = " &lt;&lt; sizeof(int_exact&lt;32&gt;) &lt;&lt; " byte(s)\n";
+
+    // the alias is exactly the template it names
+    static_assert(std::is_same&lt;int_exact&lt;8&gt;, char&gt;::value);
+    static_assert(std::is_same&lt;int_exact&lt;16&gt;, short&gt;::value);
+    static_assert(std::is_same&lt;int_exact&lt;32&gt;, int&gt;::value);
+
+    std::cout &lt;&lt; "the alias picks up the specializations: "
+              &lt;&lt; static_cast&lt;int&gt;(a) &lt;&lt; ", " &lt;&lt; b &lt;&lt; ", " &lt;&lt; c &lt;&lt; "\n";
+    std::cout &lt;&lt; "int_exact cannot be specialized — the alias is exactly the template it names\n";
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c23alias">sizeof(int_exact&lt; 8&gt;) = 1 byte(s)
+sizeof(int_exact&lt;16&gt;) = 2 byte(s)
+sizeof(int_exact&lt;32&gt;) = 4 byte(s)
+the alias picks up the specializations: 7, 300, 42
+int_exact cannot be specialized — the alias is exactly the template it names</pre>
+  </details>
+
+  <p><strong>A template alias</strong>, as in §23.6: <code>int_exact&lt;N&gt;</code> is the same type as <code>int_exact_traits&lt;N&gt;::type</code>
+    — including the <code>int_exact_traits&lt;8&gt;</code> and <code>int_exact_traits&lt;16&gt;</code> specializations. The alias cannot itself be
+    specialized (§23.6).</p>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all twenty-two chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all twenty-three chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -35918,6 +37831,15 @@ dereferencing a null Shape*: bad_typeid caught</pre>
     <li>C++20 <strong>concepts</strong> let the abstract-base-class interface of §22.2.4 be expressed as a constraint instead — <code>template&lt;class T&gt; concept Shape_like = requires(T&amp; t) { t.draw(); };</code> — so the “wrap concrete type into Io_obj” idiom of §22.2.4 is checked at the call site rather than at the point of derivation.</li>
     <li>C++20 <strong>modules</strong> separate the interface from the implementation at the unit level — the modern version of the interface/implementation split that §22.2.4 achieves by deriving an <code>Io&lt;T&gt;</code> handle from a <code>Shape</code> — without a class hierarchy or a virtual function at all.</li>
     <li>C++17’s <code>if constexpr</code> plus <code>std::is_same_v</code> lets a shape-processing function dispatch on the <em>compile-time</em> type in a single function body — a practical alternative to the typeid-switch of §22.6 when the set of types is known statically.</li>
+    <li>C++20 <strong>concepts</strong> let §23.3’s pseudo-code <code>template&lt;Container Cont, typename Elem&gt;</code>
+        <code>requires Equal_comparable&lt;Cont::value_type, Elem&gt;()</code> be expressed in real C++ — the requirements
+        on template arguments that §23.3 shows as a design tool are now checked at the call site.</li>
+    <li>C++20 <strong>modules</strong> give templates the interface/implementation split that §23.7 cannot provide —
+        a template defined in an <code>export module</code> is seen in all translation units that <code>import</code> it,
+        and the linkage rules of §23.7.1 no longer force every consumer to re-parse the definition.</li>
+    <li>C++20 <strong>abbreviated function templates</strong> make the templated helper functions of §23.5
+        easier to write: <code>auto sort(std::vector&lt;T&gt;&amp; v)</code> keeps the §23.5.2 deduction rules
+        but drops the parameter lists from the signature.</li>
     <li>Old-style dynamic exception specifications were removed in C++17, and the garbage-collection interface in C++23.</li>
     <li>C++26 failed its first ISO ballot in October 2026, was revised in November, and
         <a href="https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/">awaits a second ballot</a>.</li>
@@ -35925,7 +37847,7 @@ dereferencing a null Shape*: bad_typeid caught</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–22 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–23 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
