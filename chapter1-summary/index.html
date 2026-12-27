@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–18 Summary · The C++ Programming Language</title>
+<title>Chapters 1–19 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -657,6 +657,30 @@
     <li><a class="sub" href="#s1842">18.4.2 explicit Conversion Operators</a></li>
     <li><a class="sub" href="#s1843">18.4.3 Ambiguities</a></li>
     <li><a href="#s185">18.5 Advice</a></li>
+  </ul>
+  <h2>Chapter 19</h2>
+  <ul>
+    <li><a href="#ch19">Chapter 19 overview</a></li>
+    <li><a href="#s191">19.1 Introduction</a></li>
+    <li><a href="#s192">19.2 Special Operators</a></li>
+    <li><a class="sub" href="#s1921">19.2.1 Subscripting</a></li>
+    <li><a class="sub" href="#s1922">19.2.2 Function Call</a></li>
+    <li><a class="sub" href="#s1923">19.2.3 Dereferencing</a></li>
+    <li><a class="sub" href="#s1924">19.2.4 Increment and Decrement</a></li>
+    <li><a class="sub" href="#s1925">19.2.5 Allocation and Deallocation</a></li>
+    <li><a class="sub" href="#s1926">19.2.6 User-defined Literals</a></li>
+    <li><a href="#s193">19.3 A String Class</a></li>
+    <li><a class="sub" href="#s1931">19.3.1 Essential Operations</a></li>
+    <li><a class="sub" href="#s1932">19.3.2 Access to Characters</a></li>
+    <li><a class="sub" href="#s1933">19.3.3 Representation</a></li>
+    <li><a class="sub" href="#s19331">19.3.3.1 Ancillary Functions</a></li>
+    <li><a class="sub" href="#s1934">19.3.4 Member Functions</a></li>
+    <li><a class="sub" href="#s1935">19.3.5 Helper Functions</a></li>
+    <li><a class="sub" href="#s1936">19.3.6 Using Our String</a></li>
+    <li><a href="#s194">19.4 Friends</a></li>
+    <li><a class="sub" href="#s1941">19.4.1 Finding Friends</a></li>
+    <li><a class="sub" href="#s1942">19.4.2 Friends and Members</a></li>
+    <li><a href="#s195">19.5 Advice</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
 </nav>
@@ -674,7 +698,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch18">18</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch19">19</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -28902,11 +28926,1705 @@ x + 1.5 = (1.5, 2.3)
 
   <p>An <strong>imaginary literal</strong>, as in §18.3.4: a <code>constexpr</code> constructor plus a user-defined literal <code>operator"" _imag(long double d)</code>. The <code>static_assert</code> proves that <code>1.2 + 12e3_imag</code> is a compile-time constant, and the output shows the literal used inside an expression.</p>
 </section>
+
+<header class="hero" id="ch19">
+  <p class="eyebrow">Chapter 19 · Study summary · Part II: Basic facilities</p>
+  <h1>Special Operators</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 549–576</p>
+  <blockquote class="epigraph">We are all special cases.<cite>Albert Camus, as quoted on the chapter 19 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  This chapter has <strong>no figures</strong> — the book illustrates it entirely with prose and code. The
+  <strong>code listings</strong> (reproduced, marked <span class="tag book">From the book</span> with the page) and
+  the folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++20 mode. The “Watch out” notes
+  flag the book’s own errors, which are kept verbatim.
+</div>
+
+<section id="ch19-overview">
+  <h2>Chapter 19 in one minute</h2>
+  <ul>
+    <li><strong>Special operators.</strong> Subscripting (<code>[]</code>), function call (<code>()</code>), dereferencing (<code>-&gt;</code>), increment and decrement (<code>++</code>, <code>--</code>), allocation and deallocation (<code>new</code>, <code>delete</code>) and user-defined literals (<code>operator"" suffix</code>) are mapped onto a programmer’s definition exactly as other operators are — just with a slightly different mapping.</li>
+    <li><strong>A String class.</strong> An example of value semantics, short-string optimization, checked and unchecked access, stream I/O, range-for support, equality, concatenation and a string literal. The book’s own implementation is deliberately simple — use <code>std::string</code> in real code.</li>
+    <li><strong>Friends.</strong> A friend grants access to a class’s private members; it has neither a <code>this</code> pointer nor scope. Finding a friend depends on where it was declared; choosing a friend over a member is a question of access, conversions and call syntax.</li>
+    <li><strong>Advice.</strong> Use <code>operator[]</code> for subscripting, <code>operator()</code> for call semantics, <code>operator-&gt;</code> for smart pointers and checked accessors, prefer prefix <code>++</code>, define global <code>new</code>/<code>delete</code> only if you really have to, use member <code>new</code>/<code>delete</code> for a class, and prefer member functions over friends for implementation access.</li>
+  </ul>
+</section>
+
+
+<section id="s191">
+  <h2><span class="num">19.1</span>Introduction</h2>
+  <p class="pages">Book pages 549–550</p>
+  <p>Overloading is not just for arithmetic and logical operations. In fact, operators are crucial in the design of containers (e.g., <code>vector</code> and <code>map</code>; §4.4), “smart pointers” (e.g., <code>unique_ptr</code> and <code>shared_ptr</code>; §5.2.1), iterators (§4.5), and other classes concerned with resource management.</p>
+  <p>This chapter is about the special operators — the ones whose mapping from use in code to a programmer’s definition differs slightly from that of conventional unary and binary operators like <code>+</code>, <code>&lt;</code> and <code>~</code> (§18.2.3).</p>
+</section>
+
+
+<section id="s192">
+  <h2><span class="num">19.2</span>Special Operators</h2>
+  <p class="pages">Book pages 549–561</p>
+  <p>The operators <code>[]</code>, <code>()</code>, <code>-&gt;</code>, <code>++</code>, <code>--</code>, <code>new</code> and <code>delete</code> are special only in that the mapping from their use in the code to a programmer’s definition differs slightly from that used for conventional unary and binary operators. The subscript (<code>[]</code>) and call (<code>()</code>) operators are among the most useful user-defined operators.</p>
+
+  <h3 id="s1921">19.2.1 Subscripting</h3>
+  <p class="pages">Book page 550</p>
+  <p>An <code>operator[]</code> function gives subscripts a meaning for class objects. The second argument (the subscript) may be of any type — this is what makes it possible to define vectors, associative arrays, and so on.</p>
+  <p>As an example, a simple associative array type can be defined using a vector of pairs:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 550</span><span class="name">struct Assoc — an associative array</span></div>
+<pre><code data-quote="c19_assoc_struct">struct Assoc {
+    vector&lt;pair&lt;string,int&gt;&gt; vec;  // vector of {name,value} pairs
+
+    const int&amp; operator[] (const string&amp;) const;
+    int&amp; operator[](const string&amp;);
+};</code></pre>
+  </div>
+
+
+  <p>An Assoc keeps a vector of <code>std::pair</code>s. The implementation uses the same trivial, inefficient search method as §7.7:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 550</span><span class="name">int&amp; Assoc::operator[](const string&amp;) — search, insert, return</span></div>
+<pre><code data-quote="c19_assoc_impl">int&amp; Assoc::operator[](const string&amp; s)
+    // search for s; return a reference to its value if found;
+    // otherwise, make a new pair {s,0} and return a reference to its value
+{
+    for (auto x : vec)
+        if (s == x.first) return x.second;
+
+    vec.push_back({s,0});      // initial value: 0
+
+    return vec.back().second;  // return last element (§31.2.2)
+}</code></pre>
+  </div>
+
+
+  <p>We can use Assoc like this:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 550</span><span class="name">int main() — count the occurrences of each word</span></div>
+<pre><code data-quote="c19_assoc_main">int main()  // count the occurrences of each word on input
+{
+    Assoc values;
+    string buf;
+    while (cin&gt;&gt;buf) ++values[buf];
+    for (auto x : values.vec)
+        cout &lt;&lt; '{' &lt;&lt; x.first &lt;&lt; ',' &lt;&lt; x.second &lt;&lt; "}\n";
+}</code></pre>
+  </div>
+
+
+  <p>The standard-library <code>map</code> and <code>unordered_map</code> are further developments of the idea of an associative array (§4.4.3, §31.4.3) with less naive implementations.</p>
+  <p>An <code>operator[]()</code> must be a non-static member function.</p>
+
+  <h3 id="s1922">19.2.2 Function Call</h3>
+  <p class="pages">Book pages 551–552</p>
+  <p>Function call — the notation <code>expression(expression-list)</code> — can be interpreted as a binary operation with the expression as the left-hand operand and the expression-list as the right-hand operand. The call operator, <code>()</code>, can be overloaded in the same way as other operators:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 551</span><span class="name">struct Action and void f(Action act) — overloaded call operators</span></div>
+<pre><code data-quote="c19_action">struct Action {
+    int operator()(int);
+    pair&lt;int,int&gt; operator()(int,int);
+    double operator()(double);
+    // ...
+};
+
+void f(Action act)
+{
+    int x = act(2);
+    auto y = act(3,4);
+    double z = act(2.3);
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>An argument list for an <code>operator()()</code> is evaluated and checked according to the usual argument-passing rules. Overloading the function call operator seems to be useful primarily for defining types that have only a single operation, or that have one predominant operation. The call operator is also known as the <em>application operator</em>.</p>
+  <p>The most obvious — and most important — use of <code>()</code> is to provide the usual function call syntax for objects that behave like functions. Such an object is often called a <em>function object</em> (§3.4.3). Function objects allow us to write code that takes nontrivial operations as parameters. Often it is essential that function objects can hold data needed to perform their operation. For example, we can define a class with an <code>operator()()</code> that adds a stored value to its argument:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 551</span><span class="name">class Add — a function object with state</span></div>
+<pre><code data-quote="c19_add">class Add {
+    complex val;
+public:
+    Add(complex c) :val{c} { }                       // save a value
+    Add(double r, double i) :val{{r,i}} { }
+
+    void operator()(complex&amp; c) const { c += val; }  // add a value to argument
+};</code></pre>
+  </div>
+
+
+  <p>An object of class <code>Add</code> is initialized with a complex number, and when invoked using <code>()</code> it adds that number to its argument. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 551</span><span class="name">void h — for_each with an Add function object</span></div>
+<pre><code data-quote="c19_h_for_each">void h(vector&lt;complex&gt;&amp; vec, list&lt;complex&gt;&amp; lst, complex z)
+{
+    for_each(vec.begin(),vec.end(),Add{2,3});
+    for_each(lst.begin(),lst.end(),Add{z});
+}</code></pre>
+  </div>
+
+
+  <p>This will add <code>complex{2,3}</code> to every element of the vector and <code>z</code> to every element of the list. Note that <code>Add{z}</code> constructs an object that is used repeatedly by <code>for_each()</code>: its <code>operator()()</code> is called for each element of the sequence.</p>
+  <p>This all works because <code>for_each</code> is a template that applies <code>()</code> to its third argument without caring exactly what that third argument really is:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 552</span><span class="name">template&lt;typename Iter, typename Fct&gt; — for_each</span></div>
+<pre><code data-quote="c19_for_each">template&lt;typename Iter, typename Fct&gt;
+Fct for_each(Iter b, Iter e, Fct f)
+{
+    while (b != e) f(*b++);
+    return f;
+}</code></pre>
+  </div>
+
+
+  <p>At first glance this technique may look esoteric, but it is simple, efficient and extremely useful (§3.4.3, §33.4). A lambda expression (§3.4.3, §11.4) is basically a syntax for defining a function object. For example, we could have written:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 552</span><span class="name">void h2 — lambdas are function objects</span></div>
+<pre><code data-quote="c19_h2">void h2(vector&lt;complex&gt;&amp; vec, list&lt;complex&gt;&amp; lst, complex z)
+{
+    for_each(vec.begin(),vec.end(),[](complex&amp; a){ a+={2,3}; });
+    for_each(lst.begin(),lst.end(),[](complex&amp; a){ a+=z; });
+}</code></pre>
+  </div>
+
+
+  <p>In this case each of the lambda expressions generates the equivalent of the function object <code>Add</code>. Other popular uses of <code>operator()()</code> are as a substring operator and as a subscripting operator for multidimensional arrays (§29.2.2, §40.5.2).</p>
+  <p>An <code>operator()()</code> must be a non-static member function. Call operators are often templates (§29.2.2, §33.5.3).</p>
+
+  <h3 id="s1923">19.2.3 Dereferencing</h3>
+  <p class="pages">Book pages 552–554</p>
+  <p>The dereferencing operator, <code>-&gt;</code> (also known as the <em>arrow operator</em>), can be defined as a unary postfix operator:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 552</span><span class="name">class Ptr — an operator-&gt;</span></div>
+<pre><code data-quote="c19_ptr_arrow">class Ptr {
+    // ...
+    X* operator-&gt;();
+};</code></pre>
+  </div>
+
+
+  <p>Objects of class <code>Ptr</code> can be used to access members of class <code>X</code> in a very similar manner to the way pointers are used:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 552</span><span class="name">void f(Ptr p) — dereferencing through -&gt;</span></div>
+<pre><code data-quote="c19_f_ptr">void f(Ptr p)
+{
+    p-&gt;m = 7;  // (p.operator-&gt;())-&gt;m = 7
+}</code></pre>
+  </div>
+
+
+  <p>The transformation of <code>p</code> into the pointer <code>p.operator-&gt;()</code> does not depend on the member <code>m</code> pointed to. That is the sense in which <code>operator-&gt;()</code> is a unary postfix operator. However, there is no new syntax introduced, so a member name is still required after the <code>-&gt;</code>:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 552</span><span class="name">void g(Ptr p) — the p-&gt; member still required</span></div>
+<pre><code data-quote="c19_g_ptr">void g(Ptr p)
+{
+    X* q1 = p-&gt;;             // syntax error
+    X* q2 = p.operator-&gt;();  // OK
+}</code></pre>
+  </div>
+
+
+  <p>Overloading <code>-&gt;</code> is primarily useful for creating “smart pointers” — objects that act like pointers and in addition perform some action whenever an object is accessed through them. The standard-library “smart pointers” <code>unique_ptr</code> and <code>shared_ptr</code> (§5.2.1) provide operator <code>-&gt;</code>.</p>
+  <p>As an example, we could define a class <code>Disk_ptr</code> for accessing objects stored on disk. <code>Disk_ptr</code>’s constructor takes a name that can be used to find the object on disk; <code>Disk_ptr::operator-&gt;()</code> brings the object into main memory when accessed through its <code>Disk_ptr</code>; and <code>Disk_ptr</code>’s destructor eventually writes the updated object back out to disk:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 553</span><span class="name">Disk_ptr — a smart pointer with lazy loading</span></div>
+<pre><code data-quote="c19_disk_ptr">template&lt;typename T&gt;
+class Disk_ptr {
+    string identifier;
+    T* in_core_address;
+    // ...
+public:
+    Disk_ptr(const string&amp; s) : identifier{s}, in_core_address{nullptr} { }
+    ~Disk_ptr() { write_to_disk(in_core_address,identifier); }
+
+    T* operator-&gt;()
+    {
+        if (in_core_address == nullptr)
+            in_core_address = read_from_disk(identifier);
+        return in_core_address;
+    }
+};</code></pre>
+  </div>
+
+
+  <p><code>Disk_ptr</code> might be used like this:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 553</span><span class="name">struct Rec and void update — Disk_ptr in action</span></div>
+<pre><code data-quote="c19_disk_ptr_use">struct Rec {
+    string name;
+    // ...
+};
+
+void update(const string&amp; s)
+{
+    Disk_ptr&lt;Rec&gt; p {s};  // get Disk_ptr for s
+
+    p-&gt;name = "Roscoe";   // update s; if necessary, first retrieve from disk
+    // ...
+}                         // p's destructor writes back to disk</code></pre>
+  </div>
+
+
+  <p>Naturally, a realistic program would contain error-handling code and use a less naive way of interacting with the disk.</p>
+  <p>For ordinary pointers, use of <code>-&gt;</code> is synonymous with some uses of unary <code>*</code> and <code>[]</code>. Given a class <code>Y</code> for which <code>-&gt;</code>, <code>*</code> and <code>[]</code> have their default meaning and a <code>Y*</code> called <code>p</code>, then:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 553</span><span class="name">p-&gt;m == (*p).m == p[0].m — the equivalence relations</span></div>
+<pre><code data-quote="c19_equivalence">p-&gt;m == (*p).m    // is true
+(*p).m == p[0].m  // is true
+p-&gt;m == p[0].m    // is true</code></pre>
+  </div>
+
+
+  <p>As usual, no such guarantee is provided for user-defined operators. The equivalence can be provided where desired:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 554</span><span class="name">class Ptr — operator-&gt;, operator* and operator[]</span></div>
+<pre><code data-quote="c19_ptr_three_ops">template&lt;typename T&gt;
+class Ptr {
+    Y* p;
+public:
+    Y* operator-&gt;() { return p; }          // dereference to access member
+    Y&amp; operator*() { return *p; }          // dereference to access whole object
+    Y&amp; operator[](int i) { return p[i]; }  // dereference to access element
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>If you provide more than one of these operators, it might be wise to provide the equivalence, just as it is wise to ensure that <code>++x</code> and <code>x+=1</code> have the same effect as <code>x=x+1</code> for a simple variable <code>x</code> of some class <code>X</code> if <code>++</code>, <code>+=</code>, <code>=</code> and <code>+</code> are provided.</p>
+  <p>The overloading of <code>-&gt;</code> is important to a class of interesting programs and is not just a minor curiosity: indirection is a key concept, and overloading <code>-&gt;</code> provides a clean, direct, and efficient way of representing indirection in a program. Iterators (Chapter 33) provide an important example of this.</p>
+  <p><code>operator-&gt;</code> must be a non-static member function. If used, its return type must be a pointer or an object of a class to which you can apply <code>-&gt;</code>. The body of a template class member function is only checked if the function is used (§26.2.1), so we can define <code>operator-&gt;()</code> without worrying about types, such as <code>Ptr&lt;int&gt;</code>, for which <code>-&gt;</code> does not make sense.</p>
+  <p>Despite the similarity between <code>-&gt;</code> and <code>.</code> (dot), there is no way of overloading operator <code>.</code> (dot).</p>
+
+  <h3 id="s1924">19.2.4 Increment and Decrement</h3>
+  <p class="pages">Book pages 554–556</p>
+  <p>Once people invent “smart pointers”, they often decide to provide the increment operator <code>++</code> and the decrement operator <code>--</code> to mirror these operators’ use for built-in types. This is especially obvious and necessary where the aim is to replace an ordinary pointer type with a “smart pointer” type that has the same semantics, except that it adds a bit of run-time error checking. For example, consider a troublesome traditional program:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 554</span><span class="name">void f1 — the traditional, unchecked use</span></div>
+<pre><code data-quote="c19_f1">void f1(X a)  // traditional use
+{
+    X v[200];
+    X* p = &amp;v[0];
+    p--;
+    *p = a;   // oops: p out of range, uncaught
+    ++p;
+    *p = a;   // OK
+}</code></pre>
+  </div>
+
+
+  <p>Here, we might want to replace the <code>X*</code> with an object of a class <code>Ptr&lt;X&gt;</code> that can be dereferenced only if it actually points to an <code>X</code>. We would also like to ensure that <code>p</code> can be incremented and decremented only if it points to an object within an array and that the increment and decrement operations yield an object within that array:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 555</span><span class="name">void f2 — the checked use</span></div>
+<pre><code data-quote="c19_f2">void f2(Ptr&lt;X&gt; a)  // checked
+{
+    X v[200];
+    Ptr&lt;X&gt; p(&amp;v[0],v);
+    p--;
+    *p = a;        // run-time error: p out of range
+    ++p;
+    *p = a;        // OK
+}</code></pre>
+  </div>
+
+
+  <p>The increment and decrement operators are unique among C++ operators in that they can be used as both prefix and postfix operators. Consequently, we must define prefix and postfix increment and decrement for <code>Ptr&lt;T&gt;</code>:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 555</span><span class="name">class Ptr — the full declaration</span></div>
+<pre><code data-quote="c19_ptr_class">template&lt;typename T&gt;
+class Ptr {
+    T* ptr;
+    T* array;
+    int sz;
+public:
+    template&lt;int N&gt;
+        Ptr(T* p, T(&amp;a)[N]);  // bind to array a, sz==N, initial value p
+    Ptr(T* p, T* a, int s);   // bind to array a of size s, initial value p
+    Ptr(T* p);                // bind to single object, sz==0, initial value p
+
+    Ptr&amp; operator++();        // prefix
+    Ptr operator++(int);      // postfix
+
+    Ptr&amp; operator--();        // prefix
+    Ptr operator--(int);      // postfix
+
+    T&amp; operator*();           // prefix
+};</code></pre>
+  </div>
+
+
+  <p>The <code>int</code> argument is used to indicate that the function is to be invoked for postfix application of <code>++</code>. This <code>int</code> is never used; the argument is simply a dummy used to distinguish between prefix and postfix application. The way to remember which version of <code>operator++</code> is prefix is to note that the version without the dummy argument is prefix, exactly like all the other unary arithmetic and logical operators. The dummy argument is used only for the “odd” postfix <code>++</code> and <code>--</code>.</p>
+  <p>Consider omitting postfix <code>++</code> and <code>--</code> in a design. They are not only odd syntactically; they tend to be marginally harder to implement than the prefix versions, less efficient, and less frequently used. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 555</span><span class="name">Ptr&amp; Ptr&lt;T&gt;::operator++() — prefix</span></div>
+<pre><code data-quote="c19_ptr_prefix">template&lt;typename T&gt;
+Ptr&amp; Ptr&lt;T&gt;::operator++()  // return the current object after incrementing
+{
+    // ... check that ptr+1 can be pointed to ...
+    return *++ptr;
+}</code></pre>
+  </div>
+
+
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 556</span><span class="name">Ptr Ptr&lt;T&gt;::operator++(int) — postfix</span></div>
+<pre><code data-quote="c19_ptr_postfix">template&lt;typename T&gt;
+Ptr Ptr&lt;T&gt;::operator++(int)  // increment and return a Ptr with the old value
+{
+    // ... check that ptr+1 can be pointed to ...
+    Ptr&lt;T&gt; old {ptr,array,sz};
+    ++ptr;
+    return old;
+}</code></pre>
+  </div>
+
+
+  <p>The prefix increment operator can return a reference to its object. The postfix increment operator must make a new object to return.</p>
+  <p>Using <code>Ptr</code>, the example is equivalent to:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 556</span><span class="name">void f3 — the checked use with postfix suffix</span></div>
+<pre><code data-quote="c19_f3">void f3(T a)            // checked
+{
+    T v[200];
+    Ptr&lt;T&gt; p(&amp;v[0],v,200);
+    p.operator--(0);    // suffix: p--
+    p.operator*() = a;  // run-time error: p out of range
+    p.operator++();     // prefix: ++p
+    p.operator*() = a;  // OK
+}</code></pre>
+  </div>
+
+
+  <p>Completing class <code>Ptr</code> is left as an exercise. A pointer template that behaves correctly with respect to inheritance is presented in §27.2.2.</p>
+
+  <h3 id="s1925">19.2.5 Allocation and Deallocation</h3>
+  <p class="pages">Book pages 556–558</p>
+  <p>Operator <code>new</code> (§11.2.3) acquires its memory by calling an <code>operator new()</code>. Similarly, operator <code>delete</code> frees its memory by calling an <code>operator delete()</code>. A user can redefine the global <code>operator new()</code> and <code>operator delete()</code> or define <code>operator new()</code> and <code>operator delete()</code> for a particular class.</p>
+  <p>Using the standard-library type alias <code>size_t</code> (§6.2.8) for sizes, the declarations of the global versions look like this:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 556</span><span class="name">global operator new and delete</span></div>
+<pre><code data-quote="c19_new_delete">void* operator new(size_t);             // use for individual object
+void* operator new[](size_t);           // use for array
+void operator delete(void*, size_t);    // use for individual object
+void operator delete[](void*, size_t);  // use for array
+
+// for more versions, see §11.2.4</code></pre>
+  </div>
+
+
+  <p>That is, when <code>new</code> needs memory on the free store for an object of type <code>X</code>, it calls <code>operator new(sizeof(X))</code>. Similarly, when <code>new</code> needs memory for an array of <code>N</code> objects of type <code>X</code>, it calls <code>operator new[](N*sizeof(X))</code>. A <code>new</code> expression may ask for more memory than is indicated by <code>N*sizeof(X)</code>, but it will always do so in terms of a number of characters (i.e., bytes). Replacing the global <code>operator new()</code> and <code>operator delete()</code> is not for the fainthearted and not recommended — after all, someone else might rely on some aspect of the default behavior or might even have supplied other versions of these functions.</p>
+  <p>A more selective, and often better, approach is to supply these operations for a specific class. This class might be the base for many derived classes. For example, we might like to have a class <code>Employee</code> provide a specialized allocator and deallocator for itself and all of its derived classes:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 557</span><span class="name">class Employee — class-specific allocation</span></div>
+<pre><code data-quote="c19_employee">class Employee {
+public:
+    // ...
+
+    void* operator new(size_t);
+    void operator delete(void*, size_t);
+
+    void* operator new[](size_t);
+    void operator delete[](void*, size_t);
+};</code></pre>
+  </div>
+
+
+  <p>Member <code>operator new()</code>s and <code>operator delete()</code>s are implicitly static members. Consequently, they don’t have a <code>this</code> pointer and do not modify an object. They provide storage that a constructor can initialize and a destructor can clean up:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 557</span><span class="name">Employee::operator new and delete — definitions</span></div>
+<pre><code data-quote="c19_employee_impl">void* Employee::operator new(size_t s)
+{
+    // allocate s bytes of memory and return a pointer to it
+}
+
+void Employee::operator delete(void* p, size_t s)
+{
+    if (p) {  // delete only if p!=0; see §11.2, §11.2.3
+        // assume p points to s bytes of memory allocated by Employee::operator new()
+        // and free that memory for reuse
+    }
+}</code></pre>
+  </div>
+
+
+  <p>The use of the hitherto mysterious <code>size_t</code> argument now becomes obvious. It is the size of the object being deleted. Deleting a “plain” <code>Employee</code> gives an argument value of <code>sizeof(Employee)</code>; deleting a <code>Manager</code> derived from <code>Employee</code> that does not have its own <code>operator delete()</code> gives an argument value of <code>sizeof(Manager)</code>. This allows a class-specific allocator to avoid storing size information with each allocation. Naturally, a class-specific allocator can store such information (as a general-purpose allocator must) and ignore the <code>size_t</code> argument to <code>operator delete()</code>. However, doing so makes it harder to improve significantly on the speed and memory consumption of a general-purpose allocator.</p>
+  <p>How does a compiler know how to supply the right size to <code>operator delete()</code>? The type specified in the <code>delete</code> operation matches the type of the object being deleted. If we delete an object through a pointer to a base class, that base class must have a virtual destructor (§17.2.5) for the correct size to be given:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 557</span><span class="name">Employee* p = new Manager — the exact type is lost</span></div>
+<pre><code data-quote="c19_employee_trouble">Employee* p = new Manager;  // potential trouble (the exact type is lost)
+// ...
+delete p;                   // hope Employee has a virtual destructor</code></pre>
+  </div>
+
+
+  <p>In principle, deallocation is then done by the destructor (which knows the size of its class).</p>
+
+  <h3 id="s1926">19.2.6 User-defined Literals</h3>
+  <p class="pages">Book pages 558–561</p>
+  <p>C++ provides literals for a variety of built-in types (§6.2.6):</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 558</span><span class="name">Builtin literals</span></div>
+<pre><code data-quote="c19_builtin_literals">123   // int
+1.2   // double
+1.2F  // float
+'a'   // char
+1ULL  // unsigned long long
+0xD0  // hexadecimal unsigned
+"as"  // C-style string (const char[3])</code></pre>
+  </div>
+
+
+  <p>In addition, we can define literals for user-defined types and new forms of literals for built-in types:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 558</span><span class="name">User-defined literals</span></div>
+<pre><code data-quote="c19_user_literals">"Hi!"s                                     // string, not "zero-terminated array of char"
+1.2i                                       // imaginary
+101010111000101b                           // binary
+123s                                       // seconds
+123.56km                                   // not miles! (units)
+1234567890123456789012345678901234567890x  // extended-precision</code></pre>
+  </div>
+
+
+  <p>Such user-defined literals are supported through the notion of <em>literal operators</em> that map literals with a given suffix into a desired type. The name of a literal operator is <code>operator""</code> followed by the suffix. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 558</span><span class="name">operator"" i and operator"" s</span></div>
+<pre><code data-quote="c19_literal_operators">constexpr complex&lt;double&gt; operator"" i(long double d)  // imaginary literal
+{
+    return {0,d};                                      // complex is a literal type
+}
+
+std::string operator"" s(const char* p, size_t n)      // std::string literal
+{
+    return string{p,n};                                // requires free-store allocation
+}</code></pre>
+  </div>
+
+
+  <p>These two operators define suffixes <code>i</code> and <code>s</code>, respectively. I use <code>constexpr</code> to enable compile-time evaluation. Given those, we can write:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 558</span><span class="name">void g() — literals in action</span></div>
+<pre><code data-quote="c19_literal_use">template&lt;typename T&gt; void f(const T&amp;);
+
+void g()
+{
+    f("Hello");     // pass pointer to char*
+    f("Hello"s);    // pass (five-character) string object
+    f("Hello\n"s);  // pass (six-character) string object
+
+    auto z = 2+1i;  // complex{2,1}
+}</code></pre>
+  </div>
+
+
+  <p>The basic (implementation) idea is that after parsing what could be a literal, the compiler always checks for a suffix. The user-defined literal mechanism simply allows the user to specify a new suffix and to define what is to be done with the literal before it. It is not possible to redefine the meaning of a built-in literal suffix or to augment the syntax of literals.</p>
+  <p>There are four kinds of literals that can be suffixed to make a user-defined literal (§iso.2.14.8):</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 559</span><span class="name">The four literal kinds</span></div>
+<pre><code data-quote="c19_literal_forms">• An integer literal (§6.2.4.1): accepted by a literal operator taking an unsigned long long or a
+    const char* argument or by a template literal operator,
+    for example,
+    123m
+    or
+    12345678901234567890X
+• A floating-point literal (§6.2.5.1): accepted by a literal operator taking a long double or a
+    const char* argument or by a template literal operator,
+    for example,
+    12345678901234567890.976543210x or 3.99s
+• A string literal (§7.3.2): accepted by a literal operator taking a (const char*, size_t) pair of
+    arguments, for example, "string"s and R"(Foo\bar)"_path
+• A character literal (§6.2.3.2): accepted by a literal operator taking a character argument of
+    type char, wchar_t, char16_t, or char32_t, for example, 'f'_runic or u'BEEF'_w.</code></pre>
+  </div>
+
+
+  <p>For example, we could define a literal operator to collect digits for integer values that cannot be represented in any of the built-in integer types:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 559</span><span class="name">Bignum operator"" x — digits too long for a built-in type</span></div>
+<pre><code data-quote="c19_bignum">Bignum operator"" x(const char* p)
+{
+    return Bignum(p);
+}
+
+void f(Bignum);
+
+f(123456789012345678901234567890123456789012345x);</code></pre>
+  </div>
+
+
+  <p>Here, the C-style string <code>"123456789012345678901234567890123456789012345"</code> is passed to <code>operator"" x()</code>. Note that the digits are not in double quotes. I requested a C-style string for my operator, and the compiler delivered it from the digits provided.</p>
+  <p>To get a C-style string from the program source text into a literal operator, we request both the string and its number of characters:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 559</span><span class="name">string operator"" s — a string literal with a length</span></div>
+<pre><code data-quote="c19_string_literal">string operator"" s(const char* p, size_t n);
+
+string s12 = "one two"s;      // calls operator ""("one two",7)
+string s22 = "two\ntwo"s;     // calls operator ""("two\ntwo",7)
+string sxx = R"(two\ntwo)"s;  // calls operator ""("two\\ntwo",8)</code></pre>
+  </div>
+
+
+  <p>In the raw string (§7.3.2.1), <code>"\n"</code> represents the two characters <code>'\'</code> and <code>'n'</code>.</p>
+  <p>The rationale for requiring the number of characters is that if we want to have “a different kind of string”, we almost always want to know the number of characters anyway.</p>
+  <p>A literal operator that takes just a <code>const char*</code> argument (and no size) can be applied to integer and floating-point literals. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 559</span><span class="name">string operator"" SS — the wrong operator</span></div>
+<pre><code data-quote="c19_ss_warning">string operator"" SS(const char* p);  // warning: this will not work as expected
+
+string s12 = "one two"SS;             // error: no applicable literal operator
+string s13 = 13SS;                    // OK, but why would anyone do that?</code></pre>
+  </div>
+
+
+  <p>A literal operator converting numerical values to strings could be quite confusing.</p>
+  <p>A <em>template</em> literal operator is a literal operator that takes its argument as a template parameter pack, rather than as a function argument:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 560</span><span class="name">template&lt;char...&gt; operator"" _b3 — the declaration</span></div>
+<pre><code data-quote="c19_ternary_decl">template&lt;char...&gt;
+constexpr int operator"" _b3();  // base 3, i.e., ternary</code></pre>
+  </div>
+
+
+  <p>Given that, we get:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 560</span><span class="name">201_b3 and 241_b3 — the meaning of ternary digits</span></div>
+<pre><code data-quote="c19_ternary_use">201_b3  // means operator"" b3&lt;'2','0','1'&gt;(); so 9*2+0*3+1 == 19
+241_b3  // means operator"" b3&lt;'2','4','1'&gt;(); so error: 4 isn't a ternary digit</code></pre>
+  </div>
+
+
+  <p>The variadic template techniques (§28.6) can be disconcerting, but it is the only way of assigning nonstandard meanings to digits at compile time.</p>
+  <p>To define <code>operator"" _b3()</code>, we need some helper functions:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 560</span><span class="name">ipow and b3_helper — the helpers</span></div>
+<pre><code data-quote="c19_ipow_helper">constexpr int ipow(int x, int n)  // x to the nth power for n&gt;=0
+{
+    return (n&gt;0) ? x*ipow(n-1) : 1;
+}
+
+template&lt;char c&gt;                  // handle the single ternary digit case
+constexpr int b3_helper()
+{
+    static_assert(c&lt;'3',"not a ternary digit");
+    return c;
+}
+
+template&lt;char c, char... tail&gt;    // peel off one ternary digit
+constexpr int b3_helper()
+{
+    static_assert(c&lt;'3',"not a ternary digit");
+    return ipow(3,sizeof...(tail))*(c-'0')+b3_helper(tail...);
+}</code></pre>
+  </div>
+
+  <div class="watch"><b>Watch out:</b> the book’s <code>ipow()</code> (page 560) calls <code>ipow(n-1)</code> with a single argument — it should read <code>ipow(x, n-1)</code>; and <code>b3_helper()</code> returns <code>c</code>, a raw character, where the digit is meant to be (<code>c - '0'</code>). The helper is also called without its template arguments. The text is kept as the book prints it.</div>
+
+
+  <p>Given that, we can define our base 3 literal operator:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 560</span><span class="name">operator"" _b3 — the definition</span></div>
+<pre><code data-quote="c19_ternary_impl">template&lt;char... chars&gt;
+constexpr int operator"" _b3()  // base 3, i.e., ternary
+{
+    return b3_helper(chars...);
+}</code></pre>
+  </div>
+
+
+  <p>Many suffixes will be short (e.g., <code>s</code> for <code>std::string</code>, <code>i</code> for imaginary, <code>m</code> for meter (§28.7.3), and <code>x</code> for extended), so different uses could easily clash. Use namespaces to prevent clashes:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 560–561</span><span class="name">namespace Numerics — literal operators in a namespace</span></div>
+<pre><code data-quote="c19_numerics">namespace Numerics {
+    // ...
+
+    class Bignum { /* ... */ };
+
+    namespace literals {
+        Bignum operator"" x(char const*);
+    }
+    // ...
+}
+
+using namespace Numerics::literals;</code></pre>
+  </div>
+
+
+  <p>The standard library reserves all suffixes not starting with an initial underscore, so define your suffixes starting with an underscore or risk your code breaking in the future:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 561</span><span class="name">123km and 123_km — suffix reservation</span></div>
+<pre><code data-quote="c19_reserved">123km   // reserved by the standard library
+123_km  // available for your use</code></pre>
+  </div>
+
+
+</section>
+
+
+<section id="s193">
+  <h2><span class="num">19.3</span>A String Class</h2>
+  <p class="pages">Book pages 561–571</p>
+  <p>The relatively simple string class presented in this section illustrates several techniques that are useful for the design and implementation of classes using conventionally defined operators. This String is a simplified version of the standard-library <code>string</code> (§4.2, Chapter 36). String provides value semantics, checked and unchecked access to characters, stream I/O, support for range-for loops, equality operations, and concatenation operators. I also added a String literal, which <code>std::string</code> does not (yet) have.</p>
+  <p>To allow simple interoperability with C-style strings (including string literals (§7.3.2)), I represent strings as zero-terminated arrays of characters. For realism, I implement the short string optimization — a String with only a few characters stores those characters in the class object itself, rather than on the free store. This optimizes string usage for small strings, which is important in multi-threaded systems where sharing through pointers (or references) is infeasible and free-store allocation and deallocation is relatively expensive.</p>
+  <p>To allow Strings to efficiently “grow” by adding characters at the end, I implement a scheme for keeping extra space for such growth, similar to the one used for <code>vector</code> (§13.6.1). This makes String a suitable target for various forms of input.</p>
+  <p>Writing a better string class and/or one that provides more facilities is a good exercise. That done, we can throw away our exercises and use <code>std::string</code> (Chapter 36).</p>
+
+  <h3 id="s1931">19.3.1 Essential Operations</h3>
+  <p class="pages">Book page 561</p>
+  <p>Class String provides the usual set of constructors, a destructor, and assignment operations (§17.1):</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 561–562</span><span class="name">class String — the essential interface</span></div>
+<pre><code data-quote="c19_string_essentials">class String {
+public:
+    String();                          // default constructor : x{""}
+
+    explicit String(const char* p);    // constructor from C-style string: x{"Euler"}
+
+    String(const String&amp;);             // copy constructor
+    String&amp; operator=(const String&amp;);  // copy assignment
+    String(String&amp;&amp; x);                            // move constructor
+    String&amp; operator=(String&amp;&amp; x);                 // move assignment
+
+    ~String() { if (short_max&lt;sz) delete[] ptr; }  // destructor
+
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>This String has value semantics. That is, after an assignment <code>s1=s2</code>, the two strings <code>s1</code> and <code>s2</code> are fully distinct, and subsequent changes to one have no effect on the other. The alternative would be to give String pointer semantics — changes to <code>s2</code> after <code>s1=s2</code> would also affect the value of <code>s1</code>. Where it makes sense, I prefer value semantics; examples are <code>complex</code>, <code>vector</code>, <code>Matrix</code> and <code>string</code>. However, for value semantics to be affordable, we need to pass Strings by reference when we don’t need copies and to implement move semantics (§3.3.2, §17.5.2) to optimize returns.</p>
+  <p>The slightly nontrivial representation of String is presented in §19.3.3. Note that it requires user-defined versions of the copy and move operations.</p>
+
+  <h3 id="s1932">19.3.2 Access to Characters</h3>
+  <p class="pages">Book pages 562–563</p>
+  <p>The design of access operators for a string is a difficult topic because ideally access is by conventional notation (that is, using <code>[]</code>), maximally efficient, and range checked. Unfortunately, you cannot have all of these properties simultaneously. Here, I follow the standard library by providing efficient unchecked operations with the conventional <code>[]</code> subscript notation plus range-checked <code>at()</code> operations:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 562</span><span class="name">class String — access to characters</span></div>
+<pre><code data-quote="c19_string_access">class String {
+public:
+    // ...
+
+    char&amp; operator[](int n) { return ptr[n]; }    // unchecked element access
+    char operator[](int n) const { return ptr[n]; }
+
+    char&amp; at(int n) { check(n); return ptr[n]; }  // range-checked element access
+    char at(int n) const { check(n); return ptr[n]; }
+
+    String&amp; operator+=(char c);                   // add c at end
+
+    const char* c_str() { return ptr; }           // C-style string access
+    const char* c_str() const { return ptr; }
+
+    int size() const { return sz; }               // number of elements
+    int capacity() const                          // elements plus available space
+        { return (sz&lt;=short_max) ? short_max : sz+space; }
+
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>The idea is to use <code>[]</code> for ordinary use. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 563</span><span class="name">int hash(const String&amp; s) — unchecked access</span></div>
+<pre><code data-quote="c19_hash">int hash(const String&amp; s)
+{
+    int h {s[0]};
+    for (int i {1}; i!=s.size(); i++) h ^= s[i]&gt;&gt;1;  // unchecked access to s
+    return h;
+}</code></pre>
+  </div>
+
+
+  <p>Here, using the checked <code>at()</code> would be redundant because we correctly access <code>s</code> only from 0 to <code>s.size()-1</code>.</p>
+  <p>We can use <code>at()</code> where we see a possibility of mistakes. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 563</span><span class="name">void print_in_order — checked at()</span></div>
+<pre><code data-quote="c19_print_in_order">void print_in_order(const String&amp; s,const vector&lt;int&gt;&amp; index)
+{
+    for (x : index) cout &lt;&lt; s.at(x) &lt;&lt; '\n';
+}</code></pre>
+  </div>
+
+  <div class="watch"><b>Watch out:</b> the book’s <code>print_in_order()</code> (page 563) shows <code>for (x : index)</code> — the loop variable is missing its type; it should read <code>for (int x : index)</code> or <code>for (auto x : index)</code>. The text is kept as the book prints it.</div>
+
+
+  <p>Unfortunately, assuming that people will use <code>at()</code> consistently where mistakes can be made is overly optimistic, so some implementations of <code>std::string</code> (from which the <code>[]</code>/<code>at()</code> convention is borrowed) also check <code>[]</code>. I personally prefer a checked <code>[]</code> at least during development. However, for serious string manipulation tasks, a range check on each character access could impose quite noticeable overhead.</p>
+  <p>I provide const and non-const versions of the access functions to allow them to be used for const as well as other objects.</p>
+
+  <h3 id="s1933">19.3.3 Representation</h3>
+  <p class="pages">Book pages 563–564</p>
+  <p>The representation for String was chosen to meet three goals:</p>
+  <ul>
+    <li>to make it easy to convert a C-style string (e.g., a string literal) to a String and to allow easy access to the characters of a String as a C-style string;</li>
+    <li>to minimize the use of the free store; and</li>
+    <li>to make adding characters to the end of a String efficient.</li>
+  </ul>
+  <p>The result is clearly messier than a simple <code>{pointer,size}</code> representation, but much more realistic:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 563–564</span><span class="name">class String — representation</span></div>
+<pre><code data-quote="c19_string_rep">class String {
+/*
+    A simple string that implements the short string optimization
+
+    size()==sz is the number of elements
+    if size()&lt;= short_max, the characters are held in the String object itself;
+    otherwise the free store is used.
+
+    ptr points to the start of the character sequence
+    the character sequence is kept zero-terminated: ptr[size()]==0;
+    this allows us to use C library string functions and to easily return a C-style string: c_str()
+
+    To allow efficient addition of characters at end, String grows by doubling its allocation;
+    capacity() is the amount of space available for characters
+    (excluding the terminating 0): sz+space
+*/
+public:
+    // ...
+private:
+    static const int short_max = 15;
+    int sz;                    // number of characters
+    char* ptr;
+    union {
+        int space;             // unused allocated space
+        char ch[short_max+1];  // leave space for terminating 0
+    };
+
+    void check(int n) const    // range check
+    {
+        if (n&lt;0 || sz&lt;=n)
+            throw std::out_of_range("String::at()");
+    }
+
+    // ancillary member functions:
+    void copy_from(const String&amp; x);
+    void move_from(String&amp; x);
+};</code></pre>
+  </div>
+
+
+  <p>This supports what is known as the <em>short string optimization</em> by using two string representations:</p>
+  <ul>
+    <li>If <code>sz&lt;=short_max</code>, the characters are stored in the String object itself, in the array named <code>ch</code>.</li>
+    <li>If <code>!(sz&lt;=short_max)</code>, the characters are stored on the free store and we may allocate extra space for expansion. The member named <code>space</code> is the number of such characters.</li>
+  </ul>
+  <p>In both cases, the number of elements is kept in <code>sz</code> and we look at <code>sz</code> to determine which implementation scheme is used for a given string.</p>
+  <p>In both cases, <code>ptr</code> points to the elements. This is essential for performance: the access functions do not need to test which representation is used; they simply use <code>ptr</code>. Only the constructors, assignments, moves, and the destructor (§19.3.4) must care about the two alternatives.</p>
+  <p>We use the array <code>ch</code> only if <code>sz&lt;=short_max</code> and the integer <code>space</code> only if <code>!(sz&lt;=short_max)</code>. Consequently, it would be a waste to allocate space for both <code>ch</code> and <code>space</code> in a String object. To avoid such waste, I use a union (§8.3). In particular, I used a form of union called an anonymous union (§8.3.2), which is specially designed to allow a class to manage alternative representations of objects. All members of an anonymous union are allocated in the same memory, starting at the same address. Only one member may be used at any one time, but otherwise they are accessed and used exactly as if they were separate members of the scope surrounding the anonymous union. It is the programmer’s job to make sure that they are never misused. For example, all member functions of String that use <code>space</code> must make sure that it really was <code>space</code> that was set and not <code>ch</code>. That is done by looking at <code>sz&lt;=short_max</code>. In other words, String is (among other things) a discriminated union with <code>sz&lt;=short_max</code> as the discriminant.</p>
+
+  <h3 id="s19331">19.3.3.1 Ancillary Functions</h3>
+  <p class="pages">Book pages 565–566</p>
+  <p>In addition to functions intended for general use, I found that my code became cleaner when I provided three ancillary functions as “building blocks” to help me with the somewhat tricky representation and to minimize code replication. Two of those need to access the representation of String, so I made them members. However, I made them private members because they don’t represent operations that are generally useful and safe to use. For many interesting classes, the implementation is not just the representation plus the public functions. Ancillary functions can lead to less duplication of code, better design, and improved maintainability.</p>
+  <p>The first such function moves characters into newly allocated memory:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 565</span><span class="name">char* expand — the free store</span></div>
+<pre><code data-quote="c19_expand">char* expand(const char* ptr, int n)  // expand into free store
+{
+    char* p = new char[n];
+    strcpy(p,ptr);                    // §43.4
+    return p;
+}</code></pre>
+  </div>
+
+
+  <p>This function does not access the String representation, so I did not make it a member.</p>
+  <p>The second implementation function is used by copy operations to give a String a copy of the members of another:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 565</span><span class="name">void String::copy_from — copy the representation</span></div>
+<pre><code data-quote="c19_copy_from">void String::copy_from(const String&amp; x)
+    // make *this a copy of x
+{
+    if (x.sz&lt;=short_max) {          // copy *this
+        memcpy(this,&amp;x,sizeof(x));  // §43.5
+        ptr = ch;
+    }
+    else {                          // copy the elements
+        ptr = expand(x.ptr,x.sz+1);
+        sz = x.sz;
+        space = 0;
+    }
+}</code></pre>
+  </div>
+
+
+  <p>Any necessary cleanup of the target String is the task of callers of <code>copy_from()</code>; <code>copy_from()</code> unconditionally overwrites its target. I use the standard-library <code>memcpy()</code> (§43.5) to copy the bytes of the source into the target. That’s a low-level and sometimes pretty nasty function, and it should be used only where there are no objects with constructors or destructors in the copied memory because <code>memcpy()</code> knows nothing about types. Both String copy operations use <code>copy_from()</code>.</p>
+  <p>The corresponding function for move operations is:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 565–566</span><span class="name">void String::move_from — move the representation</span></div>
+<pre><code data-quote="c19_move_from">void String::move_from(String&amp; x)
+{
+    if (x.sz&lt;=short_max) {          // copy *this
+        memcpy(this,&amp;x,sizeof(x));  // §43.5
+        ptr = ch;
+    }
+    else {             // grab the elements
+        ptr = x.ptr;
+        sz = x.sz;
+        space = x.space;
+        x.ptr = x.ch;  // x = ""
+        x.sz = 0;
+        x.ch[0]=0;
+    }
+}</code></pre>
+  </div>
+
+
+  <p>It too unconditionally makes its target a copy of its argument. However, it does not leave its argument owning any free store. I could also have used <code>memcpy()</code> in the long string case, but since a long string representation uses only part of String’s representation, I decided to copy the used members individually.</p>
+
+  <h3 id="s1934">19.3.4 Member Functions</h3>
+  <p class="pages">Book pages 566–568</p>
+  <p>The default constructor defines a String to be empty:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 566</span><span class="name">String::String() — the default constructor</span></div>
+<pre><code data-quote="c19_default_ctor">String::String()          // default constructor : x{""}
+        : sz{0}, ptr{ch}  // ptr points to elements, ch is an initial location (§19.3.3)
+    {
+        ch[0] = 0;        // terminating 0
+    }</code></pre>
+  </div>
+
+
+  <p>Given <code>copy_from()</code> and <code>move_from()</code>, the constructors, moves, and assignments are fairly simple to implement. The constructor that takes a C-style string argument must determine the number of characters and store them appropriately:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 566</span><span class="name">String::String(const char* p) — from a C-style string</span></div>
+<pre><code data-quote="c19_c_str_ctor">String::String(const char* p)
+    :sz{strlen(p)},
+    ptr{(sz&lt;=short_max) ? ch : new char[sz+1]},
+    space{0}
+{
+    strcpy(ptr,p);  // copy characters into ptr from p
+}</code></pre>
+  </div>
+
+
+  <p>If the argument is a short string, <code>ptr</code> is set to point to <code>ch</code>; otherwise, space is allocated on the free store. In either case, the characters are copied from the argument string into the memory managed by String.</p>
+  <p>The copy constructor simply copies the representation of its argument:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 566</span><span class="name">String::String(const String&amp; x) — the copy constructor</span></div>
+<pre><code data-quote="c19_copy_ctor">String::String(const String&amp; x)  // copy constructor
+{
+    copy_from(x);                // copy representation from x
+}</code></pre>
+  </div>
+
+
+  <p>I didn’t bother trying to optimize the case where the size of the source equals the size of the target (as was done for <code>vector</code>; §13.6.3). I don’t know if that would be worthwhile.</p>
+  <p>Similarly, the move constructor moves the representation from its source (and possibly sets its argument to be the empty string):</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 567</span><span class="name">String::String(String&amp;&amp; x) — the move constructor</span></div>
+<pre><code data-quote="c19_move_ctor">String::String(String&amp;&amp; x)  // move constructor
+{
+    move_from(x);
+}</code></pre>
+  </div>
+
+
+  <p>Like the copy constructor, the copy assignment uses <code>copy_from()</code> to clone its argument’s representation. In addition, it has to delete any free store owned by the target and make sure it does not get into trouble with self-assignment (e.g., <code>s=s</code>):</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 567</span><span class="name">String&amp; operator=(const String&amp; x) — copy assignment</span></div>
+<pre><code data-quote="c19_copy_assign">String&amp; String::operator=(const String&amp; x)
+{
+    if (this==&amp;x) return *this;  // deal with self-assignment
+    char* p = (short_max&lt;sz) ? ptr : 0;
+    copy_from(x);
+    delete[] p;
+    return *this;
+}</code></pre>
+  </div>
+
+
+  <p>The String move assignment deletes its target’s free store (if there is any) and then moves:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 567</span><span class="name">String&amp; operator=(String&amp;&amp; x) — move assignment</span></div>
+<pre><code data-quote="c19_move_assign">String&amp; String::operator=(String&amp;&amp; x)
+{
+    if (this==&amp;x) return *this;      // deal with self-assignment (x = move(x) is insanity)
+    if (short_max&lt;sz) delete[] ptr;  // delete target
+    move_from(x);                    // does not throw
+    return *this;
+}</code></pre>
+  </div>
+
+
+  <p>It is logically possible to move a source into itself (e.g., <code>s=std::move(s)</code>), so again we have to protect against self-assignment (however unlikely).</p>
+  <p>The logically most complicated String operation is <code>+=</code>, which adds a character to the end of the string, increasing its size by one:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 567–568</span><span class="name">String&amp; operator+=(char c) — append</span></div>
+<pre><code data-quote="c19_operator_plus_eq">String&amp; String::operator+=(char c)
+{
+    if (sz==short_max) {      // expand to long string
+        int n = sz+sz+2;      // double the allocation (+2 because of the terminating 0)
+        ptr = expand(ptr,n);
+        space = n-sz-2;
+    }
+    else if (short_max&lt;sz) {
+        if (space==0) {       // expand in free store
+            int n = sz+sz+2;  // double the allocation (+2 because of the terminating 0)
+            char* p = expand(ptr,n);
+            delete[] ptr;
+            ptr = p;
+            space = n-sz-2;
+        }
+        else
+            --space;
+    }
+    ptr[sz] = c;    // add c at end
+    ptr[++sz] = 0;  // increase size and set terminator
+
+    return *this;
+}</code></pre>
+  </div>
+
+
+  <p>There is a lot going on here: <code>operator+=()</code> has to keep track of which representation (short or long) is used and whether there is extra space available to expand into. If more space is needed, <code>expand()</code> is called to allocate that space and move the old characters into the new space. If there was an old allocation that needs deleting, it is returned, so that <code>+=</code> can delete it. Once enough space is available, it is trivial to put the new character <code>c</code> into it and to add the terminating 0.</p>
+  <p>Note the calculation of available memory for <code>space</code>. Of all the String implementation, it took the longest to get right: it’s a messy little calculation prone to off-by-one errors. That repeated constant 2 feels awfully like a “magic constant.”</p>
+  <p>All String members take care not to modify a new representation before they are certain that a new one can be put in place. In particular, they don’t delete until after any possible new operations have been done. In fact, the String members provide the strong exception guarantee (§13.2).</p>
+  <p>If you don’t like the kind of fiddly code presented as part of the implementation of String, simply use <code>std::string</code>. To a large extent, the standard-library facilities exist to save us from programming at this low level most of the time. Stronger: writing a string class, a vector class, or a map is an excellent exercise. However, once the exercise is done, one outcome should be an appreciation of what the standard offers and a desire not to maintain your own version.</p>
+
+  <h3 id="s1935">19.3.5 Helper Functions</h3>
+  <p class="pages">Book pages 568–570</p>
+  <p>To complete class String, I provide a set of useful functions — stream I/O, support for range-for loops, comparison, and concatenation. These all mirror the design choices used for <code>std::string</code>. In particular, <code>&lt;&lt;</code> just prints the characters without added formatting, and <code>&gt;&gt;</code> skips initial whitespace before reading until it finds terminating whitespace (or the end of the stream):</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 568</span><span class="name">operator&lt;&lt; and operator&gt;&gt; — stream I/O</span></div>
+<pre><code data-quote="c19_stream_io">ostream&amp; operator&lt;&lt;(ostream&amp; os, const String&amp; s)
+{
+    return os &lt;&lt; s.c_str();  // §36.3.3
+}
+
+istream&amp; operator&gt;&gt;(istream&amp; is, String&amp; s)
+{
+    s = "";                  // clear the target string
+    is&gt;&gt;ws;                  // skip whitespace (§38.4.5.1)
+    char ch = ' ';
+    while(is.get(ch) &amp;&amp; !isspace(ch))
+        s += ch;
+    return is;
+}</code></pre>
+  </div>
+
+
+  <p>I provide <code>==</code> and <code>!=</code> for comparison:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 569</span><span class="name">operator== and operator!= — comparison</span></div>
+<pre><code data-quote="c19_equality">bool operator==(const String&amp; a, const String&amp; b)
+{
+    if (a.size()!=b.size())
+        return false;
+    for (int i = 0; i!=a.size(); ++i)
+        if (a[i]!=b[i])
+            return false;
+    return true;
+}
+
+bool operator!=(const String&amp; a, const String&amp; b)
+{
+    return !(a==b);
+}</code></pre>
+  </div>
+
+
+  <p>Adding <code>&lt;</code>, etc., would be trivial.</p>
+  <p>To support the range-for loop, we need <code>begin()</code> and <code>end()</code> (§9.5.1). Again, we can provide those as freestanding (nonmember) functions without direct access to the String implementation:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 569</span><span class="name">begin() and end() — C-style access</span></div>
+<pre><code data-quote="c19_begin_end">char* begin(String&amp; x)  // C-string-style access
+{
+    return x.c_str();
+}
+
+char* end(String&amp; x)
+{
+    return x.c_str()+x.size();
+}
+
+const char* begin(const String&amp; x)
+{
+    return x.c_str();
+}
+
+const char* end(const String&amp; x)
+{
+    return x.c_str()+x.size();
+}</code></pre>
+  </div>
+
+
+  <p>Given the member function <code>+=</code> that adds a character at the end, concatenation operators are easily provided as nonmember functions:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 569</span><span class="name">String&amp; operator+=(String&amp;, const String&amp;) — concatenation</span></div>
+<pre><code data-quote="c19_concat_assign">String&amp; operator+=(String&amp; a, const String&amp; b)  // concatenation
+{
+    for (auto x : b)
+        a+=x;
+    return a;
+}</code></pre>
+  </div>
+
+
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 570</span><span class="name">String operator+ — concatenation</span></div>
+<pre><code data-quote="c19_concat_add">String operator+(const String&amp; a, const String&amp; b)  // concatenation
+{
+    String res {a};
+    res += b;
+    return res;
+}</code></pre>
+  </div>
+
+
+  <p>I feel that I may have slightly “cheated” here. Should I have provided a member <code>+=</code> that added a C-style string to the end? The standard-library string does, but without it, concatenation with a C-style string still works. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 570</span><span class="name">String s = "Njal "; — concatenation in action</span></div>
+<pre><code data-quote="c19_concat_use">String s = "Njal ";
+s += "Gunnar";  // concatenate: add to the end of s</code></pre>
+  </div>
+
+
+  <p>This use of <code>+=</code> is interpreted as <code>operator+=(s,String("Gunnar"))</code>. My guess is that I could provide a more efficient <code>String::operator+=(const char*)</code>, but I have no idea if the added performance would be worthwhile in real-world code. In such cases, I try to be conservative and deliver the minimal design. Being able to do something is not by itself a good reason for doing it.</p>
+  <p>Similarly, I do not try to optimize <code>+=</code> by taking the size of a source string into account.</p>
+  <p>Adding <code>_s</code> as a string literal suffix meaning String is trivial:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 570</span><span class="name">operator"" _s — a string literal suffix</span></div>
+<pre><code data-quote="c19_string_literal_s">String operator"" _s(const char* p, size_t)
+{
+    return String{p};
+}</code></pre>
+  </div>
+
+
+  <p>We can now write:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 570</span><span class="name">void f(const char*); void f(const String&amp;);</span></div>
+<pre><code data-quote="c19_f_g_overloads">void f(const char*);       // C-style string
+void f(const String&amp;);     // our string
+
+void g()
+{
+    f("Madden's");         // f(const char*)
+    f("Christopher's"_s);  // f(const String&amp;);
+}</code></pre>
+  </div>
+
+
+  <h3 id="s1936">19.3.6 Using Our String</h3>
+  <p class="pages">Book pages 570–571</p>
+  <p>The main program simply exercises the String operators a bit:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 570–571</span><span class="name">int main() — using our String</span></div>
+<pre><code data-quote="c19_main_string">int main()
+{
+    String s ("abcdefghij");
+    cout &lt;&lt; s &lt;&lt; '\n';
+    s += 'k';
+    s += 'l';
+    s += 'm';
+    s += 'n';
+    cout &lt;&lt; s &lt;&lt; '\n';
+    String s2 = "Hell";
+    s2 += " and high water";
+    cout &lt;&lt; s2 &lt;&lt; '\n';
+
+    String s3 = "qwerty";
+    s3 = s3;
+    String s4 ="the quick brown fox jumped over the lazy dog";
+    s4 = s4;
+    cout &lt;&lt; s3 &lt;&lt; " " &lt;&lt; s4 &lt;&lt; "\n";
+    cout &lt;&lt; s + ". " + s3 + String(". ") + "Horsefeathers\n";
+
+    String buf;
+    while (cin&gt;&gt;buf &amp;&amp; buf!="quit")
+        cout &lt;&lt; buf &lt;&lt; " " &lt;&lt; buf.size() &lt;&lt; " " &lt;&lt; buf.capacity() &lt;&lt; '\n';
+}</code></pre>
+  </div>
+
+
+  <p>This String lacks many features that you might consider important or even essential. However, for what it does it closely resembles <code>std::string</code> (Chapter 36) and illustrates techniques used for the implementation of the standard-library string.</p>
+</section>
+
+
+<section id="s194">
+  <h2><span class="num">19.4</span>Friends</h2>
+  <p class="pages">Book pages 571–575</p>
+  <p>An ordinary member function declaration specifies three logically distinct things:</p>
+  <ol>
+    <li>the function can access the private part of the class declaration;</li>
+    <li>the function is in the scope of the class; and</li>
+    <li>the function must be invoked on an object (has a <code>this</code> pointer).</li>
+  </ol>
+  <p>By declaring a member function <code>static</code> (§16.2.12), we can give it the first two properties only. By declaring a nonmember function a <em>friend</em>, we can give it the first property only. That is, a function declared friend is granted access to the implementation of a class just like a member function but is otherwise independent of that class.</p>
+  <p>For example, we could define an operator that multiplies a <code>Matrix</code> by a <code>Vector</code>. Naturally, <code>Vector</code> and <code>Matrix</code> hide their respective representations and provide a complete set of operations for manipulating objects of their type. However, our multiplication routine cannot be a member of both. Also, we don’t really want to provide low-level access functions to allow every user to both read and write the complete representation of both <code>Matrix</code> and <code>Vector</code>. To avoid this, we declare the operator a friend of both:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 571</span><span class="name">constexpr rc_max and class Vector — the friend declaration</span></div>
+<pre><code data-quote="c19_vector_friend">constexpr rc_max {4};  // row and column size
+
+class Matrix;
+
+class Vector {
+    float v[rc_max];
+    // ...
+    friend Vector operator*(const Matrix&amp;, const Vector&amp;);
+};</code></pre>
+  </div>
+
+
+  <p>Now <code>operator*()</code> can reach into the implementation of both Vector and Matrix. That would allow sophisticated implementation techniques, but a simple implementation would be:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 572</span><span class="name">class Matrix and Vector operator* — the friend in action</span></div>
+<pre><code data-quote="c19_matrix_friend">class Matrix {
+    Vector v[rc_max];
+    // ...
+    friend Vector operator*(const Matrix&amp;, const Vector&amp;);
+};
+
+Vector operator*(const Matrix&amp; m, const Vector&amp; v)
+{
+    Vector r;
+    for (int i = 0; i!=rc_max; i++) {  // r[i] = m[i] * v;
+        r.v[i] = 0;
+        for (int j = 0; j!=rc_max; j++)
+            r.v[i] += m.v[i].v[j] * v.v[j];
+    }
+    return r;
+}</code></pre>
+  </div>
+
+
+  <p>A friend declaration can be placed in either the private or the public part of a class declaration; it does not matter where. Like a member function, a friend function is explicitly declared in the declaration of the class of which it is a friend. It is therefore as much a part of that interface as is a member function.</p>
+  <p>A member function of one class can be the friend of another. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 572</span><span class="name">class List and List_iterator — a friend member function</span></div>
+<pre><code data-quote="c19_list_friend">class List_iterator {
+    // ...
+    int* next();
+};
+
+class List {
+    friend int* List_iterator::next();
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>There is a shorthand for making all functions of one class friends of another. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 572</span><span class="name">class List — a friend class</span></div>
+<pre><code data-quote="c19_list_friend_class">class List {
+    friend class List_iterator;
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>This friend declaration makes all of <code>List_iterator</code>’s member functions friends of List.</p>
+  <p>Declaring a class a friend grants access to every function of that class. That implies that we cannot know the set of functions that can access the granting class’s representation just by looking at the class itself. In this, a friend class declaration differs from the declaration of a member function and a friend function. Clearly, friend classes should be used with caution and only to express closely connected concepts.</p>
+  <p>It is possible to make a template argument a friend:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 573</span><span class="name">template&lt;typename T&gt; class X — a template friend</span></div>
+<pre><code data-quote="c19_template_friend">template&lt;typename T&gt;
+class X {
+    friend T;
+    friend class T;  // redundant "class"
+    // ...
+};</code></pre>
+  </div>
+
+
+  <p>Often, there is a choice between making a class a member (a nested class) or a nonmember friend (§18.3.1).</p>
+
+  <h3 id="s1941">19.4.1 Finding Friends</h3>
+  <p class="pages">Book pages 572–573</p>
+  <p>A friend must be previously declared in an enclosing scope or defined in the non-class scope immediately enclosing the class that is declaring it to be a friend. Scopes outside the innermost enclosing namespace scope are not considered for a name first declared as a friend (§iso.7.3.1.2). Consider a technical example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 573</span><span class="name">class C, class C3 and class C4 — finding friends</span></div>
+<pre><code data-quote="c19_finding_friends">class C1 { };                    // will become friend of N::C
+void f1();                       // will become friend of N::C
+
+namespace N {
+    class C2 { };                // will become friend of C
+    void f2() { }                // will become friend of C
+
+    class C {
+        int x;
+    public:
+        friend class C1;         // OK (previously defined)
+        friend void f1();
+
+        friend class C3;         // OK (defined in enclosing namespace)
+        friend void f3();
+        friend class C4;         // First declared in N and assumed to be in N
+        friend void f4();
+    };
+
+    class C3 {};                 // friend of C
+    void f3() { C x; x.x = 1; }  // OK: friend of C
+}                                // namespace N
+
+class C4 { };                    // not friend of N::C
+void f4() { N::C x; x.x = 1; }   // error: x is private and f4() is not a friend of N::C</code></pre>
+  </div>
+
+
+  <p>A friend function can be found through its arguments (§14.2.4) even if it was not declared in the immediately enclosing scope. For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 573–574</span><span class="name">void f(Matrix&amp; m) — finding friends through arguments</span></div>
+<pre><code data-quote="c19_friend_via_args">void f(Matrix&amp; m)
+{
+    invert(m);  // Matrix's friend invert()
+}
+
+// no f() in this scope
+
+class X {
+    friend void f();          // useless
+    friend void h(const X&amp;);  // can be found through its argument
+};
+
+void g(const X&amp; x)
+{
+    f();                      // no f() in scope
+    h(x);                     // X's friend h()
+}</code></pre>
+  </div>
+
+
+  <p>Thus, a friend function should be explicitly declared in an enclosing scope or take an argument of its class or a class derived from that. If not, the friend cannot be called. For example:</p>
+
+
+  <h3 id="s1942">19.4.2 Friends and Members</h3>
+  <p class="pages">Book pages 574–575</p>
+  <p>When should we use a friend function, and when is a member function the better choice for specifying an operation? First, we try to minimize the number of functions that access the representation of a class and try to make the set of access functions as appropriate as possible. Therefore, the first question is not “Should it be a member, a static member, or a friend?” but rather “Does it really need access?” Typically, the set of functions that need access is smaller than we are willing to believe at first. Some operations must be members — for example, constructors, destructors, and virtual functions (§3.2.3, §17.2.5) — but typically there is a choice. Because member names are local to the class, a function that requires direct access to the representation should be a member unless there is a specific reason for it to be a nonmember.</p>
+  <p>Consider a class X supplying alternative ways of presenting an operation:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 574</span><span class="name">class X — alternative ways of presenting an operation</span></div>
+<pre><code data-quote="c19_x_alternatives">class X {
+    // ...
+    X(int);
+
+    int m1();           // member
+    int m2() const;
+
+    friend int f1(X&amp;);  // friend, not member
+    friend int f2(const X&amp;);
+    friend int f3(X);
+};</code></pre>
+  </div>
+
+
+  <p>Member functions can be invoked for objects of their class only; no user-defined conversions are applied to the leftmost operand of a <code>.</code> or <code>-&gt;</code> (but see §19.2.3). For example:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 574</span><span class="name">void g — members don’t do conversions</span></div>
+<pre><code data-quote="c19_g_member_err">void g()
+{
+    99.m1();  // error: X(99).m1() not tried
+    99.m2();  // error: X(99).m2() not tried
+}</code></pre>
+  </div>
+
+
+  <p>The global function <code>f1()</code> has a similar property because implicit conversions are not used for non-const reference arguments (§7.7). However, conversions may be applied to the arguments of <code>f2()</code> and <code>f3()</code>:</p>
+
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 575</span><span class="name">void h — friends do conversions</span></div>
+<pre><code data-quote="c19_h_friend">void h()
+{
+    f1(99);  // error: f1(X(99)) not tried: non-const X&amp; argument
+    f2(99);  // OK: f2(X(99)); const X&amp; argument
+    f3(99);  // OK: f3(X(99)); X argument
+}</code></pre>
+  </div>
+
+
+  <p>An operation modifying the state of a class object should therefore be a member or a function taking a non-const reference argument (or a non-const pointer argument).</p>
+  <p>Operators that modify an operand (e.g., <code>=</code>, <code>*=</code>, and <code>++</code>) are most naturally defined as members for user-defined types. Conversely, if implicit type conversion is desired for all operands of an operation, the function implementing it must be a nonmember function taking a const reference argument or a non-reference argument. This is often the case for the functions implementing operators that do not require lvalue operands when applied to fundamental types (e.g., <code>+</code>, <code>-</code>, and <code>||</code>). However, such operators often need access to the representations of their operand class. Consequently, binary operators are the most common source of friend functions.</p>
+  <p>Unless type conversions are defined, there appears to be no compelling reason to choose a member over a friend taking a reference argument, or vice versa. In some cases, the programmer may have a preference for one call syntax over another. For example, most people seem to prefer the notation <code>m2=inv(m)</code> for producing an inverted Matrix from <code>m</code> to the alternative <code>m2=m.inv()</code>. On the other hand, if <code>inv()</code> inverts <code>m</code> itself, rather than producing a new Matrix that is the inverse of <code>m</code>, it should be a member.</p>
+  <p>All other things considered equal, implement operations that need direct access to a representation as member functions:</p>
+  <ul>
+    <li>it is not possible to know if someone someday will define a conversion operator;</li>
+    <li>the member function call syntax makes it clear to the user that the object may be modified; a reference argument is far less obvious;</li>
+    <li>expressions in the body of a member can be noticeably shorter than the equivalent expressions in a global function; a nonmember function must use an explicit argument, whereas the member can use <code>this</code> implicitly;</li>
+    <li>member names are local to a class, so they tend to be shorter than the names of nonmember functions; and</li>
+    <li>if we have defined a member <code>f()</code> and we later feel the need for a nonmember <code>f(x)</code>, we can simply define it to mean <code>x.f()</code>.</li>
+  </ul>
+  <p>Conversely, operations that do not need direct access to a representation are often best represented as nonmember functions, possibly in a namespace that makes their relationship with the class explicit (§18.3.6).</p>
+</section>
+
+
+<section id="s195">
+  <h2><span class="num">19.5</span>Advice</h2>
+  <p class="pages">Book page 576</p>
+  <p>The book closes with advice:</p>
+  <ol class="advice">
+    <li>Use <code>operator[]()</code> for subscripting and for selection based on a single value; §19.2.1.</li>
+    <li>Use <code>operator()()</code> for call semantics, for subscripting, and for selection based on multiple values; §19.2.2.</li>
+    <li>Use <code>operator-&gt;()</code> to dereference “smart pointers”; §19.2.3.</li>
+    <li>Prefer prefix <code>++</code> over suffix <code>++</code>; §19.2.4.</li>
+    <li>Define the global <code>operator new()</code> and <code>operator delete()</code> only if you really have to; §19.2.5.</li>
+    <li>Define member <code>operator new()</code> and member <code>operator delete()</code> to control allocation and deallocation of objects of a specific class or hierarchy of classes; §19.2.5.</li>
+    <li>Use user-defined literals to mimic conventional notation; §19.2.6.</li>
+    <li>Place literal operators in separate namespaces to allow selective use; §19.2.6.</li>
+    <li>For nonspecialized uses, prefer the standard string (Chapter 36) to the result of your own exercises; §19.3.</li>
+    <li>Use a friend function if you need a nonmember function to have access to the representation of a class (e.g., to improve notation or to access the representation of two classes); §19.4.</li>
+    <li>Prefer member functions to friend functions for granting access to the implementation of a class; §19.4.2.</li>
+  </ol>
+
+  <h3 id="s195a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you open it; each compiles with g++ 12 in C++20 mode with no warnings and prints the shown output.</p>
+
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>ptr.h, main_ptr.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">ptr.h</span><span class="std">C++20</span></div>
+<pre><code data-test="c19ptr" data-std="c++20" data-file="ptr.h">#pragma once
+#include &lt;stdexcept&gt;
+
+// A checked pointer (§19.2.4): incrementing or decrementing outside the
+// array it is bound to raises an exception.
+template&lt;typename T&gt;
+class Ptr {
+public:
+    template&lt;int N&gt;
+    Ptr(T* p, T(&amp;arr)[N]) : ptr{p}, array{arr}, sz{N} {}
+    Ptr(T* p, T* a, int s) : ptr{p}, array{a}, sz{s} {}
+    Ptr(T* p) : ptr{p}, array{nullptr}, sz{0} {}
+
+    Ptr&amp; operator++()  // prefix
+    {
+        if (array == nullptr || ptr + 1 - array &gt;= sz)
+            throw std::out_of_range{"Ptr::operator++"};
+        ++ptr;
+        return *this;
+    }
+    Ptr operator++(int)  // postfix
+    {
+        Ptr&lt;T&gt; old{ptr, array, sz};
+        if (array == nullptr || ptr + 1 - array &gt;= sz)
+            throw std::out_of_range{"Ptr::operator++(int)"};
+        ++ptr;
+        return old;
+    }
+    Ptr&amp; operator--()
+    {
+        if (array == nullptr || ptr - array &lt;= 0)
+            throw std::out_of_range{"Ptr::operator--"};
+        --ptr;
+        return *this;
+    }
+    T&amp; operator*()
+    {
+        if (array != nullptr &amp;&amp; (ptr &lt; array || ptr &gt;= array + sz))
+            throw std::out_of_range{"Ptr::operator*"};
+        return *ptr;
+    }
+private:
+    T* ptr;
+    T* array;
+    int sz;
+};</code></pre>
+  </div>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">main_ptr.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c19ptr" data-std="c++20" data-file="main_ptr.cpp">#include &lt;iostream&gt;
+#include "ptr.h"
+
+int main()
+{
+    int v[5] = {10, 20, 30, 40, 50};
+    Ptr&lt;int&gt; p{&amp;v[0], v, 5};
+
+    std::cout &lt;&lt; "*p = " &lt;&lt; *p &lt;&lt; "\n";
+    ++p;
+    std::cout &lt;&lt; "*p = " &lt;&lt; *p &lt;&lt; "\n";
+
+    Ptr&lt;int&gt; q = p++;   // postfix: q holds the old value, p moves on
+    std::cout &lt;&lt; "*p = " &lt;&lt; *p &lt;&lt; ", *q = " &lt;&lt; *q &lt;&lt; "\n";
+
+    try {
+        --p; --p; --p;   // 30 -&gt; 20 -&gt; 10 -&gt; out of range
+        std::cout &lt;&lt; "no error\n";
+    } catch (const std::out_of_range&amp; e) {
+        std::cout &lt;&lt; "out of range: " &lt;&lt; e.what() &lt;&lt; "\n";
+    }
+
+    std::cout &lt;&lt; "p still points at " &lt;&lt; *p &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c19ptr">*p = 10
+*p = 20
+*p = 30, *q = 20
+out of range: Ptr::operator--
+p still points at 10</pre>
+  </details>
+
+
+  <p>A <strong>checked pointer</strong>, as in §19.2.4: a bounded <code>Ptr&lt;int&gt;</code> with prefix increment, postfix increment (returning the old value), prefix decrement and a range-checked dereference. The output shows the prefix/postfix contrast and the run-time error thrown at the end of the array, caught, with <code>p</code> still pointing at the last valid element.</p>
+
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>b3.h, main_b3.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">b3.h</span><span class="std">C++20</span></div>
+<pre><code data-test="c19b3" data-std="c++20" data-file="b3.h">#pragma once
+
+// The template literal operator from §19.2.6: base-3 (ternary) literals.
+constexpr int ipow(int x, int n)
+{
+    return (n &gt; 0) ? x * ipow(x, n - 1) : 1;
+}
+
+template&lt;char c, char... tail&gt;
+constexpr int b3_helper()
+{
+    static_assert(c &lt; '3', "not a ternary digit");
+    if constexpr (sizeof...(tail) == 0) {
+        return c - '0';
+    } else {
+        return ipow(3, sizeof...(tail)) * (c - '0') + b3_helper&lt;tail...&gt;();
+    }
+}
+
+template&lt;char... chars&gt;
+constexpr int operator"" _b3()
+{
+    return b3_helper&lt;chars...&gt;();
+}</code></pre>
+  </div>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">main_b3.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c19b3" data-std="c++20" data-file="main_b3.cpp">#include &lt;iostream&gt;
+#include "b3.h"
+
+int main()
+{
+    static_assert(201_b3 == 19);   // 2*9 + 0*3 + 1 == 19
+    static_assert(121_b3 == 16);   // 1*9 + 2*3 + 1 == 16
+    static_assert(222_b3 == 26);   // 2*9 + 2*3 + 2 == 26
+
+    std::cout &lt;&lt; "201_b3 = " &lt;&lt; 201_b3 &lt;&lt; "\n";
+    std::cout &lt;&lt; "121_b3 = " &lt;&lt; 121_b3 &lt;&lt; "\n";
+    std::cout &lt;&lt; "222_b3 = " &lt;&lt; 222_b3 &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c19b3">201_b3 = 19
+121_b3 = 16
+222_b3 = 26</pre>
+  </details>
+
+
+  <p>A <strong>template literal operator</strong>, as in §19.2.6: base-3 (ternary) literals via a template <code>operator"" _b3</code> and its <code>ipow()</code>/<code>b3_helper()</code> helpers. The <code>static_assert</code>s prove the values at compile time; the output shows the same three literals printed.</p>
+
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>str.h, str.cpp, main_str.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">str.h</span><span class="std">C++20</span></div>
+<pre><code data-test="c19str" data-std="c++20" data-file="str.h">#pragma once
+#include &lt;cstring&gt;
+#include &lt;ostream&gt;
+#include &lt;stdexcept&gt;
+
+// A simple string: construction, copy, move, append, access, comparison (§19.3).
+class Str {
+public:
+    Str() : sz{0}, p{new char[1]} { p[0] = 0; }
+
+    explicit Str(const char* text) : sz{static_cast&lt;int&gt;(std::strlen(text))},
+                                     p{new char[sz + 1]}
+    {
+        std::strcpy(p, text);
+    }
+
+    Str(const Str&amp; other) : sz{other.sz}, p{new char[sz + 1]}
+    {
+        std::strcpy(p, other.p);
+    }
+
+    Str(Str&amp;&amp; other) : sz{other.sz}, p{other.p}
+    {
+        other.sz = 0;
+        other.p = nullptr;
+    }
+
+    ~Str() { delete[] p; }
+
+    Str&amp; operator=(const Str&amp; other)
+    {
+        if (this == &amp;other) return *this;
+        delete[] p;
+        sz = other.sz;
+        p = new char[sz + 1];
+        std::strcpy(p, other.p);
+        return *this;
+    }
+
+    Str&amp; operator=(Str&amp;&amp; other)
+    {
+        if (this == &amp;other) return *this;
+        delete[] p;
+        sz = other.sz;
+        p = other.p;
+        other.sz = 0;
+        other.p = nullptr;
+        return *this;
+    }
+
+    Str&amp; operator+=(char c)
+    {
+        char* np = new char[sz + 2];
+        std::strcpy(np, p);
+        np[sz] = c;
+        np[sz + 1] = 0;
+        ++sz;
+        delete[] p;
+        p = np;
+        return *this;
+    }
+
+    char&amp; operator[](int n) { return p[n]; }
+    char operator[](int n) const { return p[n]; }
+
+    char&amp; at(int n)
+    {
+        if (n &lt; 0 || n &gt;= sz) throw std::out_of_range{"Str::at"};
+        return p[n];
+    }
+
+    int size() const { return sz; }
+    const char* c_str() const { return p; }
+
+private:
+    int sz = 0;
+    char* p = nullptr;
+};
+
+bool operator==(const Str&amp; a, const Str&amp; b);
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Str&amp; s);</code></pre>
+  </div>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">str.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c19str" data-std="c++20" data-file="str.cpp">#include "str.h"
+
+bool operator==(const Str&amp; a, const Str&amp; b)
+{
+    return a.size() == b.size() &amp;&amp; std::strcmp(a.c_str(), b.c_str()) == 0;
+}
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; os, const Str&amp; s)
+{
+    return os &lt;&lt; s.c_str();
+}</code></pre>
+  </div>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">main_str.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c19str" data-std="c++20" data-file="main_str.cpp">#include &lt;iostream&gt;
+#include "str.h"
+
+int main()
+{
+    Str s{"Hell"};
+    s += '-';
+    s += 'o';
+    s += 'v';
+    std::cout &lt;&lt; s &lt;&lt; "\n";   // Hell-ov
+
+    Str t{"Hell-ov"};
+    std::cout &lt;&lt; (s == t ? "equal" : "different") &lt;&lt; '\n';
+
+    s += 'e';      // Hell-ove
+    std::cout &lt;&lt; "size = " &lt;&lt; s.size() &lt;&lt; '\n';
+
+    try {
+        s.at(100);
+        std::cout &lt;&lt; "no error\n";
+    } catch (const std::out_of_range&amp; e) {
+        std::cout &lt;&lt; "error: " &lt;&lt; e.what() &lt;&lt; '\n';
+    }
+    std::cout &lt;&lt; s &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c19str">Hell-ov
+equal
+size = 8
+error: Str::at
+Hell-ove</pre>
+  </details>
+
+
+  <p>A <strong>simple string</strong>, as in §19.3: construction, copying, moving, appending, checked access, equality comparison and stream output. The output shows construction, the append that changes the string’s size, the equality test, and the range error from the checked <code>at()</code>.</p>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all eighteen chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all nineteen chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -29039,6 +30757,9 @@ x + 1.5 = (1.5, 2.3)
     <li>C++20’s defaulted three-way comparison lets a class that defines <code>==</code> inherit <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code> and <code>&gt;=</code> from one line — the hand-written <code>operator==()</code> of §18.3.5 becomes a single <code>operator&lt;=&gt;</code>.</li>
     <li>C++20 concepts let a generic operator function reject bad argument types at the call site (<code>template&lt;std::integral T&gt;</code>), so an <code>operator+()</code> in a templated scalar type is constrained instead of silently degrading.</li>
     <li>C++20 made <code>std::complex</code> usable at compile time (a literal type) — the imaginary-literal pattern of §18.3.4 works because the type has <code>constexpr</code> constructors and a literal type.</li>
+    <li>C++17’s <code>std::pmr</code> polymorphic allocators make the class-specific <code>operator new</code>/<code>operator delete</code> of §19.2.5 unnecessary in most code — you pass an allocator to a container instead of overriding allocation wholesale.</li>
+    <li>C++20 ranges make the iterator story of §19.2.3 (<code>operator-></code>, <code>*</code> and <code>++</code>) library-wide: any range iterates with the same notation as the checked pointer of §19.2.4.</li>
+    <li>C++17 structured bindings turn the <code>pair&lt;int,int&gt;</code> returned by §19.2.2’s <code>operator()</code> example into two named variables at the call site — <code>auto [x, y] = act(3, 4);</code> — without a temporary and a <code>.first</code>/<code>.second</code> pair.</li>
     <li>Old-style dynamic exception specifications were removed in C++17, and the garbage-collection interface in C++23.</li>
     <li>C++26 failed its first ISO ballot in October 2026, was revised in November, and
         <a href="https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/">awaits a second ballot</a>.</li>
@@ -29046,7 +30767,7 @@ x + 1.5 = (1.5, 2.3)
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–18 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–19 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
