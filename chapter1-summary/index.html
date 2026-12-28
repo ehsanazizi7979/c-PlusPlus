@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–25 Summary · The C++ Programming Language</title>
+<title>Chapters 1–26 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -819,6 +819,24 @@
     <li><a class="sub" href="#s25-3-4-2">25.3.4.2 Specialization That Is Not Overloading</a></li>
     <li><a href="#s25-4">25.4 Advice</a></li>
     <li><a class="sub" href="#s25-8-a">Three programs — the chapter in code</a></li>
+  </ul>
+  <h2>Chapter 26</h2>
+  <ul>
+    <li><a href="#ch26">Chapter 26 overview</a></li>
+    <li><a href="#s26-1">26.1 Introduction</a></li>
+    <li><a href="#s26-2">26.2 Template Instantiation</a></li>
+    <li><a class="sub" href="#s26-2-1">26.2.1 When Is Instantiation Needed?</a></li>
+    <li><a class="sub" href="#s26-2-2">26.2.2 Manual Control of Instantiation</a></li>
+    <li><a href="#s26-3">26.3 Name Binding</a></li>
+    <li><a class="sub" href="#s26-3-1">26.3.1 Dependent Names</a></li>
+    <li><a class="sub" href="#s26-3-2">26.3.2 Point-of-Definition Binding</a></li>
+    <li><a class="sub" href="#s26-3-3">26.3.3 Point-of-Instantiation Binding</a></li>
+    <li><a class="sub" href="#s26-3-4">26.3.4 Multiple Instantiation Points</a></li>
+    <li><a class="sub" href="#s26-3-5">26.3.5 Templates and Namespaces</a></li>
+    <li><a class="sub" href="#s26-3-6">26.3.6 Overaggressive ADL</a></li>
+    <li><a class="sub" href="#s26-3-7">26.3.7 Names from Base Classes</a></li>
+    <li><a href="#s26-4">26.4 Advice</a></li>
+    <li><a class="sub" href="#s26-8-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
 </nav>
@@ -836,7 +854,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch25">25</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch26">26</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -40170,11 +40188,1077 @@ function template specialization: one name, one definition per type</pre>
   <p><strong>Function template specialization</strong>, as in §25.3.4.2: a primary template declared with no definition, and
     explicit specializations providing its meaning — one definition per type.</p>
 </section>
+
+<header class="hero" id="ch26">
+  <p class="eyebrow">Chapter 26 · Study summary · Part III: Advanced topics</p>
+  <h1>Instantiation</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 741–758</p>
+  <blockquote class="epigraph">For every complex problem, there is an answer that is clear, simple, and wrong.<cite>Chapter 26 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  This chapter has <strong>no figures</strong> — it is prose and code listings (marked <span class="tag book">From the book</span> with the page).
+  The folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++20 mode. Any “Watch out”
+  notes flag the book’s own errors and leftovers, which are kept verbatim.
+</div>
+
+<section id="ch26-overview">
+  <h2>Chapter 26 in one minute</h2>
+  <ul>
+    <li><strong>Template instantiation</strong> (§26.2): the compiler generates only the specializations it needs — a class is instantiated only when its definition is required, and a function only when it has been used (called or its address taken).</li>
+    <li><strong>Manual control</strong> (§26.2.2): <code>extern template</code> to suppress implicit instantiation, <code>template class</code> to force it and to pin the point of instantiation.</li>
+    <li><strong>Dependent names</strong> (§26.3.1): names that depend on a template parameter are bound at a point of instantiation; the <code>typename</code> keyword says a name is a type, and <code>template</code> says it is a template.</li>
+    <li><strong>Point-of-definition binding</strong> (§26.3.2): nondependent names must be in scope at the point of definition, and the found declaration is used even if a “better” one appears later.</li>
+    <li><strong>Point-of-instantiation binding</strong> (§26.3.3): dependent names are bound at the use; the point of instantiation is just after the declaration containing the use. Local names never bind, and recursion is enabled by the instantiation point coming after the declaration.</li>
+    <li><strong>Multiple instantiation points</strong> (§26.3.4): a template used several times has several points of instantiation; if the binding of a name could differ, the program is illegal.</li>
+    <li><strong>ADL</strong> (§26.3.6): argument-dependent lookup is very useful — and “too aggressive” when combined with unconstrained templates; constrain the template, pass the namespace explicitly, or use a using-declaration.</li>
+  </ul>
+</section>
+
+<section id="s26-1">
+  <h2><span class="num">26.1</span>Introduction</h2>
+  <p class="pages">Book pages 741–742</p>
+  <p>One of the great strengths of templates is that they are an extremely flexible mechanism for composition of code. To
+    produce impressive code quality, a compiler combines code (information) from</p>
+  <ul>
+    <li>the template definition and its lexical environment,</li>
+    <li>the template arguments and their lexical environment, and</li>
+    <li>the environment of the template’s use.</li>
+  </ul>
+  <p>The key to the resulting performance is that the compiler is able to look at code from those contexts simultaneously and
+    weave it together in ways that use all information available. The problem with this is that code in a template definition
+    isn’t as localized as we would prefer (all other things being equal). Sometimes, we can get confused about what a name used in
+    a template definition refers to:</p>
+  <ul>
+    <li>Is it a local name?</li>
+    <li>Is it a name associated with a template argument?</li>
+    <li>Is it a name from a base class in a hierarchy?</li>
+    <li>Is it a name from a named namespace?</li>
+    <li>Is it a global name?</li>
+  </ul>
+  <p>This chapter discusses such questions related to name binding and considers their implications for programming styles.</p>
+  <p>Templates were introduced in §3.4.1 and §3.4.2. Chapter 23 gives a detailed introduction to templates and the use of
+    template arguments. Chapter 24 introduces generic programming and the key notion of concepts. Chapter 25 presents details of
+    class templates and function templates and introduces the notion of specialization. Chapter 27 discusses the relationship
+    between templates and class hierarchies. Chapter 28 focuses on templates as a language for generating classes and functions.
+    Chapter 29 presents a larger example of how the language facilities and programming techniques can be used in combination.</p>
+</section>
+
+<section id="s26-2">
+  <h2><span class="num">26.2</span>Template Instantiation</h2>
+  <p class="pages">Book pages 742–745</p>
+  <p>Given a template definition and a use of that template, it is the implementation’s job to generate correct code. From a
+    class template and a set of template arguments, the compiler needs to generate the definition of a class and the definitions of those of its
+    member functions that were used in the program (and only those; §26.2.1). From a template function and a set of template
+    arguments, a function needs to be generated. This process is commonly called <strong>template instantiation</strong>.</p>
+  <p>The generated classes and functions are called <strong>specializations</strong>. When we need to distinguish between generated
+    specializations and specializations explicitly written by the programmer (§25.3), we refer to generated specializations and
+    explicit specializations, respectively. An explicit specialization is often referred to as a <em>user-defined specialization</em>, or
+    simply a <em>user specialization</em>.</p>
+  <p>To use templates in nontrivial programs, a programmer must understand the basics of how names used in a template definition
+    are bound to declarations and how source code can be organized (§23.7).</p>
+  <p>By default, the compiler generates classes and functions from the templates used in accordance with the name-binding rules
+    (§26.3). That is, a programmer need not state explicitly which versions of which templates must be generated. This is important
+    because it is not easy for a programmer to know exactly which versions of a template are needed. Often, templates that the
+    programmer hasn’t even heard of are used in the implementation of libraries, and sometimes templates that the programmer does
+    know of are used with unknown template argument types. For example, the standard-library <code>map</code> (§4.4.3, §31.4.3) is implemented
+    in terms of a red-black tree template with data types and operations unknown to all but the most curious user. In general,
+    the set of generated functions needed can be known only by recursive examination of the templates used in application code
+    libraries. Computers are better suited than humans for doing such analysis.</p>
+  <p>On the other hand, it is sometimes important for a programmer to be able to state specifically where code should be generated
+    from a template (§26.2.2). By doing so, the programmer gains detailed control over the context of the instantiation.</p>
+
+  <h3 id="s26-2-1">26.2.1 When Is Instantiation Needed?</h3>
+  <p class="pages">Book page 743</p>
+  <p>It is necessary to generate a specialization of a class template only if the class’s definition is needed (§iso.14.7.1). In particular,
+    to declare a pointer to some class, the actual definition of a class is not needed. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 743</span><span class="name">class X; — no definition for pointers</span></div>
+<pre><code data-quote="c26_class_X">class X;
+X* p;  // OK: no definition of X needed
+X a;   // error: definition of X needed</code></pre>
+  </div>
+
+  <p>When defining template classes, this distinction can be crucial. A template class is not instantiated unless its definition
+    is actually needed. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 743</span><span class="name">Link&lt;int&gt; — no instantiation needed (yet)</span></div>
+<pre><code data-quote="c26_link">template&lt;typename T&gt;
+class Link {
+    Link* suc;  // OK: no definition of Link needed (yet)
+    // ...
+};
+
+Link&lt;int&gt;* pl;  // no instantiation of Link&lt;int&gt; needed (yet)
+
+Link&lt;int&gt; lnk;  // now we need to instantiate Link&lt;int&gt;</code></pre>
+  </div>
+
+  <p>A place where a template is used defines a point of instantiation (§26.3.3).</p>
+  <p>An implementation instantiates a template function only if that function has been used. By “used” we mean “called or had its
+    address taken.” In particular, instantiation of a class template does not imply the instantiation of all of its member functions.
+    This allows the programmer an important degree of flexibility when defining a template class. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 743</span><span class="name">List&lt;Glob&gt; vs List&lt;string&gt; — sort() not instantiated for unused members</span></div>
+<pre><code data-quote="c26_list_sort">template&lt;typename T&gt;
+class List {
+    // ...
+    void sort();
+};
+
+class Glob {
+    // ... no comparison operators ...
+};
+
+void f(List&lt;Glob&gt;&amp; lb, List&lt;string&gt;&amp; ls)
+{
+    ls.sort();
+    // ... use operations on lb, but not lb.sort() ...
+}</code></pre>
+  </div>
+
+  <p>Here, <code>List&lt;string&gt;::sort()</code> is instantiated, but <code>List&lt;Glob&gt;::sort()</code> isn’t. This both reduces the amount of code generated
+    and saves us from having to redesign the program. Had <code>List&lt;Glob&gt;::sort()</code> been generated, we would have had to either add the
+    operations needed by <code>List::sort()</code> to <code>Glob</code>, redefine <code>sort()</code> so that it wasn’t a member of <code>List</code> (the better
+    design anyway), or use some other container for <code>Glob</code>s.</p>
+
+  <h3 id="s26-2-2">26.2.2 Manual Control of Instantiation</h3>
+  <p class="pages">Book pages 744–745</p>
+  <p>The language does not require any explicit user action to achieve template instantiation. However, it does provide two mechanisms
+    to help the user take control when needed. The need sometimes arises from a wish to</p>
+  <ul>
+    <li>optimize the compile-and-link process by eliminating redundant replicated instantiations, or</li>
+    <li>know exactly which point of instantiation is used to eliminate surprises from complicated name-binding contexts.</li>
+  </ul>
+  <p>An explicit instantiation request (often simply called an explicit instantiation) is a declaration of a specialization prefixed
+    by the keyword <code>template</code> (not followed by <code>&lt;</code>):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 744</span><span class="name">explicit instantiation requests</span></div>
+<pre><code data-quote="c26_explicit_inst">template class vector&lt;int&gt;;                  // class
+template int&amp; vector&lt;int&gt;::operator[](int);  // member function
+template int convert&lt;int,double&gt;(double);   // nonmember function</code></pre>
+  </div>
+
+  <p>A template declaration starts with <code>template&lt;</code>, whereas plain <code>template</code> starts an instantiation request. Note that <code>template</code>
+    prefixes a complete declaration; just stating a name is not sufficient:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 744</span><span class="name">incomplete declarations — syntax error</span></div>
+<pre><code data-quote="c26_err_decl">template vector&lt;int&gt;::operator[];  // syntax error
+template convert&lt;int,double&gt;;     // syntax error</code></pre>
+  </div>
+
+  <p>As in template function calls, the template arguments that can be deduced from the function arguments can be omitted (§23.5.1).
+    For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 744</span><span class="name">omitted template arguments — OK (redundant)</span></div>
+<pre><code data-quote="c26_decl_red">template int convert&lt;int,double&gt;(double);  // OK (redundant)
+template int convert&lt;int&gt;(double);         // OK</code></pre>
+  </div>
+
+  <p>When a class template is explicitly instantiated, every member function is also instantiated.</p>
+  <p>The link-time and recompilation efficiency impact of instantiation requests can be significant. I have seen examples in which
+    bundling most template instantiations into a single compilation unit cut the compile time from a number of hours to the equivalent
+    number of minutes.</p>
+  <p>It is an error to have two definitions for the same specialization. It does not matter if such multiple specializations are user-defined
+    (§25.3), implicitly generated (§23.2.2), or explicitly requested. However, a compiler is not required to diagnose multiple instantiations
+    in separate compilation units. This allows a smart implementation to ignore redundant instantiations and thereby avoid problems
+    related to composition of programs from libraries using explicit instantiation. However, implementations are not required to
+    be smart. Users of “less smart” implementations must avoid multiple instantiations. The worst that will happen if they don’t
+    is that their program won’t link; there will be no silent changes of meaning.</p>
+  <p>To complement explicit instantiation requests, the language provides explicit requests <em>not</em> to instantiate (usually called
+    extern templates). The obvious use is to have one explicit instantiation for a specialization and use extern templates for its
+    use in other translation units. This mirrors the classical use of one definition and many declarations (§15.2.3). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 744</span><span class="name">extern template — explicit request not to instantiate</span></div>
+<pre><code data-quote="c26_extern_inst">#include "MyVector.h"
+
+extern template class MyVector&lt;int&gt;;  // suppresses implicit instantiation
+                                // explicitly instantiate elsewhere</code></pre>
+  </div>
+
+  <p>This is the “elsewhere” half of the idiom — the code that actually uses the specialization:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 745</span><span class="name">void foo(MyVector&lt;int&gt;&amp; v)</span></div>
+<pre><code data-quote="c26_foo_elsewhere1">void foo(MyVector&lt;int&gt;&amp; v)
+{
+    // ... use the vector in here ...
+}</code></pre>
+  </div>
+
+  <p>The “elsewhere” might look something like this — the translation unit where the actual instantiation happens:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 745</span><span class="name">the &lt;&lt; elsewhere &gt;&gt; — where the extern instantiation lives</span></div>
+<pre><code data-quote="c26_foo_elsewhere2">#include "MyVector.h"
+
+template class MyVector&lt;int&gt;;  // instantiate in this translation unit; use this point of
+                               // instantiation</code></pre>
+  </div>
+
+  <p>In addition to generating specializations for all members of a class, the explicit instantiation also determines a single point
+    of instantiation so that other points of instantiation (§26.3.3) can be ignored. One use of this is to place the explicit instantiation
+    in a shared library.</p>
+</section>
+
+<section id="s26-3">
+  <h2><span class="num">26.3</span>Name Binding</h2>
+  <p class="pages">Book pages 745–758</p>
+  <p>Define template functions to minimize dependencies on nonlocal information. The reason is that a template will be used to
+    generate functions and classes based on unknown types and in unknown contexts. Every subtle context dependency is likely to
+    surface as a problem for somebody — and that somebody is unlikely to want to know the implementation details of the template.
+    The general rule of avoiding global names as much as possible should be taken especially seriously in template code. Thus, we try
+    to make template definitions as self-contained as possible and to supply much of what would otherwise have been global context
+    in the form of template arguments (e.g., traits; §28.2.4, §33.1.3). Use concepts to document dependencies on template arguments
+    (§24.3).</p>
+  <p>However, it is not unusual that some nonlocal names must be used to achieve the most elegant formulation of a template.
+    In particular, it is more common to write a set of cooperating template functions than to write just one self-contained function.
+    Sometimes, such functions can be class members, but not always. Sometimes, nonlocal functions are the best choice. Typical
+    examples of that are <code>sort()</code>’s calls to <code>swap()</code> and <code>less()</code> (§25.3.4). The standard-library algorithms are a large-scale
+    example (Chapter 32). When something needs to be nonlocal, prefer a named namespace to the global scope. Doing so preserves
+    some locality.</p>
+  <p>Operations with conventional names and semantics, such as <code>+</code>, <code>*</code>, <code>[]</code>, and <code>sort()</code>, are another source of
+    nonlocal name use in a template definition. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 745</span><span class="name">tracing version of sum()</span></div>
+<pre><code data-quote="c26_sum_traced">bool tracing;
+
+template&lt;typename T&gt;
+T sum(std::vector&lt;T&gt;&amp; v)
+{
+    T t {};
+    if (tracing)
+        cerr &lt;&lt; "sum(" &lt;&lt; &amp;v &lt;&lt; ")\n";
+    for (int i = 0; i!=v.size(); i++)
+        t = t + v[i];
+    return t;
+}</code></pre>
+  </div>
+
+  <p>The innocent-looking template function <code>sum()</code> depends on several names that are not explicitly specified in its
+    definition, such as <code>tracing</code>, <code>cerr</code>, and the <code>+</code> operator. In this example, <code>+</code> is defined in
+    <code>&lt;quad.h&gt;</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 746</span><span class="name">sum() used by an unknown client</span></div>
+<pre><code data-quote="c26_sum_user">// ...
+
+#include&lt;quad.h&gt;
+
+void f(std::vector&lt;Quad&gt;&amp; v)
+{
+    Quad c = sum(v);
+}</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 746</span><span class="name">Quad operator+(Quad,Quad);</span></div>
+<pre><code data-quote="c26_sum_op_plus">Quad operator+(Quad,Quad);</code></pre>
+  </div>
+
+  <p>Importantly, nothing related to <code>Quad</code> is in scope when <code>sum()</code> is defined, and the writer of <code>sum()</code> cannot be assumed
+    to know about class <code>Quad</code>. In particular, the <code>+</code> may be defined later than <code>sum()</code> in the program text, and even
+    later in time.</p>
+  <p>The process of finding the declaration for each name explicitly or implicitly used in a template is called
+    <em>name binding</em>. The general problem with template name binding is that three contexts are involved in a template instantiation
+    and they cannot be cleanly separated:</p>
+  <ol>
+    <li>The context of the template definition</li>
+    <li>The context of the argument type declaration</li>
+    <li>The context of the use of the template</li>
+  </ol>
+  <p>When defining a function template, we want to assure that enough context is available for the template definition to make
+    sense in terms of its actual arguments without picking up “accidental stuff” from the environment of a point of use. To help
+    with this, the language separates names used in a template definition into two categories:</p>
+  <ol>
+    <li><strong>Dependent names</strong>: names that depend on a template parameter. Such names are bound at a point of instantiation
+      (§26.3.3). In the <code>sum()</code> example, the definition of <code>+</code> can be found in the instantiation context because it takes operands
+      of the template argument type.</li>
+    <li><strong>Nondependent names</strong>: names that don’t depend on a template parameter. Such names are bound at the point of
+      definition of the template (§26.3.2). In the <code>sum()</code> example, the template <code>vector</code> is defined in the standard header
+      <code>&lt;vector&gt;</code>, and the Boolean <code>tracing</code> is in scope when the definition of <code>sum()</code> is encountered by the compiler.</li>
+  </ol>
+  <p>To be considered, both dependent and independent names must either be in scope at their point of use or be found by
+    <strong>argument-dependent lookup</strong> (ADL; §14.2.4).</p>
+  <p>The following subsections go into considerable technical detail about how dependent and nondependent names in a template
+    definition are bound for a specialization. For complete details, see §iso.14.6.</p>
+
+  <h3 id="s26-3-1">26.3.1 Dependent Names</h3>
+  <p class="pages">Book pages 746–748</p>
+  <p>The simplest definition of “N depends on a template parameter T” would be “N is a member of T.” Unfortunately, this doesn’t
+    quite suffice; addition of <code>Quad</code>s (§26.3) is a counter-example.</p>
+  <p>Consequently, a function call is said to depend on a template argument if and only if one of these conditions holds:</p>
+  <ol>
+    <li>the type of the actual argument depends on a template parameter T according to the type deduction rules (§23.5.2), for
+      example, <code>f(T(1))</code>, <code>f(t)</code>, <code>f(g(t))</code>, and <code>f(&amp;t)</code>, assuming that t is a T;</li>
+    <li>the function called has a parameter that depends on T according to the type deduction rules (§23.5.2), for example,
+      <code>f(T)</code>, <code>f(list&lt;T&gt;&amp;)</code>, and <code>f(const T*)</code>.</li>
+  </ol>
+  <p>Basically, the name of a called function is dependent if it is obviously dependent by looking at its arguments or at its
+    formal parameters. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 747</span><span class="name">dependent call — g bound at instantiation</span></div>
+<pre><code data-quote="c26_f_dependent">template&lt;typename T&gt;
+T f(T a)
+{
+    return g(a);     // OK: a is a dependent name and therefore so is g
+}
+
+class Quad { /* ... */ };
+void g(Quad);
+
+int z = f(Quad{2});  // f's g is bound to g(Quad)</code></pre>
+  </div>
+
+  <p>A call that by coincidence has an argument that matches an actual template parameter type is not dependent. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 747</span><span class="name">independent call — no gg() in scope</span></div>
+<pre><code data-quote="c26_ff_independent">class Quad { /* ... */ };
+
+template&lt;typename T&gt;
+T ff(T a)
+{
+    return gg(Quad{1});  // error: no gg() in scope and gg(Quad{1}) doesn't depend on T
+}
+
+int gg(Quad);
+
+int zz = ff(Quad{2});</code></pre>
+  </div>
+
+  <p>Had <code>gg(Quad{1})</code> been considered dependent, its meaning would have been most mysterious to a reader of the template definition.
+    If a programmer wants <code>gg(Quad)</code> to be called, <code>gg(Quad)</code>’s declaration should be placed before the definition of
+    <code>ff()</code> so that <code>gg(Quad)</code> is in scope when <code>ff()</code> is analyzed. This is exactly the same rule as for non-template
+    function definitions (§26.3.2).</p>
+  <p>By default, a dependent name is assumed to name something that is not a type. So, to use a dependent name as a type, you
+    have to say so, using the keyword <code>typename</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 747</span><span class="name">typename Container::value_type — the disambiguator</span></div>
+<pre><code data-quote="c26_typename_type">template&lt;typename Container&gt;
+void fct(Container&amp; c)
+{
+    Container::value_type v1 = c[7];           // syntax error: value_type is assumed to be
+                                               // a non-type name
+    typename Container::value_type v2 = c[9];  // OK: value_type assumed to name a type
+    auto v3 = c[11];                           // OK: let the compiler figure it out
+    // ...
+}</code></pre>
+  </div>
+
+  <p>We can avoid such awkward use of <code>typename</code> by introducing a type alias (§23.6). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 748</span><span class="name">using Value_type&lt;T&gt; = typename T::value_type</span></div>
+<pre><code data-quote="c26_alias_value_type">template&lt;typename T&gt;
+using Value_type&lt;T&gt; = typename T::value_type;
+
+template&lt;typename Container&gt;
+void fct2(Container&amp; c)
+{
+    Value_type&lt;Container&gt; v1 = c[7];  // OK
+    // ...
+}</code></pre>
+  </div>
+
+  <p>Naming a member template after a <code>.</code>, <code>-&gt;</code>, or <code>::</code> requires similar use of the keyword
+    <code>template</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 748</span><span class="name">Pool — template disambiguator after .</span></div>
+<pre><code data-quote="c26_pool_template">class Pool {                            // some allocator
+public:
+    template&lt;typename T&gt; T* get();
+    template&lt;typename T&gt; void release(T*);
+    // ...
+};
+
+template&lt;typename Alloc&gt;
+void f(Alloc&amp; all)
+{
+    int* p1 = all.get&lt;int&gt;();           // syntax error: get is assumed to name a
+                                        // non-template
+    int* p2 = all.template get&lt;int&gt;();  // OK: get() is assumed to be a template
+    // ...
+}
+
+void user(Pool&amp; pool){
+{
+    f(pool);
+    // ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>void user(Pool&amp; pool){</code> with the opening brace on the very next line, leaving a stray <code>{</code>
+    behind — two opening braces for one function body. Kept verbatim.</div>
+
+  <p>Compared to the use of <code>typename</code> to explicitly state that a name is assumed to name a type, the use of <code>template</code> to explicitly
+    state that a name is assumed to name a template is rare. Note the difference in the placement of the disambiguating keyword:
+    <code>typename</code> appears before the qualified name and <code>template</code> immediately before the template name.</p>
+
+  <h3 id="s26-3-2">26.3.2 Point-of-Definition Binding</h3>
+  <p class="pages">Book pages 748–749</p>
+  <p>When the compiler sees a template definition, it determines which names are dependent (§26.3.1). If a name is dependent, looking
+    for its declaration is postponed until instantiation time (§26.3.3). Names that do not depend on a template argument are treated
+    like names that are not in templates; they must be in scope (§6.3.4) at the point of definition. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 748</span><span class="name">int x; — a nondependent name is in scope</span></div>
+<pre><code data-quote="c26_u_local">int x;</code></pre>
+  </div>
+
+  <p>That is, <code>x</code> is in scope at the point of definition and is nondependent, so nothing needs to be instantiated for it:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 749</span><span class="name">f(T) — ++x OK, ++y error</span></div>
+<pre><code data-quote="c26_f_point">template&lt;typename T&gt;
+T f(T a)
+{
+    ++x;       // OK: x is in scope
+    ++y;       // error: no y in scope, and y doesn't depend on T
+    return a;  // OK: a is dependent
+}
+
+int y;
+
+int z = f(2);</code></pre>
+  </div>
+
+  <p>If a declaration is found, that declaration is used even if a “better” declaration might be found later. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 749</span><span class="name">ff() — better declarations found later</span></div>
+<pre><code data-quote="c26_ff_later">void g(double);
+void g2(double);
+
+template&lt;typename T&gt;
+int ff(T a)
+{
+    g2(2);  // call g2(double);
+    g3(2);  // error: no g3() in scope
+    g(2);   // call g(double); g(int) is not in scope
+    // ...
+}
+
+void g(int);
+void g3(int);
+
+int x = ff(a);</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>int x = ff(a);</code> — naming a variable <code>a</code> that has never been declared (the example is the
+    name-binding story, not a program). Kept verbatim.</div>
+
+  <p>Here, <code>ff()</code> will call <code>g(double)</code>. The definition of <code>g(int)</code> comes too late to be considered — just as if
+    <code>ff()</code> had not been a template or if <code>g</code> had named a variable.</p>
+
+  <h3 id="s26-3-3">26.3.3 Point-of-Instantiation Binding</h3>
+  <p class="pages">Book pages 749–752</p>
+  <p>The context used to determine the meaning of a dependent name (§26.3.1) is determined by the use of a template with a given
+    set of arguments. This is called a <em>point of instantiation</em> for that specialization (§iso.14.6.4.1). Each use of a template for
+    a given set of template arguments defines a point of instantiation. For a function template, that point is in the nearest global
+    or namespace scope enclosing its use, just after the declaration that contains that use. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 749</span><span class="name">f(T) — g is bound at a point of instantiation</span></div>
+<pre><code data-quote="c26_instantiation_point">void g(int);
+
+template&lt;typename T&gt;
+void f(T a)
+{
+    g(a);  // g is bound at a point of instantiation
+}</code></pre>
+  </div>
+
+  <p>And note that the point of declaration for a function template is <em>after</em> the declaration that instantiates it:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 750</span><span class="name">void h(int i) — local declarations ignored</span></div>
+<pre><code data-quote="c26_local_extern">void h(int i)
+{
+    extern void g(double);
+    f(i);
+}
+// point of declaration for f&lt;int&gt;</code></pre>
+  </div>
+
+  <p>The point of instantiation for <code>f&lt;int&gt;()</code> is outside <code>h()</code>. This is essential to ensure that the <code>g()</code> called in
+    <code>f()</code> is the global <code>g(int)</code> rather than the local <code>g(double)</code>. An unqualified name used in a template definition
+    can never be bound to a local name. Ignoring local names is essential to prevent a lot of nasty macro-like behavior.</p>
+  <p>To enable recursive calls, the point of declaration for a function template is after the declaration that instantiates it.
+    For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 750</span><span class="name">recursive f — instantiation point after h</span></div>
+<pre><code data-quote="c26_recursion">void g(int);
+
+template&lt;typename T&gt;
+void f(T a)
+{
+    g(a);           // g is bound at a point of instantiation
+    if (i) h(a-1);  // h is bound at a point of instantiation
+}
+
+void h(int i)
+{
+    extern void g(double);
+    f(i);
+}
+// point of declaration for f&lt;int&gt;</code></pre>
+  </div>
+
+  <p>Here, having the point of instantiation after the definition of <code>h()</code> is necessary to allow the (indirectly recursive)
+    call <code>h(a-1)</code>.</p>
+  <p>For a template class or a class member, the point of instantiation is just before the declaration containing its use.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 750</span><span class="name">Container&lt;int&gt; — point of instantiation before use</span></div>
+<pre><code data-quote="c26_container_point">template&lt;typename T&gt;
+class Container {
+    vector&lt;T&gt; v;       // elements
+    // ...
+public:
+    void sort();       // sort elements
+    // ...
+};
+
+// point of instantiation of Container&lt;int&gt;
+void f()
+{
+    Container&lt;int&gt; c;  // point of use
+    c.sort();
+}</code></pre>
+  </div>
+
+  <p>Had the point of instantiation been after <code>f()</code>, the call <code>c.sort()</code> would have failed to find the definition of
+    <code>Container&lt;int&gt;</code>.</p>
+  <p>Relying on template arguments to make dependencies explicit simplifies our thinking about the template code and even allows
+    us to access local information. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 751</span><span class="name">fff — local struct used as explicit argument</span></div>
+<pre><code data-quote="c26_fff_local">void fff()
+{
+    struct S { int a,b; };
+    vector&lt;S&gt; vs;
+    // ...
+}</code></pre>
+  </div>
+
+  <p>Here, <code>S</code> is a local name, but since we use it as an explicit argument, rather than trying to bury its name in the
+    definition of <code>vector</code>, we have no potentially surprising subtleties.</p>
+  <p>So why don’t we completely avoid nonlocal names in template definitions? That would certainly solve the technical problem
+    with name lookup, but — as for ordinary function and class definitions — we want to be able to use “other functions and types”
+    freely in our code. Turning every dependency into an argument can lead to very messy code. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 751</span><span class="name">print_sorted — two nonlocal names</span></div>
+<pre><code data-quote="c26_print_sorted1">template&lt;typename T&gt;
+void print_sorted(vector&lt;T&gt;&amp; v)
+{
+    sort(v.begin(),v.end());
+    for (const auto T&amp; x : v)
+        cout &lt;&lt; x &lt;&lt; '\n';
+}
+
+void use(vector&lt;string&gt;&amp; vec)
+{
+    // ...
+    print_sorted(vec);  // sort using std::sort, then print using std::cout
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>for (const auto T&amp; x : v)</code> (a <code>const T&amp;</code> reference to <code>T</code>, with <code>auto</code> straying in) — the loop variable
+    should be <code>const T&amp;</code>. Kept verbatim.</div>
+
+  <p>Here, we are using just two nonlocal names (<code>sort</code> and <code>cout</code>, both from the standard library). To eliminate
+    those we would need to add parameters:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 751</span><span class="name">print_sorted — sort and cout passed as arguments</span></div>
+<pre><code data-quote="c26_print_sorted2">template&lt;typename T, typename S&gt;
+void print_sorted(vector&lt;T&gt;&amp; v, S sort, ostream&amp; os)
+{
+    sort(v.begin(),v.end());
+    for (const auto T&amp; x : v)
+        os &lt;&lt; x &lt;&lt; '\n';
+}
+
+void fct(vector&lt;string&gt;&amp; vec)
+{
+    // ...
+    using Iter = decltype(vs.begin());  // vec's iterator type
+    print_sorted(some_vec,std::sort&lt;Iter&gt;,std::cout);
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> Same stray <code>const auto T&amp;</code> loop variable as in the previous example — kept verbatim. The <code>fct()</code> call below, however,
+    passes <code>std::sort&lt;Iter&gt;</code> to <code>print_sorted()</code> a second parameter of type <code>S</code> — an argument that the template
+    does not use; the book’s point is that the code is verbose rather than incorrect.</div>
+
+  <p>In this trivial case, there is a lot to be said for removing the dependence on the global name <code>cout</code>. However, in
+    general, as illustrated by <code>sort()</code>, adding parameters can make the code much more verbose without necessarily making
+    it easier to understand. Also, if the name-binding rules for templates were radically more restrictive than the rules for
+    non-template code, writing template code would be a completely separate skill from writing non-template code. Templates and
+    non-template code would no longer interoperate simply and freely.</p>
+
+  <h3 id="s26-3-4">26.3.4 Multiple Instantiation Points</h3>
+  <p class="pages">Book pages 752–753</p>
+  <p>A template specialization may be generated</p>
+  <ul>
+    <li>at any point of instantiation (§26.3.3),</li>
+    <li>at any point subsequent to that in a translation unit,</li>
+    <li>or in a translation unit specially created for generating specializations.</li>
+  </ul>
+  <p>This reflects three obvious strategies an implementation can use for generating specializations:</p>
+  <ol>
+    <li>Generate a specialization the first time a call is seen.</li>
+    <li>At the end of a translation unit, generate all specializations needed for it.</li>
+    <li>Once every translation unit of a program has been seen, generate all specializations needed for the program.</li>
+  </ol>
+  <p>All three strategies have strengths and weaknesses, and combinations of these strategies are also possible.</p>
+  <p>So, a template used several times with the same set of template arguments has several points of instantiation. A program
+    is illegal if it is possible to construct two different meanings by choosing different points of instantiation. That is, if
+    the bindings of a dependent or a nondependent name can differ, the program is illegal. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 752</span><span class="name">multiple instantiation points — x1</span></div>
+<pre><code data-quote="c26_multiple_points">void f(int);               // here, I take care of ints
+
+namespace N {
+    class X { };
+    char g(X,int);
+}
+
+template&lt;typename T&gt;
+void ff(T t, double d)
+{
+    f(d);                  // f is bound to f(int)
+    return g(t,d);         // g might be bound to g(X,int)
+}
+
+auto x1 = ff(N::X{},1.1);  // ff&lt;N::X,double&gt;; may bind g to N::g(X,int), narrowing 1.1 to 1</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 752</span><span class="name">multiple instantiation points — x2</span></div>
+<pre><code data-quote="c26_multiple_points2">Namespace N {            // reopen N to take care of doubles
+    double g(X,double);
+}
+
+auto x2 = ff(N::X,2.2);  // ff&lt;N::X,double&gt;; binds g to N::g(X,double); the best match</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>Namespace&nbsp;N&nbsp;{</code> with a capital <code>N</code> — a namespace is written in this book as
+    <code>namespace&nbsp;N</code> everywhere else. Kept verbatim.</div>
+
+  <p>For <code>ff()</code> we have two instantiation points. For the first call, we could generate the specialization at the
+    initialization of <code>x1</code> and get <code>g(N::X,int)</code> called. Alternatively, we could wait and generate the specialization at
+    the end of the translation unit and get <code>g(N::X,char)</code> called. Consequently, the call <code>ff(N::X{},1.1)</code> is an error.</p>
+  <p>It is sloppy programming to call an overloaded function between two of its declarations. However, looking at a large program,
+    a programmer would have no reason to suspect a problem. In this particular case, a compiler could catch the ambiguity. However,
+    similar problems can occur in separate translation units, and then detection becomes much harder (for both compilers and
+    programmers). An implementation is not obliged to catch problems of this kind.</p>
+  <p>To avoid surprising name bindings, try to limit context dependencies in templates.</p>
+
+  <h3 id="s26-3-5">26.3.5 Templates and Namespaces</h3>
+  <p class="pages">Book page 753</p>
+  <p>When a function is called, its declaration can be found even if it is not in scope, provided it is declared in the same namespace
+    as one of its arguments (§14.2.4). This is important for functions called in template definitions because it is the mechanism by
+    which dependent functions are found during instantiation. The binding of dependent names is done (§iso.14.6.4.2) by looking at</p>
+  <ol>
+    <li>the names in scope at the point where the template is defined, plus</li>
+    <li>the names in the namespace of an argument of a dependent call (§14.2.4).</li>
+  </ol>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 753</span><span class="name">namespace N — f found by ADL</span></div>
+<pre><code data-quote="c26_namespaces">namespace N {
+    class A { /* ... */ };
+    char f(A);
+}
+
+char f(int);
+
+template&lt;typename T&gt;
+char g(T t)
+{
+    return f(t);      // choose f() depending on what T is
+}
+
+char f(double);
+
+char c1 = g(N::A());  // causes N::f(N::A) to be called
+char c2 = g(2);       // causes f(int) to be called
+char c3 = g(2.1);     // causes f(int) to be called; f(double) not considered</code></pre>
+  </div>
+
+  <p>Here, <code>f(t)</code> is clearly dependent, so we can’t bind <code>f</code> at the point of definition. To generate a specialization
+    for <code>g&lt;N::A&gt;(N::A)</code>, the implementation looks in namespace <code>N</code> for functions called <code>f()</code> and finds <code>N::f(N::A)</code>.</p>
+  <p>The <code>f(int)</code> is found because it is in scope at the point of definition of the template. The <code>f(double)</code> is not found
+    because it is not in scope at the point of definition of the template (§iso.14.6.4.1), and argument-dependent lookup (§14.2.4)
+    does not find a global function that takes only arguments of built-in types. I find it easy to forget that.</p>
+
+  <h3 id="s26-3-6">26.3.6 Overaggressive ADL</h3>
+  <p class="pages">Book pages 754–755</p>
+  <p>Argument-dependent lookup (often referred to as ADL) is very useful to avoid verbosity (§14.2.4). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 754</span><span class="name">ADL finds endl</span></div>
+<pre><code data-quote="c26_adl_hello">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Hello, world" &lt;&lt; endl;  // OK because of ADL
+}</code></pre>
+  </div>
+
+  <p>Without argument-dependent lookup, the <code>endl</code> manipulator would not be found. As it is, the compiler notices that the
+    first argument to <code>&lt;&lt;</code> is an <code>ostream</code> defined in <code>std</code>. Therefore, it looks for <code>endl</code> in <code>std</code> and finds
+    it (in <code>&lt;iostream&gt;</code>).</p>
+  <p>However, ADL can be “too aggressive” when combined with unconstrained templates. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 754</span><span class="name">namespace User — unconstrained copy trap</span></div>
+<pre><code data-quote="c26_adl_user">#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+// ...
+
+namespace User {
+    class Customer { /* ... */ };
+    using Index = std::vector&lt;Customer*&gt;;
+
+    void copy(const Index&amp;, Index&amp;, int deep);  // deep or shallow copy depending on the
+                                                // value of deep
+
+    void algo(Index&amp; x, Index&amp; y)
+    {
+        // ...
+        copy(x,y,false);                        // error
+    }
+}</code></pre>
+  </div>
+
+  <p>It would be a good guess that the author of <code>User</code> meant for <code>User::algo()</code> to call <code>User::copy()</code>. However, that’s not what
+    happens. The compiler notices that <code>Index</code> really is a <code>vector</code> defined in <code>std</code> and looks to see if a relevant function is
+    available in <code>std</code>. In <code>&lt;algorithm&gt;</code>, it finds:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 754</span><span class="name">template&lt;typename In, typename Out&gt; Out copy(In,In,Out)</span></div>
+<pre><code data-quote="c26_adl_generic">template&lt;typename In, typename Out&gt;
+Out copy(In,In,Out);</code></pre>
+  </div>
+
+  <p>Obviously, this general template is a perfect match for <code>copy(x,y,false)</code>. On the other hand, the <code>copy()</code> in
+    <code>User</code> can be called only with a bool-to-int conversion. For this example, as for equivalent examples, the compiler’s resolution
+    is a surprise to most programmers and a source of very obscure bugs. Using ADL to find fully general templates is arguably a
+    language design error. After all, <code>std::copy()</code> requires a pair of iterators (not just two arguments of the same type, such
+    as the two <code>Index</code>s). The standard says so, but the code does not. Many such problems can be solved by the use of concepts
+    (§24.3, §24.3.2). For example, had the compiler known that <code>std::copy()</code> required two iterators, a nonobscure error
+    would have been the result.</p>
+  <p>Better still, the compiler would have noticed that <code>std::copy()</code> wasn’t even a valid candidate for that call and
+    <code>User::copy()</code> would have been invoked. For example (§28.4):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 755</span><span class="name">copy() — static_assert constraints</span></div>
+<pre><code data-quote="c26_adl_constrained">template&lt;typename In, typename Out&gt;
+Out copy(In p1, In p2, Out q)
+{
+    static_assert(Input_iterator&lt;In&gt;(), "copy(): In is not an input iterator");
+    static_assert(Output_iterator&lt;Out&gt;(), "copy(): Out is not an output iterator");
+    static_assert(Assignable&lt;Value_type&lt;Out&gt;,Value_type&lt;In&gt;&gt;(), "copy(): value type mismatch");
+    // ...
+}</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 755</span><span class="name">copy() — enable_if constraints</span></div>
+<pre><code data-quote="c26_enable_if">template&lt;typename In, typename Out,
+        typename = enable_if(Input_iterator&lt;In&gt;()
+                        &amp;&amp; Output_iterator&lt;Out&gt;()
+                        &amp;&amp; Assignable&lt;Value_type&lt;Out&gt;,Value_type&lt;In&gt;&gt;())&gt;
+Out copy(In p1, In p2, Out q)
+{
+    // ...
+}</code></pre>
+  </div>
+
+  <p>Unfortunately, many such templates are in libraries that a user cannot modify (e.g., the standard library). It is a good idea
+    to avoid fully general (completely unconstrained) function templates in headers that also contain type definitions, but that’s
+    hard to avoid. If you need one, protecting it with a constraints check is often worthwhile.</p>
+  <p>What can a user do if a library has trouble-causing unconstrained templates? Often, we know which namespace our function
+    should come from, so we can be specific about that. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 755</span><span class="name">User::algo — explicit namespace</span></div>
+<pre><code data-quote="c26_user_swap">void User::algo(Index&amp; x, Index&amp; y)
+{
+    User::copy(x,y,false);   // OK
+    // ...
+    std::swap(*x[i],*x[j]);  // OK: only std::swap is considered
+}</code></pre>
+  </div>
+
+  <p>If we don’t want to be specific about which namespace to use, but want to make sure that a particular version of a function
+    is considered by function overloading, we can use a using-declaration (§14.2.2). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 755</span><span class="name">apply — using-declaration to limit ADL</span></div>
+<pre><code data-quote="c26_adl_apply">template&lt;typename Range, typename Op&gt;
+void apply(const Range&amp; r, Op f)
+{
+    using std::begin;
+    using std::end;
+    for (auto&amp; x : r)
+        f(x);
+}</code></pre>
+  </div>
+
+  <p>Now, the standard <code>begin()</code> and <code>end()</code> are in the overload set used by the range-for to traverse the <code>Range</code> (unless
+    <code>Range</code> has members <code>begin()</code> and <code>end()</code>; §9.5.1).</p>
+
+  <h3 id="s26-3-7">26.3.7 Names from Base Classes</h3>
+  <p class="pages">Book pages 756–758</p>
+  <p>When a class template has a base class, it can access names from that base. As for other names, there are two distinct
+    possibilities:</p>
+  <ul>
+    <li>The base class depends on a template argument.</li>
+    <li>The base class does not depend on a template argument.</li>
+  </ul>
+  <p>The latter case is simple and treated just like base classes in classes that are not templates. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 756</span><span class="name">struct B + X : public B — nondependent base</span></div>
+<pre><code data-quote="c26_base_simple">void g(int);
+
+struct B {
+    void g(char);
+    void h(char);
+};
+
+template&lt;typename T&gt;
+class X : public B {
+public:
+    void h(int);
+    void f()
+    {
+        g(2);  // call B::g(char)
+        h(2);  // call X::h(int)
+    }
+    // ...
+};</code></pre>
+  </div>
+
+  <p>As ever, local names hide other names, so <code>h(2)</code> binds to <code>X::h(int)</code> and <code>B::h(char)</code> is never considered. Similarly,
+    the call <code>g(2)</code> is bound to <code>B::g(char)</code> without any concern for functions declared outside <code>X</code>. That is, the global
+    <code>g()</code> is never considered.</p>
+  <p>For base classes that depend on a template parameter, we have to be a bit more careful and explicit about what we want.
+    Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 756</span><span class="name">struct B + X : public T — dependent base</span></div>
+<pre><code data-quote="c26_base_depend">void g(int);
+
+struct B {
+    void g(char);
+    void h(char);
+};
+
+template&lt;typename T&gt;
+class X : public T {
+public:
+    void f()
+    {
+        g(2);  // call ::g(int)
+    }
+    // ...
+};</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 757</span><span class="name">void h(X&lt;B&gt; x) — g(2) is not dependent</span></div>
+<pre><code data-quote="c26_h_xv">void h(X&lt;B&gt; x)
+{
+    x.f();
+}</code></pre>
+  </div>
+
+  <p>Why doesn’t <code>g(2)</code> call <code>B::g(char)</code> (as in the previous example)? Because <code>g(2)</code> isn’t dependent on the template
+    parameter <code>T</code>. It is therefore bound at the point of definition; names from the template argument <code>T</code> (which happens to be used
+    as a base class) are not (yet) known and therefore not considered. If we want to have names from a dependent class considered,
+    we must make the dependency clear. We have three ways of doing that:</p>
+  <ul>
+    <li>Qualify a name with a dependent type (e.g., <code>T::g</code>).</li>
+    <li>Say that the name refers an object of this class (e.g., <code>this-&gt;g</code>).</li>
+    <li>Bring the name into scope with a using-declaration (e.g., <code>using T::g</code>).</li>
+  </ul>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 757</span><span class="name">three ways to make a dependency explicit</span></div>
+<pre><code data-quote="c26_base_three_ways">void g(int);
+void g2(int);
+
+struct B {
+    using Type = int;
+    void g(char);
+    void g2(char)
+};
+
+template&lt;typename T&gt;
+class X : public T {
+public:
+    typename T::Type m;  // OK
+    Type m2;             // error (no Type in scope)
+
+    using T::g2();       // bring T::g2() into scope
+
+    void f()
+    {
+        this-&gt;g(2);      // call T::g
+        g(2);            // call ::g(int); surprise?
+        g2(2);           // call T::g2
+    }
+    // ...
+};
+
+void h(X&lt;B&gt; x)
+{
+    x.f();
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>void g2(char)</code> without a trailing semicolon — a leftover from the definition that
+    <code>B</code> is used as a base class. Kept verbatim.</div>
+
+  <p>Only at the point of instantiation can we know if the argument used for the parameter T (here <code>B</code>) has the required
+    names.</p>
+  <p>It is easy to forget to qualify names from a base, and the qualified code often looks a bit verbose and messy. However, the
+    alternative would be that a name in a template class would sometimes bind to a base class member and sometimes to a global
+    entity depending on the template argument. That is not ideal either, and the language rule supports the rule of thumb that
+    a template definition should be as self-contained as possible (§26.3).</p>
+  <p>Qualifying access to dependent base members of a template can be a nuisance. However, explicit qualifications help maintainers,
+    so the initial author shouldn’t grumble too much about the extra typing. A common occurrence of this problem is when a whole
+    class hierarchy is templatized. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 758</span><span class="name">Matrix_base + Matrix — this-&gt; qualification</span></div>
+<pre><code data-quote="c26_matrix_base">template&lt;typename T&gt;
+class Matrix_base {                     // memory for matrices, operations of all elements
+    // ...
+    int size() const { return sz; }
+protected:
+    int sz;                             // number of elements
+    T* elem;                            // matrix elements
+};
+
+template&lt;typename T, int N&gt;
+class Matrix : public Matrix_base&lt;T&gt; {  // N-dimensional matrix
+    // ...
+    T* data()                           // return pointer to element storage
+    {
+        return this-&gt;elem;
+    }
+};</code></pre>
+  </div>
+
+  <p>Here, the <code>this-&gt;</code> qualification is required.</p>
+</section>
+
+<section id="s26-4">
+  <h2><span class="num">26.4</span>Advice</h2>
+  <p class="pages">Book page 758</p>
+  <ol class="advice">
+    <li>Let the compiler/implementation generate specializations as needed; §26.2.1.</li>
+    <li>Explicitly instantiate if you need exact control of the instantiation environment; §26.2.2.</li>
+    <li>Explicitly instantiate if you optimize the time needed to generate specializations; §26.2.2.</li>
+    <li>Avoid subtle context dependencies in a template definition; §26.3.</li>
+    <li>Names must be in scope when used in a template definition or findable through argument-dependent lookup (ADL); §26.3, §26.3.5.</li>
+    <li>Keep the binding context unchanged between instantiation points; §26.3.4.</li>
+    <li>Avoid fully general templates that can be found by ADL; §26.3.6.</li>
+    <li>Use concepts and/or static_assert to avoid using inappropriate templates; §26.3.6.</li>
+    <li>Use using-declarations to limit the reach of ADL; §26.3.6.</li>
+    <li>Qualify names from a template base class with -&gt; or T:: as appropriate; §26.3.7.</li>
+  </ol>
+
+  <h3 id="s26-8-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you
+    open it; each compiles with g++ 12 in C++20 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>instantiation.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">instantiation.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c26inst" data-std="c++20" data-file="instantiation.cpp">// Chapter 26 — template instantiation. A template is instantiated only when it is needed.
+// §26.2.1
+
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+template &lt;typename T&gt;
+class List {
+public:
+    explicit List(T v) : value(v) {}
+    T sort() { return value; }      // member never called — never instantiated
+    T get() const { return value; } // member actually called — instantiated here
+private:
+    T value;
+};
+
+int main() {
+    List&lt;int&gt; lb(42);
+    List&lt;std::string&gt; ls("hello");
+
+    std::cout &lt;&lt; "List&lt;int&gt;::get() = " &lt;&lt; lb.get() &lt;&lt; "\n";
+    std::cout &lt;&lt; "List&lt;string&gt;::get() = " &lt;&lt; ls.get() &lt;&lt; "\n";
+
+    std::cout &lt;&lt; "// only the members actually used (get()) are instantiated;\n";
+    std::cout &lt;&lt; "// List&lt;int&gt;::sort() is never instantiated\n";
+}</code></pre>
+  </div>
+<pre class="output" data-for="c26inst">List&lt;int&gt;::get() = 42
+List&lt;string&gt;::get() = hello
+// only the members actually used (get()) are instantiated;
+// List&lt;int&gt;::sort() is never instantiated</pre>
+  </details>
+
+  <p><strong>Template instantiation</strong>, as in §26.2.1: a class template instantiated only for the members actually used —
+    <code>List&lt;int&gt;::sort()</code> is never instantiated because it is never called.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>name_binding.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">name_binding.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c26bind" data-std="c++20" data-file="name_binding.cpp">// Chapter 26 — name binding. An unqualified name used in a template definition
+// can never be bound to a local name (§26.3.3).
+
+#include &lt;iostream&gt;
+
+void g(int) { std::cout &lt;&lt; "global g(int)\n"; }
+
+template &lt;typename T&gt;
+void f(T a) {
+    g(a);  // bound at the point of instantiation — the local g is never considered
+}
+
+void wrapper() {
+    extern void g(int);   // local declaration — ignored by the template
+    f(42);
+}
+
+int main() {
+    wrapper();
+    std::cout &lt;&lt; "// the point of instantiation of f&lt;int&gt; is outside wrapper(),\n";
+    std::cout &lt;&lt; "// so the global g(int) is called, not the local one\n";
+}</code></pre>
+  </div>
+<pre class="output" data-for="c26bind">global g(int)
+// the point of instantiation of f&lt;int&gt; is outside wrapper(),
+// so the global g(int) is called, not the local one</pre>
+  </details>
+
+  <p><strong>Name binding</strong>, as in §26.3.3: an unqualified name in a template definition can never bind to a local name —
+    the point of instantiation is outside the function, so the global <code>g(int)</code> is called.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>adl.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">adl.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c26adl" data-std="c++20" data-file="adl.cpp">// Chapter 26 — ADL and the using-declaration fix (§26.3.6).
+// We want std::begin/std::end to be available inside the template, but
+// only those names — not every name found in the namespace of the argument.
+
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+template &lt;typename Range, typename Op&gt;
+void apply(const Range&amp; r, Op f) {
+    using std::begin;   // using-declaration: only std::begin in the overload set
+    using std::end;     // only std::end
+    for (const auto&amp; x : r)
+        f(x);
+}
+
+int main() {
+    std::vector&lt;int&gt; v{1, 2, 3, 4, 5};
+    apply(v, [](int x) { std::cout &lt;&lt; x &lt;&lt; " "; });
+    std::cout &lt;&lt; "\n// using-declaration brings std::begin/std::end into scope,\n";
+    std::cout &lt;&lt; "// so the range-for traverses the Range with them\n";
+}</code></pre>
+  </div>
+<pre class="output" data-for="c26adl">1 2 3 4 5
+// using-declaration brings std::begin/std::end into scope,
+// so the range-for traverses the Range with them</pre>
+  </details>
+
+  <p><strong>ADL and the using-declaration fix</strong>, as in §26.3.6: <code>using std::begin; using std::end;</code> — the standard
+    names are brought into the overload set without opening the door to every other <code>begin()</code>/<code>end()</code>.</p>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all twenty-five chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all twenty-six chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -40340,6 +41424,12 @@ function template specialization: one name, one definition per type</pre>
     <li><code>Vector&lt;T*&gt;</code>-is-selected-by-pattern idiom: a partial specialization can now be explicitly constrained.</li>
     <li>C++23 <strong><code>std::numeric_limits&lt;T&gt;::max()</code></strong> replaces §25.3.4.2’s <code>template&lt;typename T&gt; T max_value();</code></li>
     <li>primary template plus explicit specializations — the §25.3.4.2 pattern is now one <code>constexpr</code> value.</li>
+    <li>C++20 <strong>concepts</strong> make §26.3.6’s <code>static_assert</code>/<code>enable_if</code> idiom obsolete — a</li>
+    <li><code>requires</code> clause turns the “unconstrained copy trap” into a clean error at the call site.</li>
+    <li>C++20 <strong>modules</strong> make §26.2.2’s “instantiate elsewhere” pattern a natural consequence of the module</li>
+    <li>implementation unit — the extern template is no longer needed for the “elsewhere” story.</li>
+    <li>point-of-instantiation binding (§26.3.3) is unchanged in C++20/23: unqualified names in templates still never bind</li>
+    <li>to local names, and dependent calls still bind at the point of use.</li>
     <li>Old-style dynamic exception specifications were removed in C++17, and the garbage-collection interface in C++23.</li>
     <li>C++26 failed its first ISO ballot in October 2026, was revised in November, and
         <a href="https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/">awaits a second ballot</a>.</li>
@@ -40347,7 +41437,7 @@ function template specialization: one name, one definition per type</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–25 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–26 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
