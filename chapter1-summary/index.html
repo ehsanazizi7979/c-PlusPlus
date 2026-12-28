@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–24 Summary · The C++ Programming Language</title>
+<title>Chapters 1–25 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -797,6 +797,28 @@
     <li><a class="sub" href="#s24-4-5">24.4.5 Template Definition Checking</a></li>
     <li><a href="#s24-5">24.5 Advice</a></li>
     <li><a class="sub" href="#s24-8-a">Three programs — the chapter in code</a></li>
+  </ul>
+  <h2>Chapter 25</h2>
+  <ul>
+    <li><a href="#ch25">Chapter 25 overview</a></li>
+    <li><a href="#s25-1">25.1 Introduction</a></li>
+    <li><a href="#s25-2">25.2 Template Parameters and Arguments</a></li>
+    <li><a class="sub" href="#s25-2-1">25.2.1 Types as Arguments</a></li>
+    <li><a class="sub" href="#s25-2-2">25.2.2 Values as Arguments</a></li>
+    <li><a class="sub" href="#s25-2-3">25.2.3 Operations as Arguments</a></li>
+    <li><a class="sub" href="#s25-2-4">25.2.4 Templates as Arguments</a></li>
+    <li><a class="sub" href="#s25-2-5">25.2.5 Default Template Arguments</a></li>
+    <li><a class="sub" href="#s25-2-5-1">25.2.5.1 Default Function Template Arguments</a></li>
+    <li><a href="#s25-3">25.3 Specialization</a></li>
+    <li><a class="sub" href="#s25-3-1">25.3.1 Interface Specialization</a></li>
+    <li><a class="sub" href="#s25-3-1-1">25.3.1.1 Implementation Specialization</a></li>
+    <li><a class="sub" href="#s25-3-2">25.3.2 The Primary Template</a></li>
+    <li><a class="sub" href="#s25-3-3">25.3.3 Order of Specialization</a></li>
+    <li><a href="#s25-3-4">25.3.4 Function Template Specialization</a></li>
+    <li><a class="sub" href="#s25-3-4-1">25.3.4.1 Specialization and Overloading</a></li>
+    <li><a class="sub" href="#s25-3-4-2">25.3.4.2 Specialization That Is Not Overloading</a></li>
+    <li><a href="#s25-4">25.4 Advice</a></li>
+    <li><a class="sub" href="#s25-8-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
 </nav>
@@ -814,7 +836,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch24">24</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch25">25</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -38936,11 +38958,1223 @@ Axioms as executable checks: the semantics of copy and move</pre>
   <p><strong>Axioms</strong>, as in §24.4.1: the semantics of copy construction, copy assignment, move, and move assignment
     expressed as executable checks — more precisely stated than a comment, yet not enforceable.</p>
 </section>
+
+<header class="hero" id="ch25">
+  <p class="eyebrow">Chapter 25 · Study summary · Part III: Advanced topics</p>
+  <h1>Specialization</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 721–739</p>
+  <blockquote class="epigraph">It ain’t what you don’t know that gets you into trouble. It’s what you know for sure that just ain’t so.<cite>Chapter 25 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  This chapter has <strong>no figures</strong> — it is prose and code listings (marked <span class="tag book">From the book</span> with the page).
+  The folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++20 mode. Any “Watch out”
+  notes flag the book’s own errors and leftovers, which are kept verbatim.
+</div>
+
+<section id="ch25-overview">
+  <h2>Chapter 25 in one minute</h2>
+  <ul>
+    <li><strong>Template parameters</strong> (§25.2): a template can take type parameters, value parameters (constants), template parameters (§25.2.4), and default arguments (§25.2.5).</li>
+    <li><strong>Types as arguments</strong> (§25.2.1): every type is syntactically acceptable — builtins and user-defined alike, with no overhead.</li>
+    <li><strong>Values as arguments</strong> (§25.2.2): integer and pointer values — used for sizes and limits; must be compile-time constants.</li>
+    <li><strong>Operations as arguments</strong> (§25.2.3): function objects as policies (the <em>map</em> pattern).</li>
+    <li><strong>Specialization</strong> (§25.3): alternative implementations for specific template argument sets — complete (<code>Vector&lt;void*&gt;</code>) and partial (<code>Vector&lt;T*&gt;</code>).</li>
+    <li><strong>The primary template</strong> (§25.3.2): the most general definition, defining the interface for all specializations.</li>
+    <li><strong>Function template specialization</strong> (§25.3.4): <code>less()</code> specialized for <code>const char*</code> — and overloading where partial specialization is unsupported.</li>
+  </ul>
+</section>
+
+<section id="s25-1">
+  <h2><span class="num">25.1</span>Introduction</h2>
+  <p class="pages">Book pages 721–722</p>
+  <p>Over the last two decades, templates have developed from a relatively simple idea to the backbone of most advanced
+    C++ programming. In particular, templates are key to techniques for:</p>
+  <ul>
+    <li>improving type safety (e.g., by eliminating the use of casts; §12.5);</li>
+    <li>raising the general level of abstraction of programs (e.g., by using standard containers and algorithms; §4.4,
+      §4.5, §7.4.3, Chapter 31, Chapter 32); and</li>
+    <li>providing more flexible, type-safe, and efficient parameterization of types and algorithms (§25.2.3).</li>
+  </ul>
+  <p>These techniques all critically rely on the ability of template code to use template arguments without overhead and in a
+    type-safe manner. Most techniques also rely on the type-deduction mechanisms offered by templates (sometimes called
+    compile-time polymorphism; §27.2). These techniques are the backbone of C++ use in performance-critical areas, such as
+    high-performance numerical computing and embedded systems programming. For mature examples, see the standard library (Part IV).</p>
+  <p>This chapter is part of a sequence presenting templates and their uses:</p>
+  <ul>
+    <li>Chapter 23 gives a more detailed introduction to templates.</li>
+    <li>Chapter 24 discusses generic programming, the most common use of templates.</li>
+    <li><strong>Chapter 25 (this chapter) shows how to specialize a template with a set of arguments.</strong></li>
+    <li>Chapter 26 focuses on template implementation issues related to name binding.</li>
+    <li>Chapter 27 discusses the relation between templates and class hierarchies.</li>
+    <li>Chapter 28 focuses on templates as a language for generating classes and functions.</li>
+    <li>Chapter 29 presents a larger example of template-based programming techniques.</li>
+  </ul>
+  <p>This chapter and the following two present simple examples of the advanced and/or specialized language features
+    supporting techniques aimed at uncompromised flexibility and performance. Many of these techniques are primarily
+    developed for and used by library implementers. As the author notes, most programmers prefer to forget about the more
+    advanced techniques most of the time — and to keep their code simple and rely on libraries, so that they can benefit from
+    the use of advanced features in the hands of experts in a given application domain.</p>
+</section>
+
+<section id="s25-2">
+  <h2><span class="num">25.2</span>Template Parameters and Arguments</h2>
+  <p class="pages">Book pages 722–730</p>
+  <p>A template can take parameters:</p>
+  <ul>
+    <li><strong>Type parameters</strong> of &ldquo;type type&rdquo;</li>
+    <li><strong>Value parameters</strong> of built-in types such as ints (§25.2.2) and pointers to functions (§25.2.3)</li>
+    <li><strong>Template parameters</strong> of &ldquo;type template&rdquo; (§25.2.4)</li>
+  </ul>
+  <p>Type parameters are by far the most common, but value parameters are essential for many important techniques (§25.2.2,
+    §28.3). A template can take a fixed number of parameters or a variable number; the discussion of variadic templates is
+    postponed until §28.6. Note that it is common to use short names with initial uppercase letters as the names of template
+    type arguments — for example, <code>T</code>, <code>C</code>, <code>Cont</code>, and <code>Ptr</code>. This is acceptable because such names tend to be
+    conventional and restricted to a relatively small scope (§6.3.3). However, when using ALL_CAPS names, there is always a
+    chance of clashes with macros (§12.6) — so don’t use names that are long enough to clash with likely macro names.</p>
+
+  <h3 id="s25-2-1">25.2.1 Types as Arguments</h3>
+  <p class="pages">Book pages 722–723</p>
+  <p>A template argument is defined to be a type parameter by prefixing it with <code>typename</code> or <code>class</code>. The result
+    of using either is completely equivalent. Every type (built-in or user-defined) is syntactically acceptable to a template
+    declared to take a type parameter. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 722</span><span class="name">template&lt;typename T&gt; void f(T) / class X — types as arguments</span></div>
+<pre><code data-quote="c25_f_class_x">template&lt;typename T&gt;
+void f(T);
+
+template&lt;typename T&gt;
+class X {
+    // ...
+};</code></pre>
+  </div>
+
+  <p>The type argument can be deduced or explicitly specified — for a function, <code>f(1)</code> deduces <code>T</code> to be
+    <code>int</code>, whereas <code>f&lt;double&gt;(1)</code> pins it to <code>double</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 723</span><span class="name">template function and class template arguments, deduced and explicit</span></div>
+<pre><code data-quote="c25_f_calls">f(1);                   // T deduced to be int
+f&lt;double&gt;(1);           // T is double
+f&lt;complex&lt;double&gt;&gt;(1);  // T is complex&lt;double&gt;
+
+X&lt;double&gt; x1;           // T is double
+X&lt;complex&lt;double&gt;&gt; x2;  // T is complex&lt;double&gt;</code></pre>
+  </div>
+
+  <p>A type argument is unconstrained; that is, there is nothing in the interface of a class that constrains it to be a
+    certain kind of type or part of a class hierarchy. The validity of an argument type depends exclusively on its use in
+    the templates — a form of duck typing (§24.1). You can implement general constraints as concepts (§24.3).</p>
+  <p>User-defined and built-in types are handled equivalently when used as template arguments. This is essential for
+    allowing us to define templates that work identically for user-defined and built-in types. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 723</span><span class="name">vector&lt;double&gt; / vector&lt;complex&lt;double&gt;&gt; — built-in types as arguments</span></div>
+<pre><code data-quote="c25_vectors">vector&lt;double&gt; x1;           // vector of doubles
+vector&lt;complex&lt;double&gt;&gt; x2;  // vector of complex&lt;double&gt;</code></pre>
+  </div>
+
+  <p>In particular, there is no space or time overhead implied by using either compared to the other:</p>
+  <ul>
+    <li>Values of built-in types are not &ldquo;boxed&rdquo; into special container objects.</li>
+    <li>Values of all types are retrieved directly from a vector without use of potentially expensive (e.g., virtual)
+      &ldquo;get() functions.&rdquo;</li>
+    <li>Values of user-defined types are not implicitly accessed through references.</li>
+  </ul>
+  <p>To be used as a template argument, a type must be in scope and accessible. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 723</span><span class="name">class X::M, vector&lt;S&gt;, vector&lt;X::M&gt; — types in scope</span></div>
+<pre><code data-quote="c25_scope">class X {
+    class M { /* ... */ };
+    // ...
+    void mf();
+};
+
+void f()
+{
+    struct S { /* ... */ };
+    vector&lt;S&gt; vs;     // OK
+    vector&lt;X::M&gt; vm;  // error: X::M is private
+    // ...
+}
+
+void M::mf()
+{
+    vector&lt;S&gt; vs;     // error: no S in scope
+    vector&lt;M&gt; vm;     // OK
+    // ...
+};</code></pre>
+  </div>
+
+  <p><code>S</code> is a <code>struct</code> defined in <code>f()</code>’s scope — usable there — but not visible in the scope of
+    <code>M::mf()</code>; and <code>X::M</code> is a <code>private</code> type — so <code>vector&lt;X::M&gt;</code> is an error even though
+    <code>vector&lt;S&gt;</code> compiles fine inside <code>f()</code>. Note the closing <code>};</code> after the
+    <code>M::mf()</code> definition — the book leaves a stray semicolon behind; kept verbatim.</p>
+
+  <h3 id="s25-2-2">25.2.2 Values as Arguments</h3>
+  <p class="pages">Book pages 724–725</p>
+  <p>A template parameter that is not a type or a template is called a <em>value parameter</em>, and an argument passed to it
+    a <em>value argument</em>. For example, integer arguments come in handy for supplying sizes and limits:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 724</span><span class="name">Buffer&lt;T,max&gt; — integer value arguments</span></div>
+<pre><code data-quote="c25_buffer">template&lt;typename T, int max&gt;
+class Buffer {
+    T v[max];
+public:
+    Buffer() { }
+    // ...
+};
+
+Buffer&lt;char,128&gt; cbuf;
+Buffer&lt;int,5000&gt; ibuf;
+Buffer&lt;Record,8&gt; rbuf;</code></pre>
+  </div>
+
+  <p>Simple and constrained containers such as <code>Buffer</code> can be important where run-time efficiency and compactness
+    are paramount. They avoid the use of free store implied by the use of a more general string or vector while not suffering
+    from the implicit conversions to a pointer like a built-in array (§7.4). The standard-library <code>array</code> (§34.2.1)
+    implements this idea.</p>
+  <p>An argument for a template value parameter can be (§iso.14.3.2):</p>
+  <ul>
+    <li>An integral constant expression (§10.4)</li>
+    <li>A pointer or a reference to an object or a function with external linkage (§15.2)</li>
+    <li>A nonoverloaded pointer to member (§20.6)</li>
+    <li>A null pointer (§7.2.2)</li>
+  </ul>
+  <p>A pointer used as a template argument must be of the form <code>&amp;of</code>, where <code>of</code> is the name of an object or
+    a function, or of the form <code>f</code>, where <code>f</code> is the name of a function. A pointer to member must be of the
+    form <code>&amp;X::of</code>, where <code>of</code> is the name of a member. In particular, a string literal is not acceptable as a
+    template argument:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 724</span><span class="name">X&lt;int,"BMW323Ci"&gt; — no string literals as arguments</span></div>
+<pre><code data-quote="c25_templated_x">template&lt;typename T, char* label&gt;
+class X {
+    // ...
+};
+
+X&lt;int,"BMW323Ci"&gt; x1;  // error: string literal as template argument
+char lx2[] = "BMW323Ci";
+X&lt;int,lx2&gt; x2;         // OK: lx2 has external linkage</code></pre>
+  </div>
+
+  <p>This restriction, like the one against floating-point template value arguments, exists to simplify implementation of
+    separately compiled translation units. It is best to think of template value arguments as a mechanism for passing
+    integers and pointers to functions. Resist the temptation to try something more clever. Unfortunately (for no fundamental
+    reason), literal types (§10.4.3) cannot be used as template value parameters. The value template arguments are the
+    mechanism for some more advanced compile-time computation techniques (Chapter 28).</p>
+  <p>An integer template argument must be a constant. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 725</span><span class="name">constexpr int max = 200; void f(int i) — value arguments must be constant</span></div>
+<pre><code data-quote="c25_constexpr_f">constexpr int max = 200;
+
+void f(int i)
+{
+    Buffer&lt;int,i&gt; bx;    // error: constant expression expected
+    Buffer&lt;int,max&gt; bm;  // OK: constant expression
+    // ...
+}</code></pre>
+  </div>
+
+  <p>Conversely, a value template parameter is a constant within the template so that an attempt to change the value of a
+    parameter is an error. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 725</span><span class="name">Buffer(int i) { max = i; } — the template value argument is a constant</span></div>
+<pre><code data-quote="c25_buffer_error">template&lt;typename T, int max&gt;
+class Buffer {
+    T v[max];
+public:
+    Buffer(int i) { max = i; }  // error: attempt to assign to template value argument
+    // ...
+};</code></pre>
+  </div>
+
+  <p>A type template parameter can be used as a type later in a template parameter list. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 725</span><span class="name">Vec&lt;int,42&gt; / Vec&lt;string,""&gt; — a type used as a value parameter</span></div>
+<pre><code data-quote="c25_vec_value">template&lt;typename T, T default_value&gt;
+class Vec {
+    // ...
+};
+
+Vec&lt;int,42&gt; c1;
+Vec&lt;string,""&gt; c2;</code></pre>
+  </div>
+
+  <p>This becomes particularly useful when combined with a default template argument (§25.2.5); for example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 725</span><span class="name">Vec with a defaulted value argument</span></div>
+<pre><code data-quote="c25_vec_default">template&lt;typename T, T default_value = T{}&gt;
+class Vec {
+    // ...
+};
+
+Vec&lt;int,42&gt; c1;
+Vec&lt;int&gt; c11;     // default_value is int{}, that is, 0
+Vec&lt;string,"fortytwo"&gt; c2;
+Vec&lt;string&gt; c22;  // default_value is string{}; that is, ""</code></pre>
+  </div>
+
+  <h3 id="s25-2-3">25.2.3 Operations as Arguments</h3>
+  <p class="pages">Book pages 726–727</p>
+  <p>How do we supply comparison criteria for Keys?</p>
+  <ul>
+    <li>We can’t hardwire a comparison criterion into the container because the container can’t (in general) impose its needs
+      on the element types. For example, by default, the <code>map</code> uses <code>&lt;</code> for comparison, but not all Keys
+      have a <code>&lt;</code> that we would want to use.</li>
+    <li>We can’t hardwire an ordering criterion into the Key type because (in general) there are many different ways of
+      ordering elements based on a key. For example, one of the most common Key types is <code>string</code>, and strings can
+      be ordered based on a variety of criteria (e.g., case sensitive and case insensitive).</li>
+  </ul>
+  <p>Consequently, a sorting criterion is not built into the container type or into the element type. In principle, the notion
+    of sorting criteria for a <code>map</code> could be represented as:</p>
+  <ol>
+    <li>A template value argument (e.g., a pointer to a comparison function)</li>
+    <li>A template type argument to the <code>map</code> template determining the type of a comparison object</li>
+  </ol>
+  <p>At first glance, the first solution (pass a comparison object of a specific type) seems simpler. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 725</span><span class="name">template&lt;typename Key, Class V&gt; class map</span></div>
+<pre><code data-quote="c25_map_tpl">template&lt;typename Key, Class V&gt;
+class map {
+    // ...
+};</code></pre>
+  </div>
+
+  <p>This <code>map</code> requires a user to supply the comparison as a function:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 726</span><span class="name">map with a function pointer as a template parameter</span></div>
+<pre><code data-quote="c25_map_cmp">template&lt;typename Key, typename V, bool(*cmp)(const Key&amp;, const Key&amp;)&gt;
+class map {
+public:
+    map();
+    // ...
+};</code></pre>
+  </div>
+
+  <p>The map requires a user to supply the comparison as a function (as above):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 726</span><span class="name">bool insensitive(const string&amp;, const string&amp;) — a policy as a function</span></div>
+<pre><code data-quote="c25_insensitive">bool insensitive(const string&amp; x, const string&amp; y)
+{
+    // compare case insensitive (e.g., "hello" equals "HellO")
+}
+
+map&lt;string,int,insensitive&gt; m;  // compare using insensitive()</code></pre>
+  </div>
+
+  <p>However, this is not very flexible. In particular, the designer of <code>map</code> will have to decide whether to compare the
+    (unknown) <code>Key</code> type using a pointer to function or a function object of some specific type. Also, because the
+    argument types of the comparison operator must depend on the <code>Key</code> type, it can be hard to provide a default comparison
+    criterion. Consequently, the second alternative (pass the type of the comparison as a template type parameter) is the more
+    common and the one used in the standard library. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 726</span><span class="name">map with a defaulted Compare policy</span></div>
+<pre><code data-quote="c25_map_policy">template&lt;typename Key, Class V, typename Compare = std::less&lt;Key&gt;&gt;
+class map {
+public:
+    map() { /* ... */ }                   // use the default comparison
+    map(Compare c) :cmp{c} { /* ... */ }  // override the default
+    // ...
+    Compare cmp {};                       // default comparison
+};</code></pre>
+  </div>
+
+  <p>The most common case, comparing using less-than, is the default. If we want a different comparison criterion, we can supply
+    it as a function object (§3.4.3):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 727</span><span class="name">default policy: less&lt;string&gt;</span></div>
+<pre><code data-quote="c25_map_examples">map&lt;string,int&gt; m1;                       // use the default comparison (less&lt;string&gt;)
+
+map&lt;string,int,std::greater&lt;string&gt;&gt; m2;  // compare using greater&lt;string&gt;()</code></pre>
+  </div>
+
+  <p>Function objects can carry state. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 727</span><span class="name">Complex_compare f3 {"French",3} — policy with state</span></div>
+<pre><code data-quote="c25_map_complex">Complex_compare f3 {"French",3};          // make a comparison object (§25.2.5)
+map&lt;string,int,Complex_compare&gt; m3 {f3};  // compare using f3()</code></pre>
+  </div>
+
+  <p>We can also use pointers to functions, including lambdas that can convert to a pointer to function (§11.4.5). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 727</span><span class="name">using Cmp = bool(*)(const string&amp;,const string&amp;); — policy as pointer</span></div>
+<pre><code data-quote="c25_map_pointers">using Cmp = bool(*)(const string&amp;,const string&amp;);
+map&lt;string,int,Cmp&gt; m4 {insensitive};  // compare using a pointer to function
+
+map&lt;string,int,Cmp&gt; m4 {[](const string&amp; a, const string b) { return a&gt;b; } };</code></pre>
+  </div>
+
+  <p>Passing the comparison operations as a function object has significant benefits compared to passing pointers to functions:</p>
+  <ul>
+    <li>A simple class member function defined in-class is trivial to inline, whereas inlining a call through a pointer requires exceptional attention.</li>
+    <li>A function object with no data members can be passed with no run-time cost.</li>
+    <li>Several operations can be passed as a single object with no additional run-time cost.</li>
+  </ul>
+  <p>The comparison criterion for a <code>map</code> is just an example. However, the technique used to pass it is general and very
+    widely used to parameterize classes and functions with &ldquo;policies.&rdquo; Examples include actions for algorithms (§4.5.4, §32.4), allocators for
+    containers (§31.4, §34.4), and deleters for <code>unique_ptr</code> (§34.3.1). We have the same design alternatives when we need to
+    specify arguments for a function template, such as <code>sort()</code>, and the standard library chooses alternative [2] for
+    those cases also (e.g., see §32.4).</p>
+  <p>If we had only one use of a comparison criterion in our program, it might make sense to use a lambda to express the function
+    object version a bit more tersely:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 727</span><span class="name">naming a lambda — the practical fix for anonymous policies</span></div>
+<pre><code data-quote="c25_map_lambda">map&lt;string,int,Cmp&gt; c3 {[](const string&amp; x, const string&amp; y) const { return x&lt;y; }};  // error
+
+auto cmp = [](const string&amp; x, const string&amp; y) const { return x&lt;y; }
+map&lt;string,int,decltype(cmp)&gt; c4 {cmp};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The first example is marked <code>// error</code> by the book: there is no conversion of a lambda to a function object
+    type, so <code>map&lt;string,int,Cmp&gt; c3 {[](…)}</code> does not compile. The fix the book shows is to name the lambda and use its
+    <code>decltype(cmp)</code> type. Kept verbatim.</div>
+
+  <p>I find naming operations useful from a design and maintenance point of view. Also, anything named and declared nonlocally
+    might find other uses.</p>
+
+  <h3 id="s25-2-4">25.2.4 Templates as Arguments</h3>
+  <p class="pages">Book page 728</p>
+  <p>Sometimes it is useful to pass templates — rather than classes or values — as template arguments. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 728</span><span class="name">Xrefd — templates as template arguments</span></div>
+<pre><code data-quote="c25_xrefd">template&lt;typename T, template&lt;typename&gt; class C&gt;
+class Xrefd {
+    C&lt;T&gt; mems;
+    C&lt;T*&gt; refs;
+    // ...
+};
+
+template&lt;typename T&gt;
+    using My_vec = vector&lt;T&gt;;   // use default allocator
+
+Xrefd&lt;Entry,My_vec&gt; x1;         // store cross references for Entrys in a vector
+
+template&lt;typename T&gt;
+class My_container {
+    // ...
+};
+
+Xrefd&lt;Record,My_container&gt; x2;  // store cross references for Records in a My_container</code></pre>
+  </div>
+
+  <p>To declare a template as a template parameter, we must specify its required arguments. For example, we specify that the
+    <code>Xrefd</code> template parameter <code>C</code> is a template class that takes a single type argument. If we didn’t, we wouldn’t
+    be able to use specializations of <code>C</code>. The point of using a template as a template parameter is usually that we want
+    to instantiate it with a variety of argument types (such as <code>T</code> and <code>T*</code> in the previous example). That is, we want to
+    express the member declarations of a template in terms of another template — but we want that other template to be a
+    parameter so that it can be specified by users. Only class templates can be template arguments.</p>
+  <p>The common case in which a template needs only a container or two is often better handled by passing the container types
+    (§31.5.1). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 728</span><span class="name">Xrefd2 — the container-types form</span></div>
+<pre><code data-quote="c25_xrefd2">template&lt;typename C, typename C2&gt;
+class Xrefd2 {
+    C mems;
+    C2 refs;
+    // ...
+};
+
+Xrefd2&lt;vector&lt;Entry&gt;,set&lt;Entry*&gt;&gt; x;</code></pre>
+  </div>
+
+  <p>Here, the value types of <code>C</code> and <code>C2</code> can be obtained by a simple type function (§28.2) for obtaining the type of elements
+    of a container — for example, <code>Value_type&lt;C&gt;</code>. This is the technique used for the standard-library container adaptors, such as
+    <code>queue</code> (§31.5.2).</p>
+
+  <h3 id="s25-2-5">25.2.5 Default Template Arguments</h3>
+  <p class="pages">Book pages 729–730</p>
+  <p>Explicitly specifying the comparison criterion for each use of <code>map</code> is tedious — especially as
+    <code>less&lt;Key&gt;</code> is typically the best choice. We can specify <code>less&lt;Key&gt;</code> to be the default type for the
+    <code>Compare</code> template argument, so that only uncommon comparison criteria have to be explicitly specified:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 729</span><span class="name">map with a defaulted Compare and a default constructor</span></div>
+<pre><code data-quote="c25_map_default">template&lt;typename Key, Class V, typename Compare = std::less&lt;Key&gt;&gt;
+class map {
+public:
+    explicit map(const Compare&amp; comp ={});
+    // ...
+};
+
+map&lt;string,int&gt; m1;               // will use less&lt;string&gt; for comparisons
+map&lt;string,int,less&lt;string&gt;&gt; m2;  // same type as m1
+
+struct No_case {
+    // define operator()() to do case-insensitive string comparison
+};
+
+map&lt;string,int,No_case&gt; m3;       // m3 is of a different type from m1 and m2</code></pre>
+  </div>
+
+  <p>Note how the default map constructor creates a default comparison object, <code>Compare{}</code>. That’s the common case. If we
+    want a more elaborate construction, we must do so explicitly. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 729</span><span class="name">map&lt;string,int,Complex_compare&gt; m {Complex_compare{"French",3}}</span></div>
+<pre><code data-quote="c25_map_explicit">map&lt;string,int,Complex_compare&gt; m {Complex_compare{"French",3}};</code></pre>
+  </div>
+
+  <p>The semantic checking of a default argument for a template parameter is done only if that default argument is actually used.
+    In particular, as long as we refrain from using the default template argument <code>less&lt;Key&gt;</code>, we can compare() values of a type
+    <code>X</code> for which <code>less&lt;X&gt;</code> wouldn’t compile. This point is crucial in the design of the standard containers (e.g.,
+    <code>std::map</code>), which rely on a template argument to specify default values (§31.4).</p>
+  <p>Just as for default function arguments (§12.2.5), the default template arguments can be specified and supplied for trailing
+    arguments only:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 729</span><span class="name">trailing default arguments — the X2&lt;,float&gt; pattern</span></div>
+<pre><code data-quote="c25_trailing">void f1(int x = 0, int y);      // error: default argument not trailing
+void f2(int x = 0, int y = 1);  // OK
+
+f2(,2);                         // syntax error
+f2(2);                          // call f(2,1);
+
+template&lt;typename T1 = int, typename T2&gt;
+class X1 {                      // error: default argument not trailing
+    // ...
+};
+
+template&lt;typename T1 = int, typename T2 = double&gt;
+class X2 {                      // OK
+    // ...
+};
+
+X2&lt;,float&gt; v1;                  // syntax error
+X2&lt;float&gt; v2;                   // v2 is an X2&lt;float,double&gt;</code></pre>
+  </div>
+
+  <p>Not allowing an &ldquo;empty&rdquo; argument to mean &ldquo;use the default&rdquo; was a deliberate tradeoff between flexibility and the opportunity for
+    obscure errors.</p>
+
+  <h3 id="s25-2-5-1">25.2.5.1 Default Function Template Arguments</h3>
+  <p class="pages">Book page 730</p>
+  <p>Naturally, default template arguments can also be useful for function templates. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 730</span><span class="name">to&lt;Target,Source&gt; — default function template arguments</span></div>
+<pre><code data-quote="c25_to_fn">template&lt;typename Target =string, typename Source =string&gt;
+Target to(Source arg)                   // convert Source to Target
+{
+stringstream interpreter;
+Target result;
+
+if (!(interpreter &lt;&lt; arg)                // write arg into stream
+    || !(interpreter &gt;&gt; result)          // read result from stream
+    || !(interpreter &gt;&gt; std::ws).eof())  // stuff left in stream?
+    throw runtime_error{"to&lt;&gt;() failed"};
+
+return result;
+}</code></pre>
+  </div>
+
+  <p>A function template argument needs to be explicitly mentioned only if it cannot be deduced or if there is no default, so we
+    can write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 730</span><span class="name">to&lt;string,double&gt; / to&lt;string&gt; / to&lt;&gt; / to</span></div>
+<pre><code data-quote="c25_to_calls">auto x1 = to&lt;string,double&gt;(1.2);  // very explicit (and verbose)
+auto x2 = to&lt;string&gt;(1.2);         // Source is deduced to double
+auto x3 = to&lt;&gt;(1.2);               // Target is defaulted to string; Source is deduced to
+                                   // double
+auto x4 = to(1.2);                 // the &lt;&gt; is redundant</code></pre>
+  </div>
+
+  <p>If all function template arguments are defaulted, the <code>&lt;&gt;</code> can be left out (exactly as in function template
+    specializations; §25.3.4.1).</p>
+  <p>This implementation of <code>to()</code> is a bit heavyweight for combinations of simple types, such as
+    <code>to&lt;double&gt;(int)</code>, but improved implementations can be supplied as specializations (§25.3). Note that
+    <code>to&lt;char&gt;(int)</code> will not work because <code>char</code> and <code>int</code> do not share a string representation. For conversion
+    among scalar numeric types, the author tends to prefer <code>narrow_cast&lt;&gt;()</code> (§11.5).</p>
+</section>
+
+<section id="s25-3">
+  <h2><span class="num">25.3</span>Specialization</h2>
+  <p class="pages">Book pages 731–739</p>
+  <p>By default, a template gives a single definition to be used for every template argument (or combination of template
+    arguments) that a user can think of. This doesn’t always make sense for someone writing a template. One might want to say,
+    “If the template argument is a pointer, use this implementation; if it is not, use that implementation,” or “Give an error
+    unless the template argument is a pointer derived from class <code>My_base</code>.” Many such design concerns can be addressed by
+    providing alternative definitions of the template and having the compiler choose between them based on the template
+    arguments provided where they are used. Such alternative definitions of a template are called user-defined specializations,
+    or simply user specializations. Consider likely uses of a <code>Vector</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 731</span><span class="name">Vector&lt;T&gt; — the general template</span></div>
+<pre><code data-quote="c25_vector_general">template&lt;typename T&gt;
+class Vector {  // general vector type
+    T* v;
+    int sz;
+public:
+    Vector();
+    explicit Vector(int);
+
+    T&amp; elem(int i) { return v[i]; }
+    T&amp; operator[](int i);
+
+    void swap(Vector&amp;);
+    // ...
+};
+
+Vector&lt;int&gt; vi;
+Vector&lt;Shape*&gt; vps;
+Vector&lt;string&gt; vs;
+Vector&lt;char*&gt; vpc;
+Vector&lt;Node*&gt; vpn;</code></pre>
+  </div>
+
+  <p>In such code, most <code>Vectors</code> will be Vectors of some pointer type. There are several reasons for this, but the primary
+    reason is that to preserve run-time polymorphic behavior, we must use pointers (§3.2.2, §20.3.2). That is, anyone who practices
+    object-oriented programming and uses type-safe containers (such as the standard-library containers) will end up with a lot
+    of containers of pointers.</p>
+  <p>The default behavior of most C++ implementations is to replicate the code for template functions. This is usually good for
+    run-time performance, but unless care is taken, it leads to code bloat in critical cases such as the <code>Vector</code> example.</p>
+  <p>Fortunately, there is an obvious solution. Containers of pointers can share a single implementation. This can be expressed
+    through specialization. First, we define a version (a specialization) of <code>Vector</code> for pointers to <code>void</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 731</span><span class="name">template&lt;&gt; class Vector&lt;void*&gt; — the shared implementation</span></div>
+<pre><code data-quote="c25_vector_complete">template&lt;&gt;
+class Vector&lt;void*&gt; {  // complete specialization
+    void** p;
+    // ...
+    void*&amp; operator[](int i);
+};</code></pre>
+  </div>
+
+  <p>This specialization can then be used as the common implementation for all <code>Vectors</code> of pointers. Another use would
+    be to implement <code>unique_ptr&lt;T&gt;</code> based on a single shared implementation class storing a <code>void*</code>.</p>
+  <p>The <code>template&lt;&gt;</code> prefix says that this is a specialization that can be specified without a template parameter. The
+    template arguments for which the specialization is to be used are specified in <code>&lt;&gt;</code> brackets after the name. That is,
+    the <code>&lt;void*&gt;</code> says that this definition is to be used as the implementation of every <code>Vector</code> for which
+    <code>T</code> is <code>void*</code>.</p>
+  <p>The <code>Vector&lt;void*&gt;</code> is a <em>complete specialization</em>. That is, there is no template parameter to specify or deduce
+    when we use the specialization; <code>Vector&lt;void*&gt;</code> is used for Vectors declared like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 732</span><span class="name">Vector&lt;void*&gt; vpv; — usage of the complete specialization</span></div>
+<pre><code data-quote="c25_vector_vpv">Vector&lt;void*&gt; vpv;</code></pre>
+  </div>
+
+  <p>To define a specialization that is used for every <code>Vector</code> of pointers and only for <code>Vectors</code> of pointers, we
+    can write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 732</span><span class="name">Vector&lt;T*&gt; : private Vector&lt;void*&gt; — the shared implementation</span></div>
+<pre><code data-quote="c25_vector_partial">template&lt;typename T&gt;
+class Vector&lt;T*&gt; : private Vector&lt;void*&gt; {  // partial specialization
+public:
+    using Base = Vector&lt;void*&gt;;
+
+    Vector() {}
+    explicit Vector(int i) : Base(i) {}
+
+    T*&amp; elem(int i) { return reinterpret_cast&lt;T*&amp;&gt;(Base::elem(i)); }
+    T*&amp; operator[](int i) { return reinterpret_cast&lt;T*&amp;&gt;(Base::operator[](i)); }
+
+    // ...
+};</code></pre>
+  </div>
+
+  <p>The specialization pattern <code>&lt;T*&gt;</code> after the name says that this specialization is to be used for every pointer type; that
+    is, this definition is to be used for every <code>Vector</code> with a template argument that can be expressed as
+    <code>T*</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 732</span><span class="name">Vector&lt;Shape*&gt; / Vector&lt;int**&gt; — the partial specialization</span></div>
+<pre><code data-quote="c25_vector_pointers">Vector&lt;Shape*&gt; vps;  // &lt;T*&gt; is &lt;Shape*&gt; so T is Shape
+Vector&lt;int**&gt; vppi;  // &lt;T*&gt; is &lt;int**&gt; so T is int*</code></pre>
+  </div>
+
+  <p>A specialization with a pattern containing a template parameter is called a <em>partial specialization</em> in contrast to
+    complete specializations (as in the definition of <code>Vector&lt;void*&gt;</code>), where &ldquo;the pattern&rdquo; is simply a specific type.</p>
+  <p>Note that when a partial specialization is used, a template parameter is deduced from the specialization pattern; the
+    template parameter is not simply the actual template argument. In particular, for <code>Vector&lt;Shape*&gt;</code>,
+    <code>T</code> is <code>Shape</code> and not <code>Shape*</code>.</p>
+  <p>Given this partial specialization of <code>Vector</code>, we have a shared implementation for all <code>Vectors</code> of pointers.
+    The <code>Vector&lt;T*&gt;</code> class is simply an interface to <code>Vector&lt;void*&gt;</code> implemented exclusively through derivation
+    and inline expansion.</p>
+  <p>It is important that this refinement of the implementation of <code>Vector</code> be achieved without affecting the interface
+    presented to users. Specialization is a way of specifying alternative implementations for different uses of a common
+    interface. Naturally, we could have given the general <code>Vector</code> and the <code>Vector</code> of pointers different names. However,
+    when the author tried that, many people who should have known better forgot to use the pointer classes and found their code
+    much larger than expected. In this case, it is much better to hide the crucial implementation details behind a common
+    interface.</p>
+  <p>This technique proved successful in curbing code bloat in real use. People who do not use a technique like this (in C++ or
+    in other languages with similar facilities for type parameterization) have found that replicated code can cost megabytes of
+    code space even in moderately sized programs. By eliminating the time needed to compile those additional versions of the
+    <code>Vector</code> operations, this technique can also cut compile and link times dramatically.</p>
+  <p>To implement all lists of pointers is an example of the general technique of minimizing code bloat by maximizing the amount
+    of shared code. Some compilers are getting smart enough to perform this particular optimization without help from the
+    programmer, but the technique is generally applicable and useful.</p>
+  <p>Variants of the technique of using a single run-time representation for values of a number of types and relying on the
+    (static) type system to ensure that they are used only according to their declared type have been called <em>type erasure</em>.
+    In the context of C++, it was first documented in the original template paper [Stroustrup,1988].</p>
+
+  <h3 id="s25-3-1">25.3.1 Interface Specialization</h3>
+  <p class="pages">Book page 733</p>
+  <p>Sometimes a specialization is not an algorithmic optimization, but a modification of an interface (or even a representation).
+    For example, the standard library <code>complex</code> uses specializations to adjust the set of constructors and the argument types
+    for important specializations (such as <code>complex&lt;float&gt;</code> and <code>complex&lt;double&gt;</code>). The general (primary) template
+    (§25.3.1.1) looks like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 733</span><span class="name">complex&lt;T&gt; — the general (primary) template</span></div>
+<pre><code data-quote="c25_complex_general">template&lt;typename T&gt;
+class complex {
+public:
+    complex(const T&amp; re = T{}, const T&amp; im = T{});
+    complex(const complex&amp;);         // copy constructor
+    template&lt;typename X&gt;
+        complex(const complex&lt;X&gt;&amp;);  // conversion from complex&lt;X&gt; to complex&lt;T&gt;
+
+    complex&amp; operator=(const complex&amp;);
+    complex&lt;T&gt;&amp; operator=(const T&amp;);
+    complex&lt;T&gt;&amp; operator+=(const T&amp;);
+    // ...
+    template&lt;typename X&gt;
+        complex&lt;T&gt;&amp; operator=(const complex&lt;X&gt;&amp;);
+    template&lt;typename X&gt;
+        complex&lt;T&gt;&amp; operator+=(const complex&lt;X&gt;&amp;);
+    // ...
+};</code></pre>
+  </div>
+
+  <p>Note that the scalar assignment operators take reference arguments. That’s not efficient for <code>floats</code>, so
+    <code>complex&lt;float&gt;</code> passes those by value:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 733</span><span class="name">complex&lt;float&gt; — interface specialization</span></div>
+<pre><code data-quote="c25_complex_float">template&lt;&gt;
+class complex&lt;float&gt; {
+public:
+    // ...
+    complex&lt;float&gt;&amp; operator= (float);
+    complex&lt;float&gt;&amp; operator+=(float);
+    // ...
+    complex&lt;float&gt;&amp; operator=(const complex&lt;float&gt;&amp;);
+    // ...
+};</code></pre>
+  </div>
+
+  <p>For <code>complex&lt;double&gt;</code>, that same optimization applies. In addition, conversions from <code>complex&lt;float&gt;</code> and
+    <code>complex&lt;long double&gt;</code> are provided (as described in §23.4.6):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 734</span><span class="name">complex&lt;double&gt; — constexpr specialization</span></div>
+<pre><code data-quote="c25_complex_double">template&lt;&gt;
+class complex&lt;double&gt; {
+public:
+    constexpr complex(double re = 0.0, double im = 0.0);
+    constexpr complex(const complex&lt;float&gt;&amp;);
+    explicit constexpr complex(const complex&lt;long double&gt;&amp;);
+    // ...
+};</code></pre>
+  </div>
+
+  <p>Note that these specialized constructors are <code>constexpr</code>, making <code>complex&lt;double&gt;</code> a literal type. We could not do that
+    for the general <code>complex&lt;T&gt;</code>. Also, this definition takes advantage of the knowledge that conversion from
+    <code>complex&lt;float&gt;</code> to <code>complex&lt;double&gt;</code> is safe (it never narrows), so that we can have an implicit constructor from
+    <code>complex&lt;float&gt;</code>. However, the constructor from <code>complex&lt;long double&gt;</code> is explicit to make narrowing less likely.</p>
+
+  <h3 id="s25-3-1-1">25.3.1.1 Implementation Specialization</h3>
+  <p class="pages">Book page 734</p>
+  <p>Specialization can be used to provide alternative implementations of a class template for a specific set of template
+    parameters. In that case, a specialization can even provide a representation that differs from that of the general template.
+    For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 734</span><span class="name">Matrix with N-dimensional specializations</span></div>
+<pre><code data-quote="c25_matrix">template&lt;typename T, int N&gt;
+class Matrix;   // N-dimensional Matrix of Ts
+
+template&lt;typename T,0&gt;
+class Matrix {  // specialization for N==1
+    T val;
+    // ...
+};
+
+template&lt;typename T,1&gt;
+class Matrix {  // specialization for N=1
+    T* elem;
+    int sz;     // number of elements
+    // ...
+};
+
+template&lt;typename T,2&gt;
+class Matrix {  // specialization for N=2
+    T* elem;
+    int dim1;   // number of rows
+    int dim2;   // number of columns
+    // ...
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> Two inconsistencies are preserved verbatim in the book’s example: the first specialization is
+    <code>template&lt;typename T,0&gt;</code> but is commented <code>// specialization for N==1</code> (an N==0 specialization), and its
+    representation (<code>T val</code>) then mismatches the second specialization’s (<code>T* elem</code> + <code>int sz</code>), which is supposed to be
+    for N==1. Worth noting, not silently fixed.</div>
+</section>
+
+<section id="s25-3-2">
+  <h3 id="s25-3-2">25.3.2 The Primary Template</h3>
+  <p class="pages">Book pages 735–736</p>
+  <p>When we have both a general definition of a template and specializations defining implementations for specific sets of
+    template arguments, we refer to the most general template as the <em>primary template</em>. The primary template defines the
+    interface for all specializations (§iso.14.5.5). That is, the primary template is the one used to determine if a use is valid
+    and takes part in overload resolution. Only after a primary template has been chosen are specializations considered.</p>
+  <p>The primary template must be declared before any specialization. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 735</span><span class="name">primary template after specialization — the error</span></div>
+<pre><code data-quote="c25_list_error">template&lt;typename T&gt;
+class List&lt;T*&gt; {
+    // ...
+};
+
+template&lt;typename T&gt;
+class List {  // error: primary template after specialization
+    // ...
+};</code></pre>
+  </div>
+
+  <p>The critical information supplied by the primary template is the set of template parameters that the user must supply to
+    use it or any of its specializations. If we have defined a constraints check for a template (§24.4), the primary template is
+    where it belongs because concepts are something a user cares about and must understand to use the template. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 735</span><span class="name">static_assert(Regular&lt;T&gt;()) in the primary template</span></div>
+<pre><code data-quote="c25_list_static">template&lt;typename T&gt;
+class List {
+    static_assert(Regular&lt;T&gt;(),"List&lt;T&gt;: T must be Regular");
+    // ...
+};</code></pre>
+  </div>
+
+  <p>For technical reasons (because the language doesn’t recognize constraints checks for what they are), a constraints check
+    needs to be replicated in every specialization.</p>
+  <p>A declaration of the primary template is sufficient to allow the definition of a specialization:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 735</span><span class="name">declaration of the primary template is sufficient</span></div>
+<pre><code data-quote="c25_list_primary">template&lt;typename T&gt;
+class List;  // not a definition
+
+template&lt;typename T&gt;
+class List&lt;T*&gt; {
+    // ...
+};</code></pre>
+  </div>
+
+  <p>If used, the primary template must be defined somewhere (§23.7). If the primary template is never instantiated, it need not
+    be defined. This can be used to define a template for which only a fixed set of alternative arguments are accepted.</p>
+  <p>If a user specializes a template, that specialization must be in scope for every use of the template with the type for which
+    it was specialized. For example — the primary template (<code>template&lt;typename T&gt; class List { // ... };</code>), instantiated after the use of
+    <code>List&lt;int*&gt;</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 735</span><span class="name">the primary template needs a definition when used</span></div>
+<pre><code data-quote="c25_list_primary_def">template&lt;typename T&gt;
+class List {
+    // ...
+};</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 736</span><span class="name">specialization used after it was defined — the error</span></div>
+<pre><code data-quote="c25_list_used_before">List&lt;int*&gt; li;
+
+template&lt;typename T&gt;
+class List&lt;T*&gt; {  // error: specialization used before defined
+    // ...
+};</code></pre>
+  </div>
+
+  <p>Here, <code>List</code> was specialized for <code>int*</code> after <code>List&lt;int*&gt;</code> had been used.</p>
+  <p>It is essential that every use of a template for a given set of template arguments be implemented by the same specialization.
+    If not, the type system is broken, so that identical uses of a template in different places may yield different results and
+    objects created in different parts of a program may not be compatible. Clearly that would be disastrous, so a programmer must
+    take care that explicit specialization is consistent throughout a program. In principle, implementations are capable of
+    detecting inconsistent specialization, but the standard does not require them to and some don’t.</p>
+  <p>All specializations of a template must be declared in the same namespace as the primary template. If used, a specialization
+    that is explicitly declared (as opposed to generated from a more general template) must also be explicitly defined somewhere
+    (§23.7). In other words, explicitly specializing a template implies that no (other) definition is generated for that specialization.</p>
+</section>
+
+<section id="s25-3-3">
+  <h3 id="s25-3-3">25.3.3 Order of Specialization</h3>
+  <p class="pages">Book page 736</p>
+  <p>One specialization is <em>more specialized</em> than another if every argument list that matches its specialization pattern
+    also matches the other, but not vice versa. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 736</span><span class="name">Vector primary + partial + void* specializations — order of specialization</span></div>
+<pre><code data-quote="c25_vector_order">template&lt;typename T&gt;
+    class Vector;         // general; the primary template
+template&lt;typename T&gt;
+    class Vector&lt;T*&gt;;     // specialized for any pointer
+template&lt;&gt;
+    class Vector&lt;void*&gt;;  // specialized for void*</code></pre>
+  </div>
+
+  <p>Every type can be used as a template argument for the most general <code>Vector</code>, but only pointers can be used for
+    <code>Vector&lt;T*&gt;</code> and only <code>void*</code>s can be used for <code>Vector&lt;void*&gt;</code>.</p>
+  <p>The most specialized version will be preferred over the others in declarations of objects, pointers, etc. (§25.3). A
+    specialization pattern can be specified in terms of types composed using the constructs allowed for template parameter
+    deduction (§23.5.2).</p>
+</section>
+
+<section id="s25-3-4">
+  <h3 id="s25-3-4">25.3.4 Function Template Specialization</h3>
+  <p class="pages">Book pages 736–739</p>
+  <p>Specialization is also useful for template functions (§25.2.5.1). However, we can overload functions, so we see less
+    specialization. Furthermore, C++ supports only complete specialization for functions (§iso.14.7), so we use overloading where we
+    might have tried partial specialization.</p>
+
+  <h4 id="s25-3-4-1">25.3.4.1 Specialization and Overloading</h4>
+  <p class="pages">Book pages 737–738</p>
+  <p>Consider the shell sort from §12.5 and §23.5. Those versions compare elements using <code>&lt;</code> and swap elements using detailed
+    code. A better definition would be:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 737</span><span class="name">less(T a, T b) + sort(Vector&lt;T&gt;&amp; v) — the customization point</span></div>
+<pre><code data-quote="c25_less_sort">template&lt;typename T&gt;
+bool less(T a, T b)
+{
+    return a&lt;b;
+}
+
+template&lt;typename T&gt;
+void sort(Vector&lt;T&gt;&amp; v)
+{
+    const size_t n = v.size();
+
+    for (int gap=n/2; 0&lt;gap; gap/=2)
+        for (int i=gap; i!=n; ++i)
+            for (int j=i-gap; 0&lt;=j; j-=gap)
+                if (less(v[j+gap],v[j]))
+                    swap(v[j],v[j+gap]);
+}</code></pre>
+  </div>
+
+  <p>This does not improve the algorithm itself, but it allows improvements to its implementation. We now have <code>less</code> and
+    <code>swap</code> as named entities for which we can provide improved versions. Such names are often referred to as
+    <em>customization points</em>.</p>
+  <p>As written, <code>sort()</code> will not sort a <code>Vector&lt;char*&gt;</code> correctly because <code>&lt;</code> will compare the two
+    <code>char*</code>s. That is, it will compare the addresses of the first <code>char</code> in each string. Instead, we would like it
+    to compare the characters pointed to. A simple specialization of <code>less()</code> for <code>const char*</code> will take care of
+    that:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 737</span><span class="name">template&lt;&gt; bool less&lt;const char*&gt; — the specialization</span></div>
+<pre><code data-quote="c25_less_spec">template&lt;&gt;
+bool less&lt;const char*&gt;(const char* a, const char* b)
+{
+    return strcmp(a,b)&lt;0;
+}</code></pre>
+  </div>
+
+  <p>As for classes (§25.3), the <code>template&lt;&gt;</code> prefix says that this is a specialization that can be specified without a template
+    parameter. The <code>&lt;const char*&gt;</code> after the template function name means that this specialization is to be used in cases
+    where the template argument is <code>const char*</code>. Because the template argument can be deduced from the function argument list,
+    we need not specify it explicitly. So, we can simplify the definition of the specialization:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 737</span><span class="name">template&lt;&gt; bool less&lt;&gt; — the empty-bracket form</span></div>
+<pre><code data-quote="c25_less_empty">template&lt;&gt;
+bool less&lt;&gt;(const char* a, const char* b)
+{
+    return strcmp(a,b)&lt;0;
+}</code></pre>
+  </div>
+
+  <p>Given the <code>template&lt;&gt;</code> prefix, the second empty <code>&lt;&gt;</code> is redundant, so we would typically simply write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 738</span><span class="name">template&lt;&gt; bool less(const char*, const char*) — no explicit template argument</span></div>
+<pre><code data-quote="c25_less_simple">template&lt;&gt;
+bool less(const char* a, const char* b)
+{
+    return strcmp(a,b)&lt;0;
+}</code></pre>
+  </div>
+
+  <p>The author prefers this shorter form of declaration. We can go further still. With this last version the distinction between
+    specialization and overloading has become razor thin and largely irrelevant, so we can simply write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 738</span><span class="name">bool less(const char*, const char*) — plain overloading</span></div>
+<pre><code data-quote="c25_less_overload">bool less(const char* a, const char* b)
+{
+    return strcmp(a,b)&lt;0;
+}</code></pre>
+  </div>
+
+  <p>Now that we have &ldquo;specialized&rdquo; <code>less()</code> to a version that is semantically correct, we can consider what we might do for
+    <code>swap()</code>. The standard-library <code>swap()</code> is correct for our use and has already been optimized for every type that
+    has efficient move operations. Therefore, when we used <code>swap()</code> instead of the three potentially expensive copy
+    operations, we improved performance for a large number of argument types.</p>
+  <p>Specialization comes in handy when an irregularity of an argument type causes the general algorithm to give an undesired
+    result (such as <code>less()</code> for C-style strings). These &ldquo;irregular types&rdquo; are often the built-in pointer and array types.</p>
+
+  <h4 id="s25-3-4-2">25.3.4.2 Specialization That Is Not Overloading</h4>
+  <p class="pages">Book page 738</p>
+  <p>How does a specialization differ from overloading? From a technical point of view, they differ because individual functions
+    take part in overloading whereas only the primary template takes part in specialization (§25.3.1.1). However, the author has
+    not been able to think of an example where that makes a practical difference.</p>
+  <p>There are a few uses of function specializations. For example, we can select among functions taking no arguments:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 738</span><span class="name">max_value — function specialization</span></div>
+<pre><code data-quote="c25_max_value">template&lt;typename T&gt; T max_value();          // no definition
+
+template&lt;&gt; constexpr int max_value&lt;int&gt;() { return INT_MAX; }
+template&lt;&gt; constexpr char max_value&lt;char&gt;() { return CHAR_MAX; }
+// ...
+
+template&lt;typename Iter&gt;
+Iter my_algo(Iter p)
+{
+    auto x = max_value&lt;Value_type&lt;Iter&gt;&gt;();  // works for types with specialized max_value()
+    // ...
+}</code></pre>
+  </div>
+
+  <p>The type function <code>Value_type&lt;&gt;</code> was used to get the type of the object pointed to by an <code>Iter</code> (§24.4.2).</p>
+  <p>To get a roughly equivalent effect with overloading, we would have to pass a dummy (unused) argument. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 739</span><span class="name">max2 — overload instead of specialization</span></div>
+<pre><code data-quote="c25_max2">int max2(int) { return INT_MAX; }
+char max2(char) { return INT_MAX; }
+
+template&lt;typename Iter&gt;
+Iter my_algo2(Iter p)
+{
+    auto x = max2(Value_type&lt;Iter&gt;{});  // works for the types for which we overload max2()
+    // ...
+}</code></pre>
+  </div>
+</section>
+
+<section id="s25-4">
+  <h2><span class="num">25.4</span>Advice</h2>
+  <p class="pages">Book page 739</p>
+  <ol class="advice">
+    <li>Use templates to <strong>improve type safety</strong>; §25.1.</li>
+    <li>Use templates to <strong>raise the level of abstraction</strong> of code; §25.1.</li>
+    <li>Use templates to <strong>provide flexible and efficient parameterization</strong> of types and algorithms; §25.1.</li>
+    <li><strong>Remember</strong> that value template arguments must be compile-time constants; §25.2.2.</li>
+    <li>Use <strong>function objects as type arguments</strong> to parameterize types and algorithms with &ldquo;policies&rdquo;; §25.2.3.</li>
+    <li>Use <strong>default template arguments</strong> to provide simple notation for simple uses; §25.2.5.</li>
+    <li><strong>Specialize templates</strong> for irregular types (such as arrays); §25.3.</li>
+    <li><strong>Specialize templates</strong> to optimize for important cases; §25.3.</li>
+    <li><strong>Define the primary template</strong> before any specialization; §25.3.1.1.</li>
+    <li><strong>A specialization</strong> must be in scope for every use; §25.3.1.1.</li>
+  </ol>
+
+  <h3 id="s25-8-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you
+    open it; each compiles with g++ 12 in C++20 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>vector_specialization.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">vector_specialization.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c25vector" data-std="c++20" data-file="vector_specialization.cpp">// Section 25.3 — specialization: one shared implementation for all Vectors of pointers.
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// §25.3 — the general template (zero-overhead interface for every T)
+template &lt;typename T&gt;
+class Vector {
+    T* v;
+    int sz;
+public:
+    Vector() : v(nullptr), sz(0) {}
+    explicit Vector(int i) : v(new T[i]), sz(i) {}
+    ~Vector() { delete[] v; }
+    Vector(const Vector&amp;) = delete;
+    Vector&amp; operator=(const Vector&amp;) = delete;
+
+    T&amp; elem(int i) { return v[i]; }
+    T&amp; operator[](int i) { return v[i]; }
+    int size() const { return sz; }
+};
+
+// A complete specialization for void* — used as the common implementation
+template &lt;&gt;
+class Vector&lt;void*&gt; {
+    void** p;
+    int sz;
+public:
+    Vector() : p(nullptr), sz(0) {}
+    explicit Vector(int i) : p(new void*[i]), sz(i) {}
+    ~Vector() { delete[] p; }
+    Vector(const Vector&amp;) = delete;
+    Vector&amp; operator=(const Vector&amp;) = delete;
+
+    void*&amp; elem(int i) { return p[i]; }
+    void*&amp; operator[](int i) { return p[i]; }
+    int size() const { return sz; }
+};
+
+// A partial specialization for any Type* — an interface over Vector&lt;void*&gt;
+template &lt;typename T&gt;
+class Vector&lt;T*&gt; : private Vector&lt;void*&gt; {
+    using Base = Vector&lt;void*&gt;;
+public:
+    Vector() {}
+    explicit Vector(int i) : Base(i) {}
+    T*&amp; elem(int i) { return reinterpret_cast&lt;T*&amp;&gt;(Base::elem(i)); }
+    T*&amp; operator[](int i) { return reinterpret_cast&lt;T*&amp;&gt;(Base::operator[](i)); }
+    int size() const { return Base::size(); }
+};
+
+struct Shape {
+    const char* name;
+    int area;
+};
+
+int main()
+{
+    // Vector&lt;int&gt; — general template (primary) path
+    Vector&lt;int&gt; vi(3);
+    vi.elem(0) = 7; vi.elem(1) = 42; vi.elem(2) = 100;
+    std::cout &lt;&lt; "Vector&lt;int&gt;:          ";
+    for (int i = 0; i &lt; vi.size(); ++i) std::cout &lt;&lt; vi.elem(i) &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    // Vector&lt;Shape*&gt; — partial specialization: shared Vector&lt;void*&gt; implementation
+    Shape circle{"circle", 314}, square{"square", 100}, triangle{"triangle", 50};
+    Vector&lt;Shape*&gt; vps(3);
+    vps.elem(0) = &amp;circle;
+    vps.elem(1) = &amp;square;
+    vps.elem(2) = &amp;triangle;
+    std::cout &lt;&lt; "Vector&lt;Shape*&gt;:       ";
+    for (int i = 0; i &lt; vps.size(); ++i)
+        std::cout &lt;&lt; vps.elem(i)-&gt;name &lt;&lt; '(' &lt;&lt; vps.elem(i)-&gt;area &lt;&lt; ") ";
+    std::cout &lt;&lt; '\n';
+
+    // Vector&lt;int*&gt; — partial specialization: T is int*, not int
+    Vector&lt;int*&gt; vpc(2);
+    vpc.elem(0) = new int(3);
+    vpc.elem(1) = new int(9);
+    std::cout &lt;&lt; "Vector&lt;int*&gt;:         ";
+    for (int i = 0; i &lt; vpc.size(); ++i) std::cout &lt;&lt; *vpc.elem(i) &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+    delete vpc.elem(0);
+    delete vpc.elem(1);
+
+    std::cout &lt;&lt; "One general Vector interface; one shared implementation for pointers (§25.3)\n";
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c25vector">Vector&lt;int&gt;:          7 42 100
+Vector&lt;Shape*&gt;:       circle(314) square(100) triangle(50)
+Vector&lt;int*&gt;:         3 9
+One general Vector interface; one shared implementation for pointers (§25.3)</pre>
+  </details>
+
+  <p><strong>Specialization</strong>, as in §25.3: one general <code>Vector&lt;T&gt;</code> interface, one shared implementation for
+    all pointer vectors — a complete specialization for <code>void*</code>, one partial specialization for <code>T*</code>, and
+    the primary template used for everything else.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>default_args.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">default_args.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c25defaults" data-std="c++20" data-file="default_args.cpp">// Section 25.2.3/§25.2.5 — a container with a default comparison policy.
+#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+
+// A policy (function object) supplied as a template argument, defaulted
+// to the most common one — the standard-library pattern (§25.2.3, §25.2.5).
+struct No_case {
+    bool operator()(const std::string&amp; x, const std::string&amp; y) const {
+        auto flat = [](std::string s) {
+            for (auto&amp; c : s)
+                c = (c &gt;= 'A' &amp;&amp; c &lt;= 'Z') ? static_cast&lt;char&gt;(c - 'A' + 'a') : c;
+            return s;
+        };
+        return flat(x) &lt; flat(y);
+    }
+};
+
+template &lt;typename Key, typename V, typename Compare = std::less&lt;Key&gt;&gt;
+class Map {
+    std::map&lt;Key, V, Compare&gt; data;
+public:
+    explicit Map(const Compare&amp; c = Compare{}) : data(c) {}
+    void insert(const Key&amp; k, V v) { data[k] = v; }
+    bool find(const Key&amp; k, V&amp; out) const {
+        auto it = data.find(k);
+        if (it == data.end()) return false;
+        out = it-&gt;second;
+        return true;
+    }
+    void print() const {
+        for (const auto&amp; [k, v] : data)
+            std::cout &lt;&lt; k &lt;&lt; " = " &lt;&lt; v &lt;&lt; '\n';
+    }
+};
+
+int main()
+{
+    std::cout &lt;&lt; "default policy (std::less&lt;string&gt;):\n";
+    Map&lt;std::string, int&gt; m1;               // Compare = std::less&lt;string&gt;
+    m1.insert("Apple", 10);
+    m1.insert("banana", 20);
+    m1.insert("cherry", 30);
+    m1.print();
+
+    std::cout &lt;&lt; "case-insensitive policy (No_case):\n";
+    Map&lt;std::string, int, No_case&gt; m2;      // Compare = No_case
+    m2.insert("Apple", 10);
+    m2.insert("banana", 20);
+    m2.insert("cherry", 30);
+    m2.print();
+
+    std::cout &lt;&lt; "same policy, different state-less type:\n";
+    Map&lt;std::string, int, No_case&gt; m3{No_case{}};  // same type as m2, explicit ctor
+    m3.insert("Zebra", 42);
+    m3.insert("apple", 7);
+    m3.print();
+
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c25defaults">default policy (std::less&lt;string&gt;):
+Apple = 10
+banana = 20
+cherry = 30
+case-insensitive policy (No_case):
+Apple = 10
+banana = 20
+cherry = 30
+same policy, different state-less type:
+apple = 7
+Zebra = 42</pre>
+  </details>
+
+  <p><strong>Default template arguments</strong>, as in §25.2.5: one <code>Map</code> template, one default comparison policy
+    (<code>std::less&lt;Key&gt;</code>), one explicit policy (<code>No_case</code> — case-insensitive), supplied as a template
+    argument, with the default selected when the caller provides none.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>function_specialization.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">function_specialization.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c25func" data-std="c++20" data-file="function_specialization.cpp">// Section 25.3.4 — specialization for functions: selecting among no-argument functions.
+#include &lt;climits&gt;
+#include &lt;iostream&gt;
+#include &lt;iomanip&gt;
+
+// Template with no definition — only the specializations are usable
+template &lt;typename T&gt; constexpr T max_value();
+
+template &lt;&gt; constexpr int max_value&lt;int&gt;() { return INT_MAX; }
+template &lt;&gt; constexpr char max_value&lt;char&gt;() { return CHAR_MAX; }
+// ...
+
+// A generic algorithm that works for any type whose specialization exists
+template &lt;typename T&gt;
+void print_max(const char* name)
+{
+    std::cout &lt;&lt; "max_value&lt;" &lt;&lt; name &lt;&lt; "&gt; = " &lt;&lt; (long long)max_value&lt;T&gt;() &lt;&lt; '\n';
+}
+
+int main()
+{
+    print_max&lt;int&gt;("int");
+    print_max&lt;char&gt;("char");
+
+    std::cout &lt;&lt; "function template specialization: one name, one definition per type\n";
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c25func">max_value&lt;int&gt; = 2147483647
+max_value&lt;char&gt; = 127
+function template specialization: one name, one definition per type</pre>
+  </details>
+
+  <p><strong>Function template specialization</strong>, as in §25.3.4.2: a primary template declared with no definition, and
+    explicit specializations providing its meaning — one definition per type.</p>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all twenty-four chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all twenty-five chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -39100,6 +40334,12 @@ Axioms as executable checks: the semantics of copy and move</pre>
     <li>make the §24.2 “lifting” story shorter: <code>auto sum(std::vector&lt;T&gt;&amp; v)</code> keeps the deduction rules of §24.2 without the parameter lists.</li>
     <li>C++26 <strong>contracts</strong> (<code>pre</code>/<code>post</code>/<code>contract_assert</code>) state in code what §24.4.1</li>
     <li>expresses as axioms: the semantics of copy construction, assignment, move, and move assignment are now checkable in the function body.</li>
+    <li>C++20 <strong>concepts</strong> make §25.3.2’s <code>static_assert(Regular&lt;T&gt;())</code> in the primary template a language feature —</li>
+    <li>constrained class templates and <code>requires</code> clauses express the same check at the definition, checked at the call site.</li>
+    <li>C++20 <strong>constrained partial specializations</strong> (<code>requires std::is_pointer_v&lt;T&gt;</code>) replace the book’s</li>
+    <li><code>Vector&lt;T*&gt;</code>-is-selected-by-pattern idiom: a partial specialization can now be explicitly constrained.</li>
+    <li>C++23 <strong><code>std::numeric_limits&lt;T&gt;::max()</code></strong> replaces §25.3.4.2’s <code>template&lt;typename T&gt; T max_value();</code></li>
+    <li>primary template plus explicit specializations — the §25.3.4.2 pattern is now one <code>constexpr</code> value.</li>
     <li>Old-style dynamic exception specifications were removed in C++17, and the garbage-collection interface in C++23.</li>
     <li>C++26 failed its first ISO ballot in October 2026, was revised in November, and
         <a href="https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/">awaits a second ballot</a>.</li>
@@ -39107,7 +40347,7 @@ Axioms as executable checks: the semantics of copy and move</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–24 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–25 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
