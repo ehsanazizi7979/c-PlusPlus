@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–23 Summary · The C++ Programming Language</title>
+<title>Chapters 1–24 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -780,6 +780,23 @@
     <li><a href="#s23-7">23.7 Source Code Organization</a></li>
     <li><a href="#s23-8">23.8 Advice</a></li>
     <li><a class="sub" href="#s23-8-a">Three programs — the chapter in code</a></li>
+  </ul>
+  <h2>Chapter 24</h2>
+  <ul>
+    <li><a href="#ch24">Chapter 24 overview</a></li>
+    <li><a href="#s24-1">24.1 Introduction</a></li>
+    <li><a href="#s24-2">24.2 Algorithms and Lifting</a></li>
+    <li><a href="#s24-3">24.3 Concepts</a></li>
+    <li><a class="sub" href="#s24-3-1">24.3.1 Discovering a Concept</a></li>
+    <li><a class="sub" href="#s24-3-2">24.3.2 Concepts and Constraints</a></li>
+    <li><a href="#s24-4">24.4 Making Concepts Concrete</a></li>
+    <li><a class="sub" href="#s24-4-1">24.4.1 Axioms</a></li>
+    <li><a class="sub" href="#s24-4-2">24.4.2 Multi-argument Concepts</a></li>
+    <li><a class="sub" href="#s24-4-3">24.4.3 Value Concepts</a></li>
+    <li><a class="sub" href="#s24-4-4">24.4.4 Constraints Checks</a></li>
+    <li><a class="sub" href="#s24-4-5">24.4.5 Template Definition Checking</a></li>
+    <li><a href="#s24-5">24.5 Advice</a></li>
+    <li><a class="sub" href="#s24-8-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
 </nav>
@@ -797,7 +814,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch23">23</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch24">24</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -37682,11 +37699,1248 @@ int_exact cannot be specialized — the alias is exactly the template it names</
     — including the <code>int_exact_traits&lt;8&gt;</code> and <code>int_exact_traits&lt;16&gt;</code> specializations. The alias cannot itself be
     specialized (§23.6).</p>
 </section>
+
+<header class="hero" id="ch24">
+  <p class="eyebrow">Chapter 24 · Study summary · Part II: Abstraction</p>
+  <h1>Generic Programming</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 699–719</p>
+  <blockquote class="epigraph">Now is a good time to put your work on a firm theoretical basis.<cite>Chapter 24 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  This chapter has <strong>no figures</strong> — it is prose and code listings (marked <span class="tag book">From the book</span> with the page).
+  The folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++20 mode. Any “Watch out”
+  notes flag the book’s own errors and leftovers, which are kept verbatim.
+</div>
+
+<section id="ch24-overview">
+  <h2>Chapter 24 in one minute</h2>
+  <ul>
+    <li><strong>Generic programming</strong> (§24.1): templates are C++’s main support for programming using types as parameters — zero-cost abstractions, delayed type checking, compile-time computation.</li>
+    <li><strong>Lifting</strong> (§24.2): a good generic algorithm is lifted from a concrete example — add an iterator argument, then an initial value, then the combination operation — rather than designed from first principles.</li>
+    <li><strong>Concepts</strong> (§24.3): a concept is a short, nameable set of requirements — the “plug compatible” interface between a template and its argument types; discovery proceeds from the implementation to plausible alternatives to well-known concepts.</li>
+    <li><strong>Concepts made concrete</strong> (§24.4): implemented as constexpr predicates checked with <code>static_assert()</code> — a constraints check is a compile-time test of the template’s requirements.</li>
+    <li><strong>Axioms</strong> (§24.4.1): the semantics of copy construction, assignment, move and move assignment, expressed as executable code — more precisely stated than comments, yet not enforceable.</li>
+    <li><strong>Constraints checks</strong> (§24.4.4): a catalog of reusable concepts for the standard library; <strong>template definition checking</strong> (§24.4.5): test implementations against archetypes, types that provide exactly the required properties.</li>
+    <li><strong>Advice</strong> (§24.5): templates are type-safe and compile-time; use them to express algorithms and containers; discover concepts from examples; do not over-engineer.</li>
+  </ul>
+</section>
+
+<section id="s24-1">
+  <h2><span class="num">24.1</span>Introduction</h2>
+  <p class="pages">Book pages 699–700</p>
+  <p>What are templates for? In other words, what programming techniques are effective when you use templates?
+    Templates offer three things:</p>
+  <ul>
+    <li>The ability to pass types (as well as values and templates) as arguments without loss of information.
+      This implies excellent opportunities for inlining, of which current implementations take great advantage.</li>
+    <li>Delayed type checking (done at instantiation time). This implies opportunities to weave together
+      information from different contexts.</li>
+    <li>The ability to pass constant values as arguments. This implies the ability to do compile-time computation.</li>
+  </ul>
+  <p>In other words, templates provide a powerful mechanism for compile-time computation and type manipulation that can
+    lead to very compact and efficient code. Remember that types (classes) can contain both code and values.</p>
+  <p>The first and most common use of templates is to support <em>generic programming</em> — programming focused on the design,
+    implementation, and use of general algorithms. Here, “general” means that an algorithm can be designed to accept a wide
+    variety of types as long as they meet the algorithm’s requirements on its arguments. The template is C++’s main support
+    for generic programming. Templates provide (compile-time) parametric polymorphism. Focusing more on generative techniques
+    (seeing templates as type and function generators) and relying on type functions to express compile-time computation
+    are called template metaprogramming — the subject of Chapter 28.</p>
+  <p>The type checking provided for templates checks the use of arguments in the template definition rather than
+    against an explicit interface. This provides a compile-time variant of what is often called <em>duck typing</em> —
+    “If it walks like a duck and it quacks like a duck, it’s a duck.” Values “live” in objects; what is done at compile time
+    using templates does not involve objects, only values. There are no variables at compile time. Template programming
+    resembles programming in dynamically-typed programming languages, but the run-time cost is zero, and errors that in a
+    run-time typed language manifest themselves as exceptions become compile-time errors in C++.</p>
+  <p>A key aspect of generic programming and template programming is the uniform handling of built-in types and
+    user-defined types. An <code>accumulate()</code> operation does not care whether the types of values it adds up are
+    <code>int</code>s, <code>complex&lt;double&gt;</code>s, or matrices. What it cares about is that they can be added using the <code>+</code>
+    operator. The use of a type as a template argument does not imply or require the use of a class hierarchy or any form of
+    run-time self-identification of the type of an object.</p>
+  <p>This section focuses on two aspects of generic programming:</p>
+  <ul>
+    <li><strong>Lifting</strong>: generalizing an algorithm to allow the greatest (reasonable) range of argument types (§24.2) —
+      that is, to limit an algorithm’s (or a class’s) dependency on properties to what is essential.</li>
+    <li><strong>Concepts</strong>: carefully and precisely specifying the requirements of an algorithm (or a class) on its arguments (§24.3).</li>
+  </ul>
+</section>
+
+<section id="s24-2">
+  <h2><span class="num">24.2</span>Algorithms and Lifting</h2>
+  <p class="pages">Book pages 700–704</p>
+  <p>A function template is a generalization of an ordinary function in the sense that it can perform its actions on a
+    variety of data types and use a variety of operations passed as arguments to implement those actions. An algorithm is
+    a procedure or formula for solving a problem: a finite series of computation steps to produce a result. Thus, a function
+    template is often called an algorithm.</p>
+  <p>How do we get from a function doing specific operations on specific data to an algorithm doing more general operations on
+    a variety of data types? The most effective way of getting a good algorithm is to generalize from one — and preferably more —
+    concrete examples. Such generalization is called <em>lifting</em>: that is, lifting a general algorithm from specific functions.
+    It is important to go from the concrete to the abstract while maintaining performance and keeping an eye on what is
+    reasonable. Overly clever programmers can generalize to an absurd extent to try to cover every eventuality. Thus, trying
+    to abstract from first principles in the absence of concrete examples typically leads to bloated, hard-to-use code.</p>
+  <p>Illustrate the process with a concrete example. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 701</span><span class="name">double add_all — a concrete algorithm on an array of doubles</span></div>
+<pre><code data-quote="c24_add_all">double add_all(double* array, int n)
+    // one concrete algorithm on array of doubles
+{
+    double s {0};
+    for (int i = 0; i&lt;n; ++i)
+        s = s + array[i];
+    return s;
+}</code></pre>
+  </div>
+
+  <p>Obviously, this computes the sum of the doubles in the argument array. Also consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 701</span><span class="name">int sum_elements — a concrete algorithm on a singly-linked list</span></div>
+<pre><code data-quote="c24_sum_elements">struct Node {
+    Node* next;
+    int data;
+};
+
+int sum_elements(Node* first, Node* last)
+    // another concrete algorithm on list of ints
+{
+    int s = 0;
+    while (first!=last) {
+        s += first-&gt;data;
+        first = first-&gt;next;
+    }
+    return s;
+}</code></pre>
+  </div>
+
+  <p>This computes the sum of the ints in the singly-linked list implemented by the Nodes. The two code fragments differ in
+    detail and in style, but an experienced programmer will immediately say, “Well, this is just two implementations of the
+    accumulate algorithm.” This is a popular algorithm, and it has many names: reduce, fold, sum, and aggregate. So let us try
+    to develop a general algorithm from the two concrete examples in stages, so as to get a feel for the process of lifting.
+    First, we abstract away the data types so that we don’t have to be specific about <code>double</code> vs. <code>int</code>
+    or <code>array</code> vs. <code>linked list</code>.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 702</span><span class="name">pseudo code — T sum(data), somehow parameterize</span></div>
+<pre><code data-quote="c24_pseudo">// pseudo code:
+
+T sum(data)
+    // somehow parameterize by the value type and the container type
+{
+    T s = 0
+    while (not at end) {
+            s = s + current value
+            get next data element
+    }
+    return s
+}</code></pre>
+  </div>
+
+  <p>To make this concrete, we need three operations to access the “container” data structure — not at end, get current value,
+    get next data element. For the actual data, we also need three operations — initialize to zero, add, return the result.
+    Obviously, this is rather imprecise, but we can turn it into code:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 702</span><span class="name">concrete STL-like code — template&lt;typename Iter, typename Val&gt; Val sum</span></div>
+<pre><code data-quote="c24_stl_sum">// concrete STL-like code:
+
+template&lt;typename Iter, typename Val&gt;
+Val sum(Iter first, Iter last)
+{
+    Val s = 0;
+    while (first!=last) {
+        s = s + *first;
+        ++first;
+    }
+    return s;
+}</code></pre>
+  </div>
+
+  <p>Here, I took advantage of knowing the usual STL way of representing a sequence of values (§4.5): the sequence is represented
+    as a pair of iterators supporting three operations — <code>*</code> for accessing the current value, <code>++</code> for moving
+    forward to the next element, and <code>!=</code> for comparing iterators to check that we are not at the end of a sequence.
+    We now have an algorithm that can be used for both arrays and linked lists and for both ints and doubles. The array example
+    works immediately because <code>double*</code> is an example of an iterator:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 702</span><span class="name">double ad[] / double s = sum&lt;double*&gt;(ad,ad+4)</span></div>
+<pre><code data-quote="c24_array_example">double ad[] = {1,2,3,4};
+double s = sum&lt;double*&gt;(ad,ad+4);</code></pre>
+  </div>
+
+  <p>To use the handcrafted singly-linked list, we need to provide an iterator for it. Given a few operations, a <code>Node*</code>
+    can be the iterator:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 703</span><span class="name">Node — a Node* as an iterator for the handcrafted list</span></div>
+<pre><code data-quote="c24_node_iter">struct Node { Node* next; int data; };
+
+Node* operator++(Node* p) { return p-&gt;next; }
+int operator*(Node* p) { return p-&gt;data; }
+Node* end(lst) { return nullptr; }
+
+void test(Node* lst)
+{
+    int s = sum&lt;int*&gt;(lst,end(lst));
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> the book’s <code>end()</code> has an undeclared parameter — <code>Node* end(lst)</code> with no type on <code>lst</code> (and no declaration for
+    the <code>lst</code> it presumably meant to take). The intent is clear from the calling code (<code>sum&lt;int*&gt;(lst, end(lst))</code>), but the
+    book does not declare <code>lst</code> anywhere. Kept verbatim.</div>
+
+  <p>I use the <code>nullptr</code> as the end iterator. I use an explicit template argument (here, <code>&lt;int&gt;</code>) to allow a caller
+    to specify the type to use for the accumulator variable.</p>
+  <p>What we have so far is more general than a lot of real-world code. For example, <code>sum()</code> would work for lists of
+    floating-point numbers (of all precisions), for arrays of integers (of all ranges), and for many other types, such as a
+    <code>vector&lt;char&gt;</code>. Importantly, <code>sum()</code> is as efficient as the handcrafted functions we started from. We do not want to
+    achieve generality at the cost of performance.</p>
+  <p>The experienced programmer will note that <code>sum()</code> can be generalized further. In particular, the use of an extra
+    template argument is awkward, and we required the initial value <code>0</code>. We can solve that by letting the caller supply
+    an initial value and then deduce <code>Val</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 703</span><span class="name">template&lt;typename Iter, typename Val&gt; Val accumulate — initial value supplied</span></div>
+<pre><code data-quote="c24_accumulate">template&lt;typename Iter, typename Val&gt;
+Val accumulate(Iter first, Iter last, Val s)
+{
+    while (first!=last) {
+        s = s + *first;
+        ++first;
+    }
+    return s;
+}
+
+double ad[] = {1,2,3,4};
+double s1 = accumulate(ad,ad+4,0.0);  // accumulate in a double
+double s2 = accumulate(ad,ad+4,0);    // accumulate in an int</code></pre>
+  </div>
+
+  <p>But why <code>+</code>? We sometimes want to multiply elements. In fact, there seem to be quite a few operations we might want
+    to apply to the elements of a sequence. This leads to a further generalization:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 703–704</span><span class="name">template&lt;typename Iter, typename Val, typename Oper&gt; Val accumulate — the op argument</span></div>
+<pre><code data-quote="c24_accumulate_op">template&lt;typename Iter, typename Val, typename Oper&gt;
+Val accumulate(Iter first, Iter last, Val s, Oper op)
+{
+    while (first!=last) {
+        s = op(s,*first);
+        ++first;
+    }
+    return s;
+}
+double ad[] = {1,2,3,4};
+double s1 = accumulate(ad,ad+4,0.0,std::plus&lt;double&gt;);  // as before
+double s2 = accumulate(ad,ad+4,1.0,std::multiply&lt;double&gt;);</code></pre>
+  </div>
+
+  <p>We now use the argument <code>op</code> to combine element values with the accumulator. For example:</p>
+
+  <p>The standard library provides common operations, such as plus and multiply, as function objects to be used
+    as arguments. Here, we see the utility of having the caller supply the initial value — <code>0</code> and <code>*</code> don’t go well together
+    for accumulation. The standard library offers a further generalization of <code>accumulate()</code> that allows a user to provide
+    an alternative to <code>=</code> for combining the result of the “addition” and the accumulator (§40.6).</p>
+  <p>Lifting is a skill that requires knowledge of an application domain and some experience. The most important
+    single guide for designing algorithms is to lift them from concrete examples without adding features (notation or run-time costs)
+    that would impair their use. The standard-library algorithms are the results of lifting done with great attention to performance
+    issues.</p>
+</section>
+
+<section id="s24-3">
+  <h2><span class="num">24.3</span>Concepts</h2>
+  <p class="pages">Book pages 704–709</p>
+  <p>What are a template’s requirements for its arguments? In other words, what does the template code assume about its
+    argument types? Or conversely, what must a type provide to be acceptable as an argument to a template? The possibilities
+    are infinite — we can build classes and templates with arbitrary properties:</p>
+  <ul>
+    <li>Types that provide <code>-</code> but not <code>+</code></li>
+    <li>Types that can copy but not move values</li>
+    <li>Types for which copy operations do not copy (§17.5.1.3)</li>
+    <li>Types for which <code>==</code> compares equality and others for which <code>compare()</code> does that</li>
+    <li>Types that define addition as a member function <code>plus()</code> and others that define it as a non-member
+      function <code>operator+()</code></li>
+  </ul>
+  <p>In that direction lies chaos. If every class has a unique interface, it becomes difficult to write templates that can
+    take many different types. Conversely, if each template’s requirements are unique, it becomes difficult to define types
+    that can be used with many templates. We would have to remember and keep track of a multitude of interfaces — feasible
+    for a tiny program, but unmanageable for real-world libraries and programs. What we need to do is to identify a small
+    number of concepts (sets of requirements) that can be used for many templates and many types as arguments. The ideal is
+    a kind of “plug compatibility” as we know it from the physical world, with a small number of standard plug designs.</p>
+
+  <h3 id="s24-3-1">24.3.1 Discovering a Concept</h3>
+  <p class="pages">Book pages 704–707</p>
+  <p>As an example, consider the String class template from §23.2:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 704</span><span class="name">template&lt;typename C&gt; class String — the starting point of concept discovery</span></div>
+<pre><code data-quote="c24_string">template&lt;typename C&gt;
+class String {
+    // ...
+};</code></pre>
+  </div>
+
+  <p>What is required of a type <code>X</code> for it to be used as an argument to <code>String</code> — <code>String&lt;X&gt;</code>? More generally,
+    what does it take to be a character in such a character string class? An experienced designer will have a small number of
+    likely answers and start the design based on those. However, let us consider how we might answer it from first principles.
+    We proceed through three stages of analysis:</p>
+  <ol>
+    <li>First, we look at our (initial) implementation and determine which properties — operations, functions, member types, etc. —
+      it uses from its parameter types (and the meaning of those operations). The resulting list is the minimal requirements
+      for that particular template implementation.</li>
+    <li>Next, we look at plausible alternative template implementations and list their requirements on their template arguments.
+      Doing so, we may decide that we should place more or stricter requirements on the template arguments to allow for
+      alternative implementations. Alternatively, we might decide to prefer an implementation that makes fewer and/or
+      simpler requirements.</li>
+    <li>Finally, we look at the resulting list (or lists) of required properties and compare it to lists of requirements
+      (concepts) that we have used for other templates. We try to find simple, preferably common, concepts that can express
+      what would otherwise be many long lists of requirements. The aim here is to make our design benefit from general work
+      on classification. The resulting concepts are easier to give meaningful names and easier to remember. They should also
+      maximize the degree of interoperability of templates and types by limiting variations in concepts to what is essential.</li>
+  </ol>
+  <p>The first two steps are — for fundamental reasons — very similar to the way we generalize (“lift”) concrete algorithms
+    into generic algorithms (§24.2). The last step counteracts the temptation to provide each algorithm with a set of argument
+    requirements that exactly match its implementation. Such requirement lists are overspecialized and not stable: each change
+    to the implementation would imply changes to the requirements documented as part of the algorithm’s interface.</p>
+  <p>For <code>String&lt;C&gt;</code>, first consider the operations actually performed on the parameter <code>C</code> by the implementation
+    of String (§19.3). That will be the minimal set of requirements for that implementation of String:</p>
+  <ul>
+    <li>Cs are copied by copy assignment and copy initialization.</li>
+    <li>String compares Cs using <code>==</code> and <code>!=</code>.</li>
+    <li>String makes arrays of Cs (that implies default construction of Cs).</li>
+    <li>String takes the address of Cs.</li>
+    <li>Cs are destroyed when a String is destroyed.</li>
+    <li>String has <code>&gt;&gt;</code> and <code>&lt;&lt;</code> operators that somehow must read and write Cs.</li>
+  </ul>
+  <p>Requirements [4] and [5] are technical requirements that we usually assume for all data types, and I will not discuss types
+    that fail to meet them; such types are almost all overly clever artifacts. The first requirement — that values can be
+    copied — is not true for a few important types, such as <code>std::unique_ptr</code>, that represent real resources (§5.2.1, §34.3.1).
+    However, it is true for almost all “ordinary types,” so we require it. The ability to invoke a copy operation goes together
+    with the semantic requirement that a copy really is a copy of the original — except for taking the address — the two copies
+    behave identically. Therefore, the ability to copy usually (as for our String) goes together with the requirement to provide
+    <code>==</code> with the usual semantics.</p>
+  <p>By requiring assignment, we imply that a <code>const</code> type cannot be used as a template argument. For example,
+    <code>String&lt;const char&gt;</code> is not guaranteed to work. That’s fine in this case, as in most cases. Having assignment means that
+    an algorithm can use temporary variables of its argument type, create containers of objects of an argument type, etc. It does
+    not imply that we cannot use <code>const</code> to specify interfaces. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 706</span><span class="name">operator== — constraints checks belong in definitions, not declarations</span></div>
+<pre><code data-quote="c24_operator_eq">template&lt;typename T&gt;
+bool operator==(const String&lt;T&gt;&amp; s1, const String&lt;T&gt;&amp; s2)
+{
+    if (s1.size()!=s2.size()) return false;
+    for (auto i = 0; i!=s1.size(); ++i)
+        if (s1[i]!=s2[i]) return false;
+    return true;
+}</code></pre>
+  </div>
+
+  <p>For <code>String&lt;X&gt;</code> we require that objects of type <code>X</code> can be copied. Independently, through the <code>const</code>s in its argument
+    types, <code>operator==()</code> promises not to write to the <code>X</code> elements.</p>
+  <p>Should we require a move for an element type <code>C</code>? After all, we provide move operations for <code>String&lt;C&gt;</code>. We could,
+    but it’s not essential: what we do with a <code>C</code> can be handled by copying, and if some copy is implicitly turned
+    into a move (e.g., when we returned a <code>C</code>), so much the better. In particular, potentially important examples, such
+    as <code>String&lt;String&lt;char&gt;&gt;</code>, will work fine (correctly and efficiently) without adding move operations to the requirements.</p>
+  <p>So far, so good, but the last requirement — that we can read and write <code>Cs</code> using <code>&gt;&gt;</code> and <code>&lt;&lt;</code> — seems excessive.
+    Do we really read and write every kind of string? Maybe it would be better to say that if we read and write a
+    <code>String&lt;X&gt;</code>, then <code>X</code> must provide <code>&gt;&gt;</code> and <code>&lt;&lt;</code>? That is, instead of placing a requirement on <code>C</code>
+    for the whole String, we require it (only) for Strings that we actually read and write. This is an important and fundamental
+    design choice: we can place a requirement on class template arguments (so that they apply to all class members) or just to
+    template arguments on individual class function members. The latter is more flexible, but also more verbose (we have to
+    express the requirement for each function that needs it) and harder for a programmer to remember.</p>
+  <p>Looking at the list of requirements so far, I note the absence of a couple of operations that are common for “ordinary
+    characters” in “ordinary strings”:</p>
+  <ul>
+    <li>No ordering (e.g., <code>&lt;</code>)</li>
+    <li>No conversion to an integer value</li>
+  </ul>
+  <p>After this initial analysis we can consider which “well-known concepts” (§24.3.2) our lists of requirements relate to. The
+    central concept for “ordinary types” is <em>regular</em>. A regular type is a type that:</p>
+  <ul>
+    <li>you can copy (using assignment or initialization) with the proper copy semantics (§17.5.1.3),</li>
+    <li>you can default construct,</li>
+    <li>doesn’t have problems with various minor technical requirements (such as taking the address of a variable),</li>
+    <li>you can compare for equality (using <code>==</code> and <code>!=</code>).</li>
+  </ul>
+  <p>That seems an excellent choice for our String template arguments. I considered leaving out the equality comparisons but
+    decided that copying without equality is rarely useful. Typically, <code>Regular</code> is the safe bet, and thinking about the
+    meaning of <code>==</code> can help avoid errors in the definition of copying. All the built-in types are regular.</p>
+  <p>But does it make sense to leave out ordering (<code>&lt;</code>) for String? Consider how we use strings. The desired use of a
+    template (such as String) should determine its requirements on its arguments. We do compare strings extensively, and in
+    addition we use comparisons indirectly when we sort sequences of strings, we put strings into sets, etc. Also, the
+    standard-library string does provide <code>&lt;</code>. It is usually a good idea to look to the standard for inspiration.
+    So, we require not just <code>Regular</code> for our String, but also ordering — that’s the concept <code>Ordered</code>.</p>
+  <p>Interestingly, there has been quite some debate on whether <code>Regular</code> should require <code>&lt;</code> or not. It seems that most types
+    related to numbers have a natural order — characters are encoded in bit patterns that can be interpreted as integers, and
+    any sequence of values can be lexicographically ordered. However, many types do not have a natural order (e.g., complex
+    numbers and images) even though we could define one. Other types have several natural orderings, but no unique best
+    ordering (e.g., records may be ordered by name or by address). Finally, some (reasonable) types simply don’t have an order.
+    For example, consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 707</span><span class="name">enum class rsp — rock, scissors, paper: many natural orderings, none unique</span></div>
+<pre><code data-quote="c24_rsp">enum class rsp { rock, scissors, paper };</code></pre>
+  </div>
+
+  <p>The rock-scissors-and-paper game critically depends on:</p>
+  <ul>
+    <li>scissors&lt;rock,</li>
+    <li>rock&lt;paper, and</li>
+    <li>paper&lt;scissors.</li>
+  </ul>
+  <p>However, our String is not supposed to take an arbitrary type as its character type; it is supposed to take a type that
+    supports string operations (such as comparisons, sorting, and I/O), so I decided to require ordering.</p>
+  <p>Adding a default constructor and the <code>==</code> and <code>&lt;</code> operators to our requirements for String’s template argument allows us to
+    provide several useful operations for String. In fact, the more we require of a template argument type, the easier the
+    various tasks become for the template implementer and the more services the template can offer to its users. On the other
+    hand, it is important not to load down a template with requirements that are only used rarely and by specific operations:
+    each requirement places a burden on the implementer of argument types and limits the set of types that can be used as
+    arguments. So, for <code>String&lt;X&gt;</code> we require:</p>
+  <ul>
+    <li><code>Ordered&lt;X&gt;</code></li>
+    <li><code>&gt;&gt;</code> and <code>&lt;&lt;</code> for <code>X</code> (only) if we use <code>String&lt;X&gt;</code>’s <code>&gt;&gt;</code> and <code>&lt;&lt;</code></li>
+    <li>Convertibility to an integer (only) if we define and use a conversion operation from <code>X</code></li>
+  </ul>
+  <p>So far, we have expressed our requirement of a character type for String in terms of syntactic properties, such as
+    <code>X</code> must provide copy operations, <code>==</code>, and <code>&lt;</code>. In addition, we must require that these operations have the right
+    semantics; for example, a copy operation makes a copy, <code>==</code> (equality) compares for equality, and <code>&lt;</code> (less than) provides
+    ordering. Often, this semantics involves relations among the operations. For example, for the standard library, we have
+    (§31.2.2.1):</p>
+  <ul>
+    <li>The result of a copy compares equal to anything the original compares equal to (<code>a==b</code> implies
+      <code>T{a}==T{b}</code>) and the copy is independent of its source (§17.5.1.3).</li>
+    <li>A less-than comparison (e.g., <code>&lt;</code>) provides a strict weak order (§31.2.2.1).</li>
+  </ul>
+  <p>The semantics are defined in English text or (better still) mathematics, but unfortunately we have no way of expressing
+    semantic requirements in C++ itself (but see §24.4.1). For the standard library, you can find the semantic requirements
+    written in formalized English in the ISO standard.</p>
+
+  <h3 id="s24-3-2">24.3.2 Concepts and Constraints</h3>
+  <p class="pages">Book pages 708–709</p>
+  <p>A concept is not an arbitrary collection of properties. Most lists of properties of a type (or a set of types) do not
+    define a coherent and useful concept. To be useful as a concept, a list of requirements has to reflect the needs of a set of
+    algorithms or a set of operations of a template class. In many fields of endeavor, people have designed or discovered
+    concepts describing the fundamental concepts of the field — the technical use of the word “concept” in C++ was chosen with
+    this common usage in mind. There seem to be surprisingly few concepts that make sense. For example, algebra builds on
+    concepts such as monad, field, and ring, whereas the STL relies on concepts such as forward iterator, bidirectional iterator,
+    and random-access iterator. Finding a new concept in a field is a major accomplishment; it is not something you should
+    expect to do every year. Mostly, you find concepts by examining the foundational texts of a field of study or an application
+    domain. The set of concepts used in this book are described in §24.4.4.</p>
+  <p>“Concepts” is a very general idea that does not inherently have anything to do with templates. Even K&amp;R C [Kernighan,1978]
+    had concepts in the sense that signed integral type is the language’s generalization of the idea of an integer in memory.
+    Our requirements on template arguments are concepts (however expressed), so most interesting issues related to concepts
+    come in the context of templates.</p>
+  <p>I see a concept as a carefully crafted entity that reflects fundamental properties of an application domain.
+    Consequently, there should be only few concepts, and these can act as a guideline for the design of algorithms and types.
+    The analogy is with physical plugs and sockets; we want the minimal number to simplify our lives and to keep design and
+    construction costs down. This ideal can conflict with the ideal of minimal requirements for each individual generic algorithm
+    (§24.2) and each individual parameterized class. Furthermore, the ideal can conflict with the ideal of providing absolutely
+    minimal interfaces to classes (§16.2.3) and even with what some programmers regard as their right to write their code “exactly
+    as they like.” However, we don’t get plug compatibility without effort and some form of standard.</p>
+  <p>I set the bar for being a concept very high: I require generality, some stability, usability across many algorithms,
+    semantic consistency, and more. In fact, many simple constraints that we’d like for template arguments don’t qualify as
+    concepts according to my criteria. I think that is unavoidable. In particular, we write many templates that do not reflect
+    general algorithms or widely applicable types. Instead, they are implementation details, and their arguments only have to
+    reflect the necessary details of a template intended for a single use in a single implementation of something. I call
+    requirements for such template arguments <em>constraints</em> or (if you must) ad hoc concepts. One way to look at constraints
+    is to consider them incomplete (partial) specifications of an interface. Often, a partial specification can be useful and
+    much better than no specification.</p>
+  <p>As an example, consider a library for experimenting with balancing strategies for balanced binary trees. The tree takes a
+    Balancer as a template argument:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 708</span><span class="name">template&lt;typename Node, typename Balance&gt; struct node_base</span></div>
+<pre><code data-quote="c24_node_base">template&lt;typename Node, typename Balance&gt;
+struct node_base {  // base of balanced tree
+    // ...
+}</code></pre>
+  </div>
+
+  <p>A balancer is simply a class that provides three operations on nodes. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 709</span><span class="name">struct Red_black_balance — three operations on nodes</span></div>
+<pre><code data-quote="c24_red_black">struct Red_black_balance {
+    // ...
+    template&lt;typename Node&gt; static void add_fixup(Node* x);
+    template&lt;typename Node&gt; static void touch(Node* x);
+    template&lt;typename Node&gt; static void detach(Node* x);
+};</code></pre>
+  </div>
+
+  <p>Obviously, we’d like to say what’s required of node_base’s arguments, but a balancer is not meant to be a widely used and
+    easily understood interface; it’s meant to be used only as a detail of a particular implementation of balanced trees.
+    This idea of a balancer (I hesitate to use the word “concept”) is unlikely to be used elsewhere or even to survive a major
+    rewrite of the balanced tree implementation unchanged. It would be hard to pin down the exact semantics of a balancer. For
+    starters, the semantics of Balancer would critically depend on the semantics of Node. In those aspects, a Balancer differs
+    from a proper concept, such as <code>Random_access_iterator</code>. We can, however, still use the minimal specification of a
+    balancer — “provides those three functions on nodes” — as a constraint on arguments to a <code>node_base</code>.</p>
+  <p>Note the way “semantics” keep cropping up in the discussion of concepts. I find that “Can I write out a semiformal semantics?”
+    to be the question that is most helpful when it comes to deciding whether something is a concept or simply an ad hoc
+    collection of constraints on a type (or set of types). If I can write out a meaningful semantic specification, I have a
+    concept. If not, what I have is a constraint that may be useful but shouldn’t be expected to be stable or widely useful.</p>
+</section>
+
+<section id="s24-4">
+  <h2><span class="num">24.4</span>Making Concepts Concrete</h2>
+  <p class="pages">Book pages 709–712</p>
+  <p>Unfortunately, C++ does not have specific language facilities for directly expressing concepts. However, handling
+    “concepts” as a design notion only and presenting them informally as comments is not ideal. For starters, compilers do
+    not understand comments, so requirements expressed only as comments must be checked by the programmer and cannot help the
+    compiler provide good error messages. Experience shows that even though concepts cannot be represented perfectly without
+    direct language support, we can approximate them using code that performs compile-time checks of template argument properties.</p>
+  <p>A concept is a predicate; that is, we think of a concept as a compile-time function that looks at a set of template
+    arguments and returns <code>true</code> if they meet the concept’s requirements and <code>false</code> if they don’t. So,
+    we implement a concept as a <code>constexpr</code> function. Here, I will use the term <em>constraints check</em> to refer
+    to a call of a <code>constexpr</code> predicate that checks a concept for a set of types and values. In contrast to proper
+    concepts, a constraints check does not deal with semantic issues; it simply checks assumptions about syntactic properties.</p>
+  <p>Consider our String; its character type argument is supposed to be <code>Ordered</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 709</span><span class="name">template&lt;typename C&gt; class String — static_assert(Ordered&lt;C&gt;())</span></div>
+<pre><code data-quote="c24_const_assert">template&lt;typename C&gt;
+class String {
+    static_assert(Ordered&lt;C&gt;(),"String's character type is not ordered");
+    // ...
+};</code></pre>
+  </div>
+
+  <p>When <code>String&lt;X&gt;</code> is instantiated for a type <code>X</code>, the <code>static_assert</code> will be executed by the compiler. If
+    <code>Ordered&lt;X&gt;()</code> returns <code>true</code>, the compilation proceeds, generating exactly the code it would have done without
+    the assert. Otherwise, the error message is produced.</p>
+  <p>At first glance, this looks rather reasonable for a workaround. I’d rather have said:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 710</span><span class="name">template&lt;Ordered C&gt; class String — the for-the-future form</span></div>
+<pre><code data-quote="c24_ordered_decl">template&lt;Ordered C&gt;
+class String {
+    // ...
+};</code></pre>
+  </div>
+
+  <p>However, that is for the future, so let us see how to define the predicate <code>Ordered&lt;T&gt;()</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 710</span><span class="name">template&lt;typename T&gt; constexpr bool Ordered() — Regular &amp;&amp; Totally_ordered</span></div>
+<pre><code data-quote="c24_ordered_def">template&lt;typename T&gt;
+constexpr bool Ordered()
+{
+    return Regular&lt;T&gt;() &amp;&amp; Totally_ordered&lt;T&gt;();
+}</code></pre>
+  </div>
+
+  <p>That is, a type is Ordered if it is both Regular and Totally_ordered. Let us “dig down” to see what that means:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 710</span><span class="name">Totally_ordered + Equality_comparable — the six comparisons</span></div>
+<pre><code data-quote="c24_totally_ordered">template&lt;typename T&gt;
+constexpr bool Totally_ordered()
+{
+    return Equality_comparable&lt;T&gt;()  // has == and !=
+        &amp;&amp; Has_less&lt;T&gt;()&amp;&amp; Boolean&lt;Less_result&lt;T&gt;&gt;()
+        &amp;&amp; Has_greater&lt;T&gt;() &amp;&amp; Boolean&lt;Greater_result&lt;T&gt;&gt;()
+        &amp;&amp; Has_less_equal&lt;T&gt;() &amp;&amp; Boolean&lt;Less_equal_result&lt;T&gt;&gt;()
+        &amp;&amp; Has_greater_equal&lt;T&gt;() &amp;&amp; Boolean&lt;Greater_equal_result&lt;T&gt;&gt;();
+}
+
+template&lt;typename T&gt;
+constexpr bool Equality_comparable()
+{
+    return Has_equal&lt;T&gt;() &amp;&amp; Boolean&lt;Equal_result&lt;T&gt;&gt;()
+        &amp;&amp; Has_not_equal&lt;T&gt;() &amp;&amp; Boolean&lt;Not_equal_result&lt;T&gt;&gt;();
+}</code></pre>
+  </div>
+
+  <p>So, a type <code>T</code> is ordered if it is regular and provides the usual six comparison operations. The comparison
+    operations have to deliver results that can be converted to <code>bool</code>. The comparison operators are also supposed
+    to have their proper mathematical meaning. The C++ standard precisely specifies what that means (§31.2.2.1, §iso.25.4).</p>
+  <p><code>Has_equals</code> is implemented using <code>enable_if</code> and the techniques described in §28.4.4.</p>
+  <p>I capitalize my constraints names (e.g., <code>Regular</code>) even though doing so violates my “house style” of capitalizing
+    type and template names, but not functions. However, concepts are even more fundamental than types, so I feel a need to
+    emphasize them. I also keep them in a separate namespace (<code>Estd</code>) in the hope that very similar names will
+    eventually become part of the language or the standard library.</p>
+  <p>Digging a bit further into the set of useful concepts, we can define <code>Regular</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 711</span><span class="name">Regular + Semiregular — the minimal set of requirements</span></div>
+<pre><code data-quote="c24_regular">template&lt;typename T&gt;
+constexpr bool Regular()
+{
+    return Semiregular&lt;T&gt;() &amp;&amp; Equality_comparable&lt;T&gt;();
+}
+template&lt;typename T&gt;
+constexpr bool Semiregular()
+{
+    return Destructible&lt;T&gt;()
+        &amp;&amp; Default_constructible&lt;T&gt;()
+        &amp;&amp; Move_constructible&lt;T&gt;()
+        &amp;&amp; Move_assignable&lt;T&gt;()
+        &amp;&amp; Copy_constructible&lt;T&gt;()
+        &amp;&amp; Copy_assignable&lt;T&gt;();
+}</code></pre>
+  </div>
+
+  <p><code>Equality_comparable</code> gives us <code>==</code> and <code>!=</code>. <code>Semiregular</code> is the concept that expresses the notion of a
+    type that doesn’t have unusual technical restrictions. A Semiregular can be both moved and copied. That describes most
+    types, but there are examples of types that cannot be copied, such as <code>unique_ptr</code>. However, I don’t know of useful
+    types that can be copied but not moved. Types that can neither be moved nor copied, such as <code>type_info</code> (§22.5),
+    are very rare and tend to reflect system properties.</p>
+  <p>We can also use constraints checks for functions; for example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 711</span><span class="name">ostream&amp; operator&lt;&lt;(ostream&amp;, String&lt;C&gt;&amp;) — Streamable check</span></div>
+<pre><code data-quote="c24_operator_stream">template&lt;typename C&gt;
+ostream&amp; operator&lt;&lt;(ostream&amp; out, String&lt;C&gt;&amp; s)
+{
+    static_assert(Streamable&lt;C&gt;(),"String's character not streamable");
+    out &lt;&lt; '"';
+    for (int i=0; i!=s.size(); ++i) cout &lt;&lt; s[i];
+    out &lt;&lt; '"';
+}</code></pre>
+  </div>
+
+  <p>The concept <code>Streamable</code> needed by String’s output operator <code>&lt;&lt;</code> requires its argument <code>C</code> to provide the
+    output operator <code>&lt;&lt;</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 711</span><span class="name">Streamable — readable and writable via iostreams</span></div>
+<pre><code data-quote="c24_streamable">template&lt;typename T&gt;
+constexpr bool Streamable()
+{
+    return Input_streamable&lt;T&gt;() &amp;&amp; Output_streamable&lt;T&gt;();
+}</code></pre>
+  </div>
+
+  <p>That is, <code>Streamable</code> tests that we can use the standard stream I/O (§4.3, Chapter 38) for a type.</p>
+  <p>Checking concepts through constraints-check templates has obvious weaknesses:</p>
+  <ul>
+    <li>Constraints checks are placed in definitions, but they really belong in declarations. That is, a concept is part of the
+      interface to an abstraction, but a constraints check can be used only in its implementation.</li>
+    <li>The checking of constraints occurs as part of the instantiation of the constraints-check template. Therefore, the checking
+      may occur later than we would like. In particular, we would have preferred for a constraints check to be guaranteed to be
+      done by the compiler at the point of the first call, but that is impossible without language changes.</li>
+    <li>We can forget to insert a constraints check (especially for a function template).</li>
+    <li>The compiler does not check that a template implementation uses only the properties specified in its concepts. Thus, a
+      template implementation may pass the constraints check, yet still fail to type check.</li>
+    <li>We do not specify semantic properties in a way that a compiler can understand (e.g., we use comments).</li>
+  </ul>
+  <p>Adding constraints checks makes the requirements on template arguments explicit, and if a constraints check is well designed,
+    it leads to more comprehensible error messages. If we forget to insert constraints checks, we are back to the ordinary type
+    checking of the code generated by template instantiation. That can be unfortunate, but it is not disastrous. These constraints
+    checks are a technique for making checking of designs based on concepts more robust, rather than an integral part of the type
+    system.</p>
+  <p>If we want to, we can place constraints checks almost anywhere. For example, to guarantee that a particular type is checked
+    against a particular concept, we could place constraints checks in a namespace scope (e.g., the global scope). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 712</span><span class="name">static_assert(Ordered&lt;std::string&gt;) / static_assert(Ordered&lt;String&lt;char&gt;&gt;)</span></div>
+<pre><code data-quote="c24_global_assert">static_assert(Ordered&lt;std::string&gt;,"std::string is not Ordered");    // will succeed
+static_assert(Ordered&lt;String&lt;char&gt;&gt;,"String&lt;char&gt; is not Ordered");  // will fail</code></pre>
+  </div>
+
+  <p>The first <code>static_assert</code> checks if the standard string is <code>Ordered</code> (it is, because it provides <code>==</code>, <code>!=</code>, and
+    <code>&lt;</code>). The second checks if our String is <code>Ordered</code> (it is not, because I “forgot” to define <code>&lt;</code>). Using such a global check
+    will perform the constraints check independently of whether we actually use that particular specialization of a template in the
+    program. Depending on our aims, that can be an advantage or a bother. Such a check forces type checking to be done at a
+    specific point in the program; that is usually good for error isolation. Also, such checks can help unit testing. However,
+    for programs using a number of libraries, explicit checks quickly become unmanageable.</p>
+  <p>Being <code>Regular</code> is an ideal for a type. We can copy objects of regular types, put them into vectors and arrays,
+    compare them, etc. If a type is <code>Ordered</code>, we can also use its objects in sets, sort sequences of such objects, etc.
+    So, we go back and improve our String to make it Ordered. In particular, we add <code>&lt;</code> to provide a lexicographical ordering:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 712</span><span class="name">bool operator&lt; — lexicographical ordering for String</span></div>
+<pre><code data-quote="c24_operator_lt">template&lt;typename C&gt;
+bool operator&lt;(const String&lt;C&gt;&amp; s1, const String&lt;C&gt;&amp; s2)
+{
+    static_assert(Ordered&lt;C&gt;(),"String's character type not ordered");
+    bool eq = true;
+    for (int i=0; i!=s1.size() &amp;&amp; i!=s2.size(); ++i) {
+        if (s2[i]&lt;s1[i]) return false;
+        if (s1[i]&lt;s2[i]) eq = false;               // not s1==s2
+    }
+    if (s2.size()&lt;s1.size()) return false;         // s2 is shorter than s1
+    if (s1.size()==s2.size() &amp;&amp; eq) return false;  // s1==s2
+    return true;
+}</code></pre>
+  </div>
+
+
+  <h3 id="s24-4-1">24.4.1 Axioms</h3>
+  <p class="pages">Book pages 713–714</p>
+  <p>As in mathematics, an axiom is something we can’t prove. It is something we assume to be true. In the context of
+    requirements for template arguments, we use “axiom” in that sense to refer to semantic properties. We use an axiom to
+    state what a class or an algorithm assumes about its set of inputs. An axiom, however expressed, represents an
+    algorithm’s or class’s expectations of (assumptions about) its arguments. We cannot in general test to see whether an
+    axiom holds for values of a type (that is one reason we refer to them as axioms). Furthermore, an axiom is only required
+    to hold for the values actually used by an algorithm. For example, an algorithm can carefully avoid dereferencing null
+    pointers or copying a floating-point NaN. If so, it could have axioms that require pointers to be dereferenceable and
+    floating-point values to be copyable. Alternatively, axioms can be written with the general assumption that singular values
+    (e.g., NaN and <code>nullptr</code>) violate some precondition, so that they need not be considered.</p>
+  <p>C++ does not (currently) have any way of expressing axioms, but as for concepts, we can make our idea of a concept a bit
+    more concrete than a comment or some text in a design document. Consider how we might express some of the key semantic
+    requirements for a type to be regular:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 713</span><span class="name">axioms for copy construction and assignment</span></div>
+<pre><code data-quote="c24_copy_axioms">template&lt;typename T&gt;
+bool Copy_equality(T x)               // semantics of copy construction
+{
+    return T{x}==x;                   // a copy compares equal to what it is a copy of
+}
+
+template&lt;typename T&gt;
+bool Copy_assign_equality(T x, T&amp; y)  // semantics of assignment
+{
+    return (y=x, y==x);               // the result of an assignment compares equal to the
+                                      // source of the assignment
+}</code></pre>
+  </div>
+
+  <p>In other words, copy operations make copies.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 713</span><span class="name">axioms for move construction and move assignment</span></div>
+<pre><code data-quote="c24_move_axioms">template&lt;typename T&gt;
+bool Move_effect(T x, T&amp; y)               // semantics of move
+{
+    return (x==y ? T{std::move(x)}==y) : true) &amp;&amp; can_destroy(y);
+}
+
+template&lt;typename T&gt;
+bool Move_assign_effect(T x, T&amp; y, T&amp; z)  // semantics of move assignment
+{
+    return (y==z ? (x=std::move(y), x==z)) : true) &amp;&amp; can_destroy(y);
+}</code></pre>
+  </div>
+
+  <p>In other words, a move operation yields a value that compares equal to whatever the source of the move operation compared
+    equal to, and the source of the move can be destroyed.</p>
+  <p>These axioms are represented as executable code. We might use them for testing, but most importantly, we have to think
+    harder to express them than we would have to simply write a comment. The resulting axioms are more precisely stated than
+    would have been the case in “ordinary English.” Basically, we can express such pseudo axioms using first-order predicate
+    logic.</p>
+
+  <h3 id="s24-4-2">24.4.2 Multi-argument Concepts</h3>
+  <p class="pages">Book pages 714–715</p>
+  <p>When looking at a single-argument concept and applying it to a type, it looks very much as if we are doing conventional
+    type checking and that the concept is the type of a type. That’s part of the story, but only a part. Often, we find that
+    relationships among argument types are essential for correct specification and use. Consider the standard-library
+    <code>find()</code> algorithm:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 714</span><span class="name">template&lt;typename Iter, typename Val&gt; Iter find — the first declaration</span></div>
+<pre><code data-quote="c24_find_decl">template&lt;typename Iter, typename Val&gt;
+Iter find(Iter b, Iter e, Val x);</code></pre>
+  </div>
+
+  <p>The <code>Iter</code> template argument must be an input iterator, and we can (relatively) easily define a constraints-check
+    template for that concept.</p>
+  <p>So far, so good, but <code>find()</code> depends critically on comparing <code>x</code> to elements of the sequence <code>[b:e)</code>. We need to
+    specify that comparison is required — that is, we need to state that <code>Val</code> and the value type of the input iterator
+    are equality comparable. That requires a two-argument version of Equality_comparable:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 714</span><span class="name">template&lt;typename A, typename B&gt; Equality_comparable — the two-argument concept</span></div>
+<pre><code data-quote="c24_eq_multi">template&lt;typename A, typename B&gt;
+constexpr bool Equality_comparable(A a, B b)
+{
+    return Common&lt;T, U&gt;()
+        &amp;&amp; Totally_ordered&lt;T&gt;()
+        &amp;&amp; Totally_ordered&lt;U&gt;()
+        &amp;&amp; Totally_ordered&lt;Common_type&lt;T,U&gt;&gt;()
+        &amp;&amp; Has_less&lt;T,U&gt;() &amp;&amp; Boolean&lt;Less_result&lt;T,U&gt;&gt;()
+        &amp;&amp; Has_less&lt;U,T&gt;() &amp;&amp; Boolean&lt;Less_result&lt;U,T&gt;&gt;()
+        &amp;&amp; Has_greater&lt;T,U&gt;() &amp;&amp; Boolean&lt;Greater_result&lt;T,U&gt;&gt;()
+        &amp;&amp; Has_greater&lt;U,T&gt;() &amp;&amp; Boolean&lt;Greater_result&lt;U,T&gt;&gt;()
+        &amp;&amp; Has_less_equal&lt;T,U&gt;() &amp;&amp; Boolean&lt;Less_equal_result&lt;T,U&gt;&gt;()
+        &amp;&amp; Has_less_equal&lt;U,T&gt;() &amp;&amp; Boolean&lt;Less_equal_result&lt;U,T&gt;&gt;()
+        &amp;&amp; Has_greater_equal&lt;T,U&gt;() &amp;&amp; Boolean&lt;Greater_equal_result&lt;T,U&gt;&gt;()
+        &amp;&amp; Has_greater_equal&lt;U,T&gt;() &amp;&amp; Boolean&lt;Greater_equal_result&lt;U,T&gt;&gt;();
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s two-argument <code>Equality_comparable</code> has a typo throughout: the parameter types are
+    <code>A</code> and <code>B</code>, but the return expression uses <code>Common&lt;T, U&gt;()</code>, <code>Totally_ordered&lt;T&gt;()</code>,
+    <code>Has_less&lt;T,U&gt;()</code>, etc. — <code>T</code> and <code>U</code> instead of <code>A</code> and <code>B</code>. This is verbatim, because the
+    surrounding text still makes sense; the text around the code (§24.4.2) re-uses the concept with
+    <code>Value_type&lt;Iter&gt;, Val</code>, which would be the intended form. Kept verbatim.</div>
+
+  <p>This is rather verbose for a simple concept. However, I wanted to be explicit about all of the operators and about the
+    symmetry of their use rather than burying the complexity in a generalization. Given that, we can define
+    <code>find()</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 714</span><span class="name">template&lt;typename Iter, typename Val&gt; Iter find — the definition with assertions</span></div>
+<pre><code data-quote="c24_find_def">template&lt;typename Iter, typename Val&gt;
+Iter find(Iter b, Iter e, Val x)
+{
+    static_assert(Input_iterator&lt;Iter&gt;(),"find() requires an input iterator");
+    static_assert(Equality_comparable&lt;Value_type&lt;Iter&gt;,Val&gt;(),
+                "find()'s iterator and value arguments must match");
+
+    while (b!=e) {
+        if (*b==x) return b;
+        ++b;
+    }
+    return b;
+}</code></pre>
+  </div>
+
+  <p>Multi-argument concepts are particularly common and useful when specifying generic algorithms. This is also the area where
+    you find the greatest number of concepts and the greatest need to specify new concepts (as opposed to picking “standard
+    ones” from a catalog of common concepts). The variations among well-defined types appear to be somewhat more limited than
+    the variations among algorithms’ requirements on their arguments.</p>
+</section>
+
+<section id="s24-4-3">
+  <h3 id="s24-4-3">24.4.3 Value Concepts</h3>
+  <p class="pages">Book pages 715–716</p>
+  <p>Concepts can express arbitrary (syntactic) requirements on a set of template arguments. In particular, a template
+    argument can be an integer value, so concepts can take integer arguments. For example, we can write a constraints check
+    to test that a value template argument is small:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 715</span><span class="name">Small_size — a value concept for small integer arguments</span></div>
+<pre><code data-quote="c24_small_size">template&lt;int N&gt;
+constexpr bool Small_size()
+{
+    return N&lt;=8;
+}</code></pre>
+  </div>
+
+  <p>A more realistic example would be a concept for which the numeric argument was just one among others. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 715</span><span class="name">stack_limit + Stackable — a small-stack value concept + the Buffer fct()</span></div>
+<pre><code data-quote="c24_stackable">constexpr int stack_limit = 2048;
+
+template&lt;typename T,int N&gt;
+constexpr bool Stackable()  // T is regular and N elements of T can fit on a small stack
+{
+    return Regular&lt;T&gt;() &amp;&amp; sizeof(T)*N&lt;=stack_limit;
+}
+template&lt;typename T, int N&gt;
+struct Buffer {
+    // ...
+};
+
+template&lt;typename T, int N&gt;
+void fct()
+{
+    static_assert(Stackable&lt;T,N&gt;(),"fct() buffer won't fit on stack");
+    Buffer&lt;T,N&gt; buf;
+    // ...
+}</code></pre>
+  </div>
+
+  <p>Compared to the fundamental concepts for types, value concepts tend to be small and ad hoc.</p>
+</section>
+
+<section id="s24-4-4">
+  <h3 id="s24-4-4">24.4.4 Constraints Checks</h3>
+  <p class="pages">Book page 716</p>
+  <p>The constraints checks used in this book can be found on the book’s support site. They are not part of a standard, and
+    I hope that in the future they will be replaced by a proper language mechanism. However, they can be useful for thinking
+    about template and type design and reflect the de facto concepts in the standard library. They should go in a separate
+    namespace to avoid interfering with possible future language features and alternative implementations of the idea of
+    concepts. I use namespace <code>Estd</code>, but that may be an alias (§14.4.2). Here are a few constraints checks that you
+    might find useful:</p>
+  <ul>
+    <li><code>Input_iterator&lt;X&gt;</code>: X is an iterator that we can use only once to traverse a sequence (forward using <code>++</code>),
+      reading each element once only.</li>
+    <li><code>Output_iterator&lt;X&gt;</code>: X is an iterator that we can use only once to traverse a sequence (forward using <code>++</code>),
+      writing each element once only.</li>
+    <li><code>Forward_iterator&lt;X&gt;</code>: X is an iterator that we can use to traverse a sequence (forward using <code>++</code>). This is what a
+      singly-linked list (e.g., <code>forward_list</code>) naturally supports.</li>
+    <li><code>Bidirectional_iterator&lt;X&gt;</code>: X is an iterator that we can move both forward (using <code>++</code>) and backward (using
+      <code>--</code>). This is what a doubly-linked list (e.g., <code>list</code>) naturally supports.</li>
+    <li><code>Random_access_iterator&lt;X&gt;</code>: X is an iterator that we can use to traverse a sequence (forward and backward) and to randomly
+      access elements using subscripting and positioning using <code>+=</code> and <code>-=</code>. This is what an array naturally supports.</li>
+    <li><code>Equality_comparable&lt;X, Y&gt;</code>: An <code>X</code> can be compared with a <code>Y</code> using <code>==</code> and <code>!=</code>.</li>
+    <li><code>Totally_ordered&lt;X, Y&gt;</code>: <code>X</code> and <code>Y</code> are Equality_comparable and an <code>X</code> can be compared with a <code>Y</code>
+      using <code>&lt;, &lt;=, &gt;</code> and <code>&gt;=</code>.</li>
+    <li><code>Semiregular&lt;X&gt;</code>: <code>X</code>s can be copied, default constructed, allocated on the free store, and are free of minor annoying
+      technical restrictions.</li>
+    <li><code>Regular&lt;X&gt;</code>: <code>X</code>s are Semiregular and can be compared using equality. The standard-library containers require their
+      elements to be regular.</li>
+    <li><code>Ordered&lt;X&gt;</code>: <code>X</code>s are Regular and Totally_ordered. The standard-library associative containers require their
+      elements to be ordered unless you explicitly provide a comparison operation.</li>
+    <li><code>Assignable&lt;X, Y&gt;</code>: A <code>Y</code> can be assigned to an <code>X</code> using <code>=</code>.</li>
+    <li><code>Predicate&lt;F, X&gt;</code>: An <code>F</code> can be called for an <code>X</code> yielding a bool.</li>
+    <li><code>Streamable&lt;X&gt;</code>: An <code>X</code> can be read and written using iostreams.</li>
+    <li><code>Movable&lt;X&gt;</code>: An <code>X</code> can be moved — that is, it has a move constructor and a move assignment. In addition, an <code>X</code>
+      is addressable and destructible.</li>
+    <li><code>Copyable&lt;X&gt;</code>: An <code>X</code> is Movable and can also be copied.</li>
+    <li><code>Convertible&lt;X, Y&gt;</code>: An <code>X</code> can be implicitly converted to a <code>Y</code>.</li>
+    <li><code>Common&lt;X, Y&gt;</code>: An <code>X</code> and a <code>Y</code> can unambiguously be converted to a common type called
+      <code>Common_type&lt;X, Y&gt;</code>. This is a formalization of the language rule for compatibility of operands to <code>?:</code> (§11.1.3). For
+      example, <code>Common_type&lt;Base*, Derived*&gt;</code> is <code>Base*</code> and <code>Common_type&lt;int, long&gt;</code> is
+      <code>long</code>.</li>
+    <li><code>Range&lt;X&gt;</code>: An <code>X</code> that can be used by a range-for (§9.5.1), that is, <code>X</code> must provide members,
+      <code>x.begin()</code> and <code>x.end()</code>, or nonmember equivalents, <code>begin(x)</code> and <code>end(x)</code>, with the required semantics.</li>
+  </ul>
+  <p>Obviously, these definitions are informal. In most cases, these concepts are based on standard-library type predicates
+    (§35.4.1), and the ISO C++ standard provides formal definitions (e.g., §iso.17.6.3).</p>
+</section>
+
+<section id="s24-4-5">
+  <h3 id="s24-4-5">24.4.5 Template Definition Checking</h3>
+  <p class="pages">Book pages 717–719</p>
+  <p>A constraints-check template ensures that a type provides the properties required by the concept. If the implementation
+    of a template in fact uses more properties than its concepts guarantee, we may get type errors. For example, the
+    standard-library <code>find()</code> requires a pair of input iterators as arguments, but we might (incautiously) have defined
+    it like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 717</span><span class="name">find — the incautious definition using b+1 (verbatim typo)</span></div>
+<pre><code data-quote="c24_find_forward_typo">template&lt;typename Iter, typename Val&gt;
+Iter find(Iter b, Iter e, Val x)
+{
+    static_assert(Input_iterator&lt;Iter&gt;(),"find(): Iter is not a Forward iterator");
+    static_assert(Equality_comparable&lt;Value_type&lt;Iter&gt;,Val&gt;),
+                "find(): value type doesn't match iterator");
+
+    while (b!=e) {
+        if (*b==x) return b;
+        b = b+1;  // note: not ++b
+    }
+    return b;
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s “incautious” <code>find()</code> has three defects in its second <code>static_assert</code>: the predicate is not called
+    (<code>Equality_comparable&lt;Value_type&lt;Iter&gt;, Val&gt;</code> with no <code>()</code>), the comma instead of a <code>()</code>, and the trailing
+    <code>,"find(): value type doesn't match iterator");</code> is a separate statement. And the loop uses <code>b = b+1</code>
+    where the constraints guarantee only a forward iterator (which has no <code>+</code>). This is intentional — the book is
+    pointing out that the constraints check does not help such a template writer — but the syntax is genuinely broken.
+    Kept verbatim; the intent is the point of the example.</div>
+
+  <p>Now, <code>b+1</code> is an error unless <code>b</code> is a random-access iterator (and not just a forward iterator as ensured by
+    the constraints check). However, the constraints check does not help us detect that problem. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 717</span><span class="name">void f(list&lt;int&gt;&amp;, vector&lt;string&gt;&amp;) — the call that fails</span></div>
+<pre><code data-quote="c24_f_list_vector">void f(list&lt;int&gt;&amp; lst, vector&lt;string&gt;&amp; vs)
+{
+    auto p = find(lst.begin(),lst.end(),1209);       // error: list does not provide +
+    auto q = find(vs.begin(),vs.end(),"Cambridge");  // OK: vector provides +
+    // ...
+}</code></pre>
+  </div>
+
+  <p>The call of <code>find()</code> for the <code>list</code> will fail (because <code>+</code> is not defined for the forward iterator provided by
+    <code>list</code>) and the call for the <code>vector</code> will succeed (because <code>b+1</code> is fine for <code>vector&lt;string&gt;::iterator</code>).</p>
+  <p>Constraints checks primarily provide a service to the user of a template: the actual template arguments are checked against
+    the template’s requirements. On the other hand, constraints checks do not help a template writer who would like to be sure
+    that the implementation doesn’t use any properties beyond those specified in the concepts. Ideally, the type system would
+    ensure that, but that requires language features that are still in the future. So, how do we test the implementation of a
+    parameterized class or a generic algorithm?</p>
+  <p>Concepts provide a strong guideline: the implementation should use no property of an argument that isn’t specified by the
+    concepts, so we should test the implementation with arguments that provide the properties specified by the implementation’s
+    concepts, and only those. Such a type is sometimes called an <em>archetype</em>.</p>
+  <p>So, for the <code>find()</code> example, we look at <code>Forward_iterator</code> and <code>Equality_comparable</code> or at the standard’s
+    definition of the forward-iterator and equal-comparable concepts (§iso.17.6.3.1, §iso.24.2.5). Then, we decide that we need
+    an Iterator type that provides at least:</p>
+  <ul>
+    <li>A default constructor</li>
+    <li>A copy constructor and a copy assignment</li>
+    <li>Operators <code>==</code> and <code>!=</code></li>
+    <li>A prefix operator <code>++</code></li>
+    <li>A type <code>Value_type&lt;Iterator&gt;</code></li>
+    <li>A prefix operator <code>*</code></li>
+    <li>The ability to assign the result of <code>*</code> to a <code>Value_type&lt;Iterator&gt;</code></li>
+    <li>The ability to assign a <code>Value_type&lt;Iterator&gt;</code> to the result of <code>*</code></li>
+  </ul>
+  <p>This is slightly simplified from the standard-library forward iterator, but sufficient for <code>find()</code>. Constructing
+    that list by looking at the concepts is easy.</p>
+  <p>Given this list, we need to find or define a type that provides only the desired features. For a forward iterator, as
+    needed by <code>find()</code>, the standard-library <code>forward_list</code> fits the bill perfectly. This is because “forward iterator” was defined to
+    express the idea of something that allows us to iterate through a singly-linked list. It is not uncommon that a popular
+    type is an archetype for a popular concept. If we decide to use an existing type, we have to be careful, though, not to pick
+    a type that is more flexible than required. For example, the typical mistake when testing algorithms, such as <code>find()</code>,
+    is to use a <code>vector</code>. However, the very generality and flexibility that make <code>vector</code> so popular make it unusable as an archetype
+    for many simple algorithms.</p>
+  <p>If we can’t find an existing type that fits our needs, we must define one ourselves. That is done by going through the list
+    of requirements and defining suitable members:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 718</span><span class="name">struct Forward — the archetype for a forward iterator</span></div>
+<pre><code data-quote="c24_forward_archetype">template&lt;typename Val&gt;
+struct Forward {                       // for checking find()
+    Forward();
+    Forward(const Forward&amp;);
+    Forward operator=(const Forward&amp;);
+    bool operator==(const Forward&amp;);
+    bool operator!=(const Forward&amp;);
+    void operator++();
+    Val&amp; operator*();                  // simplified: does not handle a proxy for Val
+};
+
+template&lt;typename Val&gt;
+using Value_type&lt;Forward&lt;Val&gt;&gt; = Val;  // simplified; see §28.2.4
+
+void f()
+{
+    Forward&lt;int&gt; p = find(Forward&lt;int&gt;{},Forward&lt;int&gt;{},7);
+}</code></pre>
+  </div>
+
+  <p>At this level of testing, we need not check that these operations actually implement the right semantics. We just check that
+    the template implementation does not rely on properties that it should not. Here, I have simplified the testing by not
+    introducing an archetype for the <code>Val</code> argument. Instead, I simply used <code>int</code>. Testing nontrivial conversions between an archetype
+    for <code>Val</code> and an archetype for <code>Iter</code> would be significantly more work and most likely not particularly useful.</p>
+  <p>Writing a test harness that checks the implementation of <code>find()</code> against <code>std::forward_list</code> or <code>X</code> is not trivial, but it is
+    not among the most difficult tasks facing a designer of generic algorithms.</p>
+  <p>Using a relatively small and well-specified set of concepts makes the task manageable. The tests can and should be completely
+    compile-time.</p>
+  <p>Note that this simple specification and checking strategy leads to <code>find()</code> requiring its iterator argument to have a
+    <code>Value_type</code> type function (§28.2). That allows pointers to be used as iterators. For many template parameters it is
+    important that built-in types can be used as well as user-defined types (§1.2.2, §25.2.1).</p>
+</section>
+
+<section id="s24-5">
+  <h2><span class="num">24.5</span>Advice</h2>
+  <p class="pages">Book pages 719–720</p>
+  <ol class="advice">
+    <li><strong>A template</strong> can pass argument types without loss of information; §24.1.</li>
+    <li><strong>Templates</strong> provide a general mechanism for compile-time programming; §24.1.</li>
+    <li><strong>Templates</strong> provide compile-time “duck typing”; §24.1.</li>
+    <li><strong>Design generic algorithms</strong> by “lifting” from concrete examples; §24.2.</li>
+    <li><strong>Generalize algorithms</strong> by specifying template argument requirements in terms of concepts; §24.3.</li>
+    <li><strong>Do not</strong> give unconventional meaning to conventional notation; §24.3.</li>
+    <li><strong>Use concepts</strong> as a design tool; §24.3.</li>
+    <li><strong>Aim for</strong> “plug compatibility” among algorithms and argument types by using common and regular template argument
+      requirements; §24.3.</li>
+    <li><strong>Discover a concept</strong> by minimizing an algorithm’s requirements on its template arguments and then generalizing for
+      wider use; §24.3.1.</li>
+    <li><strong>A concept</strong> is not just a description of the needs of a particular implementation of an algorithm; §24.3.1.</li>
+    <li><strong>If possible</strong>, choose a concept from a list of well-known concepts; §24.3.1, §24.4.4.</li>
+    <li><strong>The default concept</strong> for a template argument is Regular; §24.3.1.</li>
+    <li><strong>Not all</strong> template argument types are Regular; §24.3.1.</li>
+    <li><strong>A concept requires a semantic aspect</strong>: it is not primarily a syntactic notion; §24.3.1, §24.3.2, §24.4.1.</li>
+    <li><strong>Make concepts concrete</strong> in code; §24.4.</li>
+    <li><strong>Express concepts</strong> as compile-time predicates (constexpr functions) and test them using <code>static_assert()</code> or
+      <code>enable_if&lt;&gt;</code>; §24.4.</li>
+    <li><strong>Use axioms</strong> as a design tool; §24.4.1.</li>
+    <li><strong>Use axioms</strong> as a guide for testing; §24.4.1.</li>
+    <li><strong>Some concepts</strong> involve two or more template arguments; §24.4.2.</li>
+    <li><strong>Concepts are not</strong> just types of types; §24.4.2.</li>
+    <li><strong>Concepts can involve</strong> numeric values; §24.4.3.</li>
+    <li><strong>Use concepts</strong> as a guide for testing template definitions; §24.4.5.</li>
+  </ol>
+</section>
+
+  <h3 id="s24-8-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you
+    open it; each compiles with g++ 12 in C++20 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>lift.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">lift.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c24lift" data-std="c++20" data-file="lift.cpp">// Section 24.2 — lifting: one concrete algorithm becomes a generic template.
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+
+// concrete algorithm: sum the doubles in an array
+double add_all(double* array, int n)
+{
+    double s {0};
+    for (int i = 0; i &lt; n; ++i)
+        s = s + array[i];
+    return s;
+}
+
+// the same idea, on a hand-built singly-linked list of ints
+struct Node {
+    Node* next;
+    int data;
+};
+
+int sum_elements(Node* first, Node* last)
+{
+    int s = 0;
+    while (first != last) {
+        s += first-&gt;data;
+        first = first-&gt;next;
+    }
+    return s;
+}
+
+// a minimal iterator over the hand-built list, like the book's Node*
+struct Node_iter {
+    Node* p;
+    int operator*() const { return p-&gt;data; }
+    Node_iter&amp; operator++() { p = p-&gt;next; return *this; }
+    bool operator!=(const Node_iter&amp; o) const { return p != o.p; }
+};
+
+// lifted: one template, deduced from the arguments
+template &lt;typename Iter, typename Val&gt;
+Val sum(Iter first, Iter last, Val s)
+{
+    while (first != last) {
+        s = s + *first;
+        ++first;
+    }
+    return s;
+}
+
+// lifted further: the initial value and the combination operation are arguments
+template &lt;typename Iter, typename Val, typename Oper&gt;
+Val accumulate(Iter first, Iter last, Val s, Oper op)
+{
+    while (first != last) {
+        s = op(s, *first);
+        ++first;
+    }
+    return s;
+}
+
+int main()
+{
+    double ad[] = {1, 2, 3, 4};
+    int ints[] = {1, 2, 3, 4};
+    std::cout &lt;&lt; "concrete add_all(double[], 4) = " &lt;&lt; add_all(ad, 4) &lt;&lt; '\n';
+    std::cout &lt;&lt; "lifted sum (double[])        = " &lt;&lt; sum(ad, ad + 4, 0.0) &lt;&lt; '\n';
+    std::cout &lt;&lt; "lifted sum (int[])           = " &lt;&lt; sum(ints, ints + 4, 0) &lt;&lt; '\n';
+
+    Node n0 {nullptr, 5}, n1 {&amp;n0, 7}, n2 {&amp;n1, 11};
+    std::cout &lt;&lt; "concrete sum_elements        = " &lt;&lt; sum_elements(&amp;n2, nullptr) &lt;&lt; '\n';
+    std::cout &lt;&lt; "lifted sum (linked list)     = " &lt;&lt; sum(Node_iter{&amp;n2}, Node_iter{nullptr}, 0) &lt;&lt; '\n';
+
+    std::cout &lt;&lt; "lifted accumulate (multiply) = "
+              &lt;&lt; accumulate(ad, ad + 4, 1.0, std::multiplies&lt;double&gt;()) &lt;&lt; '\n';
+    std::cout &lt;&lt; "one algorithm, many data types — that is lifting (§24.2)\n";
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c24lift">concrete add_all(double[], 4) = 10
+lifted sum (double[])        = 10
+lifted sum (int[])           = 10
+concrete sum_elements        = 23
+lifted sum (linked list)     = 23
+lifted accumulate (multiply) = 24
+one algorithm, many data types — that is lifting (§24.2)</pre>
+  </details>
+
+  <p><strong>Lifting</strong>, as in §24.2: <code>add_all</code> (array, <code>double</code>) and <code>sum_elements</code> (linked list,
+    <code>int</code>) become one <code>sum()</code> template, then one <code>accumulate()</code> that takes the combination
+    operation as an argument — with a hand-built iterator (§24.4’s <code>Node*</code> idea) for the list.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>concepts.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">concepts.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c24concepts" data-std="c++20" data-file="concepts.cpp">// Section 24.4 — make a concept concrete: a constexpr predicate + static_assert.
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;type_traits&gt;
+#include &lt;vector&gt;
+
+// the chapter's idea (§24.4): a constraint is a compile-time predicate.
+// this honest version approximates the book's Regular/Ordered checks using
+// the standard traits the book's Estd predicates are built from.
+template &lt;typename T&gt;
+constexpr bool Regular()
+{
+    return std::is_default_constructible_v&lt;T&gt;
+        &amp;&amp; std::is_copy_constructible_v&lt;T&gt;
+        &amp;&amp; std::is_copy_assignable_v&lt;T&gt;
+        &amp;&amp; std::is_move_constructible_v&lt;T&gt;
+        &amp;&amp; std::is_move_assignable_v&lt;T&gt;
+        &amp;&amp; std::is_destructible_v&lt;T&gt;
+        &amp;&amp; std::equality_comparable&lt;T&gt;;
+}
+
+template &lt;typename T&gt;
+constexpr bool Ordered()
+{
+    return Regular&lt;T&gt;() &amp;&amp; std::totally_ordered&lt;T&gt;;
+}
+
+// a template class with an explicit concept check, as in the book's String
+template &lt;typename C&gt;
+class Checked_vec {
+    static_assert(Regular&lt;C&gt;(), "element type must be Regular");
+public:
+    void push(const C&amp; v) { items.push_back(v); }
+    const std::vector&lt;C&gt;&amp; items_() const { return items; }
+private:
+    std::vector&lt;C&gt; items;
+};
+
+int main()
+{
+    // the same idea as the book's static_assert(Ordered&lt;String&lt;char&gt;&gt;)
+    static_assert(Regular&lt;int&gt;());
+    static_assert(Regular&lt;std::string&gt;());
+
+    Checked_vec&lt;int&gt; iv;
+    iv.push(42);
+    iv.push(17);
+    Checked_vec&lt;std::string&gt; sv;
+    sv.push("first");
+    sv.push("second");
+
+    std::cout &lt;&lt; "Int_vec values:     ";
+    for (int x : iv.items_()) std::cout &lt;&lt; x &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+    std::cout &lt;&lt; "String_vec values:  ";
+    for (const auto&amp; s : sv.items_()) std::cout &lt;&lt; s &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+    std::cout &lt;&lt; "Regular predicate passes at compile time for int and std::string\n";
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c24concepts">Int_vec values:     42 17
+String_vec values:  first second
+Regular predicate passes at compile time for int and std::string</pre>
+  </details>
+
+  <p><strong>Concepts as constraints checks</strong>, as in §24.4: an honest syntactic proxy for the book’s <code>Regular</code>/
+    <code>Ordered</code> predicates, checked at compile time with <code>static_assert()</code> — the same idea as the book’s
+    <code>static_assert(Ordered&lt;C&gt;())</code> inside <code>String&lt;C&gt;</code>.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>axioms.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">axioms.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c24axioms" data-std="c++20" data-file="axioms.cpp">// Section 24.4.1 — axioms as executable checks.
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// Copy construction: a copy compares equal to what it copies (§24.4.1)
+template &lt;typename T&gt;
+bool Copy_equality(T x)
+{
+    return T{x} == x;
+}
+
+// Copy assignment: the result of an assignment compares equal to its source
+template &lt;typename T&gt;
+bool Copy_assign_equality(T x, T&amp; y)
+{
+    return (y = x, y == x);
+}
+
+// Move: the result of a move compares equal to what the source compared equal to
+template &lt;typename T&gt;
+bool Move_effect(T x, T&amp; y)
+{
+    return (x == y ? T{std::move(x)} == y : true);
+}
+
+// Move assignment: the result of a move assignment compares equal to what the
+// source compared equal to
+template &lt;typename T&gt;
+bool Move_assign_effect(T x, T&amp; y, T&amp; z)
+{
+    return (y == z ? (x = std::move(y), x == z) : true);
+}
+
+int main()
+{
+    const std::string x = "abc";
+
+    std::cout &lt;&lt; "Copy_equality&lt;string&gt;   (\"abc\")           "
+              &lt;&lt; (Copy_equality&lt;std::string&gt;(x) ? "holds" : "fails") &lt;&lt; '\n';
+
+    std::string y1 = "old";
+    std::cout &lt;&lt; "Copy_assign_equality&lt;string&gt;  (x, y1)        "
+              &lt;&lt; (Copy_assign_equality&lt;std::string&gt;(x, y1) ? "holds" : "fails") &lt;&lt; '\n';
+
+    std::string z = "abc";
+    std::cout &lt;&lt; "Move_effect&lt;string&gt;  (x, z)              "
+              &lt;&lt; (Move_effect&lt;std::string&gt;(x, z) ? "holds" : "fails") &lt;&lt; '\n';
+
+    std::string y2 = "abc";
+    std::cout &lt;&lt; "Move_assign_effect&lt;string&gt;  (x, y2, z)     "
+              &lt;&lt; (Move_assign_effect&lt;std::string&gt;(std::string("later"), y2, z) ? "holds" : "fails") &lt;&lt; '\n';
+
+    std::cout &lt;&lt; "Axioms as executable checks: the semantics of copy and move\n";
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c24axioms">Copy_equality&lt;string&gt;   ("abc")           holds
+Copy_assign_equality&lt;string&gt;  (x, y1)        holds
+Move_effect&lt;string&gt;  (x, z)              holds
+Move_assign_effect&lt;string&gt;  (x, y2, z)     holds
+Axioms as executable checks: the semantics of copy and move</pre>
+  </details>
+
+  <p><strong>Axioms</strong>, as in §24.4.1: the semantics of copy construction, copy assignment, move, and move assignment
+    expressed as executable checks — more precisely stated than a comment, yet not enforceable.</p>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all twenty-three chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all twenty-four chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -37840,6 +39094,12 @@ int_exact cannot be specialized — the alias is exactly the template it names</
     <li>C++20 <strong>abbreviated function templates</strong> make the templated helper functions of §23.5
         easier to write: <code>auto sort(std::vector&lt;T&gt;&amp; v)</code> keeps the §23.5.2 deduction rules
         but drops the parameter lists from the signature.</li>
+    <li>C++20 <strong>concepts</strong> make §24.3’s design tool a language feature — the §24.4.4</li>
+    <li>constraints checks can now be written as <code>template&lt;std::regular C&gt; class String { … };</code>, checked at the call site rather than inside each member.</li>
+    <li>C++20 <strong>abbreviated function concepts</strong> (<code>auto</code> parameters constrained by concepts)</li>
+    <li>make the §24.2 “lifting” story shorter: <code>auto sum(std::vector&lt;T&gt;&amp; v)</code> keeps the deduction rules of §24.2 without the parameter lists.</li>
+    <li>C++26 <strong>contracts</strong> (<code>pre</code>/<code>post</code>/<code>contract_assert</code>) state in code what §24.4.1</li>
+    <li>expresses as axioms: the semantics of copy construction, assignment, move, and move assignment are now checkable in the function body.</li>
     <li>Old-style dynamic exception specifications were removed in C++17, and the garbage-collection interface in C++23.</li>
     <li>C++26 failed its first ISO ballot in October 2026, was revised in November, and
         <a href="https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/">awaits a second ballot</a>.</li>
@@ -37847,7 +39107,7 @@ int_exact cannot be specialized — the alias is exactly the template it names</
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–23 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–24 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
