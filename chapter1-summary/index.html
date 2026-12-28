@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–26 Summary · The C++ Programming Language</title>
+<title>Chapters 1–27 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -837,6 +837,21 @@
     <li><a class="sub" href="#s26-3-7">26.3.7 Names from Base Classes</a></li>
     <li><a href="#s26-4">26.4 Advice</a></li>
     <li><a class="sub" href="#s26-8-a">Three programs — the chapter in code</a></li>
+  </ul>
+  <h2>Chapter 27</h2>
+  <ul>
+    <li><a href="#ch27">Chapter 27 overview</a></li>
+    <li><a href="#s27-1">27.1 Introduction</a></li>
+    <li><a href="#s27-2">27.2 Parameterization and Hierarchy</a></li>
+    <li><a class="sub" href="#s27-2-1">27.2.1 Generated Types</a></li>
+    <li><a class="sub" href="#s27-2-2">27.2.2 Template Conversions</a></li>
+    <li><a href="#s27-3">27.3 Hierarchies of Class Templates</a></li>
+    <li><a class="sub" href="#s27-3-1">27.3.1 Templates as Interfaces</a></li>
+    <li><a href="#s27-4">27.4 Template Parameters as Base Classes</a></li>
+    <li><a class="sub" href="#s27-4-1">27.4.1 Composing Data Structures</a></li>
+    <li><a class="sub" href="#s27-4-2">27.4.2 Linearizing Class Hierarchies</a></li>
+    <li><a href="#s27-5">27.5 Advice</a></li>
+    <li><a class="sub" href="#s27-8-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
 </nav>
@@ -854,7 +869,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch26">26</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch27">27</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -41254,11 +41269,893 @@ int main() {
   <p><strong>ADL and the using-declaration fix</strong>, as in §26.3.6: <code>using std::begin; using std::end;</code> — the standard
     names are brought into the overload set without opening the door to every other <code>begin()</code>/<code>end()</code>.</p>
 </section>
+
+<header class="hero" id="ch27">
+  <p class="eyebrow">Chapter 27 · Study summary · Part III: Advanced topics</p>
+  <h1>Templates and Hierarchies</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 759–777</p>
+  <blockquote class="epigraph">Euclid’s and Beethoven’s Fifth; knowing just one of them marks you as semi-educated.<cite>Chapter 27 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  This chapter has <strong>three figures</strong> — the layout diagram from §27.2.1 and the two hierarchy diagrams
+  from §27.4.2 (marked <span class="tag book">From the book</span> with the page) — plus code listings reproduced
+  verbatim. The folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++20 mode.
+  Any “Watch out” notes flag the book’s own errors and leftovers, which are kept verbatim.
+</div>
+
+<section id="ch27-overview">
+  <h2>Chapter 27 in one minute</h2>
+  <ul>
+    <li><strong>Parameterization and hierarchy</strong> (§27.2): templates and class hierarchies are the two main ways to share an interface — choose templates for variation through types, hierarchies for variation through virtual functions.</li>
+    <li><strong>Generated types</strong> (§27.2.1): a class template is a <em>type generator</em> — there is no built-in relationship between two classes generated from the same template (<code>set&lt;Circle*&gt;</code> is not a <code>set&lt;Shape*&gt;</code>), and the combination of built-in arrays with base classes is particularly nasty.</li>
+    <li><strong>Template conversions</strong> (§27.2.2): when you do want a relationship between specializations, express it with a member-template conversion operator.</li>
+    <li><strong>Hierarchies of class templates</strong> (§27.3): do not parameterize an entire hierarchy with one parameter; the parameter is usually an implementation detail that escaped into the interface.</li>
+    <li><strong>Templates as interfaces</strong> (§27.3.1): a type-safe interface (e.g. <code>Vector&lt;T*&gt;</code>) over a weakly typed implementation.</li>
+    <li><strong>Template parameters as base classes</strong> (§27.4): the CRTP trick — a derived class passed as an argument to its own base — composes type-safe, compact data structures (§27.4.1) and linearizes class hierarchies (§27.4.2).</li>
+  </ul>
+</section>
+
+<section id="s27-1">
+  <h2><span class="num">27.1</span>Introduction</h2>
+  <p class="pages">Book pages 759–760</p>
+  <p>Templates and derivation are mechanisms for building new types out of existing ones, for specifying interfaces, and generally for writing useful code that exploits various forms of commonality:</p>
+  <ul>
+    <li>A template class defines an interface. The template’s own implementation and those of its specializations can be accessed through that interface. The source code implementing the template (in the template definition) is identical for all parameter types. The implementations of different specializations can be very different, but they should all implement the semantics specified for the primary template. A specialization can add functionality to what the primary template offers.</li>
+    <li>A base class defines an interface. The class’s own implementation and those of its derived classes can (using virtual functions) be accessed through that interface. The implementations of different derived classes can be very different, but they should all implement the semantics specified for the base class. A derived class can add functionality to what the base class offers.</li>
+  </ul>
+  <p>From a design perspective, the two approaches are close enough to deserve a common name. Since both allow an algorithm to be expressed once and applied to a variety of types, people refer to both as <em>polymorphic</em> (from Greek “many shapes”). To distinguish them, what virtual functions provide is called <em>run-time polymorphism</em>, and what templates offer is called <em>compile-time polymorphism</em> or <em>parametric polymorphism</em>.</p>
+  <p>The rough duality of the generic and object-oriented approaches can be deceptive. Object-oriented programmers tend to focus on the design of hierarchies of classes (types) with an interface being an individual class (§21.2). Generic programmers tend to focus on the design of algorithms with the concepts for template arguments providing an interface that can accommodate many types (§24.2). The ideal for a programmer should be mastery of both techniques to the point where either can be used where most appropriate. In many cases, the optimal design contains elements of both. For example, <code>vector&lt;Shape*&gt;</code> is a compile-time polymorphic (generic) container holding elements from a run-time polymorphic (object-oriented) hierarchy (§3.2.4).</p>
+  <p>Generally, good object-oriented programming requires more foresight than good generic programming because all types in a hierarchy must explicitly share an interface defined as a base class. A template will accept any type that meets its concept as an argument, even if there is no explicitly declared commonality among those types. For example, <code>accumulate()</code> (§3.4.2, §24.2, §40.6.1) will accept vectors of <code>int</code>s and lists of <code>complex&lt;double&gt;</code> even though there is no declared relationship between the two element types and no declared relationship between the two sequence types.</p>
+</section>
+
+<section id="s27-2">
+  <h2><span class="num">27.2</span>Parameterization and Hierarchy</h2>
+  <p class="pages">Book pages 760–762</p>
+  <p>As shown in §4.4.1 and §27.2.2, combinations of templates and class hierarchies are the basis for many useful techniques. So:</p>
+  <ul>
+    <li>When do we choose to use a class template?</li>
+    <li>When do we rely on a class hierarchy?</li>
+  </ul>
+  <p>Consider these questions from a slightly simplified and abstract point of view:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 760</span><span class="name">Ct&lt;T&gt; + explicit specialization — the template/interface analogy</span></div>
+<pre><code data-quote="c27_ct">template&lt;typename X&gt;
+class Ct {        // interface expressed in terms of the parameter
+    X mem;
+public:
+    X f();
+    int g();
+    void h(X);
+};
+
+template&lt;&gt;
+class Ct&lt;A&gt; {     // specialization (for A)
+    A* mem;       // the representation can differ from that of the primary template
+public:
+    A f();
+    int g();
+    void h(A);
+    void k(int);  // added functionality
+};</code></pre>
+  </div>
+
+  <p>A template class offers an interface expressed in terms of its parameter. The specializations (such as <code>Ct&lt;A&gt;</code>) may vary the representation and add functionality. Given this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 761</span><span class="name">Ct&lt;A&gt; cta; Ct&lt;B&gt; ctb;</span></div>
+<pre><code data-quote="c27_ct_use">Ct&lt;A&gt; cta;  // specialization for A
+Ct&lt;B&gt; ctb;  // specialization for B</code></pre>
+  </div>
+
+  <p>we can use <code>f()</code>, <code>g()</code>, and <code>h()</code> on <code>cta</code> and <code>ctb</code>, using the implementations of <code>Ct&lt;A&gt;</code> and <code>Ct&lt;B&gt;</code> respectively. The book used an explicit specialization (§23.5.3.4) to show that implementations can vary from what the primary template offers and that it is possible to add functionality. The simpler case — without added functionality — is by far the more common.</p>
+  <p>The rough equivalent using a hierarchy is:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 761</span><span class="name">Cx + DA/DB — the hierarchy equivalent</span></div>
+<pre><code data-quote="c27_hierarchy">class X {
+    // ...
+};
+
+class Cx {              // interface expressed in terms of types in scope
+    X mem;
+public:
+    virtual X&amp; f();
+    virtual int g();
+    virtual void h(X&amp;);
+};
+
+Class DA : public Cx {  // derived class
+public:
+    X&amp; f();
+    int g();
+    void h(X&amp;);
+};
+
+Class DB : public Cx {  // derived class
+    DB* p;              // representation can be more extensive than what the base provides
+public:
+    X&amp; f();
+    int g();
+    void h(X&amp;);
+    void k(int);        // added functionality
+
+};
+
+Cx&amp; cxa {*new DA};      // cxa is an interface to a DA
+Cx&amp; cxb {*new DB};      // cxb is an interface to a DB</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>Class DA</code> and <code>Class DB</code> with a capital <code>C</code> — a class is written <code>class</code> everywhere else in the book. <strong>Kept verbatim.</strong></div>
+
+  <p>Given that, we can use <code>f()</code>, <code>g()</code>, and <code>h()</code> on <code>cxa</code> and <code>cxb</code>, using the implementations of <code>DA</code> and <code>DB</code> respectively. The book uses references in the hierarchical version to reflect that we must manipulate derived class objects through pointers or references to preserve run-time polymorphic behaviour.</p>
+  <p>In either case, we manipulate objects that share a common set of operations. From this simplified and abstract point of view we can observe:</p>
+  <ul>
+    <li>If the types in the interface to the generated or derived classes need to differ, <strong>templates</strong> have an advantage. To gain access to differing interfaces for derived classes through a base, we must use some form of explicit casting (§22.2).</li>
+    <li>If the implementations of generated or derived classes differ only through a parameter or differ only in a few special cases, <strong>templates</strong> have an advantage. Irregular implementations can be expressed through derived classes or specializations.</li>
+    <li>If the actual types of objects used cannot be known at compile time, a <strong>class hierarchy</strong> is essential.</li>
+    <li>If a hierarchical relationship is required between generated or derived types, <strong>hierarchies</strong> have an advantage. The base class provides a common interface. Conversions among template specializations must be explicitly defined by the programmer (§27.2.2).</li>
+    <li>If explicit use of free store (§11.2) is undesirable, <strong>templates</strong> have an advantage.</li>
+    <li>If run-time efficiency is at such a premium that inlining of operations is essential, <strong>templates</strong> should be used (because effective use of hierarchy requires the use of pointers or references, which inhibit inlining).</li>
+  </ul>
+  <p>Keeping base classes minimal and type-safe can be a struggle. Expressing the interface in terms of existing types that cannot vary for derived classes can be a struggle. Often the result is a compromise that either overconstrains the base class interface (e.g., we pick a class <code>X</code> with a “rich interface” which must be implemented by all derived classes and “for all time”) or underconstrains (e.g., we use <code>void*</code> or a minimal <code>Object*</code>).</p>
+  <p>The combination of templates and class hierarchies provides design choices and flexibility beyond what either can offer by itself. For example, a pointer to a base class can be used as a template argument to provide run-time polymorphism (§3.2.4), and a template parameter can be used to specify a base class interface to provide type safety (§26.3.7, §27.3.1).</p>
+  <p>It is not possible to have a virtual function template (§23.4.6.2).</p>
+
+  <h3 id="s27-2-1">27.2.1 Generated Types</h3>
+  <p class="pages">Book pages 762–764</p>
+  <p>A class template is usefully understood as a specification of how particular types are to be created. In other words, the template implementation is a mechanism that generates types when needed based on a specification. Consequently, a class template is sometimes called a <em>type generator</em>.</p>
+  <p>As far as the C++ language rules are concerned, there is no relationship between two classes generated from a single class template. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 762</span><span class="name">Circle : public Shape</span></div>
+<pre><code data-quote="c27_circle">class Shape {
+    // ...
+};
+
+class Circle : public Shape {
+{
+    // ...
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints a doubled opening brace — <code>class Circle : public Shape { {</code> — with the <code>{</code> on its own line after the class declaration. <strong>Kept verbatim.</strong></div>
+
+  <p>Given these declarations, people sometimes think that there must be an inheritance relationship between <code>set&lt;Circle&gt;</code> and <code>set&lt;Shape&gt;</code> or at least between <code>set&lt;Circle*&gt;</code> and <code>set&lt;Shape*&gt;</code>. This is a serious logical error based on a flawed argument: “A <code>Circle</code> is a <code>Shape</code>, so a set of <code>Circle</code>s is also a set of <code>Shape</code>s; therefore, I should be able to use a set of <code>Circle</code>s as a set of <code>Shape</code>s.” The “therefore” part of this argument doesn’t hold.</p>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 763</span><span class="name">set&lt;Circle*&gt; — no conversion to set&lt;Shape*&gt;</span></div>
+<pre><code data-quote="c27_shape_set">class Triangle : public Shape {
+    // ...
+};
+
+void f(set&lt;Shape*&gt;&amp; s)
+{
+    // ...
+    s.insert(new Triangle{p1,p2,p3});
+}
+
+void g(set&lt;Circle*&gt;&amp; s)
+{
+    f(s);  // error, type mismatch: s is a set&lt;Circle*&gt;, not a set&lt;Shape*&gt;
+}</code></pre>
+  </div>
+
+  <p>This won’t compile because there is no built-in conversion from <code>set&lt;Circle*&gt;&amp;</code> to <code>set&lt;Shape*&gt;&amp;</code>. Nor should there be. The guarantee that the members of a <code>set&lt;Circle*&gt;</code> are <code>Circle</code>s allows us to safely and efficiently apply <code>Circle</code>-specific operations, such as determining the radius, to members of the set. If we allowed a <code>set&lt;Circle*&gt;</code> to be treated as a <code>set&lt;Shape*&gt;</code>, we could no longer maintain that guarantee.</p>
+  <p>For example, <code>f()</code> inserts a <code>Triangle*</code> into its <code>set&lt;Shape*&gt;</code> argument. If the <code>set&lt;Shape*&gt;</code> could have been a <code>set&lt;Circle*&gt;</code>, the fundamental guarantee that a <code>set&lt;Circle*&gt;</code> contains <code>Circle*</code>s only would have been violated.</p>
+  <p>Logically, we could treat an immutable <code>set&lt;Circle*&gt;</code> as an immutable <code>set&lt;Shape*&gt;</code> because the problem of inserting an inappropriate element into the set cannot occur when we cannot change the set. That is, we could provide a conversion from <code>const set&lt;const Circle*&gt;</code> to <code>const set&lt;const Shape*&gt;</code>. The language doesn’t do so by default, but the designer of <code>set</code> could.</p>
+  <p>The combination of an array and a base class is particularly nasty because a built-in array does not offer the type safety provided by containers. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 763</span><span class="name">maul() — the array + base class disaster</span></div>
+<pre><code data-quote="c27_maul">void maul(Shape* p, int n)  // Danger!
+{
+    for (int i=0; i!=n; ++i)
+        p[i].draw();        // looks innocent; it is not
+}
+
+void user()
+{
+    Circle image[10];       // an image is composed of 10 Circles
+    // ...
+    maul(image,10);         // "maul" 10 Circles
+    // ...
+}</code></pre>
+  </div>
+
+  <p>How can we call <code>maul()</code> with <code>image</code>? First, <code>image</code>’s type is converted (decays) from <code>Circle[]</code> to <code>Circle*</code>. Next, <code>Circle*</code> is converted to <code>Shape*</code>. The implicit conversion of an array name to a pointer to the array’s first element is fundamental to C-style programming. Similarly, implicit conversion of a pointer to a derived class to a pointer to its base class is fundamental to object-oriented programming. In combination, they offer the opportunity of disaster.</p>
+  <figure class="bookfig">
+    <div class="paper"><img src="data:image/png;base64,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" style="width:560px" alt="The user() view (image[0]…image[3]) vs the maul() view (p[0]…p[3]) — a virtual function on p[1] has no virtual function pointer where it is expected."></div>
+    <figcaption><span class="tag book">From the book · p. 764</span>The user() view (image[0]…image[3]) vs the maul() view (p[0]…p[3]) — a virtual function on p[1] has no virtual function pointer where it is expected.</figcaption>
+  </figure>
+
+  <p>In the example above, assume that a <code>Shape</code> is an abstract class with size 4 and that <code>Circle</code> adds a center and a radius. Then <code>sizeof(Circle) &gt; sizeof(Shape)</code> and when we look at the layout of <code>image</code> we find something like this: when <code>maul()</code> tries to invoke a virtual function on <code>p[1]</code>, there is no virtual function pointer where it is expected and the call hopefully fails instantly.</p>
+  <p>Note that no explicit cast was needed to get this disaster:</p>
+  <ul>
+    <li>Prefer containers over built-in arrays.</li>
+    <li>Consider interfaces such as <code>void f(T* p, int count)</code> highly suspect; when <code>T</code> can be a base class and <code>count</code> is an element count, trouble awaits.</li>
+    <li>Consider <code>.</code> (dot) suspect when applied to something that is supposed to be run-time polymorphic unless it is obviously applied to a reference.</li>
+  </ul>
+  <h3 id="s27-2-2">27.2.2 Template Conversions</h3>
+  <p class="pages">Book pages 764–766</p>
+  <p>There cannot be any default relationship between classes generated from the same template (§27.2.1). However, for some templates we would like to express such a relationship. For example, when we define a pointer template, we would like to reflect inheritance relationships among the objects pointed to. Member templates (§23.4.6) allow us to specify many such relationships where desired. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 764</span><span class="name">Ptr&lt;T&gt; — a pointer template</span></div>
+<pre><code data-quote="c27_ptr">template&lt;typename T&gt;
+class Ptr {                           // pointer to T
+    T* p;
+public:
+    Ptr(T*);
+    Ptr(const Ptr&amp;);                  // copy constructor
+    template&lt;typename T2&gt;
+        explicit operator Ptr&lt;T2&gt;();  // convert Ptr&lt;T&gt; to Ptr&lt;T2&gt;
+    // ...
+};</code></pre>
+  </div>
+
+  <p>We would like to define the conversion operators to provide the inheritance relationships we are accustomed to for built-in pointers for these user-defined <code>Ptr</code>s. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 764</span><span class="name">Ptr&lt;Circle&gt; pc — ps and pc2</span></div>
+<pre><code data-quote="c27_ptr_use">void f(Ptr&lt;Circle&gt; pc)
+{
+    Ptr&lt;Shape&gt; ps {pc};    // should work
+    Ptr&lt;Circle&gt; pc2 {ps};  // should give error
+}</code></pre>
+  </div>
+
+  <p>We want to allow the first initialization if and only if <code>Shape</code> really is a direct or indirect public base class of <code>Circle</code>. In general, we need to define the conversion operator so that the <code>Ptr&lt;T&gt;</code> to <code>Ptr&lt;T2&gt;</code> conversion is accepted if and only if a <code>T*</code> can be assigned to a <code>T2*</code>. That can be done like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 765</span><span class="name">template&lt;typename T&gt; template&lt;typename T2&gt; Ptr&lt;T&gt;::operator Ptr&lt;T2&gt;()</span></div>
+<pre><code data-quote="c27_ptr_conv">template&lt;typename T&gt;
+    template&lt;typename T2&gt;
+        Ptr&lt;T&gt;::operator Ptr&lt;T2&gt;()
+        {
+            return Ptr&lt;T2&gt;{p};
+        }</code></pre>
+  </div>
+
+  <p>The return-statement will compile if and only if <code>p</code> (which is a <code>T*</code>) can be an argument to the <code>Ptr&lt;T2&gt;(T2*)</code> constructor. Therefore, if <code>T*</code> can be implicitly converted into a <code>T2*</code>, the <code>Ptr&lt;T&gt;</code> to <code>Ptr&lt;T2&gt;</code> conversion will work. For example, we can now write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 765</span><span class="name">OK: Circle* → Shape*; error: Shape* → Circle*</span></div>
+<pre><code data-quote="c27_ptr_use2">void f(Ptr&lt;Circle&gt; pc)
+{
+    Ptr&lt;Shape&gt; ps {pc};    // OK: can convert Circle* to Shape*
+    Ptr&lt;Circle&gt; pc2 {ps};  // error: cannot convert Shape* to Circle*
+}</code></pre>
+  </div>
+
+  <p>Be careful to define logically meaningful conversions only. If in doubt, use a named conversion function, rather than a conversion operator. A named conversion function offers fewer opportunities for ambiguities.</p>
+  <p>The template parameter lists of a template and one of its template members cannot be combined. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 765</span><span class="name">template&lt;typename T, typename T2&gt; — error (cannot combine parameter lists)</span></div>
+<pre><code data-quote="c27_ptr_err">template&lt;typename T, typename T2&gt;  // error
+Ptr&lt;T&gt;::operator Ptr&lt;T2&gt;()
+{
+    return Ptr&lt;T2&gt;(p);
+}</code></pre>
+  </div>
+
+  <p>An alternative solution to this problem uses type traits and <code>enable_if()</code> (§28.4).</p>
+</section>
+
+<section id="s27-3">
+  <h2><span class="num">27.3</span>Hierarchies of Class Templates</h2>
+  <p class="pages">Book pages 766–767</p>
+  <p>Using object-oriented techniques, a base class is often used to provide a common interface to a set of derived classes. A template can be used to parameterize such an interface, and when that is done it is tempting to parameterize the whole hierarchy of derived classes with the same template parameters. For example, we could parameterize the classical shape example (§3.2.4) with types used to provide an abstraction of the target output “device”:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 765</span><span class="name">Shape/Circle — parameterized hierarchy</span></div>
+<pre><code data-quote="c27_shape_q">template&lt;typename Color_scheme , typename Canvas&gt;  // questionable example
+class Shape {
+    // ...
+};
+
+template&lt;typename Color_scheme , typename Canvas&gt;
+class Circle : public Shape {
+    // ...
+};</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 766</span><span class="name">Triangle&lt;RGB, Bitmapped&gt; — user code</span></div>
+<pre><code data-quote="c27_triangle">template&lt;typename Color_scheme , typename Canvas&gt;
+class Triangle : public Shape {
+    // ...
+};
+
+void user()
+{
+    auto p = new Triangle&lt;RGB,Bitmapped&gt;{{0,0},{0,60},{30,sqrt(60*60-30*30)}};
+    // ...
+}</code></pre>
+  </div>
+
+  <p>Something along this line is often the first idea (after seeing something like <code>vector&lt;T&gt;</code>) that a programmer used to object-oriented programming considers. However, caution is recommended when mixing object-oriented and generic techniques.</p>
+  <p>As written, this parameterized shape hierarchy is too verbose for real use. That could be addressed using default template arguments (§25.2.5). However, the verbosity is not the main problem. If only one combination of <code>Color_scheme</code> and <code>Canvas</code> is used in a program, the amount of code generated is almost exactly the same as would have been generated for the unparameterized equivalent. The “almost” comes because the compiler will suppress code generation for the definitions of unused non-virtual member functions of a class template. However, if <code>N</code> combinations of <code>Color_scheme</code> and <code>Canvas</code> are used in a program, the code for every virtual function will be replicated <code>N</code> times. Because a graphics hierarchy is likely to have many derived classes, many member functions, and many complicated functions, the result is likely to be massive code bloat. In particular, the compiler cannot know whether a virtual function is used or not, so it must generate code for all such functions and for all functions called by such functions. Parameterizing a huge class hierarchy with many virtual member functions is typically a poor idea.</p>
+  <p>For this shape example, the <code>Color_scheme</code> and <code>Canvas</code> parameters are unlikely to affect the interface much: most member functions will not have them as part of their function type. These parameters are an “implementation detail” that escaped into the interface — with likely serious performance implications. It is not really the whole hierarchy that needs those parameters; it is a few configuration functions and (most likely) a few lower-level drawing/rendering functions. It is generally not a good idea to “overparameterize” (§23.4.6.3): try to avoid parameters that affect only a few members. If only a few member functions are affected by a parameter, try to make those function templates with that parameter. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 766</span><span class="name">Shape — isolated configure() with template parameters</span></div>
+<pre><code data-quote="c27_shape_configure">class Shape {
+    template&lt;typename Color_scheme , typename Canvas&gt;
+        void configure(const Color_scheme&amp;, const Canvas&amp;);
+    // ...
+};</code></pre>
+  </div>
+
+  <p>How to share the configuration information among different classes and different objects is a separate issue. Clearly, we cannot simply store a <code>Color_scheme</code> and <code>Canvas</code> in the <code>Shape</code> without parameterizing <code>Shape</code> itself with <code>Color_scheme</code> and <code>Canvas</code>. One solution would be for <code>configure()</code> to “translate” the information in <code>Color_scheme</code> and <code>Canvas</code> into a standard set of configuration parameters (e.g., a set of integers). Another solution is to give a <code>Shape</code> a <code>Configuration*</code> member, where <code>Configuration</code> is a base class providing a general interface to configuration information.</p>
+  <h3 id="s27-3-1">27.3.1 Templates as Interfaces</h3>
+  <p class="pages">Book page 767</p>
+  <p>A template class can be used to provide a flexible and type-safe interface to a common implementation. The vector from §25.3 is a good example of this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 767</span><span class="name">Vector&lt;T*&gt; — private inheritance from Vector&lt;void*&gt;</span></div>
+<pre><code data-quote="c27_vector">template&lt;typename T&gt;
+class Vector&lt;T*&gt;
+    : private Vector&lt;void*&gt;
+{
+    // ...
+};</code></pre>
+  </div>
+
+  <p>In general, this technique can be used to provide type-safe interfaces and for localizing casts to implementations, rather than forcing users to write them.</p>
+</section>
+
+<section id="s27-4">
+  <h2><span class="num">27.4</span>Template Parameters as Base Classes</h2>
+  <p class="pages">Book pages 767–776</p>
+  <p>In classical object-oriented programming using class hierarchies, we place information that can be different for different classes in derived classes and access it through virtual functions in a base class (§3.2.4, §21.2.1). That way, we can write common code without worrying about variations in the implementations. However, this technique does not allow us to vary the types used in the interface (§27.2). Also, those virtual function calls can be expensive compared to a simple operation from an inlined function. To compensate, we might pass the specialized information and operations to the base class as template arguments. In fact, a template argument can be used as a base class.</p>
+  <p>The general problem addressed by the following two subsections is “How can we combine separately specified information into a single compact object with a well-specified interface?” This is a fundamental question and the solutions are of general importance.</p>
+  <h3 id="s27-4-1">27.4.1 Composing Data Structures</h3>
+  <p class="pages">Book pages 767–771</p>
+  <p>Consider writing a balanced binary tree library. Since we are providing a library to be used by many different users, we can’t build the type of the user’s (application’s) data into our tree nodes. We have many alternatives:</p>
+  <ul>
+    <li>We could put the user’s data in a derived class and access it using virtual functions. But the virtual function calls (or equivalently, run-time resolved and checked solutions) are relatively expensive, and our interface to the user’s data is not expressed in terms of the user’s type, so we still need to use casts to access it.</li>
+    <li>We could put a <code>void*</code> in our nodes and let the user use that to refer to data allocated outside our nodes. But that could double the number of allocations, add many (potentially expensive) pointer dereferences, and add the space overhead of a pointer in each node. We would also need to use a cast to access our user data using its correct type. That cast can’t be type checked.</li>
+    <li>We could put a <code>Data*</code> into our nodes, where <code>Data</code> is a “universal base class” for our data structures. That would solve the type-checking problem, but that combines the cost and inconvenience of the previous two approaches.</li>
+  </ul>
+  <p>There are more alternatives, but consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 768</span><span class="name">Node_base + Node — the derived class as part of its own base</span></div>
+<pre><code data-quote="c27_node_base">template&lt;typename N&gt;
+struct Node_base {                    // doesn't know about Val (the user data)
+    N* left_child;
+    N* right_child;
+
+    Node_base();
+
+    void add_left(N* p)
+    {
+        if (left_child==nullptr)
+            left_child = p;
+        else
+            // ...
+    }
+    // ...
+};
+
+template&lt;typename Val&gt;
+struct Node : Node_base&lt;Node&lt;Val&gt;&gt; {  // use derived class as part of its own base
+    Val v;
+    Node(Val vv);
+    // ...
+};</code></pre>
+  </div>
+
+  <p>Here, we pass the derived class <code>Node&lt;Val&gt;</code> as a template argument to its own base (<code>Node_base</code>). That allows <code>Node_base</code> to use <code>Node&lt;Val&gt;</code> in its interfaces without even knowing its real name! Note that the layout of a <code>Node</code> is compact. For example, a <code>Node&lt;double&gt;</code> will look roughly equivalent to this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 768</span><span class="name">Node&lt;double&gt; — the compact layout</span></div>
+<pre><code data-quote="c27_node_compact">struct Node_base_double {
+    double val;
+    Node_base_double* left_child;
+    Node_base_double* right_child;
+};</code></pre>
+  </div>
+
+  <p>Unfortunately, with this design, a user has to be aware of <code>Node_base</code>’s operations and the structure of the resulting tree. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 768–769</span><span class="name">My_node — user code</span></div>
+<pre><code data-quote="c27_node_user">using My_node = Node&lt;double&gt;;
+
+void user(const vector&lt;double&gt;&amp; v)
+{
+    My_node root;
+    int i = 0;
+
+    for (auto x : v) {
+        auto p = new My_node{x};
+        if (i++%2)  // choose where to insert
+            root.add_left(p);
+        else
+            root.add_right(p);
+    }
+}</code></pre>
+  </div>
+
+  <p>However, it is not easy for a user to keep the structure of a tree reasonable. Typically, we would like to let the tree take care of that by implementing a tree-balancing algorithm. However, to balance a tree so that you can search it efficiently, the balancer needs to know the user’s values. How do we add a balancer to our design? We could hardwire the balancing strategy into <code>Node_base</code> and let <code>Node_base</code> “peek” at the user data. For example, a balanced tree implementation, such as the standard-library <code>map</code>, (by default) requires that a value type provides a less-than operation. That way, the <code>Node_base</code> operations can simply use <code>&lt;</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 769</span><span class="name">Node_base — with static_assert and Balancing_info</span></div>
+<pre><code data-quote="c27_node_assert">template&lt;typename N&gt;
+struct Node_base {
+    static_assert(Totally_ordered&lt;N&gt;(), "Node_base: N must have a &lt;");
+
+    N* left_child;
+    N* right_child;
+    Balancing_info bal;
+
+    Node_base();
+
+    void insert(N&amp; n)
+    {
+        if (n&lt;left_child)
+            // ... do something ...
+        else
+            // ... do something else ...
+    }
+    // ...
+};</code></pre>
+  </div>
+
+  <p>This works nicely. In fact, the more information about nodes we build into the <code>Node_base</code>, the simpler the implementation becomes. In particular, we could parameterize the <code>Node_base</code> with a value type rather than a node type (as is done for <code>std::map</code>), and we would have the tree in a single compact package. However, doing so doesn’t address the fundamental question we are trying to address here: how to combine information from several separately specified sources. Writing everything in one place dodges that problem.</p>
+  <p>So let us assume that the user will want to manipulate nodes (e.g., move a node from one tree to another), so that we can’t simply store user data into an anonymous node. Let us further assume that we would like to be able to use a variety of balancing algorithms, so that we need to make the balancer an argument. These assumptions force us to face the fundamental question. The simplest solution is to let <code>Node</code> combine the value type with a balancer type. However, <code>Node</code> doesn’t need to use the balancer, so it just passes it on to <code>Node_base</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 770</span><span class="name">Search_node — Val and Balance</span></div>
+<pre><code data-quote="c27_search_node">template&lt;typename Val, typename Balance&gt;
+struct Search_node : public Node_base&lt;Search_node&lt;Val, Balance&gt;, Balance&gt;
+{
+    Val val;  // user data
+    search_node(Val v): val(v) {}
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>search_node(Val v)</code> with a lowercase <code>s</code> — the template being defined is <code>Search_node</code>. <strong>Kept verbatim.</strong></div>
+
+  <p><code>Balance</code> is mentioned twice here because it is part of the node type and because <code>Node_base</code> needs to make an object of type <code>Balance</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 770</span><span class="name">Node_base : Balance — the balancer as a base</span></div>
+<pre><code data-quote="c27_balanced">template&lt;typename N, typename Balance&gt;
+struct Node_base : Balance {
+    N* left_child;
+    N* right_child;
+
+    Node_base();
+
+    void insert(N&amp; n)
+    {
+        if (this-&gt;compare(n,left_child))  // use compare() from Balance
+            // ... do something ...
+        else
+            // ... do something else ...
+    }
+    // ...
+};</code></pre>
+  </div>
+
+  <p>I could have used <code>Balance</code> to define a member, rather than using it as a base. However, some important balancers require no per-node data, so by making <code>Balance</code> a base, I benefit from the empty-base optimization. The language guarantees that if a base class has no non-static data members, no memory will be allocated for it in an object of derived class (§iso.1.8). Also, this design is with minor stylistic differences that of a real binary tree framework [Austern,2003]. We might use these classes like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 770</span><span class="name">Red_black_balance + Rbnode alias</span></div>
+<pre><code data-quote="c27_rbnode">struct Red_black_balance {
+    // data and operations needed to implement red-black trees
+};
+
+template&lt;typename T&gt;
+using Rbnode = Search_node&lt;T,Red_black_balance&gt;;  // type alias for red-black trees
+
+Rbnode&lt;double&gt; my_root;                           // a red-black tree of doubles
+
+using My_node = Rb_node&lt;double&gt;;
+
+void user(const vector&lt;double&gt;&amp; v)
+{
+    for (auto x : v)
+        root.insert(*new My_node{x});
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>using My_node = Rb_node&lt;double&gt;;</code> — <code>Rb_node</code>, not the <code>Rbnode</code> alias defined two lines above. <strong>Kept verbatim.</strong></div>
+
+  <p>The layout of a node is compact, and we can easily inline all performance-critical functions. What we achieved by the slightly elaborate set of definitions was type safety and ease of composition. This elaboration delivers a performance advantage compared to every approach that introduces a <code>void*</code> into the data structure or function interfaces. Such a use of <code>void*</code> disables valuable type-based optimization techniques. Choosing a low-level (C-style) programming technique in the key parts of a balanced binary tree implementation implies a significant run-time cost.</p>
+  <p>We passed the balancer as a separate template argument:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 771</span><span class="name">Node_base : Balance — explicit balancer argument</span></div>
+<pre><code data-quote="c27_explicit_args">template&lt;typename N, typename Balance&gt;
+struct Node_base : Balance {
+        // ...
+};
+
+template&lt;typename Val, typename Balance&gt;
+struct Search_node
+    : public Node_base&lt;Search_node&lt;Val, Balance&gt;, Balance&gt;
+{
+    // ...
+};</code></pre>
+  </div>
+
+  <p>Some find this clear, explicit, and general; others find it verbose and confusing. The alternative is to make the balancer an implicit argument in the form of an associated type (a member type of <code>Search_node</code>):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 771</span><span class="name">Node_base : N::balance_type — implicit balancer</span></div>
+<pre><code data-quote="c27_balance_type">template&lt;typename N&gt;
+struct Node_base : N::balance_type {  // use N's balance_type
+        // ...
+};
+
+template&lt;typename Val, typename Balance&gt;
+struct Search_node
+    : public Node_base&lt;Search_node&lt;Val,Balance&gt;&gt;
+{
+    using balance_type = Balance;
+    // ...
+};</code></pre>
+  </div>
+
+  <p>This technique is heavily used in the standard library to minimize explicit template arguments.</p>
+  <p>The technique of deriving from a base class is very old. It was mentioned in the ARM (1989) and is sometimes referred to as the Barton-Nackman trick after an early use in mathematical software [Barton,1994]. Jim Coplien called it the <em>curiously recurring template pattern</em> (CRTP) [Coplien,1995].</p>
+  <h3 id="s27-4-2">27.4.2 Linearizing Class Hierarchies</h3>
+  <p class="pages">Book pages 771–776</p>
+  <p>The <code>Search_node</code> example from §27.4.1 uses its template to compress its representation and to avoid using <code>void*</code>. The techniques are general and very useful. In particular, many programs that deal with trees rely on it for type safety and performance. For example, the “Internal Program Representation” (IPR) [DosReis,2011] is a general and systematic representation of C++ code as typed abstract syntax trees. It uses template parameters as base classes extensively, both as an implementation aid (implementation inheritance) and to provide abstract interfaces in the classical object-oriented way (interface inheritance). The design addresses a difficult set of criteria, including compactness of nodes (there can be many millions of nodes), optimized memory management, access speed (don’t introduce unnecessary indirections or nodes), type safety, polymorphic interfaces, and generality.</p>
+  <p>The users see a hierarchy of abstract classes providing perfect encapsulation and clean functional interfaces representing the semantics of a program. For example, a variable is a declaration, which is a statement, which is an expression, which is a node:</p>
+  <p><code>Var → Decl → Stmt → Expr → Node</code></p>
+  <p>Clearly, some generalization has been done in the design of the IPR because in ISO C++ statements cannot be used as expressions.</p>
+  <p>In addition, there is a parallel hierarchy of concrete classes providing compact and efficient implementations of the classes in the interface hierarchy:</p>
+  <p><code>impl::Var → impl::Decl → impl::Stmt → impl::Expr → impl::Node</code></p>
+  <p>In all, there are about 80 leaf classes (such as <code>Var</code>, <code>If_stmt</code>, and <code>Multiply</code>) and about 20 generalizations (such as <code>Decl</code>, <code>Unary</code>, and <code>impl::Stmt</code>).</p>
+  <p>The first attempt of a design was a classical multiple-inheritance “diamond” hierarchy (using solid arrows to represent interface inheritance and dotted arrows for implementation inheritance):</p>
+  <figure class="bookfig">
+    <div class="paper"><img src="data:image/png;base64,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nCeffFLUVPXq1UeMGLF7925qCgBQoogowL1duHBh+PDh3C+uIDIyMtavX2+0U2xs7IoVK2gnj3H27FlRU23bttVqSlwXn376KTUFACgJRBTg3rKyskaPHl2jRg3jDnK89s+O1k7x8fFGO61cufL69etWHxdKyrlz5+bOnavVVLVq1agpAECxI6IAT5Cdna3dIb1q1arGfRFK+e9YRDutW7cuLi5Oa6eePXuuWrUqPT3d6uOC65w/fz4lJaVdu3ZaTQ0bNmzXrl3UFADg3hFRgEcRE8QdO3YMGTIkODhYu1NCWlqa1QflUqKd1q5dK9opICCgQoUKvXr1op2g1VT79u29vb2rVq0qamrnzp3UFACgyIgowDNlZmZu3rx5wIAB4eHhpeFjprR26tu3r7+/v2in3r17r169mnaCHVFT8+bN69Chg6ipKlWqPPvss9QUAKAIiCgAbuzGjRtr1qyxbae0tDSx0urjguwuXLiQmppqW1M7duzIysqy+rgAAO6BiAJKtdu3b1t9CEWhtVOfPn38/yD+IL6knVAEoqbmz5/fsWNHHx8fUVOJiYnUFAAgX0QUUHpdu3YtODj48ccfnzp16okTJ6w+nPyJTEpLS+vdu7fWTn379qWdUFy0moqOjtZqaujQodu3b6emAAAOEVFAqfbjjz9Onjy5QYMGZcqUadq0aXJy8smTJ60+KHvp6elaO1WoUEFrp7Vr12ZkZFh9XPBMFy9eXLBggVZTISEhWk1lZmZafVwAAIkQUQBUx44dS0pKCg8P9/Lyat68+YwZM06dOmXtIYl2Wr16da9evUQ7BQQExMXFrVu3jnaCy1y6dGnhwoWdOnXSamrIkCHbtm2jpgAAChEFwM7nn3/+4osv1q5dW9RUhw4dXP9yJtFOq1at0topMDAwPj5+/fr1tBMsJGpq0aJFnTt3LleunFZTW7dupaYAoDQjogA4kJ2dvX///vfee89l9aK1U8+ePf38/EQ79evXj3aCbLSa6tKli6ip4ODgwYMHU1MAUDoRUQCsdP369ZUrV9q204YNG27evGn1cQF5uXz58uLFi42aGjRo0JYtW6gpACg9iCgARXTs2DExlSzaz167dk20U2xsrGinihUrPv300xs3bqSd4HbEJbBkyZKuXbuWL1++cuXKWk256ScHAAAKjogCUBR3795t2bKlmDh269btww8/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ojwaQC2qqpTDh9UH8dc8b+XXAGoBSwhRAAAHsD1EwcBiUR7UQh7UItgQogAADkCIkgeLRXlQC3lQi2BDiAIAOAAhSh4sFuVBLeRBLYINIQoA4ACEKHmwWJQHtZAHtQg2hCgAgAMEfoHy9df6dvlyIN/WAVgsyoNayINaBBtCFADAAVigyINayINayINaBBtCFADAAVigyINayINayINaBBtCFADAAVigyINayINayINaBBtCFADAAVigyINayINayINaBBtCFADAAVigyINayINayINaBBtCFADAAVigyINayINayINaBBtCFADAAVigyINayINayINaBBtCFADAAVigyINayINayINaBBtCFADAARITE2NjY3/icL17977rrrvi4uK6devWs2fPPn362D2i+oiJiZk3b57dMwIq554XYvKLU0CcCOJ06NSpk93D8QHOi2BDiAIAOMCpU6eWOd+bb745evRol8vVpEmT6OjoVq1atW/fvmvXrt27dxeLsH79+g0ePHjkyJFjx46dPHny7NmzX3rppSVLltg96moUFxfbPSOgkvO8yMrKWrBgwVNPPZWenj5mzBgxpQcOHNi3b18RnERq6tKlS7t27cRZEBkZGRIScuedd2ZkZNg9ZN/gvAgqhCgAAALqzJkz48aNCw8Pb1Sb0NBQEbQ6d+7cs2dPsQZNSEgYP378yy+/bPdvAJiee+651NTU+Ph4MUV79Ohx1113iYDUuHHjWqe36DZjxozS0lK7fwOgPghRAADYYOPGjb169ap1oXkz7ruAVKZNm1aPady/f//33nvP7rED9UeIAgDAHlevXp05c6bL5ar70jM6Ovqrr76ye+CAac+ePSEhIXWfwx07dvzNb35TXl5u98CB20KIAgDATgUFBf3796/jAnTAgAF2jxfwUFVV1bNnz7rM3tDQ0MTExM8++8zuIQM+QIgCAMBmlZWVL7zwQseOHWtdhs6fP9/uwQLeZsyYUevU7dat2/Lly+0eKeAzhCgAAKTw5ZdfJiYmNm3a9FbL0LCwsB49erz66qtFRUV2DxZQlZeXv/POO2Le1vAkiejo6IyMjO+++87uwQK+RIgCAEAiK1eu7NatW7WL0X79+j333HOdO3cOCQl5+OGH33jjjX/+8592jxfBSMtOmZmZrVu3FvFp0KBBt5q0Dz744O7du+0eL+B7hCgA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" style="width:520px" alt="The first attempt — a classical multiple-inheritance “diamond” hierarchy. Solid arrows: interface inheritance. Dotted arrows: implementation inheritance."></div>
+    <figcaption><span class="tag book">From the book · p. 772</span>The first attempt — a classical multiple-inheritance “diamond” hierarchy. Solid arrows: interface inheritance. Dotted arrows: implementation inheritance.</figcaption>
+  </figure>
+
+  <p>That worked but led to excessive memory overhead: the nodes were too large because of data needed to navigate the virtual bases. In addition, programs were seriously slowed down by the many indirections to access the many virtual bases in each object (§21.3.5).</p>
+  <p>The solution was to linearize the dual hierarchy so that no virtual bases were used:</p>
+  <figure class="bookfig">
+    <div class="paper"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA+IAAAIICAIAAABl0MNMAAAACXBIWXMAACHVAAAh1QEEnLSdAABh7UlEQVR4nOzdCXgUVaLw/SQkAUJQhMgalrCFBAVRFIZBEiEiIYhhS+TKoDMgqywmLCLLA1d01FdGZVcIYEQQ1HfmvVdGFCLIJhIMiyBuiA7Kvm9KtvpO2fVVdXc6CQlJn9Op/++pZx5zUuk+zema/ndS3e2nAQAAAFCMn+wJAAAAAHBHpgMAAADKIdMBAAAA5ZDpAAAAgHLIdAAAAEA5ZDoAAACgHDIdAAAAUA6ZDgAAACiHTAcAAACUQ6YDAAAAyiHTAQAAAOWQ6QAAAIByyHQAAABAOWQ6AAAAoBwy3aYyMjL6Qw1JSUlff/217HsEAABQC5luUz179uzQocMkKKBp06aTJ0+WfY8AAABqIdNtSmQ6aagI1gIAABREptsUaagO1gIAABREptsUaagO1gIAABREptsUaagO1gIAABREptsUaagO1gIAABREptsUaagO1gIAABREptsUaagO1gIAABREptsUaagO1gIAABREptsUaagO1gIAABREptsUaagO1gIAABREptuU99NwwQJt+HBjy8rysMOMGcZ33323LK83J0cbN87Ytm4ty0suK2Q6AAAoiEy3Ke+nYUKC5udnbB07etghMtL47ujRZXm9v/9uXe/8+WV5yWWFTAcAAAWR6TYlN9PFtnq1+w5kOgAAgIlMtynpmd6woXbtmssOZDoAAICJTLcp6Zkutueec9mhiEzPz9f27NF/Af/GG9qaNdq33xZ1RaLLd+zQPvrI2K3oTBff3bJFW7tW3/+nn27yJpYSmQ4AAAoi021KYqbfdpvxHyEh2q+/WjsUlukffKBFRLgn/l13adu2uV9FXp42e7YWGmrtFhur/fCD50zPztamTtWqVXO52I4dtd27y+2foBBkOgAAKIhMtymJmf7QQ1p8vPHfgwdbO3jM9IUL3QPd3IKDtfXrXa7iySc97NaqlYdMz8nRHnzQ88UGBWmbN5f/P4cTMh0AABREptuU3Ez/5hstMND4MjPT2KFgph88qEezY7BqVW3YMO2FF7RHH9UCAozBsDDt7Flj53//20rtSpX036N3767/lHOCm5n+/PPW4J/+pE2frg0Zone/Y+T227UrV7z3L0OmAwCAgsh0m5Kb6cL48caXnToZOxTM9MceM0ZElzufi7JypYcT3OPijBHxBMB8f/Sff9aaNnXP9Oxsve8dI7166Se+O2zebO25YEG5/mO4INMBAEBBZLpNSc/08+e1WrWMkbVr9RG3TM/N1apXN0aSktwvrXVr41tt2+pfXr9u/d7dbed//tM903ftska2bHHZuX17Y7x37/L4N/CMTAcAAAWR6TYlPdOFRYuMkUaNtN9+c8/077+3YnruXPdLGzrU+kV7Xp5+eoy5c1qay55Xr7pnenq6NdKmjXbPPdZWo4YxHhVV3v8eFjIdAAAURKbblAqZnpur3XmnMfjCC+6Zvnu3FdPvvut+aVOnWt+9eFHbvt36ct06953N935xZLr438Jelmpu4pmD15DpAACgIDLdplTIdCEjwxisVs06X9yR6d99Z0XzvHnul2a+qYu/v/7b9MxMa+e333bZs+D7pi9fbo3MmaO99pqHbenScv3HcEGmAwCAgsh0m1Ik04XERPffZDsyPSdHf2N1x8hjj7lfWps2xrdat9a/PHXK/cdNzi8MdWT6xo3WSNGflOQdZDoAACiITLcpdTL98GHrnRDdOrt/f2OkUiXtwAHrR95/39r52WeNQfNFpdWra0ePGoOi9WNi3DP9yhXrGocNsy729Gn9bWfattW32bPL51/BEzIdAAAURKbblDqZLkya5DnTv/zSeov0W27RJkzQ3ydx+HDrTV1uvVU7ccLYeckS6xJq19ZSU7WZM/Xgdr5k833TxVWYg7176686nTvXOjne39/DR5yWHzIdAAAURKbblFKZfumSVqeO57NWXnqp0Fd5VqqkffCBtWd+vvXhps5bq1Z6tbtl+pUr2r33FnrJs2aV87+FKzIdAAAURKbblFKZLqSlFXpyeXq6Vq+ee0lHRmobNrhfyG+/WW/U6NjuuUc7ckRr3Ng90x07i3+AatVc9hfPFpYvL+MbXiwyHQAAFESm25RvpWFurvb559qKFdrrr+tv5LJvX1E7Hz2qrVmjx/3OncVf8pUr2ief6O/rIi52xw79irzPt9YCAAB4B5luU6ShOlgLAABQEJluU6ShOlgLAABQEJluU6ShOlgLAABQEJluU6ShOlgLAABQEJluU6ShOlgLAABQEJluU6ShOlgLAABQEJluU6ShOlgLAABQEJluU6ShOlgLAABQEJluU6ShOlgLAABQEJlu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" style="width:520px" alt="The solution — the dual hierarchy linearized, with no virtual bases."></div>
+    <figcaption><span class="tag book">From the book · p. 773</span>The solution — the dual hierarchy linearized, with no virtual bases.</figcaption>
+  </figure>
+
+  <p>For the full set of classes the chain of derivation becomes:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 773</span><span class="name">The full chain of derivation</span></div>
+<pre><code data-quote="c27_chain">impl::Var -&gt;
+    impl::Decl&lt;impl::Var&gt; -&gt;
+        impl::Stmt&lt;impl::Var&gt; -&gt;
+            impl::Expr&lt;impl::Var&gt; -&gt;
+                impl::Node&lt;impl::Var&gt; -&gt;
+                    ipr::Var -&gt;
+                        ipr::Decl -&gt;
+                            ipr::Stmt -&gt;
+                                ipr::Expr -&gt;
+                                    ipr::Node</code></pre>
+  </div>
+
+  <p>This is represented as a compact object with no internal “management data” except the single vptr (§3.2.3, §20.3.2).</p>
+  <p>The interface hierarchy, defined in namespace <code>ipr</code>, is described first. Starting from the bottom, a <code>Node</code> holds data used to optimize traversal and <code>Node</code> type identification (the <code>code_category</code>) and to ease storage of IPR graphs in files (the <code>node_id</code>). These are fairly typical “implementation details” hidden from the users. What a user will know is that every node in an IPR graph has a unique base of type <code>Node</code> and that this can be used to implement operations using the visitor pattern [Gamma,1994] (§22.3):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 773</span><span class="name">ipr::Node — the interface</span></div>
+<pre><code data-quote="c27_ipr_node">struct ipr::Node {
+    const int node_id;
+    const Category_code category;
+
+    virtual void accept(Visitor&amp;) const = 0;  // hook for visitor classes
+protected:
+    Node(Category_code);
+};</code></pre>
+  </div>
+
+  <p><code>Node</code> is meant to be used as a base class only, so its constructor is <code>protected</code>. It also has a pure virtual function, so it cannot be instantiated except as a base class.</p>
+  <p>An expression (<code>Expr</code>) is a <code>Node</code> that has a type:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 774</span><span class="name">ipr::Expr — the interface</span></div>
+<pre><code data-quote="c27_ipr_expr">struct ipr::Expr : Node {
+    virtual const Type&amp; type() const = 0;
+protected:
+    Expr(Category_code c) : Node(c) { }
+};</code></pre>
+  </div>
+
+  <p>Obviously, this is quite a generalization of C++ because it implies that even statements and types have types: it is an aim of the IPR to represent all of C++ without implementing all of C++’s irregularities and limitations.</p>
+  <p>A statement (<code>Stmt</code>) is an <code>Expr</code> that has a source file location and can be annotated with various information:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 774</span><span class="name">ipr::Stmt — the interface</span></div>
+<pre><code data-quote="c27_ipr_stmt">struct ipr::Stmt : Expr {
+    virtual const Unit_location&amp; unit_location() const = 0;      // line in file
+    virtual const Source_location&amp; source_location() const = 0;  // file
+
+    virtual const Sequence&lt;Annotation&gt;&amp; annotation() const = 0;
+protected:
+    Stmt(Category_code c) : Expr(c) { }
+};</code></pre>
+  </div>
+
+  <p>A declaration (<code>Decl</code>) is a <code>Stmt</code> that introduces a name:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 774</span><span class="name">ipr::Decl — the interface</span></div>
+<pre><code data-quote="c27_ipr_decl">struct ipr::Decl : Stmt {
+    enum Specifier { /* storage class, virtual, access control, etc. */ };
+
+    virtual Specifier specifiers() const = 0;
+    virtual const Linkage&amp; lang_linkage() const = 0;
+
+    virtual const Name&amp; name() const = 0;
+
+    virtual const Region&amp; home_region() const = 0;
+    virtual const Region&amp; lexical_region() const = 0;
+
+    virtual bool has_initializer() const = 0;
+    virtual const Expr&amp; initializer() const = 0;
+
+    // ...
+protected:
+    Decl(Category_code c) : Stmt(c) { }
+};</code></pre>
+  </div>
+
+  <p>As you might expect, <code>Decl</code> is one of the central notions when it comes to representing C++ code. This is where you find scope information, storage classes, access specifiers, initializers, etc.</p>
+  <p>Finally, we can define a class to represent a variable (<code>Var</code>) as a leaf class (most derived class) of our interface hierarchy:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 775</span><span class="name">ipr::Var — the interface</span></div>
+<pre><code data-quote="c27_ipr_var">struct ipr::Var : Category&lt;var_cat, Decl&gt; {
+};</code></pre>
+  </div>
+
+  <p>Basically, <code>Category</code> is a notational aid with the effect of deriving <code>Var</code> from <code>Decl</code> and giving the <code>Category_code</code> used to optimize <code>Node</code> type identification:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 775</span><span class="name">template&lt;Category_code Cat, typename T = Expr&gt; struct Category</span></div>
+<pre><code data-quote="c27_category">template&lt;Category_code Cat, typename T = Expr&gt;
+struct Category : T {
+protected:
+    Category() : T(Cat) { }
+};</code></pre>
+  </div>
+
+  <p>Every data member is a <code>Var</code>. That includes global, namespace, local, and class static variables and constants.</p>
+  <p>Compared to representations you find in compilers, this interface is tiny. Except for some data for optimizations in <code>Node</code>, this is just a set of classes with pure virtual functions. Note that it is a single hierarchy with no virtual base classes. It is a straightforward object-oriented design. However, implementing this simply, efficiently, and maintainably is not easy, and IPR’s solution is certainly not what an experienced object-oriented designer would first think of.</p>
+  <p>For each IPR interface class (in <code>ipr</code>), there is a corresponding implementation class (in <code>impl</code>). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 775</span><span class="name">impl::Node — the implementation</span></div>
+<pre><code data-quote="c27_impl_node">template&lt;typename T&gt;
+struct impl::Node : T {
+    using Interface = T;  // make the template argument type available to users
+    void accept(ipr::Visitor&amp; v) const override { v.visit(*this); }
+};</code></pre>
+  </div>
+
+  <p>The “trick” is to establish the correspondence between the IPR nodes and the impl nodes. In particular, the impl nodes must provide the necessary data members and override the abstract virtual functions in the IPR nodes. For <code>impl::Node</code>, we can see that if <code>T</code> is an <code>ipr::Node</code> or any class derived from <code>ipr::Node</code>, then the <code>accept()</code> function is properly overridden.</p>
+  <p>Now, we can proceed to provide implementation classes for the rest of the IPR interface classes:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 775</span><span class="name">impl::Expr — the implementation</span></div>
+<pre><code data-quote="c27_impl_expr">template&lt;typename Interface&gt;
+struct impl::Expr : impl::Node&lt;Interface&gt; {
+    const ipr::Type* constraint;  // constraint is the type of the expression
+
+    Expr() : constraint(0) { }
+
+    const ipr::Type&amp; type() const override { return *util::check(constraint); }
+};</code></pre>
+  </div>
+
+  <p>If the <code>Interface</code> argument is an <code>ipr::Expr</code> or any class derived from <code>ipr::Expr</code>, then <code>impl::Expr</code> is an implementation for <code>ipr::Expr</code>. We can make sure of that. Since <code>ipr::Expr</code> is derived from <code>ipr::Node</code>, this implies that <code>impl::Node</code> gets the <code>ipr::Node</code> base class that it needs.</p>
+  <p>In other words, we have managed to provide implementations for two (different) interface classes. We can proceed in this manner:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 776</span><span class="name">impl::Stmt — the implementation</span></div>
+<pre><code data-quote="c27_impl_stmt">template&lt;typename S&gt;
+struct impl::Stmt : S {
+    ipr::Unit_location unit_locus;   // logical position in translation unit
+    ipr::Source_location src_locus;  // source file, line, and column
+    ref_sequence&lt;ipr::Annotation&gt; notes;
+
+    const ipr::Unit_location&amp; unit_location() const override { return unit_locus; }
+    const ipr::Source_location&amp; source_location() const override { return src_locus; }
+    const ipr::Sequence&lt;ipr::Annotation&gt;&amp; annotation() const override { return notes; }
+};</code></pre>
+  </div>
+
+  <p>That is, <code>impl::Stmt</code> provides the three data items needed to implement <code>ipr::Stmt</code>’s interface and overrides <code>ipr::Stmt</code>’s three virtual functions to do so.</p>
+  <p>Basically, all impl classes follow <code>Stmt</code>’s pattern:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 776</span><span class="name">impl::Decl — the implementation</span></div>
+<pre><code data-quote="c27_impl_decl">template&lt;typename D&gt;
+struct impl::Decl : Stmt&lt;Node&lt;D&gt; &gt; {
+    basic_decl_data&lt;D&gt; decl_data;
+    ipr::Named_map* pat;
+    val_sequence&lt;ipr::Substitution&gt; args;
+
+    Decl() : decl_data(0), pat(0) { }
+
+    const ipr::Sequence&lt;ipr::Substitution&gt;&amp; substitutions() const { return args; }
+    const ipr::Named_map&amp; generating_map() const override { return *util::check(pat); }
+    const ipr::Linkage&amp; lang_linkage() const override;
+    const ipr::Region&amp; home_region() const override;
+};</code></pre>
+  </div>
+
+  <p>Finally, we can define the leaf class <code>impl::Var</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 776</span><span class="name">impl::Var — the implementation</span></div>
+<pre><code data-quote="c27_impl_var">struct Var : impl::Decl&lt;ipr::Var&gt; {
+    const ipr::Expr* init;
+    const ipr::Region* lexreg;
+
+    Var();
+
+    bool has_initializer() const override;
+    const ipr::Expr&amp; initializer() const override;
+    const ipr::Region&amp; lexical_region() const override;
+};</code></pre>
+  </div>
+
+  <p>Note that <code>Var</code> is not a template; it is a user-level abstraction in our application. The implementation of <code>Var</code> is an example of generic programming, but its use is classical object-oriented programming. The combination of inheritance and parameterization is powerful. This expressive power can lead to confusion for beginners and occasionally even for experienced programmers when faced with a new application area. However, the benefits of the combination are concrete: type safety, performance, and minimal source code size. The extensibility offered by class hierarchies and virtual functions is not compromised.</p>
+</section>
+
+<section id="s27-5">
+  <h2><span class="num">27.5</span>Advice</h2>
+  <p class="pages">Book page 777</p>
+  <ol class="advice">
+    <li>When having to express a general idea in code, consider whether to represent it as a template or as a class hierarchy; §27.1.</li>
+    <li>A template usually provides common code for a variety of arguments; §27.1.</li>
+    <li>An abstract class can completely hide implementation details from users; §27.1.</li>
+    <li>Irregular implementations are usually best represented as derived classes; §27.2.</li>
+    <li>If explicit use of free store is undesirable, templates have an advantage over class hierarchies; §27.2.</li>
+    <li>Templates have an advantage over abstract classes where inlining is important; §27.2.</li>
+    <li>Template interfaces are easily expressed in terms of template argument types; §27.2.</li>
+    <li>If run-time resolution is needed, class hierarchies are necessary; §27.2.</li>
+    <li>The combination of templates and class hierarchies is often superior to either without the other; §27.2.</li>
+    <li>Think of templates as type generators (and function generators); §27.2.1.</li>
+    <li>There is no default relation between two classes generated from the same template; §27.2.1.</li>
+    <li>Do not mix class hierarchies and arrays; §27.2.1.</li>
+    <li>Do not naively templatize large class hierarchies; §27.3.</li>
+    <li>A template can be used to provide a type-safe interface to a single (weakly typed) implementation; §27.3.1.</li>
+    <li>Templates can be used to compose type-safe and compact data structures; §27.4.1.</li>
+    <li>Templates can be used to linearize a class hierarchy (minimizing space and access time); §27.4.2.</li>
+  </ol>
+
+  <h3 id="s27-8-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you
+    open it; each compiles with g++ 12 in C++20 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>ptr_convert.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">ptr_convert.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c27ptr" data-std="c++20" data-file="ptr_convert.cpp">// Chapter 27 — template conversions (§27.2.2).
+// A pointer template can express the inheritance relationships among the
+// objects pointed to, via a member-template conversion operator.
+
+#include &lt;iostream&gt;
+
+struct Shape {
+    virtual ~Shape() = default;
+    virtual void draw() const { std::cout &lt;&lt; "Shape::draw()\n"; }
+};
+
+struct Circle : Shape {
+    double radius;
+    explicit Circle(double r) : radius(r) {}
+    void draw() const override {
+        std::cout &lt;&lt; "Circle::draw() (radius = " &lt;&lt; radius &lt;&lt; ")\n";
+    }
+};
+
+template &lt;typename T&gt;
+class Ptr {
+    T* p_;
+public:
+    explicit Ptr(T* p) : p_(p) {}
+    Ptr(const Ptr&amp; o) : p_(o.p_) {}               // copy constructor
+    template &lt;typename T2&gt;
+    explicit operator Ptr&lt;T2&gt;() const {           // conversion Ptr&lt;T&gt; -&gt; Ptr&lt;T2&gt;
+        return Ptr&lt;T2&gt;{p_};                       // OK iff T* converts to T2*
+    }
+    T* get() const { return p_; }
+};
+
+int main() {
+    Circle c(2.5);
+    Ptr&lt;Circle&gt; pc{&amp;c};
+
+    Ptr&lt;Shape&gt; ps{pc};   // OK: Circle* converts to Shape*
+    ps.get()-&gt;draw();
+
+    // Ptr&lt;Circle&gt; pc2{ps};  // would be an error: Shape* -&gt; Circle*
+
+    std::cout &lt;&lt; "// OK: Ptr&lt;Circle&gt; converts to Ptr&lt;Shape&gt; because Shape is a base class of Circle\n";
+}</code></pre>
+  </div>
+<pre class="output" data-for="c27ptr">Circle::draw() (radius = 2.5)
+// OK: Ptr&lt;Circle&gt; converts to Ptr&lt;Shape&gt; because Shape is a base class of Circle</pre>
+  </details>
+
+  <p><strong>Template conversions</strong>, as in §27.2.2: a <code>Ptr&lt;T&gt;</code> that expresses the inheritance relationships among the
+    objects pointed to — <code>Ptr&lt;Circle&gt;</code> converts to <code>Ptr&lt;Shape&gt;</code>, but not the other way round.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>tree_nodes.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">tree_nodes.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c27node" data-std="c++20" data-file="tree_nodes.cpp">// Chapter 27 — composing data structures (§27.4.1).
+// A compact Node&lt;Val&gt; where the derived class is passed to its own base —
+// the derived class is used as a template argument to its own base.
+
+#include &lt;iostream&gt;
+
+template &lt;typename N&gt;
+struct Node_base {                    // doesn't know about the user data
+    N* left_child = nullptr;
+    N* right_child = nullptr;
+
+    void add_left(N* p)  { if (!left_child)  left_child  = p; }
+    void add_right(N* p) { if (!right_child) right_child = p; }
+};
+
+template &lt;typename Val&gt;
+struct Node : Node_base&lt;Node&lt;Val&gt;&gt; {  // derived class is part of its own base
+    Val v;
+    explicit Node(Val x) : v(x) {}
+};
+
+int main() {
+    Node&lt;int&gt; root(0);
+    Node&lt;int&gt; a(1), b(2);
+
+    root.add_left(&amp;a);
+    root.add_right(&amp;b);
+
+    std::cout &lt;&lt; "root = " &lt;&lt; root.v
+              &lt;&lt; ", left = " &lt;&lt; root.left_child-&gt;v
+              &lt;&lt; ", right = " &lt;&lt; root.right_child-&gt;v &lt;&lt; "\n";
+    std::cout &lt;&lt; "sizeof(Node&lt;int&gt;) = " &lt;&lt; sizeof(Node&lt;int&gt;) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; "// Node&lt;int&gt; is Node_base&lt;Node&lt;int&gt;&gt; + int: one compact object,\n";
+    std::cout &lt;&lt; "// with no void* to hold the user data\n";
+}</code></pre>
+  </div>
+<pre class="output" data-for="c27node">root = 0, left = 1, right = 2
+sizeof(Node&lt;int&gt;) = 24 bytes
+// Node&lt;int&gt; is Node_base&lt;Node&lt;int&gt;&gt; + int: one compact object,
+// with no void* to hold the user data</pre>
+  </details>
+
+  <p><strong>Composed data structures</strong>, as in §27.4.1: a <code>Node&lt;Val&gt;</code> whose derived class is passed as a template
+    argument to its own base — compact, type-safe, and with no <code>void*</code> anywhere.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>vector_interface.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">vector_interface.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c27vec" data-std="c++20" data-file="vector_interface.cpp">// Chapter 27 — templates as interfaces (§27.3.1).
+// A type-safe Vector&lt;T*&gt; is a thin, strongly typed wrapper over a single
+// weakly typed implementation.
+
+#include &lt;iostream&gt;
+
+class Vector_base {                   // the weakly typed implementation
+public:
+    void push(void* p)  { data_[n_++] = p; }
+    void* at(int i) const { return data_[i]; }
+    int size() const { return n_; }
+private:
+    void* data_[100];
+    int n_ = 0;
+};
+
+template &lt;typename T&gt;
+class Vector : private Vector_base {  // type-safe interface over one implementation
+public:
+    void push(T* p) { Vector_base::push(p); }
+    T* at(int i) const { return static_cast&lt;T*&gt;(Vector_base::at(i)); }
+    int size() const { return Vector_base::size(); }
+};
+
+int main() {
+    Vector&lt;int&gt; v;
+    int a = 1, b = 2, c = 3;
+    v.push(&amp;a);
+    v.push(&amp;b);
+    v.push(&amp;c);
+
+    for (int i = 0; i &lt; v.size(); ++i)
+        std::cout &lt;&lt; "v[" &lt;&lt; i &lt;&lt; "] = " &lt;&lt; *v.at(i) &lt;&lt; "\n";
+
+    std::cout &lt;&lt; "// the cast lives in one place; users never write it\n";
+}</code></pre>
+  </div>
+<pre class="output" data-for="c27vec">v[0] = 1
+v[1] = 2
+v[2] = 3
+// the cast lives in one place; users never write it</pre>
+  </details>
+
+  <p><strong>Templates as interfaces</strong>, as in §27.3.1: a type-safe <code>Vector&lt;T*&gt;</code> wraps a single weakly typed
+    implementation, so the cast lives in one place and users never write it.</p>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all twenty-six chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all twenty-seven chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -41430,6 +42327,12 @@ int main() {
     <li>implementation unit — the extern template is no longer needed for the “elsewhere” story.</li>
     <li>point-of-instantiation binding (§26.3.3) is unchanged in C++20/23: unqualified names in templates still never bind</li>
     <li>to local names, and dependent calls still bind at the point of use.</li>
+    <li>C++20 <strong>concepts</strong> replace the <code>static_assert(Totally_ordered&lt;N&gt;(), …)</code> idiom from §27.4.1 — the</li>
+    <li><code>insert()</code> interface is constrained once, with a <code>requires</code> clause, rather than in each specialization.</li>
+    <li>C++20 <strong>modules</strong> change §27.3.1’s “type-safe interface” story — a <code>Vector&lt;T*&gt;</code> over a private</li>
+    <li>implementation is replaced by a module-internal implementation; the weakly typed base is never exported.</li>
+    <li><code>std::is_base_of_v</code> and the three-way <code>std::is_convertible_v</code> traits in <code>&lt;type_traits&gt;</code></li>
+    <li>make §27.2.2’s hand-rolled <code>Ptr</code> conversion operator a two-line constrained template.</li>
     <li>Old-style dynamic exception specifications were removed in C++17, and the garbage-collection interface in C++23.</li>
     <li>C++26 failed its first ISO ballot in October 2026, was revised in November, and
         <a href="https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/">awaits a second ballot</a>.</li>
@@ -41437,7 +42340,7 @@ int main() {
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–26 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–27 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
