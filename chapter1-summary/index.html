@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–28 Summary · The C++ Programming Language</title>
+<title>Chapters 1–29 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -887,6 +887,34 @@
     <li><a class="sub" href="#s28-7-4">28.7.4 Utility Functions</a></li>
     <li><a href="#s28-8">28.8 Advice</a></li>
     <li><a class="sub" href="#s28-8-a">Three programs — the chapter in code</a></li>
+  </ul>
+  <h2>Chapter 29</h2>
+  <ul>
+    <li><a href="#ch29">Chapter 29 overview</a></li>
+    <li><a href="#s29-1">29.1 Introduction</a></li>
+    <li><a class="sub" href="#s29-1-1">29.1.1 Basic Matrix Uses</a></li>
+    <li><a class="sub" href="#s29-1-2">29.1.2 Matrix Requirements</a></li>
+    <li><a href="#s29-2">29.2 A Matrix Template</a></li>
+    <li><a class="sub" href="#s29-2-1">29.2.1 Construction and Assignment</a></li>
+    <li><a class="sub" href="#s29-2-2">29.2.2 Subscripting and Slicing</a></li>
+    <li><a href="#s29-3">29.3 Matrix Arithmetic Operations</a></li>
+    <li><a class="sub" href="#s29-3-1">29.3.1 Scalar Operations</a></li>
+    <li><a class="sub" href="#s29-3-2">29.3.2 Addition</a></li>
+    <li><a class="sub" href="#s29-3-3">29.3.3 Multiplication</a></li>
+    <li><a href="#s29-4">29.4 Matrix Implementation</a></li>
+    <li><a class="sub" href="#s29-4-1">29.4.1 slice()</a></li>
+    <li><a class="sub" href="#s29-4-2">29.4.2 Matrix Slices</a></li>
+    <li><a class="sub" href="#s29-4-3">29.4.3 Matrix_ref</a></li>
+    <li><a class="sub" href="#s29-4-4">29.4.4 Matrix List Initialization</a></li>
+    <li><a class="sub" href="#s29-4-5">29.4.5 Matrix Access</a></li>
+    <li><a class="sub" href="#s29-4-6">29.4.6 Zero-Dimensional Matrix</a></li>
+    <li><a href="#s29-5">29.5 Solving Linear Equations</a></li>
+    <li><a class="sub" href="#s29-5-1">29.5.1 Classical Gaussian Elimination</a></li>
+    <li><a class="sub" href="#s29-5-2">29.5.2 Pivoting</a></li>
+    <li><a class="sub" href="#s29-5-3">29.5.3 Testing</a></li>
+    <li><a class="sub" href="#s29-5-4">29.5.4 Fused Operations</a></li>
+    <li><a href="#s29-6">29.6 Advice</a></li>
+    <li><a class="sub" href="#s29-6-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
 </nav>
@@ -904,7 +932,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch28">28</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch29">29</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -44150,11 +44178,1605 @@ int main()
   <p><strong>Variadic templates</strong>, as in §28.6.1: a type-safe <code>printf()</code> that peels off arguments one at a time
     until the format string is exhausted, throwing on extra arguments.</p>
 </section>
+
+<header class="hero" id="ch29">
+  <p class="eyebrow">Chapter 29 · Study summary · Part III: Advanced topics</p>
+  <h1>A Matrix Design</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 827–856</p>
+  <blockquote class="epigraph">Never express yourself more clearly than you are able to think.<cite>Niels Bohr · Chapter 29 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  This chapter has <strong>no figures</strong> — every page is prose and code — plus code listings reproduced
+  verbatim (marked <span class="tag book">From the book</span> with the page). The folded <span class="tag">Original code</span> programs
+  are checked with g++ 12 in C++20 mode. Any “Watch out” notes flag the book’s own errors and leftovers,
+  which are kept verbatim.
+</div>
+
+<section id="ch29-overview">
+  <h2>Chapter 29 in one minute</h2>
+  <ul>
+    <li><strong>A Matrix Design</strong> is a worked study of one of the most common data structures in computing — the N-dimensional dense matrix — and how C++’s language features fit together to build it.</li>
+    <li>The basic uses, shape checking and the storage model are pinned down first: order, extent, size, () subscripting and row access (§29.1).</li>
+    <li>Construction from extents and from a nested initializer list, and the deleted simple-init constructor, are the first implementation questions (§29.2).</li>
+    <li>Arithmetic is layered on top of element access: scalar operations, addition of matrices, multiplication of matrices by vectors and of matrices by matrices (§29.3).</li>
+    <li>The implementation is entirely mechanical: slices, Matrix_slices, Matrix_ref, list initialization, subscripting and the zero-dimensional specialization (§29.4).</li>
+    <li>A real numerical computation — Gaussian elimination followed by back substitution — shows how the design is used (§29.5).</li>
+    <li>The chapter closes with fused operations: composition closures that turn compositions of binary operators into single (n+1)-ary operators (§29.5.4).</li>
+  </ul>
+</section>
+
+<section id="s29-1">
+  <h2><span class="num">29.1</span>Introduction</h2>
+  <p class="pages">Book pages 827–831</p>
+  <p>A language feature in isolation is boring and useless. This chapter demonstrates how <strong>features can be used in combination</strong> to address a challenging design task: a general N-dimensional matrix. The design and programming techniques used for <code>Matrix</code> are widely applicable.</p>
+
+  <h3 id="s29-1-1">29.1.1 Basic Matrix Uses</h3>
+  <p class="pages">Book pages 827–829</p>
+  <p>The simplest thing to do with a <code>Matrix</code> is to use one. The template is used directly — there is no specialized code for each dimension:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 828</span><span class="name">Matrix&lt;T,N&gt; — basic uses</span></div>
+<pre><code data-quote="c29_uses0">Matrix&lt;double ,0&gt; m0 {1};        // zero dimensions: a scalar
+Matrix&lt;double ,1&gt; m1 {1,2,3,4};  // one dimension: a vector (4 elements)
+Matrix&lt;double ,2&gt; m2 {           // two dimensions (4*3 elements)
+    {00,01,02,03},               // row 0
+    {10,11,12,13},               // row 1
+    {20,21,22,23}                // row 2
+};
+Matrix&lt;double ,3&gt; m3(4,7,9);     // three dimensions (4*7*9 elements), all 0-initialized
+Matrix&lt;complex&lt;double&gt;,17&gt; m17;  // 17 dimensions (no elements so far)</code></pre>
+  </div>
+
+  <p>The element type can be anything we can store — a vector element, an array or a Matrix. A <code>Matrix&lt;Matrix&lt;int,2&gt;,2&gt;</code> is a plausible “number”: a 3-by-2 matrix of 2-by-2 matrices:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 828</span><span class="name">A Matrix of Matrices</span></div>
+<pre><code data-quote="c29_uses_nested">Matrix&lt;double ,2&gt; md;         // OK
+Matrix&lt;string,2&gt; ms;          // OK: just don't try arithmetic operations
+
+Matrix&lt;Matrix&lt;int,2&gt;,2&gt; mm {  // 3-by-2 matrix of 2-by-2 matrices
+                        // a matrix is a plausible "number"
+    {                         // row 0
+        {{1, 2}, {3, 4}},     // col 0
+        {{4, 5}, {6, 7}},     // col 1
+    },
+    {                         // row 1
+        {{8, 9}, {0, 1}},     // col 0
+        {{2, 3}, {4, 5}},     // col 1
+    },
+    {                         // row 2
+        {{1, 2}, {3, 4}},     // col 0
+        {{4, 5}, {6, 7}},     // col 1
+    }
+};</code></pre>
+  </div>
+
+  <p>The shape of a Matrix must match its initializer. The number of rows must match the specified number of dimensions, and the number of elements in each dimension (each column) must match. Both too few and too many entries in the nested list are errors:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 828</span><span class="name">Shape errors</span></div>
+<pre><code data-quote="c29_uses_errors">Matrix&lt;char,2&gt; mc1(2,3,4);  // error: too many dimension sizes
+Matrix&lt;char,2&gt; mc2 {
+    {'1','2','3'}           // error: initializer missing for second dimension
+};
+Matrix&lt;char,2&gt; mc2 {
+    {'1','2','3'},
+    {'4','5'}               // error: element missing for third column
+};</code></pre>
+  </div>
+
+  <p>The order of a <code>Matrix</code> is its number of dimensions (specified as a template argument). The extent of each dimension is deduced from the initializer list or given as constructor arguments (using the () notation). The total number of elements is referred to as its size:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 829</span><span class="name">order / extent / size</span></div>
+<pre><code data-quote="c29_uses_extents">Matrix&lt;double ,1&gt; m1(100);      // one dimension: a vector (100 elements)
+Matrix&lt;double ,2&gt; m2(50,6000);  // two dimensions: 50*6000 elements
+
+auto d1 = m1.order();           // 1
+auto d2 = m2.order();           // 2
+
+auto e1 = m1.extent(0);         // 100
+auto e1 = m1.extent(1);         // error: m1 is one-dimensional
+
+auto e2 = m2.extent(0);         // 50
+auto e2 = m2.extent(1);         // 6000
+
+auto s1 = m1.size();            // 100
+auto s2 = m2.size();            // 50*6000</code></pre>
+  </div>
+
+  <p>Subscripting with integers works in several equivalent forms:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 829</span><span class="name">Subscripting matrices</span></div>
+<pre><code data-quote="c29_uses_at">Matrix&lt;double ,2&gt; m {         // two dimensions (4*3 elements)
+    {00,01,02,03},            // row 0
+    {10,11,12,13},            // row 1
+    {20,21,22,23}             // row 2
+};
+
+double d1 = m(1,2);           // d==12
+double d2 = m[1][2];          // d==12
+Matrix&lt;double ,1&gt; m1 = m[1];  // row 1: {10,11,12,13}
+double d3 = m1[2];            // d==12</code></pre>
+  </div>
+
+  <p>An output function for debugging — the book uses a concept (§24.3) for the element type and <code>Enable_if</code> for the overload:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 829</span><span class="name">An output function</span></div>
+<pre><code data-quote="c29_uses_out">template&lt;typename M&gt;
+    Enable_if&lt;Matrix_type&lt;M&gt;(),ostream&amp;&gt;
+operator&lt;&lt;(ostream&amp; os, const M&amp; m)
+{
+    os &lt;&lt; '{';
+    for (size_t i = 0; i!=rows(m); ++i) {
+        os &lt;&lt; m[i];
+        if (i+1!=rows(m)) os &lt;&lt; ',';
+    }
+    return os &lt;&lt; '}';
+}</code></pre>
+  </div>
+
+  <p>That prints <code>{{0,1,2,3},{10,11,12,13},{20,21,22,23}}</code> — a top-level list of rows. Here <code>Matrix_type</code> is a concept and <code>Enable_if</code> is an alias for enable_if’s type (§28.4), so the operator returns an <code>ostream&amp;</code>.</p>
+
+  <h3 id="s29-1-2">29.1.2 Matrix Requirements</h3>
+  <p class="pages">Book pages 830–831</p>
+  <p>Before proceeding with an implementation, the book lists the properties we might like this Matrix to have:</p>
+  <ul>
+    <li>N dimensions, where N is a parameter that can vary from 0 to many, without specialized code for every dimension.</li>
+    <li>N-dimensional storage is useful in general, so the element type can be anything we can store (like a vector element).</li>
+    <li>The mathematical operations should apply to any type that can reasonably be described as a number, including a Matrix.</li>
+    <li>Fortran-style subscripting using one index per dimension, e.g. m(1,2,3) for a 3-D Matrix, yielding an element.</li>
+    <li>C-style subscripting, e.g. m[7], yielding a row.</li>
+    <li>Subscripting should be potentially fast and potentially range checked.</li>
+    <li>Move assignment and move constructor to ensure efficient passing of Matrix results and to eliminate expensive temporaries.</li>
+    <li>Some mathematical matrix operations, such as + and *=.</li>
+    <li>A way to read, write, and pass around references to submatrices — Matrix_refs — for use for both reading and writing elements.</li>
+    <li>The absence of resource leaks in the form of the basic guarantee (§13.2).</li>
+    <li>Fused critical operations, e.g. m*v+v2 as a single function call.</li>
+  </ul>
+  <p>This is a relatively long and ambitious list — not “everything for everybody.” For example, the book deliberately does not list:</p>
+  <ul>
+    <li>Many more mathematical matrix operations</li>
+    <li>Specialized matrices (e.g., diagonal and triangular matrices)</li>
+    <li>Sparse Matrix support</li>
+    <li>Support for parallel execution of Matrix operations</li>
+  </ul>
+  <p>The design uses a combination of several language features and programming techniques: classes; parameterization with numbers and types; move constructors and assignments; RAII; variadic templates; initializer lists; operator overloading; function objects; some simple template metaprogramming; and implementation inheritance. The point is that in C++ it is not built in — instead, facilities are provided for users to make their own.</p>
+</section>
+
+<section id="s29-2">
+  <h2><span class="num">29.2</span>A Matrix Template</h2>
+  <p class="pages">Book pages 831–835</p>
+  <p>Here is the declaration of Matrix with its most interesting operations:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 831</span><span class="name">The Matrix declaration</span></div>
+<pre><code data-quote="c29_declaration">template&lt;typename T, size_t N&gt;
+class Matrix {
+public:
+    static constexpr size_t order = N;
+    using value_type = T;
+    using iterator = typename std::vector&lt;T&gt;::iterator;
+    using const_iterator = typename std::vector&lt;T&gt;::const_iterator;
+
+    Matrix() = default;
+    Matrix(Matrix&amp;&amp;) = default;                                 // move
+    Matrix&amp; operator=(Matrix&amp;&amp;) = default;
+    Matrix(Matrix const&amp;) = default;                            // copy
+    Matrix&amp; operator=(Matrix const&amp;) = default;
+    ~Matrix() = default;
+
+    template&lt;typename U&gt;
+        Matrix(const Matrix_ref&lt;U,N&gt;&amp;);                         // construct from Matrix_ref
+    template&lt;typename U&gt;
+        Matrix&amp; operator=(const Matrix_ref&lt;U,N&gt;&amp;);              // assign from Matrix_ref
+
+    template&lt;typename... Exts&gt;                                  // specify the extents
+        explicit Matrix(Exts... exts);
+
+    Matrix(Matrix_initializer&lt;T,N&gt;);                            // initialize from list
+    Matrix&amp; operator=(Matrix_initializer&lt;T,N&gt;);                 // assign from list
+
+    template&lt;typename U&gt;
+        Matrix(initializer_list&lt;U&gt;) = delete;                   // don't use {} except for
+                                                                // elements
+    template&lt;typename U&gt;
+        Matrix&amp; operator=(initializer_list&lt;U&gt;) = delete;
+
+    static constexpr size_t order() { return N; }               // number of dimensions
+    size_t extent(size_t n) const { return desc.extents[n]; }   // #elements in the nth
+                                                                // dimension
+    size_t size() const { return elems.size(); }                // total number of elements
+    const Matrix_slice&lt;N&gt;&amp; descriptor() const { return desc; }  // the slice defining
+                                                                // subscripting
+
+    T* data() { return elems.data(); }                          // "flat" element access
+    const T* data() const { return elems.data(); }
+
+    // ...
+
+private:
+    Matrix_slice&lt;N&gt; desc;                                       // slice defining extents in
+                                                                // the N dimensions
+    vector&lt;T&gt; elems;                                            // the elements
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The declaration lists <code>static constexpr size_t order = N;</code> <em>and</em> <code>static constexpr size_t order() { return N; }</code> — the same name declared twice. Kept verbatim.</div>
+
+  <p>Using a <code>vector&lt;T&gt;</code> to hold the elements relieves us from concerns of memory management and exception safety. The Matrix_slice holds the sizes necessary to access the elements as an N-dimensional matrix (§29.4.2). Think of it as a generalized slice (§40.5.6) specialized for our Matrix. A Matrix_ref is a reference to a sub-Matrix. A Matrix_initializer is a suitably nested initializer list (§29.4.4).</p>
+
+  <h3 id="s29-2-1">29.2.1 Construction and Assignment</h3>
+  <p class="pages">Book pages 831–833</p>
+  <p>The default copy and move operations have just the right semantics — memberwise copy or move of the desc (slice descriptor defining subscripting) and the elements. The constructor that takes extents is a fairly trivial example of a variadic template:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 832</span><span class="name">The extents constructor</span></div>
+<pre><code data-quote="c29_ctor_ext">template&lt;typename T, size_t N&gt;
+    template&lt;typename... Exts&gt;
+    Matrix&lt;T,N&gt;::Matrix(Exts... exts)
+        :desc{exts...},   // copy extents
+        elems(desc.size)  // allocate desc.size elements and default initialize them
+    { }</code></pre>
+  </div>
+
+  <p>The constructor that takes an initializer list takes a nested list — the extents are deduced by the Matrix_slice constructor, checked, and stored in the desc; then the elements are stored by the insert_flat() function from the Matrix_impl namespace:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 832</span><span class="name">The initializer-list constructor</span></div>
+<pre><code data-quote="c29_ctor_list">template&lt;typename T, size_t N&gt;
+Matrix&lt;T, N&gt;::Matrix(Matrix_initializer&lt;T,N&gt; init)
+{
+    Matrix_impl::derive_extents(init,desc.extents);  // deduce extents from initializer list
+                                                     // (§29.4.4)
+    elems.reserve(desc.size);                        // make room for slices
+    Matrix_impl::insert_flat(init,elems);            // initialize from initializer list
+                                                     // (§29.4.4)
+    assert(elems.size() == desc.size);
+}</code></pre>
+  </div>
+
+  <p>To ensure that {} initialization is only used for lists of elements, the simple initializer_list constructor is deleted. That enforces the use of () initialization for extents:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 832</span><span class="name">enum class Piece</span></div>
+<pre><code data-quote="c29_board">enum class Piece { none, cross, naught };
+
+Matrix&lt;Piece,2&gt; board1 {
+    {Piece::none, Piece::none , Piece::none},
+    {Piece::none, Piece::none , Piece::none},
+    {Piece::none, Piece::none , Piece::cross}
+};
+Matrix&lt;Piece,2&gt; board2(3,3);   // OK
+Matrix&lt;Piece,2&gt; board3 {3,3};  // error: constructor from initializer_list&lt;int&gt; deleted</code></pre>
+  </div>
+
+  <p>Without that =delete, the last definition would have been accepted.</p>
+  <p>To construct from a Matrix_ref, we need the template Matrix(const Matrix_ref&lt;U,N&gt;&amp; x):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 833</span><span class="name">Constructing from a Matrix_ref</span></div>
+<pre><code data-quote="c29_ref_ctor">template&lt;typename T, size_t N&gt;
+    template&lt;typename U&gt;
+    Matrix&lt;T,N&gt;::Matrix(const Matrix_ref&lt;U,N&gt;&amp; x)
+        :desc{x.desc}, elems{x.begin(),x.end()}  // copy desc and elements
+    {
+        static_assert(Convertible&lt;U,T&gt;(),"Matrix constructor: incompatible element types");
+    }</code></pre>
+  </div>
+
+  <p>The use of a template allows us to construct from a Matrix with a compatible element type. As usual, the assignments resemble the constructors — we copy the members of Matrix:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 833</span><span class="name">Assigning from a Matrix_ref</span></div>
+<pre><code data-quote="c29_ref_assign">template&lt;typename T, size_t N&gt;
+    template&lt;typename U&gt;
+    Matrix&lt;T,N&gt;&amp; Matrix&lt;T,N&gt;::operator=(const Matrix_ref&lt;U,N&gt;&amp; x)
+    {
+        static_assert(Convertible&lt;U,T&gt;(),"Matrix =: incompatible element types");
+
+        desc = x.desc;
+        elems.assign(x.begin(),x.end());
+        return *this;
+    }</code></pre>
+  </div>
+
+  <h3 id="s29-2-2">29.2.2 Subscripting and Slicing</h3>
+  <p class="pages">Book pages 833–836</p>
+  <p>A Matrix can be accessed through subscripting (to elements or rows), through rows and columns, or through slices (parts of rows or columns). These are all member functions:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 834</span><span class="name">Access declarations (m[i], m(i,j), slices)</span></div>
+<pre><code data-quote="c29_access_decl">    template&lt;typename... Args&gt;                                 // m(i,j,k) subscripting with
+                                                               // integers
+        Enable_if&lt;Matrix_impl::Requesting_element&lt;Args...&gt;(), T&amp;&gt;
+        operator()(Args... args);
+    template&lt;typename... Args&gt;
+        Enable_if&lt;Matrix_impl::Requesting_element&lt;Args...&gt;(), const T&amp;&gt;
+        operator()(Args... args) const;
+    template&lt;typename... Args&gt;                                 // m(s1,s2,s3) subscripting
+                                                               // with slices
+        Enable_if&lt;Matrix_impl::Requesting_slice&lt;Args...&gt;(), Matrix_ref&lt;T, N&gt;&gt;
+        operator()(const Args&amp;... args);
+    template&lt;typename... Args&gt;
+        Enable_if&lt;Matrix_impl::Requesting_slice&lt;Args...&gt;(), Matrix_ref&lt;const T,N&gt;&gt;
+        operator()(const Args&amp;... args) const;
+
+    Matrix_ref&lt;T,N-1&gt; operator[](size_t i) { return row(i); }  // m[i] row access
+    Matrix_ref&lt;const T,N-1&gt; operator[](size_t i) const { return row(i); }
+
+    Matrix_ref&lt;T,N-1&gt; row(size_t n);                           // row access
+    Matrix_ref&lt;const T,N-1&gt; row(size_t n) const;
+
+    Matrix_ref&lt;T,N-1&gt; col(size_t n);                           // column access
+    Matrix_ref&lt;const T,N-1&gt; col(size_t n) const;
+
+    // ...
+};</code></pre>
+  </div>
+
+  <p>The printed access table — the summary’s own adaptation of the book’s access-function table — lists the shapes of the five access forms: <code>m.row(i)</code> (a Matrix_ref&lt;T,N−1&gt;), <code>m.column(i)</code>, <code>m[i]</code> (C-style row access), <code>m(i,j)</code> (Fortran-style element access) and <code>m(slice(i,n),slice(j))</code> (submatrix access).</p>
+  <p>C-style subscripting selects and returns the ith row — <code>m[i]</code> is <code>row(i)</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 834</span><span class="name">operator[] — C-style row access</span></div>
+<pre><code data-quote="c29_bracket">template&lt;typename T, size_t N&gt;
+Matrix_ref&lt;T,N-1&gt; Matrix&lt;T,N&gt;::operator[](size_t n)
+{
+    return row(n);  // §29.4.5
+}</code></pre>
+  </div>
+
+  <p>Fortran-style subscripting is done by listing an index for each dimension, e.g. m(i,j,k):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 834</span><span class="name">Fortran-style subscripting</span></div>
+<pre><code data-quote="c29_fortran">Matrix&lt;int,2&gt; m2 {
+    {01,02,03},
+    {11,12,13}
+};
+
+m(1,2) = 99;         // overwrite the element in row 1 column 2; that is 13
+auto d1 = m(1);      // error: too few subscripts
+auto d2 = m(1,2,3);  // error: too many subscripts</code></pre>
+  </div>
+
+  <p>In addition to subscripting with integers, we can subscript with slices. A slice describes a subset of the elements of a dimension (§40.5.4); slice{i,n} refers to elements [i:i+n) of the dimension to which it applies. A sliced operation returns a Matrix_ref, so it can be the target of an assignment:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 835</span><span class="name">Slicing rows and columns</span></div>
+<pre><code data-quote="c29_slice_result">Matrix&lt;int&gt; m2 {
+    {01,02,03},
+    {11,12,13},
+    {21,22,23}
+};
+
+auto m22 = m(slice{1,2},slice{0,3});
+
+{
+    {11,12,13},
+    {21,22,23}
+}</code></pre>
+  </div>
+
+  <p>Assigning into a slice is allowed — since the slice is a Matrix_ref, the right-hand side is copied through it:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 835</span><span class="name">Assigning into a slice</span></div>
+<pre><code data-quote="c29_assign_slice">m(slice{1,2},slice{0,3}) = {
+    {111,112,113},
+    {121,122,123}
+}
+
+{
+    {01,02,03},
+    {111,112,113},
+    {121,122,123}
+}</code></pre>
+  </div>
+
+  <p>Selecting all elements from a point onward is so common that there is a shorthand — slice{i} means slice{i,max}, where max is larger than the largest subscript in the dimension. So m(slice{1,2},slice{0,3}) simplifies to m(slice{1,2},slice{0}). And a plain integer subscript i among a set of slice subscripts is interpreted as slice{i,1}:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 835</span><span class="name">Slice shorthand + plain-integer subscript</span></div>
+<pre><code data-quote="c29_shorthand">Matrix&lt;int&gt; m3 {
+    {01,02,03},
+    {11,12,13},
+    {21,22,23}
+};
+
+auto m31 = m(slice{1,2},1);  // m31 becomes {{12},{22}}
+auto m32 = m(slice{1,2},0);  // m33 becomes {{11},{21}}
+auto x = m(1,2);             // x == 13</code></pre>
+  </div>
+
+</section>
+
+<section id="s29-3">
+  <h2><span class="num">29.3</span>Matrix Arithmetic Operations</h2>
+  <p class="pages">Book pages 836–840</p>
+  <p>So, we can create Matrixes, copy them, access their elements and rows. However, what we often want is to have mathematical operations that save us from expressing algorithms in terms of accesses to individual elements. The book illustrates:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 836</span><span class="name">Matrix arithmetic in use</span></div>
+<pre><code data-quote="c29_arithmetic">Matrix&lt;int,2&gt; mi {{1,2,3}, {4,5,6 }};    // 2-by-3
+Matrix&lt;int,2&gt; m2 {mi};                   // copy
+mi*=2;                                   // scale: {{2,4,6},{8,10,12}}
+Matrix&lt;int,2&gt; m3 = mi+m2;                // add: {{3,6,9},{12,15,18}}
+Matrix&lt;int,2&gt; m4 {{1,2}, {3,4}, {5,6}};  // 3-by-2
+Matrix&lt;int,1&gt; v = mi*m4;                 // multiply: {{18,24,30},{38,52,66},{58,80,102}}</code></pre>
+  </div>
+
+  <p>The mathematical operations are declared as methods plus nonmember functions:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 836</span><span class="name">The arithmetic declarations</span></div>
+<pre><code data-quote="c29_decl_apply">template&lt;typename T, size_t N&gt;
+class Matrix {
+    // ...
+
+    template&lt;typename F&gt;
+        Matrix&amp; apply(F f);              // f(x) for every element x
+
+    template&lt;typename M, typename F&gt;
+        Matrix&amp; apply(const M&amp; m, F f);  // f(x,mx) for corresponding elements
+
+    Matrix&amp; operator=(const T&amp; value);   // assignment with scalar
+
+    Matrix&amp; operator+=(const T&amp; value);  // scalar addition
+    Matrix&amp; operator-=(const T&amp; value);  // scalar subtraction
+    Matrix&amp; operator*=(const T&amp; value);  // scalar multiplication
+    Matrix&amp; operator/=(const T&amp; value);  // scalar division
+    Matrix&amp; operator%=(const T&amp; value);  // scalar modulo
+
+    template&lt;typename M&gt;                 // matrix addition
+        Matrix&amp; operator+=(const M&amp; x);
+    template&lt;typename M&gt;                 // matrix subtraction
+        Matrix&amp; operator-=(const M&amp; x);
+
+    // ...
+};
+
+// Binary +, -, * are provided as nonmember functions</code></pre>
+  </div>
+
+  <h3 id="s29-3-1">29.3.1 Scalar Operations</h3>
+  <p class="pages">Book pages 836–837</p>
+  <p>A scalar arithmetic operation simply applies its operation and right-hand operand to each element. The <code>apply()</code> member is the common idiom — a simple loop calling a function object with each element:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 837</span><span class="name">Scalar assignment and the apply() idiom</span></div>
+<pre><code data-quote="c29_scalar_apply">template&lt;typename T, size_t N&gt;
+Matrix&lt;T,N&gt;&amp; Matrix&lt;T,N&gt;::operator+=(const T&amp; val)
+{
+    return apply([&amp;](T&amp; a) { a+=val; } );  // using a lambda (§11.4)
+}
+
+template&lt;typename T, size_t N&gt;
+    template&lt;typename F&gt;
+    Matrix&lt;T,N&gt;&amp; Matrix&lt;T,N&gt;::apply(F f)
+    {
+        for (auto&amp; x : elems) f(x);  // this loop uses stride iterators
+        return *this;
+    }</code></pre>
+  </div>
+
+  <p>and returning *this enables chaining:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 837</span><span class="name">Chaining apply() calls</span></div>
+<pre><code data-quote="c29_apply_chain">m.apply(abs).apply(sqrt);  // m[i] = sqrt(abs(m[i])) for all i</code></pre>
+  </div>
+
+  <p>As usual, the “plain operators” like + are defined outside the class using the assignment operators like +=:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 837</span><span class="name">operator+ with a scalar</span></div>
+<pre><code data-quote="c29_scalar_plus">template&lt;typename T, size_t N&gt;
+Matrix&lt;T,N&gt; operator+(const Matrix&lt;T,N&gt;&amp; m, const T&amp; val)
+{
+    Matrix&lt;T,N&gt; res = m;
+    res+=val;
+    return res;
+}</code></pre>
+  </div>
+
+  <h3 id="s29-3-2">29.3.2 Addition</h3>
+  <p class="pages">Book pages 837–839</p>
+  <p>Matrix addition is very similar to the scalar versions — the member operator+= asserts the same order, asserts same extents, then applies the addition to corresponding elements via the two-argument apply(m,f):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 837–838</span><span class="name">Matrix += Matrix and the two-argument apply()</span></div>
+<pre><code data-quote="c29_matrix_add">template&lt;typename T, size_t N&gt;
+    template&lt;typename M&gt;
+    Enable_if&lt;Matrix_type&lt;M&gt;(),Matrix&lt;T,N&gt;&amp;&gt; Matrix&lt;T,N&gt;::operator+=(const M&amp; m)
+    {
+        static_assert(m.order()==N,"+=: mismatched Matrix dimensions");
+        assert(same_extents(desc,m.descriptor()));  // make sure sizes match
+
+        return apply(m, [](T&amp; a,Value_type&lt;M&gt;&amp;b) { a+=b; });
+    }
+
+template&lt;typename T, size_t N&gt;
+    template&lt;typename M, typename F&gt;
+    Enable_if&lt;Matrix_type&lt;M&gt;(),Matrix&lt;T,N&gt;&amp;&gt; Matrix&lt;T,N&gt;::apply(M&amp; m, F f)
+    {
+        assert(same_extents(desc,m.descriptor()));  // make sure sizes match
+        for (auto i = begin(), j = m.begin(); i!=end(); ++i, ++j)
+            f(*i,*j);
+        return *this;
+    }</code></pre>
+  </div>
+
+  <p>Then operator+() is easily defined for two Matrixes of the same type:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 838</span><span class="name">operator+ for two Matrices</span></div>
+<pre><code data-quote="c29_plus">template&lt;typename T, size_t N&gt;
+Matrix&lt;T,N&gt; operator+(const Matrix&lt;T,N&gt;&amp; a, const Matrix&lt;T,N&gt;&amp; b)
+{
+    Matrix&lt;T,N&gt; res = a;
+    res+=b;
+    return res;
+}</code></pre>
+  </div>
+
+  <p>And we can generalize to allow different element types, using Common_type:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 838</span><span class="name">Generic operator+ (Common_type)</span></div>
+<pre><code data-quote="c29_generic_plus">template&lt;typename T, typename T2, size_t N,
+    typename RT = Matrix&lt;Common_type&lt;Value_type&lt;T&gt;,Value_type&lt;T2&gt;&gt;,N&gt;
+Matrix&lt;RT,N&gt; operator+(const Matrix&lt;T,N&gt;&amp; a, const Matrix&lt;T2,N&gt;&amp; b)
+{
+    Matrix&lt;RT,N&gt; res = a;
+    res+=b;
+    return res;
+}</code></pre>
+  </div>
+
+  <p>If Common_type is not defined for a pair of types we want to use in combination, we can define it — for example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 838</span><span class="name">common_type&lt;Quad,long double&gt;</span></div>
+<pre><code data-quote="c29_common_type">template&lt;&gt;
+struct common_type&lt;Quad,long double&gt; {
+    using type = Quad;
+};</code></pre>
+  </div>
+
+  <p>And the same operations work for Matrix_refs — there is no difference between Matrix and Matrix_ref element access; the difference is the initialization and ownership of elements:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 838</span><span class="name">Matrix_ref operator+</span></div>
+<pre><code data-quote="c29_ref_plus">template&lt;typename T, size_t N&gt;
+Matrix&lt;T,N&gt; operator+(const Matrix_ref&lt;T,N&gt;&amp; x, const T&amp; n)
+{
+    Matrix&lt;T,N&gt; res = x;
+    res+=n;
+    return res;
+}</code></pre>
+  </div>
+
+  <h3 id="s29-3-3">29.3.3 Multiplication</h3>
+  <p class="pages">Book pages 839–840</p>
+  <p>Matrix multiplication is not as simple as addition: the product of an N-by-M matrix and an M-by-P matrix is an N-by-P matrix. For M==1 we get that the product of two vectors is a matrix, and from P==1 that the product of a matrix and a vector is a vector. The book sticks to one and two dimensions (higher dimensions need tensors):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 839</span><span class="name">Outer product of two vectors</span></div>
+<pre><code data-quote="c29_outer">template&lt;typename T&gt;
+Matrix&lt;T,2&gt; operator*(const Matrix&lt;T,1&gt;&amp; u, const Matrix&lt;T,1&gt;&amp; v)
+{
+    const size_t n = u.extent(0);
+    const size_t m = v.extent(0);
+    Matrix&lt;T,2&gt; res(n,m);  // an n-by-m matrix
+    for (size_t i = 0; i!=n; ++i)
+        for (size_t j = 0; j!=m; ++j)
+            res(i,j) = u[i]*v[j];
+    return res;
+}</code></pre>
+  </div>
+
+  <p>The simplest case is a matrix element res(i,j) equal to u[i]*v[j]. Note that the book writes to each element of res twice — once to initialize to T{} and once to assign u[i]*v[j], roughly doubling the cost. If that bothers you, the book suggests writing a multiplication without that overhead and checking whether it matters in your program.</p>
+  <p>Next, we can multiply an N-by-M matrix with a vector seen as an M-by-1 matrix; the result is an N-by-1 matrix:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 839</span><span class="name">Matrix times vector</span></div>
+<pre><code data-quote="c29_matvec">template&lt;typename T&gt;
+Matrix&lt;T,1&gt; operator*(const Matrix&lt;T,2&gt;&amp; m, const Matrix&lt;T,1&gt;&amp; v)
+{
+    assert(m.extent(1)==v.extent(0));
+
+    const size_t n = m.extent(0);
+    Matrix&lt;T,1&gt; res(n);
+    for (size_t i = 0; i!=n; ++i)
+        for (size_t j = 0; j!=n; ++j)
+            res(i) += m(i,j)*v(j);
+    return res;
+}</code></pre>
+  </div>
+
+  <p>The N-by-M matrix times M-by-P matrix is handled similarly:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 840</span><span class="name">Matrix times matrix</span></div>
+<pre><code data-quote="c29_matmat">template&lt;typename T&gt;
+Matrix&lt;T,2&gt; operator*(const Matrix&lt;T,2&gt;&amp; m1, const Matrix&lt;T,2&gt;&amp; m2)
+{
+    const size_t n = m1.extent(0);
+    const size_t m = m1.extent(1);
+    assert(m==m2.extent(0));  // columns must match rows
+
+    const size_t p = m2.extent(1);
+    Matrix&lt;T,2&gt; res(n,p);
+    for (size_t i = 0; i!=n; ++i)
+        for (size_t j = 0; j!=m; ++j)
+            for (size_t k = 0; k!=p; ++k)
+                res(i,j) = m1(i,k)*m2(k,j);
+    return res;
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>for (size_t k = 0; k!=p; ++k) res(i,j) = m1(i,k)*m2(k,j);</code> — no <code>+=</code>, and the loop bound is <code>p</code> rather than the inner dimension <code>m</code>, so each <code>res(i,j)</code> is overwritten each iteration. Kept verbatim.</div>
+
+  <p>That innermost loop could be more elegantly expressed as a call to dot_product() — an interface to the standard-library inner_product():</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 840</span><span class="name">dot_product (inlined in the inner loop)</span></div>
+<pre><code data-quote="c29_dot">res(i,j) = dot_product(m1[i],m2.column(j))
+
+template&lt;typename T&gt;
+T dot_product(const Matrix_ref&lt;T,1&gt;&amp; a, const Matrix_ref&lt;T,1&gt;&amp; b)
+{
+    return inner_product(a.begin(),a.end(),b.begin(),0.0);
+}</code></pre>
+  </div>
+
+</section>
+
+<section id="s29-4">
+  <h2><span class="num">29.4</span>Matrix Implementation</h2>
+  <p class="pages">Book pages 840–849</p>
+  <p>The most complicated (and for some programmers the most interesting) “mechanical” parts of the Matrix implementation — what is a Matrix_ref, what is a Matrix_slice, how do you initialize a Matrix from a nest of initializer_lists and make sure the dimensions are reasonable — are presented here. In that case the definitions of functions that are not members of Matrix, Matrix_ref, Matrix_slice, or part of the general interface are placed in namespace <code>Matrix_impl</code>.</p>
+
+  <h3 id="s29-4-1">29.4.1 slice()</h3>
+  <p class="pages">Book page 841</p>
+  <p>A simple slice as used for slice subscripting describes a mapping from an integer (subscript) to an element location (index) in terms of three values:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 841</span><span class="name">slice — the slice() "class"</span></div>
+<pre><code data-quote="c29_slice">struct slice {
+    slice() :start(-1), length(-1), stride(1) { }
+    explicit slice(size_t s) :start(s), length(-1), stride(1) { }
+    slice(size_t s, size_t l, size_t n = 1) :start(s), length(l), stride(n) { }
+
+    size_t operator()(size_t i) const { return start+i*stride; }
+
+    static slice all;
+
+    size_t start;   // first index
+    size_t length;  // number of indices included (can be used for range checking)
+    size_t stride;  // distance between elements in sequence
+};</code></pre>
+  </div>
+
+  <p>There is a standard-library version of slice (§40.5.4). This one provides notational convenience — the default values provided by the constructors.</p>
+
+  <h3 id="s29-4-2">29.4.2 Matrix Slices</h3>
+  <p class="pages">Book pages 841–842</p>
+  <p>A Matrix_slice is the part of the Matrix implementation that maps a set of subscripts to the location of an element. It uses the idea of generalized slices (§40.5.6):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 841</span><span class="name">Matrix_slice — the shape of a record</span></div>
+<pre><code data-quote="c29_slice_struct">template&lt;size_t N&gt;
+struct Matrix_slice {
+    Matrix_slice() = default;                                                              // an
+                                                                                           // empty
+                                                                                           // matrix:
+                                                                                           // no
+                                                                                           // elements
+
+    Matrix_slice(size_t s, initializer_list&lt;size_t&gt; exts);                                 // extents
+    Matrix_slice(size_t s, initializer_list&lt;size_t&gt; exts, initializer_list&lt;size_t&gt; strs);  // extents
+                                                                                           // and
+                                                                                           // strides
+
+    template&lt;typename... Dims&gt;                                                             // N
+                                                                                           // extents
+        Matrix_slice(Dims... dims);
+
+    template&lt;typename... Dims,
+            typename = Enable_if&lt;All(Convertible&lt;Dims,size_t&gt;()...)&gt;&gt;
+        size_t operator()(Dims... dims) const;                                             // calculate
+                                                                                           // index
+                                                                                           // from
+                                                                                           // a
+                                                                                           // set
+                                                                                           // of
+                                                                                           // subscripts
+
+    size_t size;                                                                           // total
+                                                                                           // number
+                                                                                           // of
+                                                                                           // elements
+    size_t start;                                                                          // starting
+                                                                                           // offset
+    array&lt;size_t,N&gt; extents;                                                               // number
+                                                                                           // of
+                                                                                           // elements
+                                                                                           // in
+                                                                                           // each
+                                                                                           // dimension
+    array&lt;size_t,N&gt; strides;                                                               // offsets
+                                                                                           // between
+                                                                                           // elements
+                                                                                           // in
+                                                                                           // each
+                                                                                           // dimension
+};</code></pre>
+  </div>
+
+  <p>In other words, a Matrix_slice describes what is considered rows and columns in a region of memory. A Matrix_slice is a function object, and its operator() does a stride calculation — the sum of subscript values times strides:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 842</span><span class="name">Matrix_slice operator() — the index calculation</span></div>
+<pre><code data-quote="c29_slice_op">template&lt;size_t N&gt;
+    template&lt;typename... Dims&gt;
+    size_t Matrix_slice&lt;N&gt;::operator()(Dims... dims) const
+    {
+        static_assert(sizeof...(Dims) == N, "");
+
+        size_t args[N] { size_t(dims)... };  // Copy arguments into an array
+
+        return inner_product(args,args+N,strides.begin(),size_t(0));
+    }</code></pre>
+  </div>
+
+  <p>Subscripting must be efficient. The book acknowledges that this naive algorithm needs to be optimized — the starting point is specialization, which can be used to eliminate the simplifying copy of subscripts out of the variadic template’s parameter pack:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 842</span><span class="name">Matrix_slice&lt;1&gt; and Matrix_slice&lt;2&gt; specializations</span></div>
+<pre><code data-quote="c29_slice_spec">template&lt;&gt;
+struct Matrix_slice&lt;1&gt; {
+
+    // ...
+
+    size_t operator()(size_t i) const
+    {
+        return i;
+    }
+}
+
+template&lt;&gt;
+struct Matrix_slice&lt;2&gt; {
+
+    // ...
+
+    size_t operator()(size_t i, size_t j) const
+    {
+        return i*stides[0]+j;
+    }
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>return i*stides[0]+j;</code> — a typo for <code>strides[0]</code> (§29.4.2). Kept verbatim.</div>
+
+  <h3 id="s29-4-3">29.4.3 Matrix_ref</h3>
+  <p class="pages">Book pages 842–843</p>
+  <p>A Matrix_ref is basically a clone of the Matrix class used to represent sub-Matrices. However, a Matrix_ref does not own its elements — it is constructed from a Matrix_slice and a pointer to elements:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 842</span><span class="name">Matrix_ref — a Matrix-like view</span></div>
+<pre><code data-quote="c29_matrix_ref">template&lt;typename T, size_t N&gt;
+class Matrix_ref {
+public:
+    Matrix_ref(const Matrix_slice&lt;N&gt;&amp; s, T* p) :desc{s}, ptr{p} {}
+    // ... mostly like Matrix ...</code></pre>
+  </div>
+
+  <p>A Matrix_ref simply points to the elements of “its” Matrix. Obviously, a Matrix_ref should not outlive its Matrix:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 843</span><span class="name">A Matrix_ref outliving its Matrix</span></div>
+<pre><code data-quote="c29_ref_trouble">Matrix_ref&lt;double ,1&gt; user()
+{
+    Matrix&lt;double ,2&gt; m = {{1,2}, {3,4}, {5,6}};
+    return m.row(1);
+}
+
+auto mr = user();  // trouble</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s own example — returning <code>m.row(1)</code> and then <code>auto mr = user();</code> — produces a dangling Matrix_ref, and the book labels the line “trouble”. Kept verbatim.</div>
+
+  <p>The great similarity between Matrix and Matrix_ref leads to duplication. If that becomes a bother, we can derive both from a common base:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 843</span><span class="name">Matrix_base — common derivation</span></div>
+<pre><code data-quote="c29_base">template&lt;typename T, size_t N&gt;
+class Matrix_base {
+    // ... common stuff ...
+};
+
+template&lt;typename T, size_t N&gt;
+class Matrix : public Matrix_base&lt;T,N&gt; {
+    // ... special to Matrix ...
+private:
+    Matrix_slice&lt;N&gt; desc;  // the shape of the matrix
+    vector&lt;T&gt; elements;
+};
+
+template&lt;typename T, size_t N&gt;
+class Matrix_ref : public Matrix_base&lt;T,N&gt; {
+    // ... special to Matrix_ref ...
+private:
+    Matrix_slice&lt;N&gt; desc;  // the shape of the matrix
+    T* ptr;
+};</code></pre>
+  </div>
+
+  <h3 id="s29-4-4">29.4.4 Matrix List Initialization</h3>
+  <p class="pages">Book pages 843–846</p>
+  <p>The Matrix constructor that constructs from an initializer_list takes as its argument type the alias Matrix_initializer — itself a nested initializer_list type:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 843–844</span><span class="name">Matrix_initializer — nested initializer_lists</span></div>
+<pre><code data-quote="c29_initializer">template&lt;typename T, size_t N&gt;
+using Matrix_initializer = typename Matrix_impl::Matrix_init&lt;T, N&gt;::type;
+
+template&lt;typename T, size_t N&gt;
+struct Matrix_init {
+    using type = initializer_list&lt;typename Matrix_init&lt;T,N-1&gt;::type&gt;;
+};
+
+template&lt;typename T&gt;
+struct Matrix_init&lt;T,1&gt; {
+    using type = initializer_list&lt;T&gt;;
+};
+
+template&lt;typename T&gt;
+struct Matrix_init&lt;T,0&gt;;  // undefined on purpose</code></pre>
+  </div>
+
+  <p>Matrix_initializer describes the structure of a nested initializer_list. Matrix_init&lt;T,N&gt; simply has Matrix_init&lt;T,N−1&gt; as its member type, and the N==1 case is special — the deepest nesting gives initializer_list&lt;T&gt;. We define N==0 to be an error (the undefined primary template):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 844</span><span class="name">The initializer-list ctor</span></div>
+<pre><code data-quote="c29_list_ctor">template&lt;typename T, size_t N&gt;
+Matrix&lt;T, N&gt;::Matrix(Matrix_initializer&lt;T,N&gt; init)
+{
+    Matrix_impl::derive_extents(init,desc.extents);  // deduce extents from initializer list
+                                                     // (§29.4.4)
+    elems.reserve(desc.size);                        // make room for slices
+    Matrix_impl::insert_flat(init,elems);            // initialize from initializer list
+                                                     // (§29.4.4)
+    assert(elems.size() == desc.size);
+}</code></pre>
+  </div>
+
+  <p>To do this, we need two operations that recurse down a tree of initializer_lists for a Matrix&lt;T,N&gt;: derive_extents() determines the shape of the Matrix; and insert_flat() copies the elements of the tree into the elems of a Matrix.</p>
+  <p>derive_extents() determines the shape of the Matrix — it takes an initializer_list and returns an array of extents, using the recursion:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 844–845</span><span class="name">derive_extents + add_extents</span></div>
+<pre><code data-quote="c29_derive_extents">template&lt;size_t N, typename List&gt;
+array&lt;size_t, N&gt; derive_extents(const List&amp; list)
+{
+    array&lt;size_t,N&gt; a;
+    auto f = a.begin();
+    add_extents&lt;N&gt;(f,list);  // put extents from list into f[]
+    return a;
+}
+
+template&lt;size_t N, typename I, typename List&gt;
+Enable_if&lt;(N&gt;1),void&gt; add_extents(I&amp; first, const List&amp; list)
+{
+    assert(check_non_jagged(list));
+    *first = list.size();
+    add_extents&lt;N-1&gt;(++first,*list.begin());
+}
+
+template&lt;size_t N, typename I, typename List&gt;
+Enable_if&lt;(N==1),void&gt; add_extents(I&amp; first, const List&amp; list)
+{
+    *first++ = list.size();  // we reached the deepest nesting
+}</code></pre>
+  </div>
+
+  <p>check_non_jagged() checks that all rows have the same number of elements:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 845</span><span class="name">check_non_jagged</span></div>
+<pre><code data-quote="c29_jagged">template&lt;typename List&gt;
+bool check_non_jagged(const List&amp; list)
+{
+    auto i = list.begin();
+    for (auto j = i+1; j!=list.end(); ++j)
+        if (i-&gt;size()!=j-&gt;size())
+            return false;
+    return true;
+}</code></pre>
+  </div>
+
+  <p>insert_flat() takes a possibly nested initializer_list and presents its elements as a vector:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 845–846</span><span class="name">insert_flat — flattening a nested list</span></div>
+<pre><code data-quote="c29_insert_flat">template&lt;typename T, typename Vec&gt;
+void insert_flat(initializer_list&lt;T&gt; list, Vec&amp; vec)
+{
+    add_list(list.begin(),list.end(),vec);
+}
+
+template&lt;typename T, typename Vec&gt;  // nested initializer_lists
+void add_list(const initializer_list&lt;T&gt;* first, const initializer_list&lt;T&gt;* last, Vec&amp; vec)
+{
+    for (;first!=last;++first)
+        add_list(first-&gt;begin(),first-&gt;end(),vec);
+}
+
+template&lt;typename T, typename Vec&gt;
+void add_list(const T* first, const T* last, Vec&amp; vec)
+{
+    vec.insert(vec.end(),first,last);
+}</code></pre>
+  </div>
+
+  <h3 id="s29-4-5">29.4.5 Matrix Access</h3>
+  <p class="pages">Book pages 846–848</p>
+  <p>A Matrix provides access by row, column, slice (§29.4.1), and element (§29.4.3). The row of a Matrix&lt;T,N&gt; is a Matrix_ref&lt;T,N−1&gt; as long as 1&lt;N:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 846</span><span class="name">row()</span></div>
+<pre><code data-quote="c29_row">template&lt;typename T, size_t N&gt;
+Matrix_ref&lt;T,N-1&gt; Matrix&lt;T,N&gt;::row(size_t n)
+{
+    assert(n&lt;rows());
+    Matrix_slice&lt;N-1&gt; row;
+    Matrix_impl::slice_dim&lt;0&gt;(n,desc,row);
+    return {row,data()};
+}</code></pre>
+  </div>
+
+  <p>Specializations are needed for N==1 and N==0:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 846</span><span class="name">row() specializations for N==1 and N==0</span></div>
+<pre><code data-quote="c29_row_n1">template&lt;typename T&gt;
+T&amp; Matrix&lt;T,1&gt;::row(size_t i)
+{
+    return &amp;elems[i];
+}
+
+template&lt;typename T&gt;
+T&amp; Matrix&lt;T,0&gt;::row(size_t n) = delete;</code></pre>
+  </div>
+
+  <p>Selecting a column() is essentially the same as selecting a row() — the difference is simply in the construction of the Matrix_slice:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 846</span><span class="name">column()</span></div>
+<pre><code data-quote="c29_column">template&lt;typename T, size_t N&gt;
+Matrix_ref&lt;T,N-1&gt; Matrix&lt;T,N&gt;::column(size_t n)
+{
+    assert(n&lt;cols());
+    Matrix_slice&lt;N-1&gt; col;
+    Matrix_impl::slice_dim&lt;1&gt;(n,desc,col);
+    return {col,data()};
+}</code></pre>
+  </div>
+
+  <p>Subscripting with integers is defined like this — the return type is T&amp;, provided that every subscript is convertible to size_t via the Requesting_element predicate:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 847</span><span class="name">Subscripting with integers</span></div>
+<pre><code data-quote="c29_int_subscript">template&lt;typename T, size_t N&gt;  // subscripting with integers
+    template&lt;typename... Args&gt;
+    Enable_if&lt;Matrix_impl::Requesting_element&lt;Args...&gt;(),T&amp;&gt;
+    Matrix&lt;T,N&gt;::operator()(Args... args)
+    {
+        assert(Matrix_impl::check_bounds(desc, args...));
+        return *(data() + desc(args...));
+    }</code></pre>
+  </div>
+
+  <p>check_bounds() checks that the number of subscripts equals the number of dimensions and that the subscripts are within bounds:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 847</span><span class="name">check_bounds</span></div>
+<pre><code data-quote="c29_check_bounds">template&lt;size_t N, typename... Dims&gt;
+bool check_bounds(const Matrix_slice&lt;N&gt;&amp; slice, Dims... dims)
+{
+    size_t indexes[N] {size_t(dims)...};
+    return equal(indexes, indexes+N, slice.extents, less&lt;size_t&gt; {});
+}</code></pre>
+  </div>
+
+  <p>The actual location of the element in the Matrix is calculated by invoking the Matrix’s Matrix_slice’s generalized slice calculation, presented as a function object — <code>desc(args...)</code> — added to the start of the data (<code>data()</code>): <code>return *(data() + desc(args...));</code>. This leaves the most mysterious part of the declaration for last: the specification of operator()()’s return type looks like this: <code>Enable_if&lt;Matrix_impl::Requesting_element&lt;Args...&gt;(),T&amp;&gt;</code>. So the return type is T&amp; provided that <code>Matrix_impl::Requesting_element&lt;Args...&gt;()</code> is true — and this predicate simply checks that every subscript can be converted to the required size_t:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 847</span><span class="name">Requesting_element — the element predicate</span></div>
+<pre><code data-quote="c29_request_element">template&lt;typename... Args&gt;
+constexpr bool Requesting_element()
+{
+    return All(Convertible&lt;Args,size_t&gt;()...);
+}</code></pre>
+  </div>
+
+  <p>All() simply applies its predicate to every element of a variadic template:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 847</span><span class="name">All() — the variadic predicate</span></div>
+<pre><code data-quote="c29_all">constexpr bool All() { return true; }
+
+template&lt;typename... Args&gt;
+constexpr bool All(bool b, Args... args)
+{
+    return b &amp;&amp; All(args...);
+}</code></pre>
+  </div>
+
+  <p>The reason for using a predicate (Requesting_element) and the Enable_if() ‘‘hidden’’ within Requesting_element is to choose between the element and the slice subscript operators. The predicate used by the slice subscript operator looks like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 848</span><span class="name">Requesting_slice</span></div>
+<pre><code data-quote="c29_request_slice">template&lt;typename... Args&gt;
+constexpr bool Requesting_slice()
+{
+    return All((Convertible&lt;Argssize_t&gt;() || Same&lt;Args,slice&gt;())...)
+            &amp;&amp; Some(Same&lt;Args,slice&gt;()...);
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>Convertible&lt;Argssize_t&gt;()</code> — a leftover missing the comma between <code>Args</code> and <code>size_t</code> — inside <code>Requesting_slice()</code>. Kept verbatim.</div>
+
+  <p>That is, if there is at least one slice argument and if all arguments are either convertible to slice or size_t, we have something that can be used to describe a Matrix&lt;T,N&gt;:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 848</span><span class="name">Subscripting with slices</span></div>
+<pre><code data-quote="c29_slice_subscript">template&lt;typename T, size_t N&gt;  // subscripting with slices
+    template&lt;typename... Args&gt;
+        Enable_if&lt;Matrix_impl::Requesting_slice&lt;Args...&gt;(), Matrix_ref&lt;T,N&gt;&gt;
+    Matrix&lt;T,N&gt;::operator()(const Args&amp;... args)
+    {
+        matrix_slice&lt;N&gt; d;
+        d.start = matrix_impl::do_slice(desc,d,args...);
+        return {d,data()};
+    }</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>matrix_slice&lt;N&gt; d;</code> and <code>matrix_impl::do_slice(...)</code> — lowercase <code>slice</code> and <code>impl</code> where the surrounding code uses <code>Matrix_slice</code> and <code>Matrix_impl</code>. Kept verbatim.</div>
+
+  <p>The slices represented as extents and strides in a Matrix_slice and used for slice subscripting are computed like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 848</span><span class="name">do_slice — the slice-arithmetic recursion</span></div>
+<pre><code data-quote="c29_do_slice">template&lt;size_t N, typename T, typename ... Args&gt;
+size_t do_slice(const Matrix_slice&lt;N&gt;&amp; os, Matrix_slice&lt;N&gt;&amp; ns, const T&amp; s, const Args&amp;... args)
+{
+    size_t m = do_slice_dim&lt;sizeof...(Args)+1&gt;(os,ns,s);
+    size_t n = do_slice(os,ns,args...);
+    return m+n;
+}</code></pre>
+  </div>
+
+  <p>As usual, the recursion is terminated by a simple function:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 848</span><span class="name">do_slice — the recursion terminator</span></div>
+<pre><code data-quote="c29_do_slice_end">template&lt;size_t N&gt;
+size_t do_slice(const Matrix_slice&lt;N&gt;&amp; os, Matrix_slice&lt;N&gt;&amp; ns)
+{
+    return 0;
+}</code></pre>
+  </div>
+
+  <p>The do_slice_dim() is a tricky bit of computation (to get the slice values right) but illustrates no new programming techniques.</p>
+  <h3 id="s29-4-6">29.4.6 Zero-Dimensional Matrix</h3>
+  <p class="pages">Book page 849</p>
+  <p>The Matrix code contains a lot of occurrences of N−1 where N is the number of dimensions. Thus N==0 could easily become a nasty special case — we solve the problem by defining a specialization:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 849</span><span class="name">Matrix&lt;T,0&gt; — the specialization</span></div>
+<pre><code data-quote="c29_zero_dim">template&lt;typename T&gt;
+class Matrix&lt;T,0&gt; {
+public:
+    static constexpr size_t order = 0;
+    using value_type = T;
+
+    Matrix(const T&amp; x) : elem(x) { }
+    Matrix&amp; operator=(const T&amp; value) { elem = value; return *this; }
+
+    T&amp; operator()() { return elem; }
+    const T&amp; operator()() const { return elem; }
+
+    operator T&amp;() { return elem; }
+    operator const T&amp;() { return elem; }
+private:
+    T elem;
+};</code></pre>
+  </div>
+
+  <p>Matrix&lt;T,0&gt; is not really a matrix. It stores a single element of type T and can only be converted to a reference to that type.</p>
+</section>
+
+<section id="s29-5">
+  <h2><span class="num">29.5</span>Solving Linear Equations</h2>
+  <p class="pages">Book pages 849–855</p>
+  <p>The code for a numerical computation makes sense if you understand the problem being solved and the math used to express the solution — and tends to appear as nonsense if you don’t. The example used here solves a set (any set) of linear equations of this form:</p>
+  <p><code>a1,1x1 + ... + a1,nxn = b1</code>, ..., <code>an,1x1 + ... + an,nxn = bn</code>,</p>
+  <p>which is compactly expressed as <code>Ax = b</code>, where A is the square n-by-n matrix of coefficients, and x and b are the vectors of unknowns and constants, respectively:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 849</span><span class="name">Ax = b</span></div>
+<pre><code data-quote="c29_sys_assign">Ax =b</code></pre>
+  </div>
+
+  <p>This system may have zero, one, or an infinite number of solutions, depending on the coefficients of the matrix A and the vector b. The book uses a classic scheme, called Gaussian elimination — first, we transform A and b so that A is an upper-triangular matrix. All the coefficients below the diagonal of A are zero:</p>
+
+  <h3 id="s29-5-1">29.5.1 Classical Gaussian Elimination</h3>
+  <p class="pages">Book pages 850–851</p>
+  <p>First, the notation for the two Matrix types:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 850</span><span class="name">Classical Gaussian elimination</span></div>
+<pre><code data-quote="c29_gauss_elim">using Mat2d = Matrix&lt;double ,2&gt;;
+using Vec = Matrix&lt;double ,1&gt;;
+
+Vec classical_gaussian_elimination(Mat2d A, Vec b)
+{
+    classical_elimination(A, b);
+    return back_substitution(A, b);
+}</code></pre>
+  </div>
+
+  <p>The desired computation: make copies of our inputs using call-by-value, call a function to solve the system, and then calculate the result by back substitution. Our breakdown of the problem and our notation for the solution are right out of the textbook.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 851</span><span class="name">classical_elimination()</span></div>
+<pre><code data-quote="c29_classical_elimination">void classical_elimination(Mat2d&amp; A, Vec&amp; b)
+{
+    const size_t n = A.dim1();
+
+    // traverse from 1st column to the next-to-last, filling zeros into all elements under
+    // the diagonal:
+    for (size_t j = 0; j!=n-1; ++j) {
+        const double pivot = A(j, j);
+        if (pivot==0) throw Elim_failure(j);
+        // fill zeros into each element under the diagonal of the ith row:
+        for (size_t i = j+1; i!=n; ++i) {
+            const double mult = A(i,j) / pivot;
+            A[i](slice(j)) = scale_and_add(A[j](slice(j)), -mult,A[i](slice(j)));
+            b(i) -= mult*b(j);  // make the corresponding change to b
+        }
+    }
+}</code></pre>
+  </div>
+
+  <p>The pivot is the element on the diagonal of the row we are currently dealing with; it must be nonzero because we need to divide by it; if it is zero, we give up by throwing an exception:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 851</span><span class="name">back_substitution()</span></div>
+<pre><code data-quote="c29_back_substitution">Vec back_substitution(const Mat2d&amp; A, const Vec&amp; b)
+{
+    const size_t n = A.dim1();
+    Vec x(n);
+
+    for (size_t i = n-1; i&gt;=0; --i) {
+        double s = b(i)-dot_product(A[i](slice(i+1)),x(slice(i+1)));
+        if (double m = A(i,i))
+            x(i) = s/m;
+        else
+            throw Back_subst_failure(i);
+    }
+    return x;
+}</code></pre>
+  </div>
+
+  <h3 id="s29-5-2">29.5.2 Pivoting</h3>
+  <p class="pages">Book pages 851–852</p>
+  <p>We can avoid the divide-by-zero problem and also achieve a more robust solution by sorting the rows to get zeros and small values away from the diagonal:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 851–852</span><span class="name">elim_with_partial_pivot()</span></div>
+<pre><code data-quote="c29_partial_pivot">void elim_with_partial_pivot(Mat2d&amp; A, Vec&amp; b)
+{
+    const size_t n = A.dim1();
+
+    for (size_t j = 0; j!=n; ++j) {
+        size_t pivot_row = j;
+
+    // look for a suitable pivot:
+        for (size_t k = j+1; k!=n; ++k)
+            if (abs(A(k,j)) &gt; abs(A(pivot_row,j)))
+                pivot_row = k;
+
+        // swap the rows if we found a better pivot:
+        if (pivot_row!=j) {
+            A.swap_rows(j,pivot_row);
+            std::swap(b(j),b(pivot_row));
+        }
+
+        // elimination:
+        for (size_t i = j+1; i!=n; ++i) {
+            const double pivot = A(j,j);
+            if (pivot==0) error("can't solve: pivot==0");
+            const double mult = A(i,j)/pivot;
+            A[i].slice(j) = scale_and_add(A[j].slice(j), -mult, A[i].slice(j));
+            b(i) -= mult*b(j);
+        }
+    }
+}</code></pre>
+  </div>
+
+  <h3 id="s29-5-3">29.5.3 Testing</h3>
+  <p class="pages">Book pages 852–853</p>
+  <p>We always test our code. The simplest test:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 852</span><span class="name">solve_random_system()</span></div>
+<pre><code data-quote="c29_testing">void solve_random_system(size_t n)
+{
+    Mat2d A = random_matrix(n);  // generate random Mat2d
+    Vec b = random_vector(n);    // generate random Vec
+
+    cout &lt;&lt; "A = " &lt;&lt; A &lt;&lt; endl;
+    cout &lt;&lt; "b = " &lt;&lt; b &lt;&lt; endl;
+
+    try {
+        Vec x = classical_gaussian_elimination(A, b);
+        cout &lt;&lt; "classical elim solution is x = " &lt;&lt; x &lt;&lt; endl;
+            Vec v = A * x;
+        cout &lt;&lt; " A * x = " &lt;&lt; v &lt;&lt; endl;
+    }
+    catch(const exception&amp; e) {
+        cerr &lt;&lt; e.what() &lt;&lt; endl;
+    }
+}</code></pre>
+  </div>
+
+  <p>We can get into the catch-clause in three ways: a bug in the code (being optimists, we don’t think there are any); an input that trips up classical_elimination(); or rounding errors. However, our test is not as realistic as we’d like, because genuinely random matrices are unlikely to cause problems for classical_elimination().</p>
+  <p>To verify our solution, we print out A*x, which had better equal b (or close enough for our purpose, given rounding errors). Had we felt the need for a machine check, we could have defined an equal() function with a notion of which error ranges to consider acceptable.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 853</span><span class="name">Substitution checks</span></div>
+<pre><code data-quote="c29_testing_errors">if (A*x!=b) error("substitution failed");
+
+if (equal(A*x,b)) error("substitution failed");</code></pre>
+  </div>
+
+  <h3 id="s29-5-4">29.5.4 Fused Operations</h3>
+  <p class="pages">Book pages 853–855</p>
+  <p>A general matrix class must handle three related problems to satisfy performance-conscious users: minimize the number of temporaries; minimize copying of matrices; and minimize multiple loops over the same data in composite operations.</p>
+  <p>Consider U=M*V+W, where U, V, W are vectors (Matrix&lt;T,1&gt;) and M is a Matrix&lt;T,2&gt;. A naive implementation introduces temporary vectors for M*V and M*V+W and copies the results. A smart implementation calls a function mul_add_and_assign(&amp;U,&amp;M,&amp;V,&amp;W) that introduces no temporaries, copies no vectors, and touches each element the minimum number of times:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 853–854</span><span class="name">U = M*V + W</span></div>
+<pre><code data-quote="c29_fused_intro">Matrix&lt;double ,1&gt; U=M*V+W;
+
+using Mat2d = Matrix&lt;double ,2&gt;;
+using Vec = Matrix&lt;double ,1&gt;;</code></pre>
+  </div>
+
+  <p>The move constructor helps: the temporary used for M*V is used for (M*V)+W. That leaves the problem of merging the loops: loop fusion. The basic technique — defining two auxiliary classes to defer evaluation of the subexpressions — can be used to make a combination of n binary operators act like an (n+1)-ary operator. The book restricts itself to two-dimensional matrices and double precision for simplicity:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 854</span><span class="name">MVmul and MVmulVadd</span></div>
+<pre><code data-quote="c29_mvmul">struct MVmul {
+    const Mat2d&amp; m;
+    const Vec&amp; v;
+
+    MVmul(const Mat2d&amp; mm, const Vec &amp;vv) :m{mm}, v{vv} { }
+
+    operator Vec();  // evaluate and return result
+};
+
+inline MVmul operator*(const Mat2d&amp; mm, const Vec&amp; vv)
+{
+    return MVmul(mm,vv);
+}
+
+struct MVmulVadd {
+    const Mat2d&amp; m;
+    const Vec&amp; v;
+    const Vec&amp; v2;
+
+    MVmulVadd(const MVmul&amp; mv, const Vec&amp; vv) :m(mv.m), v(mv.v), v2(vv) { }
+
+    operator Vec();  // evaluate and return result
+};
+
+inline MVmulVadd operator+(const MVmul&amp; mv, const Vec&amp; vv)
+{
+    return MVmulVadd(mv,vv);
+}</code></pre>
+  </div>
+
+  <p>This ‘‘multiplication’’ does nothing except store references to its operands; the evaluation of M*V is deferred. The object produced by * is closely related to what is called a closure in many technical communities.</p>
+  <p>We now have to ensure that it all gets evaluated using a good algorithm when it is assigned to a Vec — through implicit conversions in the Matrix specialization:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 854–855</span><span class="name">Matrix&lt;double,1&gt; specialization</span></div>
+<pre><code data-quote="c29_fused_spec">template&lt;&gt;
+class Matrix&lt;double ,1&gt; {  // specialization (just for this example)
+    // ...
+
+public:
+    Matrix(const MVmulVadd&amp; m)             // initialize by result of m
+    {
+        // allocate elements, etc.
+        mul_add_and_assign(this,&amp;m.m,&amp;m.v,&amp;m.v2);
+    }
+
+    Matrix&amp; operator=(const MVmulVadd&amp; m)  // assign the result of m to *this
+    {
+        mul_add_and_assign(this,&amp;m.m,&amp;m.v,&amp;m.v2);
+        return *this;
+    }
+    // ...
+};</code></pre>
+  </div>
+
+  <p>Now U=M*V+W is automatically expanded to U.operator=(MVmulVadd(MVmul(M,V),W)) — which, because of inlining, resolves to the desired simple call mul_add_and_assign(&amp;U,&amp;M,&amp;V,&amp;W):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 855</span><span class="name">The expansion and the call</span></div>
+<pre><code data-quote="c29_fused_expansion">U.operator=(MVmulVadd(MVmul(M,V),W))
+
+mul_add_and_assign(&amp;U,&amp;M,&amp;V,&amp;W)</code></pre>
+  </div>
+
+  <p>The technique is based on the idea of using compile-time analysis and closure objects to transfer evaluation of a subexpression into an object representing a composite operation. For that, the objects generated to defer evaluation are referred to as composition closure objects, or simply compositors.</p>
+</section>
+
+<section id="s29-6">
+  <h2><span class="num">29.6</span>Advice</h2>
+  <p class="pages">Book pages 855–856</p>
+  <ol class="advice">
+    <li>List basic use cases; §29.1.1.</li>
+    <li>Always provide input and output operations to simplify simple testing (e.g., unit testing); §29.1.1.</li>
+    <li>Carefully list the properties a program, class, or library ideally should have; §29.1.2.</li>
+    <li>List the properties of a program, class, or library that are considered beyond the scope of the project; §29.1.2.</li>
+    <li>When designing a container template, carefully consider the requirements on the element type; §29.1.2.</li>
+    <li>Consider how the design might accommodate run-time checking (e.g., for debugging); §29.1.2.</li>
+    <li>If possible, design a class to mimic existing professional notation and semantics; §29.1.2.</li>
+    <li>Make sure that the design does not leak resources (e.g., have a unique owner for each resource and use RAII); §29.2.</li>
+    <li>Consider how a class can be constructed and copied; §29.1.1.</li>
+    <li>Provide complete, flexible, efficient, and semantically meaningful access to elements; §29.2.2, §29.3.</li>
+    <li>Place implementation details in their own _impl namespace; §29.4.</li>
+    <li>Provide common operations that do not require direct access to the representation as helper functions; §29.3.2, §29.3.3.</li>
+    <li>For fast access, keep data compact and use accessor objects to provide necessary nontrivial access operations; §29.4.1,§29.4.2, §29.4.3.</li>
+    <li>The structure of data can often be expressed as nested initializer lists; §29.4.4.</li>
+    <li>When dealing with numbers, aways consider ‘‘end cases,’’ such as zero and ‘‘many’’; §29.4.6.</li>
+    <li>In addition to unit testing and testing that the code meets its requirements, test the design through examples of real use; §29.5.</li>
+    <li>Consider how the design might accommodate unusually stringent performance requirements; §29.5.4</li>
+  </ol>
+  <p>Two of the advice items kept above contain typos from the book, kept verbatim: #15 says ‘‘aways’’ where it means ‘‘always’’, and #17 lacks a trailing period.</p>
+
+  <h3 id="s29-6-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you
+    open it; each compiles with g++ 12 in C++20 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>matrix.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">matrix.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c29matrix" data-std="c++20" data-file="matrix.cpp">// Chapter 29 — a Matrix in miniature (§29.1–29.2): construction, subscripting, rows
+#include &lt;cassert&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+#include &lt;initializer_list&gt;
+#include &lt;vector&gt;
+
+class Matrix2d {
+public:
+    Matrix2d() = default;
+
+    explicit Matrix2d(std::initializer_list&lt;std::initializer_list&lt;double&gt;&gt; ilist) {
+        assert(ilist.begin() != ilist.end());
+        auto nc = ilist.begin()-&gt;size();
+        for (const auto&amp; row : ilist) {
+            assert(row.size() == nc);
+            rows_.emplace_back(row);
+        }
+    }
+
+    int order() const { return 2; }
+    int cols() const { return rows_.empty() ? 0 : rows_[0].size(); }
+    int extent(int dim) const {
+        return dim == 0 ? int(rows_.size()) : cols();
+    }
+    int size() const { return int(rows_.size()) * cols(); }
+
+    // element access by subscripts
+    double&amp; operator()(int i, int j) {
+        assert(unsigned(i) &lt; rows_.size() &amp;&amp; unsigned(j) &lt; rows_[0].size());
+        return rows_[i][j];
+    }
+    const double&amp; operator()(int i, int j) const { return rows_[i][j]; }
+
+    // C-style subscripting: m[i] is row i
+    std::vector&lt;double&gt;&amp; operator[](int i) { return rows_[i]; }
+    const std::vector&lt;double&gt;&amp; operator[](int i) const { return rows_[i]; }
+
+    void print() const {
+        std::cout &lt;&lt; "{\n";
+        for (size_t i = 0; i &lt; rows_.size(); ++i) {
+            std::cout &lt;&lt; "  {";
+            for (size_t j = 0; j &lt; rows_[i].size(); ++j)
+                std::cout &lt;&lt; (j ? ", " : "") &lt;&lt; rows_[i][j];
+            std::cout &lt;&lt; "}" &lt;&lt; (i + 1 &lt; rows_.size() ? "," : "") &lt;&lt; "\n";
+        }
+        std::cout &lt;&lt; "}";
+    }
+
+    // scalar application to every element (cf. §29.3.1)
+    void apply(const auto&amp; f) {
+        for (auto&amp; row : rows_)
+            for (auto&amp; x : row)
+                f(x);
+    }
+
+private:
+    std::vector&lt;std::vector&lt;double&gt;&gt; rows_;
+};
+
+int main()
+{
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2);
+
+    Matrix2d m({{10, 11, 12},
+                {20, 21, 22},
+                {30, 31, 32}});
+
+    std::cout &lt;&lt; "m = ";
+    m.print();
+    std::cout &lt;&lt; "\norder = " &lt;&lt; m.order()
+              &lt;&lt; " extent(0) = " &lt;&lt; m.extent(0)
+              &lt;&lt; " extent(1) = " &lt;&lt; m.extent(1)
+              &lt;&lt; " size = " &lt;&lt; m.size() &lt;&lt; "\n";
+
+    std::cout &lt;&lt; "m(1, 2) = " &lt;&lt; m(1, 2) &lt;&lt; "\n";
+
+    std::cout &lt;&lt; "row 1:";
+    for (double x : m[1]) std::cout &lt;&lt; " " &lt;&lt; x;
+    std::cout &lt;&lt; "\n";
+
+    m.apply([](double&amp; x) { x += 5; });
+    std::cout &lt;&lt; "after += 5:\n";
+    m.print();
+    std::cout &lt;&lt; "\n";
+}</code></pre>
+  </div>
+<pre class="output" data-for="c29matrix">m = {
+  {10.00, 11.00, 12.00},
+  {20.00, 21.00, 22.00},
+  {30.00, 31.00, 32.00}
+}
+order = 2 extent(0) = 3 extent(1) = 3 size = 9
+m(1, 2) = 22.00
+row 1: 20.00 21.00 22.00
+after += 5:
+{
+  {15.00, 16.00, 17.00},
+  {25.00, 26.00, 27.00},
+  {35.00, 36.00, 37.00}
+}</pre>
+  </details>
+
+  <p><strong>A Matrix in miniature</strong>, as in §29.1–29.2: a <code>Matrix2d</code> — construction from a nested initializer list,
+    order/extent/size, element access by subscripts <code>m(i,j)</code>, row access by <code>m[i]</code>, and scalar
+    application by <code>apply()</code> — with output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>fused.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">fused.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c29fuse" data-std="c++20" data-file="fused.cpp">// Chapter 29 — fused operations (§29.5.4): deferred evaluation of U = M*V + W
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+struct Vec {
+    std::vector&lt;double&gt; e;
+    std::size_t n() const { return e.size(); }
+    double&amp; operator()(int i) { return e[i]; }
+    const double&amp; operator()(int i) const { return e[i]; }
+};
+
+struct Mat2d {
+    std::vector&lt;std::vector&lt;double&gt;&gt; rows;
+};
+
+struct MVmul {                 // deferred: M * V
+    const Mat2d&amp; m;
+    const Vec&amp; v;
+    operator Vec() const {      // evaluate now
+        Vec r;
+        r.e.assign(m.rows.size(), 0.0);
+        for (size_t i = 0; i &lt; m.rows.size(); ++i)
+            for (size_t j = 0; j &lt; v.n(); ++j)
+                r(i) += m.rows[i][j] * v(j);
+        return r;
+    }
+};
+
+// implicitly converts to Vec when used as one (e.g., in an assignment)
+struct MVmulAdd {            // deferred: (M * V) + W
+    const Mat2d&amp; m;
+    const Vec&amp; v;
+    const Vec&amp; w;
+    operator Vec() const {
+        Vec r;
+        r.e.assign(m.rows.size(), 0.0);
+        for (size_t i = 0; i &lt; m.rows.size(); ++i) {
+            for (size_t j = 0; j &lt; v.n(); ++j)
+                r(i) += m.rows[i][j] * v(j);
+            r(i) += w(i);
+        }
+        return r;
+    }
+};
+
+MVmul operator*(const Mat2d&amp; m, const Vec&amp; v) { return { m, v }; }
+MVmulAdd operator+(MVmul mv, const Vec&amp; w) { return { mv.m, mv.v, w }; }
+
+int main()
+{
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2);
+
+    Mat2d M;
+    M.rows = {{1, 2, 3}, {4, 5, 6}};
+
+    Vec V;
+    V.e = {1, 2, 3};
+
+    Vec W;
+    W.e = {10.0, 20.0};
+
+    Vec U = M * V + W;       // the deferred chain is evaluated here, in one pass
+
+    std::cout &lt;&lt; "U = {";
+    for (size_t i = 0; i &lt; U.n(); ++i)
+        std::cout &lt;&lt; (i ? ", " : "") &lt;&lt; U(i);
+    std::cout &lt;&lt; "}\n";
+}</code></pre>
+  </div>
+<pre class="output" data-for="c29fuse">U = {24.00, 52.00}</pre>
+  </details>
+
+  <p><strong>Fused operations</strong>, as in §29.5.4: a deferred-evaluation closure for <code>U = M*V + W</code> that is
+    evaluated — in one pass, with no temporaries — when assigned to a <code>Vec</code>.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>gaussian.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">gaussian.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c29solve" data-std="c++20" data-file="gaussian.cpp">// Chapter 29 — classical Gaussian elimination + back substitution (§29.5.1)
+#include &lt;cmath&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void solve(std::vector&lt;std::vector&lt;double&gt;&gt;&amp; A, const std::vector&lt;std::vector&lt;double&gt;&gt;&amp; orig,
+           std::vector&lt;double&gt;&amp; b, const std::vector&lt;double&gt;&amp; b_orig,
+           std::vector&lt;double&gt;&amp; x, std::vector&lt;double&gt;&amp; residual)
+{
+    const size_t n = A.size();
+
+    // eliminate: for each column, fill zeros below the diagonal
+    for (size_t j = 0; j + 1 &lt; n; ++j) {
+        const double pivot = A[j][j];              // must be nonzero to divide by it
+        if (pivot == 0) throw std::runtime_error("zero pivot");
+        for (size_t i = j + 1; i &lt; n; ++i) {
+            const double mult = A[i][j] / pivot;
+            for (size_t k = j; k &lt; n; ++k)
+                A[i][k] -= mult * A[j][k];
+            b[i] -= mult * b[j];
+        }
+    }
+
+    // back substitution: use the upper-triangular system row by row
+    x.assign(n, 0.0);
+    for (size_t i = n; i-- &gt; 0;) {
+        double s = b[i];
+        for (size_t k = i + 1; k &lt; n; ++k) s -= A[i][k] * x[k];
+        if (A[i][i] == 0) throw std::runtime_error("zero diagonal in back substitution");
+        x[i] = s / A[i][i];
+    }
+
+    // verify against the ORIGINAL matrix, not the eliminated one
+    residual.assign(n, 0.0);
+    for (size_t i = 0; i &lt; n; ++i) {
+        double s = 0.0;
+        for (size_t j = 0; j &lt; n; ++j) s += orig[i][j] * x[j];
+        residual[i] = s - b_orig[i];
+    }
+}
+
+int main()
+{
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(6);
+
+    std::vector&lt;std::vector&lt;double&gt;&gt; A = {{2, 1, 1}, {1, 3, 2}, {1, 2, 2}};
+    const auto orig = A;
+    std::vector&lt;double&gt; b_orig = {7, 13, 11}, b = b_orig, x, residual;
+
+    try {
+        solve(A, orig, b, b_orig, x, residual);
+    } catch (const std::exception&amp; e) {
+        std::cerr &lt;&lt; e.what() &lt;&lt; "\n";
+        return 1;
+    }
+
+    std::cout &lt;&lt; "A = {\n";
+    for (size_t i = 0; i &lt; orig.size(); ++i) {
+        std::cout &lt;&lt; "  {";
+        for (size_t j = 0; j &lt; orig[i].size(); ++j)
+            std::cout &lt;&lt; (j ? ", " : "") &lt;&lt; orig[i][j];
+        std::cout &lt;&lt; "}\n";
+    }
+    std::cout &lt;&lt; "}\n";
+    std::cout &lt;&lt; "b = {";
+    for (size_t i = 0; i &lt; b_orig.size(); ++i)
+        std::cout &lt;&lt; (i ? ", " : "") &lt;&lt; b_orig[i];
+    std::cout &lt;&lt; "}\n";
+    std::cout &lt;&lt; "x = {";
+    for (size_t i = 0; i &lt; x.size(); ++i)
+        std::cout &lt;&lt; (i ? ", " : "") &lt;&lt; x[i];
+    std::cout &lt;&lt; "}\n";
+    std::cout &lt;&lt; "residual (A*x - b) = {";
+    for (size_t i = 0; i &lt; residual.size(); ++i)
+        std::cout &lt;&lt; (i ? ", " : "") &lt;&lt; residual[i];
+    std::cout &lt;&lt; "}\n";
+    return 0;
+}</code></pre>
+  </div>
+<pre class="output" data-for="c29solve">A = {
+  {2.000000, 1.000000, 1.000000}
+  {1.000000, 3.000000, 2.000000}
+  {1.000000, 2.000000, 2.000000}
+}
+b = {7.000000, 13.000000, 11.000000}
+x = {1.000000, 2.000000, 3.000000}
+residual (A*x - b) = {0.000000, 0.000000, 0.000000}</pre>
+  </details>
+
+  <p><strong>Classical Gaussian elimination</strong>, as in §29.5.1: solving a 3×3 system with elimination and back
+    substitution, then verifying that <code>A*x</code> equals <code>b</code>.</p>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all twenty-eight chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all twenty-nine chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -44342,6 +45964,16 @@ int main()
     <li><code>std::is_constant_evaluated()</code> lets a function pick a compile-time or run-time path.</li>
     <li>C++23 <code>std::print</code> gives §28.6.1’s type-safe printf() for free — the format string is checked</li>
     <li>and arguments print with their own <code>operator&lt;&lt;</code>, which the book’s version cannot do.</li>
+    <li>C++23 <strong>mdspan</strong> is a multi-dimensional view over contiguous memory — it subsumes the Matrix_slice</li>
+    <li>stride math of §29.4.2, the Matrix_ref view of §29.4.3 and the multi-dimensional subscripting of §29.4.5. It is usable</li>
+    <li>directly in expressions and is fully <code>constexpr</code>.</li>
+    <li>C++20 <strong>concepts</strong> replace the enable_if-style predicates of §29.4.5 with <code>std::convertible_to</code></li>
+    <li>and <code>requires</code> clauses: the book's <code>All(Convertible&lt;Args,size_t&gt;()...)</code> collapses to a</li>
+    <li>one-line concept.</li>
+    <li>C++23 <strong>mdspan</strong>'s layout types (<code>layout_right</code>, <code>layout_left</code>) are the row-/column-major</li>
+    <li>choices of §29.4.2 — and <code>layout_left</code> with static extents is a better default for Matrix-like use.</li>
+    <li>Expression-template libraries (Eigen, Blaze) are the industrial realization of the deferred-evaluation idea of</li>
+    <li>§29.5.4: fused U = M*V + W becomes an assignment whose loops are merged by the library.</li>
     <li>Old-style dynamic exception specifications were removed in C++17, and the garbage-collection interface in C++23.</li>
     <li>C++26 failed its first ISO ballot in October 2026, was revised in November, and
         <a href="https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/">awaits a second ballot</a>.</li>
@@ -44349,7 +45981,7 @@ int main()
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–28 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–29 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
