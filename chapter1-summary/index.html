@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–27 Summary · The C++ Programming Language</title>
+<title>Chapters 1–28 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -852,6 +852,41 @@
     <li><a class="sub" href="#s27-4-2">27.4.2 Linearizing Class Hierarchies</a></li>
     <li><a href="#s27-5">27.5 Advice</a></li>
     <li><a class="sub" href="#s27-8-a">Three programs — the chapter in code</a></li>
+  </ul>
+  <h2>Chapter 28</h2>
+  <ul>
+    <li><a href="#ch28">Chapter 28 overview</a></li>
+    <li><a href="#s28-1">28.1 Introduction</a></li>
+    <li><a href="#s28-2">28.2 Type Functions</a></li>
+    <li><a class="sub" href="#s28-2-1">28.2.1 Type Aliases</a></li>
+    <li><a class="sub" href="#s28-2-2">28.2.2 Type Predicates</a></li>
+    <li><a class="sub" href="#s28-2-3">28.2.3 Selecting a Function</a></li>
+    <li><a class="sub" href="#s28-2-4">28.2.4 Traits</a></li>
+    <li><a href="#s28-3">28.3 Control Structures</a></li>
+    <li><a class="sub" href="#s28-3-1">28.3.1 Selection</a></li>
+    <li><a class="sub" href="#s28-3-2">28.3.2 Iteration and Recursion</a></li>
+    <li><a class="sub" href="#s28-3-3">28.3.3 When to Use Metaprogramming</a></li>
+    <li><a href="#s28-4">28.4 Conditional Definition: Enable_if</a></li>
+    <li><a class="sub" href="#s28-4-1">28.4.1 Use of Enable_if</a></li>
+    <li><a class="sub" href="#s28-4-2">28.4.2 Implementing Enable_if</a></li>
+    <li><a class="sub" href="#s28-4-3">28.4.3 Enable_if and Concepts</a></li>
+    <li><a class="sub" href="#s28-4-4">28.4.4 More Enable_if Examples</a></li>
+    <li><a href="#s28-5">28.5 A Compile-Time List: Tuple</a></li>
+    <li><a class="sub" href="#s28-5-1">28.5.1 A Simple Output Function</a></li>
+    <li><a class="sub" href="#s28-5-2">28.5.2 Element Access</a></li>
+    <li><a class="sub" href="#s28-5-3">28.5.3 make_tuple</a></li>
+    <li><a href="#s28-6">28.6 Variadic Templates</a></li>
+    <li><a class="sub" href="#s28-6-1">28.6.1 A Type-Safe printf()</a></li>
+    <li><a class="sub" href="#s28-6-2">28.6.2 Technical Details</a></li>
+    <li><a class="sub" href="#s28-6-3">28.6.3 Forwarding</a></li>
+    <li><a class="sub" href="#s28-6-4">28.6.4 The Standard-Library tuple</a></li>
+    <li><a href="#s28-7">28.7 SI Units Example</a></li>
+    <li><a class="sub" href="#s28-7-1">28.7.1 Units</a></li>
+    <li><a class="sub" href="#s28-7-2">28.7.2 Quantitys</a></li>
+    <li><a class="sub" href="#s28-7-3">28.7.3 Unit Literals</a></li>
+    <li><a class="sub" href="#s28-7-4">28.7.4 Utility Functions</a></li>
+    <li><a href="#s28-8">28.8 Advice</a></li>
+    <li><a class="sub" href="#s28-8-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
 </nav>
@@ -869,7 +904,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch27">27</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch28">28</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -42151,11 +42186,1975 @@ v[2] = 3
   <p><strong>Templates as interfaces</strong>, as in §27.3.1: a type-safe <code>Vector&lt;T*&gt;</code> wraps a single weakly typed
     implementation, so the cast lives in one place and users never write it.</p>
 </section>
+
+<header class="hero" id="ch28">
+  <p class="eyebrow">Chapter 28 · Study summary · Part III: Advanced topics</p>
+  <h1>Metaprogramming</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 779–825</p>
+  <blockquote class="epigraph">Trips to fairly unknown regions should be made twice; once to make mistakes and once to correct them.<cite>John Steinbeck · Chapter 28 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  This chapter has <strong>no figures</strong> — every page is prose and code — plus code listings reproduced
+  verbatim (marked <span class="tag book">From the book</span> with the page). The folded <span class="tag">Original code</span> programs
+  are checked with g++ 12 in C++20 mode. Any “Watch out” notes flag the book’s own errors and leftovers,
+  which are kept verbatim.
+</div>
+
+<section id="ch28-overview">
+  <h2>Chapter 28 in one minute</h2>
+  <ul>
+    <li><strong>Metaprogramming</strong> is programming that manipulates program entities — classes and functions — at compile time, and is used to improve <em>type safety</em> and <em>run-time performance</em>.</li>
+    <li><strong>Type functions</strong> (§28.2) are the building blocks: they take and return types and values, and are exposed through <em>aliases</em> (§28.2.1), <em>constexpr functions</em> (§28.2.2) and <em>traits</em> (§28.2.4).</li>
+    <li><strong>Control structures</strong> (§28.3) give compile-time selection (<code>Conditional</code>, <code>Select</code>) and iteration (recursion) — a complete compile-time language.</li>
+    <li><strong>Enable_if</strong> (§28.4) selectively declares function templates based on conditions.</li>
+    <li><strong>Tuple</strong> (§28.5) shows the idioms — recursion, specialization, const handling — in a single simple, realistic example.</li>
+    <li><strong>Variadic templates</strong> (§28.6) generalise to an unknown number of arguments — type-safe <code>printf()</code>, forwarding, and the standard-library <code>tuple</code>.</li>
+    <li><strong>SI units</strong> (§28.7) shows the payoff: type-safe, zero-overhead unit computation with literals.</li>
+  </ul>
+</section>
+
+<section id="s28-1">
+  <h2><span class="num">28.1</span>Introduction</h2>
+  <p class="pages">Book pages 779–781</p>
+  <p>Programming that manipulates program entities, such as classes and functions, is commonly called <strong>metaprogramming</strong>. The useful way to think of it: templates are <em>generators</em> — they are used to make classes and functions. That leads to the notion of template programming as an exercise in writing programs that compute at compile time and generate programs.</p>
+  <p>There are two main reasons to use metaprogramming techniques:</p>
+  <ul>
+    <li><strong>Improved type safety.</strong> We can compute the exact types needed for a data structure or algorithm so that we don’t need to directly manipulate low-level data structures (e.g., we can eliminate many uses of explicit type conversion).</li>
+    <li><strong>Improved run-time performance.</strong> We can compute values at compile time and select functions to be called at run time — no need to do those computations at run time (e.g., we can resolve many examples of polymorphic behavior to direct function calls). By taking advantage of the type system, we dramatically improve the opportunities for inlining, and by using compact, possibly generated data structures we make better use of memory with positive effects on both the amount of data we can handle and the execution speed.</li>
+  </ul>
+  <p>Templates were designed to be very general and able to generate optimal code. They provide arithmetic, selection, and recursion — in fact, they constitute a complete compile-time functional programming language. That is, templates and their instantiation mechanism are <strong>Turing complete</strong>. The compile-time mechanisms in C++ are a pure functional programming language: you can create values of various types but there are no variables, assignments, increment operators, etc. Turing completeness implies the possibility of infinite compilations, but that’s taken care of by translation limits (running out of some compile-time resource — number of recursive <code>constexpr</code> calls, number of nested classes, or number of recursively nested template instantiations).</p>
+  <p>Where do we draw the line between generic programming and template metaprogramming? Two extreme positions are useless because they basically define the two as synonyms. A distinction helps: generic programming focuses on the interface specification — requirements on arguments — whereas metaprogramming is programming, usually with types as the values. When we write a generic type or algorithm, we are not using our programming skills for the compile-time part of the program; we are focusing on defining requirements on arguments. Metaprogramming, by contrast, is primarily a set of implementation techniques, with a set of four levels of implementation complexity:</p>
+  <ol>
+    <li>No computation (just pass type and value arguments)</li>
+    <li>Simple computation (on types or values) not using compile-time tests or iteration</li>
+    <li>Computation using explicit compile-time tests, for example, a compile-time <code>if</code> (§28.3)</li>
+    <li>Computation using compile-time iteration (in the form of recursion; §28.3.2)</li>
+  </ol>
+  <p>The ordering indicates the level of complexity — implications for the difficulty of the task, the difficulty of debugging, and the likelihood of error. Generic programming usually falls into the first (“no computation”) category, but it is quite possible to support generic programming using metaprogramming techniques. Metaprogramming is a combination of “meta” and programming: a <em>metaprogram</em> is a compile-time computation yielding types or functions to be used at run time. <strong>You can rely on other people’s metaprogramming without actually doing metaprogramming yourself</strong>: calling a <code>constexpr</code> function hiding a metaprogram (§28.2.2) or extracting the type from a template type function (§28.2.4) is not in itself metaprogramming; it just uses a metaprogram.</p>
+  <p>Overenthusiastic use of metaprogramming can lead to debugging problems and excessive compile times that render some uses unrealistic. Many simple uses of metaprogramming lead to better code (better type safety, lower memory footprint, lower run time) without exceptional compile-time overhead. Many standard-library components — function (§33.5.3), thread (§5.3.1, §42.2.2), and tuple (§34.2.4.2) — are examples of relatively simple application of metaprogramming techniques.</p>
+</section>
+
+<section id="s28-2">
+  <h2><span class="num">28.2</span>Type Functions</h2>
+  <p class="pages">Book pages 781–789</p>
+  <p>A <strong>type function</strong> is a function that either takes at least one type argument or produces at least one type as a result. <code>sizeof(T)</code> is a built-in type function that given a type argument <code>T</code> returns the size of an object. Most type functions don’t look like conventional functions. Consider the standard library’s <code>is_polymorphic&lt;T&gt;</code> — it takes its argument as a template argument and returns its result as a member called <code>value</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 781</span><span class="name">is_polymorphic&lt;int&gt;::value</span></div>
+<pre><code data-quote="c28_polymorphic">if (is_polymorphic&lt;int&gt;::value) cout &lt;&lt; "Big surprise!";</code></pre>
+  </div>
+
+  <p>Similarly, the standard-library convention is that a type function that returns a type does so by a member called <code>type</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 781</span><span class="name">underlying_type&lt;Axis&gt;::type</span></div>
+<pre><code data-quote="c28_underlying">enum class Axis : char { x, y, z };
+enum flags { off, x=1, y=x&lt;&lt;1, z=x&lt;&lt;2, t=x&lt;&lt;3 };
+
+typename std::underlying_type&lt;Axis&gt;::type x;  // x is a char
+typename std::underlying_type&lt;Axis&gt;::type y;  // y is probably an int (§8.4.2)</code></pre>
+  </div>
+
+  <p>A type function can take more than one argument and return several result values. Here is a simple multi-argument, multi-return-value type function:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 782</span><span class="name">Array_type&lt;int,3&gt; — a multi-argument, multi-return type function</span></div>
+<pre><code data-quote="c28_array_type">template&lt;typename T, int N&gt;
+struct Array_type {
+    using type = T;
+    static const int dim = N;
+    // ...
+};
+
+using Array = Array_type&lt;int,3&gt;;
+
+Array::type x;                 // x is an int
+constexpr int s = Array::dim;  // s is 3</code></pre>
+  </div>
+
+  <p>It can be used like this. Note how the type function <code>Array_type</code> is used as a class (both <code>type</code> and <code>dim</code>).</p>
+  <p>Type functions are compile-time functions: they can only take arguments (types and values) that are known at compile time and produce results (types and values) that can be used at compile time. Most type functions take at least one type argument, but there are useful ones that don’t — for example, an integer type of the appropriate number of bytes:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 782</span><span class="name">Integer&lt;N&gt; — an integer with a chosen size</span></div>
+<pre><code data-quote="c28_integer">template&lt;int N&gt;
+struct Integer {
+    using Error = void;
+    using type = Select&lt;N,Error,signed char,short,Error,int,Error,Error,Error,long&gt;;
+};
+
+typename Integer&lt;4&gt;::type i4 = 8;  // 4-byte integer
+typename Integer&lt;1&gt;::type i1 = 9;  // 1-byte integer</code></pre>
+  </div>
+
+  <p><code>Integer</code> is built on <code>Select</code> (§28.3.1.3). I could have written templates that take values only and produce values only, but I don’t consider those type functions — <code>constexpr</code> functions are usually a better way of expressing compile-time computations on values (§28.3.2).</p>
+  <p>So, C++ type functions are mostly templates. They can perform very general computations using types and values. They are the backbone of metaprogramming. Here is a representative example — allocating an object on the stack provided that it is small and on the free store otherwise:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 782–783</span><span class="name">Obj_holder&lt;T&gt; + void f()</span></div>
+<pre><code data-quote="c28_obj_holder">constexpr int on_stack_max = sizeof(std::string);  // max size of object we want on the
+                                                   // stack
+
+template&lt;typename T&gt;
+struct Obj_holder {
+    using type = typename std::conditional&lt;(sizeof(T)&lt;=on_stack_max),
+                                    Scoped&lt;T&gt;,     // first alternative
+                                    On_heap&lt;T&gt;     // second alternative
+                                &gt;::type;
+};
+
+void f()
+{
+    typename Obj_holder&lt;double&gt;::type v1;              // the double goes on the stack
+    typename Obj_holder&lt;array&lt;double ,200&gt;&gt;::type v2;  // the array goes on the free store
+    // ...
+    *v1 = 7.7;                                         // Scoped provides pointer-like
+                                                       // access (* and [])
+    v2[77] = 9.9;                                      // On_heap provides pointer-like
+                                                       // access (* and [])
+    // ...
+}</code></pre>
+  </div>
+
+  <p>The standard-library template <code>conditional</code> (§28.3.1.1) is a compile-time selector between two alternatives. The general idea of Obj_holder is not hypothetical — the C++ standard contains a comment in its definition of the function type (§33.5.3) for holding function-like entities: “Implementations are encouraged to avoid the use of dynamically allocated memory for small callable objects.”</p>
+  <p>How are <code>Scoped</code> and <code>On_heap</code> implemented? Their implementations are trivial and do not involve any metaprogramming, but here they are:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 783</span><span class="name">On_heap&lt;T&gt; and Scoped&lt;T&gt;</span></div>
+<pre><code data-quote="c28_on_heap_scoped">template&lt;typename T&gt;
+struct On_heap {
+    On_heap() :p(new T) { }            // allocate
+    ~On_heap() { delete p; }           // deallocate
+
+    T&amp; operator*() { return *p; }
+    T* operator-&gt;() { return p; }
+
+    On_heap(const On_heap&amp;) = delete;  // prevent copying
+    On_heap operator=(const On_heap&amp;) = delete;
+private:
+    T* p;                              // pointer to object on the free store
+};
+
+template&lt;typename T&gt;
+struct Scoped {
+    T&amp; operator*() { return x; }
+    T* operator-&gt;() { return &amp;x; }
+
+    Scoped(const Scoped&amp;) = delete;    // prevent copying
+    Scoped operator=(const Scoped&amp;) = delete;
+private:
+    T x;                               // the object
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>˜On_heap()</code> — a Tilde used for the destructor — and the standard alternative is <code>~On_heap()</code>. The book keeps the <code>~</code> (in its own typographic convention) — kept verbatim.</div>
+
+  <p><code>On_heap</code> and <code>Scoped</code> provide good examples of how generic programming and template metaprogramming require us to devise uniform interfaces to different implementations of a general idea — here, the idea of allocating an object.</p>
+
+  <h3 id="s28-2-1">28.2.1 Type Aliases</h3>
+  <p class="pages">Book pages 784–786</p>
+  <p>Note how the implementation details of <code>Obj_holder</code> (as for <code>Integer</code>) shine through when we use <code>typename</code> and <code>::type</code> to extract the member type. This is a consequence of the way the language is specified and used; it is the way template metaprogramming code has been written for the last 15 years, and it is the way it appears in the C++11 standard. It is insufferable — it reminds me of the bad old days in C, where every occurrence of a user-defined type had to be prefixed with the <code>struct</code> keyword.</p>
+  <p>By introducing a template alias (§23.6), we can hide the <code>::type</code> implementation details and make a type function look much more like a function returning a type (or like a type):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 784</span><span class="name">Holder&lt;T&gt; + void f2()</span></div>
+<pre><code data-quote="c28_holder_alias">template&lt;typename T&gt;
+using Holder = typename Obj_holder&lt;T&gt;::type;
+
+void f2()
+{
+    Holder&lt;double&gt; v1;
+        // the double goes on the stack
+    Holder&lt;array&lt;double ,200&gt;&gt; v2;  // the array goes on the free store
+    // ...
+    *v1 = 7.7;                      // Scoped provides pointer-like access (* and [])
+    v2[77] = 9.9;                   // On_heap provides pointer-like access (* and [])
+    // ...
+}</code></pre>
+  </div>
+
+  <p>Except when explaining an implementation or what the standard specifically offers, I use such type aliases systematically. When the standard provides a type function (e.g., <code>conditional</code>), I define a corresponding type alias:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 784</span><span class="name">Conditional — the alias</span></div>
+<pre><code data-quote="c28_cond_alias">template&lt;typename C, typename T, typename F&gt;
+using Conditional = typename std::conditional&lt;C,T,F&gt;::type;</code></pre>
+  </div>
+
+  <p><em>When not to use an alias.</em> There is one case in which it is significant to use <code>::type</code> directly, rather than an alias: if only one of the alternatives is supposed to be a valid type, we should not use an alias. Consider, first, an analogy:</p>
+  <p>Inside a block (the analogous case), it is important not to enter the <code>if</code> block if <code>p</code> is the <code>nullptr</code> — we are using the test to see if <code>p</code> is valid. Similarly, we might want to test to see if a type is valid. Here, we test if <code>T</code> is an integral type (using the <code>std::is_integral</code> type predicate) and make the unsigned variant of that type if it is (using the <code>std::make_unsigned</code> type function):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 785</span><span class="name">make_unsigned&lt;T&gt;</span></div>
+<pre><code data-quote="c28_make_unsigned">typename make_unsigned&lt;T&gt;::type</code></pre>
+  </div>
+
+  <p><code>The result of that use is an unsigned type. If we tried to make unsigned variant of a nonintegral type — say <code>std::string</code> — we would have tried to make a nonexistent type and the result would have been a compile-time error.</code>. If only one of the alternatives is a valid type, we should not use an alias; we should use <code>::type</code> directly:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 785</span><span class="name">conditional&lt;is_integral&lt;T&gt;::value, make_unsigned&lt;T&gt;, Error&lt;T&gt;&gt;::type + Delay</span></div>
+<pre><code data-quote="c28_alias_false">conditional&lt;
+is_integral&lt;T&gt;::value ,
+make_unsigned&lt;T&gt;,
+Error&lt;T&gt;
+&gt;::type
+
+Conditional&lt;
+is_integral&lt;T&gt;::value ,
+Delay&lt;Make_unsigned,T&gt;,
+Error&lt;T&gt;
+&gt;</code></pre>
+  </div>
+
+  <p>Alternatively, we can introduce a <code>Delay</code> type function to delay evaluation of a type function until its use — this pushes the invalid type into a <code>Conditional</code> alternative where it is discarded:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 785</span><span class="name">Delay — the delay type function</span></div>
+<pre><code data-quote="c28_delay">template&lt;template&lt;typename...&gt; class F, typename ... Args&gt;
+using Delay = F&lt;Args...&gt;;</code></pre>
+  </div>
+
+  <p>Independently of which solution we choose to avoid the undesired instantiation, this is the kind of expert territory that I enter only with some trepidation.</p>
+
+  <h3 id="s28-2-2">28.2.2 Type Predicates</h3>
+  <p class="pages">Book pages 786–787</p>
+  <p>A <strong>predicate</strong> is a function that returns a Boolean value. If you want to write functions that take arguments that are types, it seems obvious that you’ll want to ask questions about the arguments’ types. The answers to many such questions are known to the compiler and exposed to the programmer through a set of standard-library type predicates (§35.4.1). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 786</span><span class="name">copy() — is_pod + memcpy</span></div>
+<pre><code data-quote="c28_copy_pod">template&lt;typename T&gt;
+void copy(T* p, const T* q, int n)
+{
+    if (std::is_pod&lt;T&gt;::value)
+        memcpy(p,q,n);    // use optimized memory copy
+    else
+        for (int i=0; i!=n; ++i)
+            p[i] = q[i];  // copy individual values
+}</code></pre>
+  </div>
+
+  <p>Here, we try to optimize the copy by using the optimized standard-library function <code>memcpy()</code> when we can treat the objects as “plain old data” (POD; §8.2.6). If not, we copy the objects one by one (potentially using their copy constructor). We determine whether the template argument type is a POD by the standard-library type predicate <code>is_pod</code>. The result is presented by the member <code>value</code>. This standard-library convention is similar to the way type functions present their result as a member <code>type</code>.</p>
+  <p>The <code>std::is_pod</code> predicate is one of many provided by the standard library. Since the rules for being a POD are tricky, <code>is_pod</code> is most likely a compiler intrinsic rather than implemented in the library as C++ code.</p>
+  <p>Like the <code>::type</code> convention, the value <code>::value</code> causes verbosity and is a departure from conventional notation — a function returning a bool should be called using <code>()</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 786</span><span class="name">copy() — conventional () notation + Is_pod</span></div>
+<pre><code data-quote="c28_copy_conv">template&lt;typename T&gt;
+void copy(T* p, const T* q, int n)
+{
+    if (is_pod&lt;T&gt;())
+    // ...
+}
+
+template&lt;typename T&gt;
+constexpr bool Is_pod()
+{
+    return std::is_pod&lt;T&gt;::value;
+}</code></pre>
+  </div>
+
+  <p>The standard supports that for all standard-library type predicates — <code>is_pod&lt;T&gt;</code> is the type of a function taking no argument and returning an <code>is_pod&lt;T&gt;</code> — but the resolution is not available in the context of a template argument, where <code>is_pod</code> would be interpreted as the type of a function taking no argument and returning an <code>is_pod</code> (§iso.14.3[2]):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 786</span><span class="name">do_something() — the error</span></div>
+<pre><code data-quote="c28_do_something">template&lt;typename T&gt;
+void do_something()
+{
+    Conditional&lt;is_pod&lt;T&gt;(),On_heap&lt;T&gt;,Scoped&lt;Y&gt;) x;  // error: is_pod&lt;T&gt;() is a type
+    // ..
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>Scoped&lt;Y&gt;</code> — an <code>Y</code> where the surrounding code means <code>T</code>. <strong>Kept verbatim.</strong></div>
+
+  <p>My solution is to add functions, <code>Is_pod&lt;T&gt;()</code>, to provide the conventional notation in all contexts:</p>
+  <p>The name is capitalized to avoid confusion with the standard-library versions. I keep them in a separate namespace (<code>Estd</code>).</p>
+  <p>We can define our own type predicates. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 787</span><span class="name">Is_big() + Obj_holder alias</span></div>
+<pre><code data-quote="c28_is_big">template&lt;typename T&gt;
+constexpr bool Is_big()
+{
+    return 100&lt;sizeof(T);
+}
+
+template&lt;typename T&gt;
+using Obj_holder = Conditional&lt;(Is_big&lt;T&gt;()), Scoped&lt;T&gt;, On_heap&lt;T&gt;&gt;;</code></pre>
+  </div>
+
+  <p>It is rarely necessary to define predicates that directly reflect basic properties of types because the standard library provides many of those — examples are <code>is_integral</code>, <code>is_pointer</code>, <code>is_empty</code>, <code>is_polymorphic</code>, and <code>is_move_assignable</code>. When we have to define such predicates, we have rather powerful techniques available (e.g., §28.4.4). Naturally, type predicates with more than one argument can also be useful — that’s how we represent relations between two types, such as <code>is_same</code>, <code>is_base_of</code>, and <code>is_convertible</code>. I use <code>Is_*</code> <code>constexpr</code> functions to support the usual <code>()</code> calling syntax for all of these <code>is_*</code> functions.</p>
+
+  <h3 id="s28-2-3">28.2.3 Selecting a Function</h3>
+  <p class="pages">Book pages 787–788</p>
+  <p>A function object is an object of some type, so the techniques for selecting types and values can be used to select a function. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 787</span><span class="name">X and Y — function objects</span></div>
+<pre><code data-quote="c28_func_obj">struct X {                                  // write X
+    void operator()(int x) { cout &lt;&lt;"X" &lt;&lt; x &lt;&lt; "!"; }
+    // ...
+};
+
+struct Y {                                  // write Y
+    void operator()(int y) { cout &lt;&lt;"Y" &lt;&lt; y &lt;&lt; "!"; }
+    // ...
+};
+
+void f()
+{
+    Conditional&lt;(sizeof(int)&gt;4),X,Y&gt;{}(7);  // make an X or a Y and call it
+
+    using Z = Conditional&lt;(Is_polymorphic&lt;X&gt;()),X,Y&gt;;
+    Z zz;                                   // make an X or a Y
+    zz(7);                                  // call an X or a Y
+}</code></pre>
+  </div>
+
+  <p>As shown, a selected function object type can be used immediately or “remembered” for later use. Classes with member functions computing some value are the most general and flexible mechanism for computation in template metaprogramming. Conditional is a mechanism for compile-time programming; in particular, the condition must be a constant expression. Note the parentheses around <code>sizeof(int)&gt;4</code>; without those, we would have gotten a syntax error because the compiler would have interpreted the <code>&gt;</code> as the end of the template argument list. For that reason (and others), I prefer to use <code>&lt;</code> than <code>&gt;</code>. Also, I sometimes use parentheses around conditions for readability.</p>
+
+  <h3 id="s28-2-4">28.2.4 Traits</h3>
+  <p class="pages">Book pages 788–789</p>
+  <p>The standard library relies heavily on <strong>traits</strong>. A trait is used to associate properties with a type. For example, the properties of an iterator are defined by its <code>iterator_traits</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 788</span><span class="name">iterator_traits + search()</span></div>
+<pre><code data-quote="c28_iterator_traits">template&lt;typename Iterator&gt;
+struct iterator_traits {
+    using difference_type = typename Iterator::difference_type;
+    using value_type = typename Iterator::value_type;
+    using pointer = typename Iterator::pointer;
+    using reference = typename Iterator::reference;
+    using iterator_category = typename Iterator::iterator_category;
+};
+
+template&lt;typename Iter&gt;
+Iter search(Iter p, Iter q, typename iterator_traits&lt;Iter&gt;::value_type val)
+{
+    typename iterator_traits&lt;Iter&gt;::difference_type m = q-p;
+    // ...
+}</code></pre>
+  </div>
+
+  <p>You can see a trait as a type function with many results or as a bundle of type functions. The standard library provides <code>allocator_traits</code>, <code>char_traits</code>, <code>iterator_traits</code>, <code>regex_traits</code>, <code>pointer_traits</code>, plus <code>time_traits</code> and <code>type_traits</code> (which, confusingly, are simple type functions). Given <code>iterator_traits</code> for a pointer, we can talk about the <code>value_type</code> and the <code>difference_type</code> of a pointer even though pointers don’t have members.</p>
+  <p>This is a most useful and powerful technique, but:</p>
+  <ul>
+    <li>It is verbose.</li>
+    <li>It often bundles otherwise weakly related type functions.</li>
+    <li>It exposes implementation details to users.</li>
+  </ul>
+  <p>Also, people sometimes throw in type aliases “just in case,” leading to unnecessary complexity. Consequently, I prefer to use simple type functions:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 788–789</span><span class="name">Value_type / Difference_type / Iterator_category + search()</span></div>
+<pre><code data-quote="c28_simple_aliases">template&lt;typename T&gt;
+    using Value_type = typename std::iterator_trait&lt;T&gt;::value_type;
+
+template&lt;typename T&gt;
+    using Difference_type = typename std::iterator_trait&lt;T&gt;::difference_type;
+
+template&lt;typename T&gt;
+    using Iterator_category= typename std::iterator_trait&lt;T&gt;::iterator_category;
+
+template&lt;typename Iter&gt;
+Iter search(Iter p, iter q, Value_type&lt;Iter&gt; val)
+{
+    Difference_type&lt;Iter&gt; m = q-p;
+    // ...
+}</code></pre>
+  </div>
+
+  <p>The example cleans up nicely. But I suspect that traits are currently overused. Consider how to write the previous example without any mention of traits or other type functions:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 789</span><span class="name">search() with auto and decltype</span></div>
+<pre><code data-quote="c28_decltype">template&lt;typename Iter, typename Val&gt;
+Iter search(Iter p, iter q, Val val)
+{
+    auto x = *p;                            // if we don't need to name *p's type
+    auto m = q-p;                           // if we don't need to name q-p's type
+
+    using value_type = decltype(*p);        // if we want to name *p's type
+    using difference_type = decltype(q-p);  // if we want to name q-p's type
+
+    // ...
+}</code></pre>
+  </div>
+
+  <p>Of course, <code>decltype()</code> is a type function, so all I did was to eliminate user-defined and standard-library type functions. Also, <code>auto</code> and <code>decltype</code> are new in C++11, so older code could not have been written this way.</p>
+  <p>We need a trait (or equivalent, such as <code>decltype()</code>) to associate a type with another type — such as a <code>value_type</code> with a <code>T*</code>. For that, a trait (or an equivalent) is indispensable for nonintrusively adding type names needed for generic programming or metaprogramming. When a trait is used simply to provide a name for something that already has a perfectly good name, the utility is less clear and the potential for confusion greater. <strong>Don’t blindly define traits for everything “just in case.”</strong></p>
+</section>
+
+<section id="s28-3">
+  <h2><span class="num">28.3</span>Control Structures</h2>
+  <p class="pages">Book pages 789–795</p>
+  <p>To do general computation at compile time, we need selection and recursion.</p>
+
+  <h3 id="s28-3-1">28.3.1 Selection</h3>
+  <p>In addition to what is trivially done using ordinary constant expressions (§10.4), I use:</p>
+  <ul>
+    <li><strong>Conditional</strong>: a way of choosing between two types (an alias for <code>std::conditional</code>)</li>
+    <li><strong>Select</strong>: a way of choosing among several types (defined in §28.3.1.3)</li>
+  </ul>
+  <p>These type functions return types. If you want to choose among values, <code>?:</code> is sufficient; <code>Conditional</code> and <code>Select</code> are for selecting types. They are not simply compile-time equivalents to <code>if</code> and <code>switch</code> — even though they can appear to be when they are used to choose among function objects (§3.4.3, §19.2.2).</p>
+
+  <h3 id="s28-3-1-1">28.3.1.1 Selecting between Two Types</h3>
+  <p class="pages">Book pages 790–791</p>
+  <p>It is surprisingly simple to implement <code>Conditional</code>, as used in §28.2. The <code>conditional</code> template is part of the standard library (in <code>&lt;type_traits&gt;</code>), so we don’t have to implement it — but it illustrates an important technique:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 790</span><span class="name">conditional&lt;bool C, typename T, typename F&gt;</span></div>
+<pre><code data-quote="c28_conditional">template&lt;bool C, typename T, typename F&gt;  // general template
+struct conditional {
+    using type = T;
+};
+
+template&lt;typename T, typename F&gt;          // specialization for false
+struct conditional&lt;false,T,F&gt; {
+    using type = F;
+};
+
+typename conditional&lt;(std::is_polymorphic&lt;T&gt;::value),X,Y&gt;::type z;
+
+template&lt;bool B, typename T, typename F&gt;
+using Conditional = typename std::conditional&lt;B,T,F&gt;::type;</code></pre>
+  </div>
+
+  <p>The primary template simply defines its type to be <code>T</code> (the first template parameter after the condition). If the condition is not true, the specialization for <code>false</code> is chosen and <code>type</code> is defined to be <code>F</code>. Specialization is used to separate the general case from one or more specialized ones. The underlying logic is beautiful.</p>
+  <p><em>Compile-time versus run-time selection.</em> Looking at something like <code>Conditional&lt;(std::is_polymorphic&lt;T&gt;::value),X,Y&gt; z;</code> for the first time, it is not uncommon for people to think “Why don’t we just write a normal <code>if</code>?” Consider having to choose between two alternatives, <code>Square</code> and <code>Cube</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 791</span><span class="name">Square and Cube + the if-statement attempt</span></div>
+<pre><code data-quote="c28_square_cube">struct Square {
+    constexpr int operator()(int i) { return i*i; }
+};
+
+struct Cube {
+    constexpr int operator()(int i) { return i*i*i; }
+};
+
+if (My_cond&lt;T&gt;())
+    using Type = Square;  // error: declaration as if-statement branch
+else
+    using Type = Cube;    // error: declaration as if-statement branch
+
+Type x;                   // error: Type is not in scope</code></pre>
+  </div>
+
+  <p>A declaration cannot be the only statement of a branch of an <code>if</code>-statement, so this will not work even though <code>My_cond&lt;T&gt;()</code> is computed at compile time. Thus, an ordinary <code>if</code>-statement is useful for ordinary expressions, but not for type selection. Let us try an example that doesn’t involve defining a variable:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 791</span><span class="name">Conditional vs. ?: variants</span></div>
+<pre><code data-quote="c28_cond_select">Conditional&lt;My_cond&lt;T&gt;(),Square,Cube&gt;{}(99);  // invoke Square{}(99) or Cube{}(99)
+
+((My_cond&lt;T&gt;())?Square:Cube){}(99);</code></pre>
+  </div>
+
+  <p>That is, select a type, construct a default object of that type, and call it. That works. Using “conventional control structures,” this would become:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 791</span><span class="name">The three try-points</span></div>
+<pre><code data-quote="c28_cond_select2">(My_cond&lt;T&gt;()?Square{}:Cube{})(99);  // error: incompatible arguments for ?:
+
+My_cond&lt;T&gt;()?Square{}(99):Cube{}(99);
+
+Conditional&lt;My_cond&lt;T&gt;(),Square,Cube&gt;{}(99);</code></pre>
+  </div>
+
+  <p>This example doesn’t work because <code>Square{}(99)</code> and <code>Cube{}(99)</code> do not yield types, rather than values of types that are compatible in a conditional expression. We could try <code>(My_cond&lt;T&gt;()?Square{}:Cube{})(99); —</code> but that still suffers from the problem that <code>Square{}</code> and <code>Cube{}</code> are not of compatible types acceptable as alternatives in a <code>?:</code> expression. The restriction to compatible types is often unacceptable in metaprogramming because we need to choose between types that are not explicitly related. Finally, <code>My_cond&lt;T&gt;()?Square{}(99):Cube{}(99);</code> works, and is not significantly more readable than <code>Conditional&lt;My_cond&lt;T&gt;(),Square,Cube&gt;{}(99);</code>.</p>
+
+  <h3 id="s28-3-1-3">28.3.1.3 Selecting among Several Types</h3>
+  <p class="pages">Book pages 792–793</p>
+  <p>Selecting among <code>N</code> alternatives is very similar to choosing between two. Here is a type function returning its <code>N</code>th argument type:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 792</span><span class="name">class Nil + select 0–3 + Select</span></div>
+<pre><code data-quote="c28_select">class Nil {};
+
+template&lt;int I, typename T1 =Nil, typename T2 =Nil, typename T3 =Nil, typename T4 =Nil&gt;
+struct select;
+
+template&lt;int I, typename T1 =Nil, typename T2 =Nil, typename T3 =Nil, typename T4 =Nil&gt;
+using Select = typename select&lt;I,T1,T2,T3,T4&gt;::type;
+
+// Specializations for 0-3:
+
+template&lt;typename T1, typename T2, typename T3, typename T4&gt;
+struct select&lt;0,T1,T2,T3,T4&gt; { using type = T1; };  // specialize for N==0
+
+template&lt;typename T1, typename T2, typename T3, typename T4&gt;
+struct select&lt;1,T1,T2,T3,T4&gt; { using type = T2; };  // specialize for N==1
+
+template&lt;typename T1, typename T2, typename T3, typename T4&gt;
+struct select&lt;2,T1,T2,T3,T4&gt; { using type = T3; };  // specialize for N==2
+
+template&lt;typename T1, typename T2, typename T3, typename T4&gt;
+struct select&lt;3,T1,T2,T3,T4&gt; { using type = T4; };  // specialize for N==3</code></pre>
+  </div>
+
+  <p>The general version of <code>select</code> should never be used, so I didn’t define it. I chose zero-based numbering to match the rest of C++. This technique is perfectly general. We don’t really want to pick a maximum number of alternatives (here, four), but that problem can be addressed using variadic templates (§28.6). The result of picking a nonexisting alternative is to use the primary (general) template:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 792</span><span class="name">Select&lt;5,…&gt; + get()</span></div>
+<pre><code data-quote="c28_select_get">Select&lt;5,int,double ,char&gt; x;
+
+template&lt;int N, typename T1, typename T2, typename T3, typename T4&gt;
+Select&lt;N,T1,T2,T3,T4&gt; get(Tuple&lt;T1,T2,T3,T4&gt;&amp; t);  // see §28.5.2
+
+auto x = get&lt;2&gt;(t);                                // assume that t is a Tuple</code></pre>
+  </div>
+
+  <p>Here, the type of <code>x</code> will be whatever <code>T3</code> is for the Tuple called <code>t</code>. Indexing into tuples is zero-based.</p>
+  <p>Using variadic templates (§28.6), we can provide a far simpler and more general <code>select</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 792–793</span><span class="name">Variadic select</span></div>
+<pre><code data-quote="c28_variadic_select">template&lt;unsigned N, typename... Cases&gt;  // general case; never instantiated
+struct select;
+
+template&lt;unsigned N, typename T, typename ... Cases&gt;
+struct select&lt;N,T,Cases...&gt; :select&lt;N-1,Cases...&gt; {
+};
+
+template&lt;typename T, typename ... Cases&gt;  // final case: N==0
+struct select&lt;0,T,Cases...&gt; {
+    using type = T;
+};
+
+template&lt;unsigned N, typename... Cases&gt;
+using Select = typename select&lt;N,Cases...&gt;::type;</code></pre>
+  </div>
+
+
+  <h3 id="s28-3-2">28.3.2 Iteration and Recursion</h3>
+  <p class="pages">Book pages 793–794</p>
+  <p>The basic techniques for calculating a value at compile time can be illustrated by a factorial function template:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 793</span><span class="name">fac&lt;N&gt;() and fac(int i)</span></div>
+<pre><code data-quote="c28_fac">template&lt;int N&gt;
+constexpr int fac()
+{
+    return N*fac&lt;N-1&gt;();
+}}
+
+template&lt;&gt;
+constexpr int fac&lt;1&gt;()
+{
+    return 1;
+}
+
+constexpr int x5 = fac&lt;5&gt;();
+
+constexpr int fac(int i)
+{
+    return (i&lt;2)?1:fac(i-1);
+}
+
+constexpr int x6 = fac(6);</code></pre>
+  </div>
+
+  <p>The factorial is implemented using recursion, rather than using a loop. Since we don’t have variables at compile time, that makes sense. In general, if we want to iterate over a set of values at compile time, we use recursion. Note the absence of a condition: there is no <code>N==1</code> or <code>N&lt;2</code> test. Instead, the recursion is terminated when the call of <code>fac()</code> selects the specialization for <code>N==1</code>. In template metaprogramming (as in functional programming), the idiomatic way of working your way through a sequence of values is to recurse until you reach a terminating specialization.</p>
+  <p>I find the constexpr version clearer than the function-template expression of the idea, but tastes vary. The constexpr version can be used for both compile-time and run-time evaluation; the template (metaprogramming) version is for compile-time use only.</p>
+  <p><em>Recursion using classes.</em> Iteration involving more complicated state or more elaborate parameterization can be handled using classes. For example, the factorial program becomes:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 794</span><span class="name">Fac&lt;N&gt; class template</span></div>
+<pre><code data-quote="c28_fac_class">template&lt;int N&gt;
+struct Fac {
+    static const int value = N*Fac&lt;N-1&gt;::value;
+};
+
+template&lt;&gt;
+struct Fac&lt;1&gt; {
+    static const int value = 1;
+};
+
+constexpr int x7 = Fac&lt;7&gt;::value;</code></pre>
+  </div>
+
+
+  <h3 id="s28-3-3">28.3.3 When to Use Metaprogramming</h3>
+  <p class="pages">Book pages 794–795</p>
+  <p>Using the control structures described here, you can compute absolutely everything at compile time. The question remains: <em>Why would you want to?</em> We should use these techniques if and when they yield cleaner, better-performing, and easier-to-maintain code than alternative techniques. The most obvious constraint on metaprogramming is that code depending on complicated uses of templates can be hard to read and very hard to debug. Nontrivial uses of templates can also impact compile times. If you have a hard time understanding what is going on in code requiring complicated patterns of instantiation, so might the compiler. Worse still, so may the programmer who gets to maintain your code.</p>
+  <p>Template metaprogramming attracts clever people — partly because it allows us to express things that can’t be done at the same level of type safety and run-time performance, and partly because it allows us to show off our cleverness. Obviously, that is to be avoided. How would you know that you have gone too far? One warning sign is an urge to use macros (§12.6) to hide “details” that have become too ugly to deal with directly:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 794</span><span class="name">IF(c,x,y) macro</span></div>
+<pre><code data-quote="c28_if_macro">#define IF(c,x,y) typename std::conditional&lt;(c),x,y&gt;::type
+
+IF(cond,Cube,Square) z;
+
+typename std::conditional&lt;(cond),Cube,Square&gt;::type z;</code></pre>
+  </div>
+
+  <p>The IF macro lets us write <code>IF(cond,Cube,Square) z;</code> rather than <code>typename std::conditional&lt;(cond),Cube,Square&gt;::type z;</code> — a “drop-in replacement” for a conventional <code>if</code>. Tempting — but its name is misleading, sibling-style syntax leaks, and a bit of verbosity is preferable to a divergence of notations. In general, look hard for ways to clean up the syntax presented to users without inventing a private language. Prefer systematic techniques, such as specialization and the use of aliases, to macro hackery. Prefer constexpr functions to templates for compile-time computation, and hide template metaprogramming implementation details in constexpr functions whenever feasible (§28.2.2).</p>
+  <p>Alternatively, look at the fundamental complexity of what we are trying to do:</p>
+  <ol>
+    <li>Does it require explicit tests?</li>
+    <li>Does it require recursion?</li>
+    <li>Can we write concepts (§24.3) for our template arguments?</li>
+  </ol>
+  <p>If the answer to [1] or [2] is “yes” or the answer to [3] is “no,” we should consider whether there may be maintenance problems. Remember that complexities of a template implementation become visible to users whenever an instantiation fails. Also, many programmers do look into header files where every detail of a metaprogram is immediately exposed.</p>
+</section>
+
+<section id="s28-4">
+  <h2><span class="num">28.4</span>Conditional Definition: Enable_if</h2>
+  <p class="pages">Book pages 795–802</p>
+  <p>When we write a template, we sometimes want to provide an operation for some template arguments, but not for others. For example, given a <code>Smart_pointer</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 795–796</span><span class="name">Smart_pointer + the if() syntax error + Enable_if version</span></div>
+<pre><code data-quote="c28_smart_pointer">template&lt;typename T&gt;
+class Smart_pointer {
+    // ...
+    T&amp; operator*();   // return reference to whole object
+    T* operator-&gt;();  // select a member (for classes only)
+    // ...
+}
+
+template&lt;typename T&gt;
+class Smart_pointer {
+    // ...
+    T&amp; operator*();                      // return reference to whole object
+    if (Is_class&lt;T&gt;()) T* operator-&gt;();  // syntax error
+    // ...
+}
+
+template&lt;typename T&gt;
+class Smart_pointer {
+    // ...
+    T&amp; operator*();                            // return reference to whole object
+    Enable_if&lt;Is_class&lt;T&gt;(),T&gt;* operator-&gt;();  // select a member (for classes only)
+    // ...
+}</code></pre>
+  </div>
+
+  <p>If <code>T</code> is a class, we should provide <code>operator-&gt;()</code>. But if <code>T</code> is a built-in type, we simply cannot do so (with the usual semantics). We might try the obvious — an <code>if</code>-statement — but that does not work (C++ does not provide an <code>if</code> that can select among definitions based on a general condition):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 796</span><span class="name">Enable_if + Is_class</span></div>
+<pre><code data-quote="c28_is_class">template&lt;bool B, typename T&gt;
+using Enable_if = typename std::enable_if&lt;B,T&gt;::type;
+
+template&lt;typename T&gt; bool Is_class()
+{
+    return std::is_class&lt;T&gt;::value;
+}</code></pre>
+  </div>
+
+  <p>We can write a somewhat curious type function to make the definition of <code>operator-&gt;()</code> conditional. The standard library (in <code>&lt;type_traits&gt;</code>) provides <code>enable_if</code> for that:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 796</span><span class="name">f() — usage</span></div>
+<pre><code data-quote="c28_smart_pointer_use">void f(Smart_pointer&lt;double&gt; p, Smart_pointer&lt;complex&lt;double&gt;&gt; q)
+{
+    auto d0 = *p;         // OK
+    auto c0 = *q;         // OK
+    auto d1 = q-&gt;real();  // OK
+    auto d2 = p-&gt;real();  // error: p doesn't point to a class object
+    // ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book passes <code>Smart_pointer&lt;complex&lt;double&gt;&gt; q</code> by non-const-reference to <code>f()</code> and calls <code>q-&gt;real()</code> — that is, it uses a <strong>built-in-looking</strong> syntax; the intent is that <code>q</code> is a <code>Smart_pointer&lt;complex&lt;double&gt;&gt;</code>. Also, the book’s <code>Is_class</code> is capitalized while the standard predicate is lowercase — the book’s own conventions are kept verbatim.</div>
+
+  <h3 id="s28-4-1">28.4.1 Use of Enable_if</h3>
+  <p class="pages">Book pages 796–798</p>
+  <p>For many uses, the functionality of <code>enable_if</code> is pretty ideal. However, the notation we have to use is often awkward. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 797</span><span class="name">Enable_if&lt;Is_class&lt;T&gt;(),T&gt; operator-&gt;() + declare_if (not C++)</span></div>
+<pre><code data-quote="c28_declare_if">Enable_if&lt;Is_class&lt;T&gt;(),T&gt;* operator-&gt;();
+
+declare_if (Is_class&lt;T&gt;()) T* operator-&gt;();  // not C++</code></pre>
+  </div>
+
+  <p>This is not C++ — C++ does not have a <code>declare_if</code> construct for selecting declarations. However, what is actually expressed is pretty close to the minimal ideal. Using <code>Enable_if</code> to decorate the return type places it up front where you can see it and where it logically belongs, because it affects the whole declaration (not just the return type). However, some declarations do not have a return type — consider two of <code>vector</code>’s constructors:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 797</span><span class="name">vector&lt;T&gt; constructors + the naive call</span></div>
+<pre><code data-quote="c28_vector">template&lt;typename T&gt;
+class vector&lt;T&gt; {
+public:
+    vector(size_t n, const T&amp; val);  // n elements of type T with value val
+
+    template&lt;typename Iter&gt;
+        vector(Iter b, Iter e);      // initialize from [b:e)
+    // ...
+};
+
+vector&lt;int&gt; v(10,20);</code></pre>
+  </div>
+
+  <p>This looks innocent enough, but the constructor taking a number of elements wrecks its usual havoc. Consider <code>vector&lt;int&gt; v(10,20);</code> — is that 10 elements with the value 20, or an attempt to initialize from [10:20]? The standard requires the former, but the code above would naively pick the latter, because an int-to-<code>size_t</code> conversion is required for the first constructor whereas the pair of ints is a perfect match for the template constructor. The problem is that we “forgot” to tell the compiler that the <code>Iter</code> type should be an iterator. However, that can be done — we can use a default template argument:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 798</span><span class="name">vector&lt;T&gt; — two Enable_if solutions</span></div>
+<pre><code data-quote="c28_vector_enable_if">template&lt;typename T&gt;
+class vector&lt;T&gt; {
+public:
+    vector(size_t n, const T&amp; val);  // n elements of type T with value val
+
+    template&lt;typename Iter, typename =Enable_if&lt;Input_iterator&lt;Iter&gt;(),Iter&gt;&gt;
+        vector(Iter b, Iter e);      // initialize from [b:e)
+    // ...
+};
+
+template&lt;typename T&gt;
+class vector&lt;T&gt; {
+public:
+    vector(size_t n, const T&amp; val);                                 // n elements of type T
+                                                                    // with value val
+
+    template&lt;typename Iter&gt;
+        vector(Enable_if&lt;Input_iterator&lt;Iter&gt;(),Iter&gt;&gt; b, Iter e);  // initialize from [b:e)
+    // ...
+};</code></pre>
+  </div>
+
+  <p>The (unused) default template argument will be instantiated because we certainly can’t deduce that unused template parameter. This implies that the declaration of <code>vector(Iter,Iter)</code> will fail unless <code>Iter</code> is an <code>Input_iterator</code>. I introduced the <code>Enable_if</code> as a default template argument because that is the most general solution. It can be used for templates without arguments and/or without return types. However, in this case, we could alternatively apply it to the constructor argument type.</p>
+  <p><code>The Enable_if techniques work for template functions (including member functions of class templates and specializations) only. The implementation and use of Enable_if rely on a detail in the rules for overloading function templates. Consequently, it cannot be used to control declarations of classes, variables, or non-template functions.</code></p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 798</span><span class="name">Enable_if limits — the errors</span></div>
+<pre><code data-quote="c28_enable_if_limits">Enable_if&lt;(version2_2_3&lt;config),M_struct&gt;* make_default()  // error: not a template
+{
+    return new Mystruct{};
+}
+
+template&lt;typename T&gt;
+void f(const T&amp; x)
+{
+    Enable_if&lt;(20&lt;sizeof&lt;T&gt;),T&gt; tmp = x;                   // error: tmp is not a function
+    Enable_if&lt;!(20&lt;sizeof&lt;T&gt;),T&amp;&gt; tmp = *new T{x};         // error: tmp is not a function
+    // ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>version2_2_3&lt;config&gt;</code> as the name of the configuration template — an odd placeholder name, kept verbatim. The <code>Enable_if</code> used with <code>tmp</code> is the wrong tool — <code>Holder</code> (§28.2) would almost certainly be cleaner anyway; we need to know how the <code>free-store</code> object is deleted.</div>
+
+
+  <h3 id="s28-4-2">28.4.2 Implementing Enable_if</h3>
+  <p class="pages">Book page 799</p>
+  <p>The implementation of <code>Enable_if</code> is almost trivial:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 799</span><span class="name">enable_if implementation</span></div>
+<pre><code data-quote="c28_enable_if_impl">template&lt;bool B, typename T = void&gt;
+struct std::enable_if {
+    typedef T type;
+};
+
+template&lt;typename T&gt;
+struct std::enable_if&lt;false , T&gt; {};  // no ::type if B==false
+
+template&lt;bool B, typename T = void&gt;
+using Enable_if = typename std::enable_if&lt;B,T&gt;::type;</code></pre>
+  </div>
+
+  <p>Note that we can leave out the type argument and get <code>void</code> by default. For a language-technical explanation of how these simple declarations become useful as a fundamental construct, see §23.5.3.2.</p>
+
+  <h3 id="s28-4-3">28.4.3 Enable_if and Concepts</h3>
+  <p class="pages">Book page 799</p>
+  <p>We can use <code>Enable_if</code> for a wide variety of predicates, including many tests of type properties. Concepts are among the most general and useful predicates we have. Ideally, we would like to overload based on concepts, but lacking language support for concepts, the best we can do is to use <code>Enable_if</code> to select based on constraints:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 799</span><span class="name">Ordered&lt;T&gt; fct overloading</span></div>
+<pre><code data-quote="c28_fct">template&lt;typename T&gt;
+Enable_if&lt;Ordered&lt;T&gt;()&gt; fct(T*,T*);   // optimized implementation
+
+template&lt;typename T&gt;
+Enable_if&lt;!Ordered&lt;T&gt;()&gt; fct(T*,T*);  // nonoptimized implementation
+
+void f(vector&lt;int&gt;&amp; vi, vector&lt;complex&lt;int&gt;&gt;&amp; vc)
+{
+    if (vi.size()==0 || vc.size()==0) throw runtime_error("bad fct arg");
+    fct(&amp;vi.front(),&amp;vi.back());  // call optimized
+    fct(&amp;vc.front(),&amp;vc.back());  // call nonoptimized
+}</code></pre>
+  </div>
+
+  <p>Note that <code>Enable_if</code> defaults to <code>void</code>, so <code>fct()</code> is a <code>void</code> function. I’m not sure that using that default increases readability, but we can use <code>fct()</code> like this. These calls are resolved as described because we can use <code>&lt;</code> for an <code>int</code> but not for a <code>complex&lt;int&gt;</code>. Enable_if resolves to void if we don’t provide a type argument.</p>
+
+  <h3 id="s28-4-4">28.4.4 More Enable_if Examples</h3>
+  <p class="pages">Book pages 800–802</p>
+  <p>When using <code>Enable_if</code>, sooner or later we want to ask if a class has a member with a specific name and an appropriate type. For many of the standard operations, such as constructors and assignments, the standard library provides a type property predicate, such as <code>is_copy_assignable</code> and <code>is_default_constructible</code>. However, we can build our own predicates. Consider the question “Can we call <code>f(x)</code> if <code>x</code> is of type <code>X</code>?” Defining <code>has_f</code> to answer that question gives an opportunity to demonstrate some of the techniques used and some of the scaffolding/boilerplate code provided internally in many template metaprogramming libraries (including parts of the standard library). First, define the usual class plus specialization to represent an alternative:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 800</span><span class="name">substitution_failure + substitution_succeeded</span></div>
+<pre><code data-quote="c28_substitution">struct substitution_failure { };  // represent a failure to declare something
+
+template&lt;typename T&gt;
+struct substitution_succeeded : std::true_type
+{ };
+
+template&lt;&gt;
+struct substitution_succeeded&lt;substitution_failure&gt; : std::false_type
+{ };
+
+std::true_type::value == true
+std::false_type::value == false</code></pre>
+  </div>
+
+  <p>Here, <code>substitution_failure</code> is used to represent a substitution failure (§23.5.3.2). We derive from <code>std::true_type</code> unless the argument type is <code>substitution_failure</code>.</p>
+  <p>Obviously, <code>std::true_type</code> and <code>std::false_type</code> are types that represent the values <code>true</code> and <code>false</code>, respectively. We use <code>substitution_succeeded</code> to define the type functions we really want. For example, we might be looking for a function <code>f</code> that we can call as <code>f(x)</code>. For that, we can define <code>has_f</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 800</span><span class="name">has_f + get_f_result</span></div>
+<pre><code data-quote="c28_has_f">template&lt;typename T&gt;
+struct has_f
+: substitution_succeeded&lt;typename get_f_result&lt;T&gt;::type&gt;
+{ };
+
+template&lt;typename T&gt;
+struct get_f_result {
+private:
+    template&lt;typename X&gt;
+        static auto check(X const&amp; x) -&gt; decltype(f(x));  // can call f(x)
+    static substitution_failure check(...);               // cannot call f(x)
+public:
+    using type = decltype(check(std::declval&lt;T&gt;()));
+};</code></pre>
+  </div>
+
+  <p>So, if <code>get_f_result&lt;T&gt;</code> yields a proper type (presumably the return type of a call of <code>f</code>), <code>has_f::value</code> is <code>true_type::value</code>, which is true. If <code>get_f_result&lt;T&gt;</code> doesn’t compile, it returns <code>substitution_failure</code> and <code>has_f::value</code> is false.</p>
+  <p>How do we get <code>get_f_result&lt;T&gt;</code> to be <code>substitution_failure</code> if somehow <code>f(x)</code> doesn’t compile for a value <code>x</code> of type <code>X</code>? The definition that achieves that looks innocent enough:</p>
+  <div class="watch"><b>Watch out:</b> The book prints <code>is_valid());</code> with a missing opening parenthesis — a known book leftover (§28.4.4 offers this as a hypothetical language-primitive alternative). Kept verbatim.</div>
+
+  <p>We simply declare a function <code>check</code> so that <code>check(x)</code> has the same return type as <code>f(x)</code>. Obviously, that won’t compile unless we can call <code>f(x)</code>. So, that declaration of <code>check</code> fails if we can’t call <code>f(x)</code>. In that case, because substitution failure is not an error (SFINAE; §23.5.3.2), we get the second definition of <code>check()</code>, which has <code>substitution_failure</code> as its return type. And, yes, this elaborate piece of trickery fails if our function <code>f</code> was declared to return a <code>substitution_failure</code>.</p>
+  <p>Note that <code>decltype()</code> does not evaluate its operand. We managed to turn what looked like a type error into the value <code>false</code>. It would have been simpler if the language had provided a primitive (built-in) operation for doing that conversion. However, a language cannot provide everything as a language primitive. Given the scaffolding code, we just have to provide conventional syntax:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 801</span><span class="name">Has_f + use_f + the error</span></div>
+<pre><code data-quote="c28_has_f_use">template&lt;typename T&gt;
+constexpr bool Has_f()
+{
+    return has_f&lt;T&gt;::value;
+}
+
+template&lt;typename T&gt;
+class X {
+    // ...
+    Enable_if&lt;Has_f&lt;T&gt;()&gt; use_f(const T&amp;)
+    {
+        // ...
+        f(t);
+        // ...
+    }
+    // ...
+};
+
+if (Has_f&lt;decltype(t)&gt;()) f(t);</code></pre>
+  </div>
+
+  <p>Now, we can write:</p>
+  <p><code>X&lt;T&gt;</code> has a member <code>use_f()</code> if and only if <code>f(t)</code> can be called for a <code>T</code> value <code>t</code>. Note that we cannot simply write <code>if (Has_f&lt;decltype(t)&gt;()) f(t);</code> — the call <code>f(t)</code> will be type checked (and fail type checking) even if <code>Has_f&lt;decltype(t)&gt;()</code> returns false.</p>
+  <p>Given the technique used to define <code>Has_f</code>, we can define <code>Has_foo</code> for any operation or member <code>foo</code> we can think of. The scaffolding is 14 lines of code for each <code>foo</code>. This can get repetitive but is not difficult.</p>
+  <p>This implies that <code>Enable_if&lt;&gt;</code> allows us to choose among overloaded templates based on just about any logical criterion for argument types. For example, we can define a <code>Has_not_equals()</code> type function to check if <code>!=</code> is available:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 801–802</span><span class="name">find() with and without Has_not_equals</span></div>
+<pre><code data-quote="c28_find">template&lt;typename Iter, typename Val&gt;
+Enable_if&lt;Has_not_equals&lt;Iter&gt;(),Iter&gt; find(Iter first, Iter last, Val v)
+{
+    while (first!=last &amp;&amp; !(*first==v))
+        ++first;
+    return first;
+}
+
+template&lt;typename Iter, typename Val&gt;
+Enable_if&lt;!Has_not_equals&lt;Iter&gt;(),Iter&gt; find(Iter first, Iter last, Val v)
+{
+    while (!(first==last) &amp;&amp; !(*first==v))
+        ++first;
+    return first;
+}</code></pre>
+  </div>
+
+  <p>Such ad hoc overloading easily gets messy and unmanageable. Consequently, I recommend relying on the more structured standard overloading rules (§12.3.1) and specialization rules (§25.3) when there is a choice. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 802</span><span class="name">operator!= — decltype-based</span></div>
+<pre><code data-quote="c28_not_equals">template&lt;typename T&gt;
+auto operator!=(const T&amp; a, const T&amp; b) -&gt; decltype(!(a==b))
+{
+    return !(a==b);
+}</code></pre>
+  </div>
+
+  <p>The rules ensure that if a specific <code>!=</code> has already been defined for a type <code>T</code> (as a template or as a non-template function), this definition will not be instantiated. I use <code>decltype()</code> partly to show how in general to derive the return type from a previously defined operator, and partly to handle the rare cases where <code>!=</code> returns something different from <code>bool</code>. Similarly, we can conditionally define <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, etc., given a <code>&lt;</code>.</p>
+</section>
+
+<section id="s28-5">
+  <h2><span class="num">28.5</span>A Compile-Time List: Tuple</h2>
+  <p class="pages">Book pages 802–809</p>
+  <p>Here, I’ll demonstrate the basic template metaprogramming techniques in a single simple, but realistic, example. I will define a <strong>Tuple</strong> with an associated access operation and an output operation. Tuples defined like this have been used industrially for more than a decade. The more elegant and more general <code>std::tuple</code> is presented in §28.6.4 and §34.2.4.2.</p>
+  <p>The idea is to allow code like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 802</span><span class="name">Tuple x {1.1, 42, 'a'}</span></div>
+<pre><code data-quote="c28_tuple_basic">Tuple&lt;double , int, char&gt; x {1.1, 42, 'a'};
+cout &lt;&lt; x &lt;&lt; "\n";
+cout &lt;&lt; get&lt;1&gt;(x) &lt;&lt; "\n";
+
+{ 1.1, 42, 'a'};
+42</code></pre>
+  </div>
+
+  <p>The definition of <code>Tuple</code> is fundamentally simple — a 4-tuple is a 3-tuple followed by a fourth element:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 802–803</span><span class="name">Tuple template + base()/ctor</span></div>
+<pre><code data-quote="c28_tuple_def">template&lt;typename T1=Nil, typename T2=Nil, typename T3=Nil, typename T4=Nil&gt;
+struct Tuple : Tuple&lt;T2, T3, T4&gt; {  // layout: {T2,T3,T4} before T1
+    T1 x;
+
+    using Base = Tuple&lt;T2, T3, T4&gt;;
+
+    Base* base() { return static_cast&lt;Base*&gt;(this); }
+    const Base* base() const { return static_cast&lt;const Base*&gt;(this); }
+
+    Tuple(const T1&amp; t1, const T2&amp; t2, const T3&amp; t3, const T4&amp; t4) :Base{t2,t3,t4}, x{t1} { }
+};</code></pre>
+  </div>
+
+  <p>Manipulation of the tail of a <code>Tuple</code> — that is, of the base class — is important and common in the implementation of the <code>Tuple</code>. Consequently, I provided an alias <code>Base</code> and a pair of member functions <code>base()</code> to simplify manipulation of the base/tail.</p>
+  <p>Obviously, this definition handles only tuples that really have four elements. Furthermore, it leaves much of the work to the 3-tuple. Tuples with fewer than four elements are defined as specializations:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 803–804</span><span class="name">Tuple specializations (0–3)</span></div>
+<pre><code data-quote="c28_specializations">template&lt;&gt;
+struct Tuple&lt;&gt; { Tuple() {} };              // 0-tuple
+
+template&lt;typename T1&gt;
+struct Tuple&lt;T1&gt; : Tuple&lt;&gt; {                // 1-tuple
+    T1 x;
+
+    using Base = Tuple&lt;&gt;;
+    Base* base() { return static_cast&lt;Base*&gt;(this); }
+    const Base* base() const { return static_cast&lt;const Base*&gt;(this); }
+
+    Tuple(const T1&amp; t1) :Base{}, x{t1} { }
+};
+
+template&lt;typename T1, typename T2&gt;
+struct Tuple&lt;T1, T2&gt; : Tuple&lt;T2&gt; {          // 2-tuple, lay out: T2 before T1
+    T1 x;
+
+    using Base = Tuple&lt;T2&gt;;
+    Base* base() { return static_cast&lt;Base*&gt;(this); }
+    const Base* base() const { return static_cast&lt;const Base*&gt;(this); }
+
+    Tuple(const T1&amp; t1, const T2&amp; t2) :Base{t2}, x{t1} { }
+};
+
+template&lt;typename T1, typename T2, typename T3&gt;
+struct Tuple&lt;T1, T2, T3&gt; : Tuple&lt;T2, T3&gt; {  // 3-tuple, lay out: {T2,T3} before T1
+    T1 x;
+
+    using Base = Tuple&lt;T2, T3&gt;;
+    Base* base() { return static_cast&lt;Base*&gt;(this); }
+    const Base* base() const { return static_cast&lt;const Base*&gt;(this); }
+
+    Tuple(const T1&amp; t1, const T2&amp; t2, const T3&amp; t3) :Base{t2, t3}, x{t1} { }
+};</code></pre>
+  </div>
+
+  <p>These declarations are rather repetitive and follow the simple pattern of the first Tuple (the 4-tuple). The way I defined Tuple as a “stack” of derived classes is fairly conventional (e.g., <code>std::tuple</code> is defined similarly). It has the curious effect that the first element of a Tuple will (given the usual implementation techniques) get the highest address and that the last element will have the same address as the whole Tuple. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 804</span><span class="name">Layout + FO empty-base optimization</span></div>
+<pre><code data-quote="c28_layout">tuple&lt;double ,string,int,char&gt;{3.14,string{"Bob"},127,'c'}
+
+char int string double
+
+'c' 127 "Bob" 3.14
+
+class FO { /* function object with no data members */ };
+
+typedef Tuple&lt;int*, int*&gt; T0;
+typedef Tuple&lt;int*,FO&gt; T1;
+typedef Tuple&lt;int*, FO, FO&gt; T2;</code></pre>
+  </div>
+
+  <p>For example, <code>sizeof(T0)==8</code>, <code>sizeof(T1)==4</code>, and <code>sizeof(T2)==4</code> — the compiler optimizes away the empty base classes. This is called the <strong>empty-base optimization</strong> and is guaranteed by the language (§27.4.1).</p>
+
+  <h3 id="s28-5-1">28.5.1 A Simple Output Function</h3>
+  <p class="pages">Book pages 805–806</p>
+  <p>The definition of Tuple has a nice regular, recursive structure that we can use to define a function for displaying the list of elements:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 804–805</span><span class="name">print_elements + operator&lt;&lt;</span></div>
+<pre><code data-quote="c28_print_elements">template&lt;typename T1, typename T2, typename T3, typename T4&gt;
+void print_elements(ostream&amp; os, const Tuple&lt;T1,T2,T3,T4&gt;&amp; t)
+{
+    os &lt;&lt; t.x &lt;&lt; ", ";  // t's x
+    print_elements(os,*t.base());
+}
+
+template&lt;typename T1, typename T2, typename T3&gt;
+void print_elements(ostream&amp; os, const Tuple&lt;T1,T2,T3&gt;&amp; t)
+{
+    os &lt;&lt; t.x &lt;&lt; ", ";
+    print_elements(os,*t.base());
+}
+
+template&lt;typename T1, typename T2&gt;
+void print_elements(ostream&amp; os, const Tuple&lt;T1,T2&gt;&amp; t)
+{
+    os &lt;&lt; t.x &lt;&lt; ", ";
+    print_elements(os,*t.base());
+}
+
+template&lt;typename T1&gt;
+void print_elements(ostream&amp; os, const Tuple&lt;T1&gt;&amp; t)
+{
+    os &lt;&lt; t.x;
+}
+
+template&lt;&gt;
+void print_elements(ostream&amp; os, const Tuple&lt;&gt;&amp; t)
+{
+    os &lt;&lt; " ";
+}
+
+template&lt;typename T1, typename T2, typename T3, typename T4&gt;
+ostream&amp; operator&lt;&lt;(ostream&amp; os, const Tuple&lt;T1,T2,T3,T4&gt;&amp; t)
+{
+    os &lt;&lt; "{ ";
+    print_elements(os,t);
+    os &lt;&lt; " }";
+    return os;
+}</code></pre>
+  </div>
+
+  <p>The similarity of the <code>print_elements()</code> for the 4-tuple, 3-tuple, and 2-tuple hints at a better solution (§28.6.4), but for now I’ll just use these to define a <code>&lt;&lt;</code> for Tuples:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 805–806</span><span class="name">x, and all sizes printed</span></div>
+<pre><code data-quote="c28_print_tuple_use">Tuple&lt;double , int, char&gt; x {1.1, 42, 'a'};
+cout &lt;&lt; x &lt;&lt; "\n";
+
+cout &lt;&lt; Tuple&lt;double ,int,int,int&gt;{1.2,3,5,7} &lt;&lt; "\n";
+cout &lt;&lt; Tuple&lt;double ,int,int&gt;{1.2,3,5} &lt;&lt; "\n";
+cout &lt;&lt; Tuple&lt;double ,int&gt;{1.2,3} &lt;&lt; "\n";
+cout &lt;&lt; Tuple&lt;double&gt;{1.2} &lt;&lt; "\n";
+cout &lt;&lt; Tuple&lt;&gt;{} &lt;&lt; "\n";
+
+{ 1.1 42, a }
+{ 1.2,3,5,7 }
+{ 1.2,3,5 }
+{ 1.2,3 }
+{ 1.2 }
+{ }</code></pre>
+  </div>
+
+
+  <h3 id="s28-5-2">28.5.2 Element Access</h3>
+  <p class="pages">Book pages 806–808</p>
+  <p>As defined, Tuple has a variable number of elements of potentially differing types. We would like to access those elements efficiently and without the possibility of type system violations (i.e., without using casts). We can imagine a variety of schemes — naming the elements, numbering the elements, and accessing elements by recursing through the elements until we reach a desired element. The last alternative is what we will use to implement the most common access strategy: the index elements. We want to implement a way to subscript a tuple. Unfortunately, I am unable to implement an appropriate <code>operator[]</code>, so I use a function template <code>get()</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 806</span><span class="name">get&lt;N&gt; usage</span></div>
+<pre><code data-quote="c28_get">Tuple&lt;double , int, char&gt; x {1.1, 42, 'a'};
+
+cout &lt;&lt; "{ "
+    &lt;&lt; get&lt;0&gt;(x) &lt;&lt; ", "
+    &lt;&lt; get&lt;1&gt;(x) &lt;&lt; ", "
+    &lt;&lt; get&lt;2&gt;(x) &lt;&lt; " }\n";  // write { 1.1, 42, a }
+
+auto xx = get&lt;0&gt;(x);         // xx is a double</code></pre>
+  </div>
+
+  <p>The idea is to index the elements, starting from 0, in such a way that the element selection is done at compile time and we preserve all type information. The get() function constructs an object of type <code>getNth&lt;T,int&gt;</code>. The job of <code>getNth&lt;X,N&gt;</code> is to return a reference to the Nth element, which is assumed to have type <code>X</code>. Given such a helper, we can define get():</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 806–807</span><span class="name">get() + getNth + getNth&lt;Ret,0&gt;</span></div>
+<pre><code data-quote="c28_get_impl">template&lt;int N, typename T1, typename T2, typename T3, typename T4&gt;
+Select&lt;N, T1, T2, T3, T4&gt;&amp; get(Tuple&lt;T1, T2, T3, T4&gt;&amp; t)
+{
+    return getNth&lt;Select&lt;N, T1, T2, T3, T4&gt;,N&gt;::get(t);
+}
+
+template&lt;typename Ret, int N&gt;
+struct getNth {            // getNth() remembers the type (Ret) of the Nth element
+    template&lt;typename T&gt;
+    static Ret&amp; get(T&amp; t)  // get the value element N from t's Base
+    {
+        return getNth&lt;Ret,N-1&gt;::get(*t.base());
+    }
+};
+
+template&lt;typename Ret&gt;
+struct getNth&lt;Ret,0&gt; {
+    template&lt;typename T&gt;
+    static Ret&amp; get(T&amp; t)
+    {
+        return t.x;
+    }
+};</code></pre>
+  </div>
+
+  <p>Basically, <code>getNth</code> is a special-purpose for-loop, implemented by recursing N−1 times. The member functions are static because we don’t really want any objects of class <code>getNth</code>. That class is only used as a place to hold <code>Ret</code> and <code>N</code> in a way that allows the compiler to use them.</p>
+  <p>Why must we write <code>get&lt;2&gt;(x)</code> rather than just <code>x[2]</code>? We could try:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 807</span><span class="name">operator[] attempt — and the errors</span></div>
+<pre><code data-quote="c28_operator_bracket">template&lt;typename T&gt;
+constexpr auto operator[](T t,int N)
+{
+    return get&lt;N&gt;(t);
+}
+
+Tuple&lt;double , int, char&gt; x {1.1, 42, 'a'};
+
+get&lt;2&gt;(x) = 'b';  // OK
+
+const Tuple&lt;double , int, char&gt; xx {1.1, 42, 'a'};
+
+get&lt;2&gt;(xx) = 'b';      // error: xx is const
+char cc = get&lt;2&gt;(xx);  // error: xx is const (surprise?)</code></pre>
+  </div>
+
+  <p>Unfortunately, this does not work — <code>operator[]()</code> must be a member (we could handle that by defining it within Tuple); inside <code>operator[]()</code>, the argument <code>N</code> is not known to be a constant expression; and I “forgot” that only lambdas can deduce their result type from their return-statement (§11.4.4) — but that could be handled by adding a <code>-&gt;decltype(get&lt;N&gt;(t))</code>. To get that, we need some language lawyering, and for now we have to make do with <code>get&lt;2&gt;(x)</code>.</p>
+
+  <h3 id="s28-5-2-1">28.5.2.1 const Tuples</h3>
+  <p class="pages">Book pages 807–808</p>
+  <p>As defined, <code>get()</code> works for non-const Tuple elements and can be used on the left-hand side of assignments. However, it can’t be used for consts — the problem is that <code>get()</code> takes its argument by non-const reference. Naturally, we also want to be able to have const Tuples:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 808</span><span class="name">const Tuples</span></div>
+<pre><code data-quote="c28_const_tuples">const Tuple&lt;double , int, char&gt; xx {1.1, 422, 'a'};
+char cc = get&lt;2&gt;(xx);  // OK: reading from const
+cout &lt;&lt; "xx: " &lt;&lt; xx &lt;&lt; "\n";
+get&lt;2&gt;(xx) = 'x';      // error: xx is const
+
+template&lt;typename Ret, int N&gt;
+struct getNth {                        // getNth() remembers the type (Ret) of the Nth
+                                       // element
+    template&lt;typename T&gt;
+    static Ret&amp; get(T&amp; t)              // get the value element N from t's Base
+    {
+        return getNth&lt;Ret,N-1&gt;::get(*t.base());
+    }
+
+    template&lt;typename T&gt;
+    static const Ret&amp; get(const T&amp; t)  // get the value element N from t's Base
+    {
+        return getNth&lt;Ret,N-1&gt;::get(*t.base());
+    }
+};
+
+template&lt;typename Ret&gt;
+struct getNth&lt;Ret,0&gt; {
+    template&lt;typename T&gt; static Ret&amp; get(T&amp; t) { return t.x; }
+    template&lt;typename T&gt; static const Ret&amp; get(const T&amp; t) { return t.x; }
+};
+
+template&lt;int N, typename T1, typename T2, typename T3, typename T4&gt;
+Select&lt;N, T1, T2, T3, T4&gt;&amp; get(Tuple&lt;T1, T2, T3, T4&gt;&amp; t)
+{
+    return getNth&lt;Select&lt;N, T1, T2, T3, T4&gt;,N&gt;::get(t);
+}
+
+template&lt;int N, typename T1, typename T2, typename T3&gt;
+const Select&lt;N, T1, T2, T3&gt;&amp; get(const Tuple&lt;T1, T2, T3&gt;&amp; t)
+{
+    return getNth&lt;Select&lt;N, T1, T2, T3&gt;,N&gt;::get(t);
+}</code></pre>
+  </div>
+
+  <p>To handle const Tuples, we have to add const versions of <code>get()</code> and <code>getNth</code>’s <code>get()</code>. Now, we can handle both const and non-const arguments.</p>
+
+  <h3 id="s28-5-3">28.5.3 make_tuple</h3>
+  <p class="pages">Book page 809</p>
+  <p>A class template cannot deduce its template arguments, but a function template can deduce them from its function arguments. This implies that we can make a Tuple type implicit in code by having a function construct it for us:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 809</span><span class="name">make_tuple + usage</span></div>
+<pre><code data-quote="c28_make_tuple">template&lt;typename T1, typename T2, typename T3, typename T4&gt;
+Tuple&lt;T1, T2, T3, T4&gt; make_tuple(const T1&amp; t1, const T2&amp; t2, const T3&amp; t3, const T4&amp; t4)
+{
+    return Tuple&lt;T1, T2, T3, T4&gt;{t1, t2, t3,t4};
+}
+
+// ... and the other four make_Tuples ...
+
+auto xxx = make_Tuple(1.2,3,'x',1223);
+cout &lt;&lt; "xxx: " &lt;&lt; xxx &lt;&lt; "\n";</code></pre>
+  </div>
+
+  <p>Other useful functions, such as <code>head()</code> and <code>tail()</code>, are easily implemented. The standard-library tuple provides a few such utility functions (§28.6.4).</p>
+</section>
+
+<section id="s28-6">
+  <h2><span class="num">28.6</span>Variadic Templates</h2>
+  <p class="pages">Book pages 809–818</p>
+  <p>Having to deal with an unknown number of elements is a common problem — an error-reporting function may take between zero and ten arguments, a matrix may have between one and ten dimensions, and a tuple can have zero to ten elements. In most cases, we would prefer not to deal with each case separately. Ideally, a single piece of code should handle the cases for one element, two elements, three elements, etc. Also, the number ten is a whim — ideally there should be no fixed upper limit.</p>
+  <p>Over the years, many solutions have been found: default arguments, function overloading, or passing a single list of elements (§11.3) as an alternative to having a variable number of arguments (works only for same-type elements). However, to elegantly handle the case of an unknown number of arguments of unknown (and possibly differing) types, some additional language support is needed. That language feature is called a <strong>variadic template</strong>.</p>
+
+  <h3 id="s28-6-1">28.6.1 A Type-Safe printf()</h3>
+  <p class="pages">Book pages 809–812</p>
+  <p>Consider the archetypical example of a function needing an unknown number of arguments of a variety of types — <code>printf()</code>. As provided by the C and C++ standard libraries, <code>printf()</code> is flexible and performs nicely, but it is not extensible to user-defined types and not type-safe.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 809–810</span><span class="name">printf examples</span></div>
+<pre><code data-quote="c28_printf_examples">printf("The value of %s is %g\n","x",3.14);
+
+string name = "target";
+printf("The value of %s is %P\n",name,Point{34,200});
+
+printf("The value of %s is %g\n",7);</code></pre>
+  </div>
+
+  <p>The first call works as intended, but the second call has two problems: the format specification <code>%s</code> refers to C-style strings (and <code>printf()</code> will not interpret the <code>std::string</code> argument correctly), and there is no <code>%P</code> format — in general no direct way of printing values of user-defined types, such as <code>Point</code>. In the third call, I provided an <code>int</code> as the argument for <code>%s</code> and “forgot” to provide an argument for <code>%g</code>; in general, a compiler is not able to compare the number and types of arguments required by the format string with the number and types of arguments provided.</p>
+  <p>Using variadic templates, we can implement an extensible and type-safe variant of <code>printf()</code>. As is common for compile-time programming, the implementation has two parts:</p>
+  <ol>
+    <li>Handle the case where there is just one argument (the format string).</li>
+    <li>Handle the case where there is at least one “additional” argument that, suitably formatted, needs to output at an appropriate point indicated by the format string.</li>
+  </ol>
+  <p>The simplest case is the one with just one argument, the format string:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 810</span><span class="name">The simple printf</span></div>
+<pre><code data-quote="c28_printf_simple">void printf(const char* s)
+{
+    if (s==nullptr) return;
+
+    while (*s) {
+        if (*s=='%' &amp;&amp; *++s!='%')  // make sure no more arguments are expected
+                            // %% represents plain % in a format string
+            throw runtime_error("invalid format: missing arguments");
+        std::cout &lt;&lt; *s++;
+    }
+}</code></pre>
+  </div>
+
+  <p>That prints out the format string. A format specifier is a <code>%</code> not followed by another <code>%</code> (<code>%%</code> is printf()’s notation for a <code>%</code> that does not start a type specifier). Note that <code>*++s</code> does not overflow even if a <code>%</code> is the last character in a string — in that case <code>*++s</code> refers to the terminating zero. Now we must handle printf() with more arguments — here is where a template, and in particular a variadic template, comes into play:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 810–811</span><span class="name">The variadic-template printf</span></div>
+<pre><code data-quote="c28_printf_template">template&lt;typename T, typename ... Args&gt;             // variadic template argument list: one
+                                                    // or more arguments
+void printf(const char* s, T value , Args... args)  // function argument list: two or more
+                                                    // arguments
+{
+    while (s &amp;&amp; *s) {
+        if (*s=='%' &amp;&amp; *++s!='%') {                 // a format specifier (ignore which one
+                                                    // it is)
+            std::cout &lt;&lt; value;                     // use first non-format argument
+            return printf(++s, args...);            // do a recursive call with the tail of
+                                                    // the argument list
+        }
+
+        std::cout &lt;&lt; *s++;
+    }
+    throw std::runtime_error("extra arguments provided to printf");
+}</code></pre>
+  </div>
+
+  <p>This printf() finds and prints the first non-format argument, “peels off” that argument, and then calls itself recursively. When there are no more non-format arguments, it calls the first (simpler) printf(). Ordinary characters (i.e., not <code>%</code> format specifiers) are simply printed.</p>
+  <p>The overloading of <code>&lt;&lt;</code> replaces the use of the (possibly erroneous) “hint” in the format specifier. If an argument has a type for which <code>&lt;&lt;</code> is defined, that argument is printed; otherwise, that call does not type check and the program will never run. A formatting character after a <code>%</code> is not used.</p>
+  <p>If we really wanted to, we could check printf() format directives, such as <code>%s</code>, using the <code>Is_*</code> predicates discussed in §28.2.2:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 811–812</span><span class="name">printf with format checking</span></div>
+<pre><code data-quote="c28_printf_switch">template&lt;typename T, typename ... Args&gt;             // variadic template argument list: one
+                                                    // or more arguments
+void printf(const char* s, T value , Args... args)  // function argument list: two or more
+                                                    // arguments
+{
+    while (s &amp;&amp; *s) {
+        if (*s=='%') {                              // a format specifier or %%
+            switch (*++s) {
+            case '%':                               // not format specifier
+                break;
+            case 's':
+                if (!Is_C_style_string&lt;T&gt;() &amp;&amp; !Is_string&lt;T&gt;())
+                    throw runtime_error("Bad printf() format");
+                break;
+            case 'd':
+                if (!Is_integral&lt;T&gt;()) throw runtime_error("Bad printf() format");
+                break;
+            case 'g':
+                if (!Is_floating_point&lt;T&gt;()) throw runtime_error("Bad printf() format");
+                break;
+            }
+
+            std::cout &lt;&lt; value;           // use first non-format argument
+            return printf(++s, args...);  // do a recursive call with the tail of the
+                                          // argument list
+        }
+        std::cout &lt;&lt; *s++;
+    }
+    throw std::runtime_error("extra arguments provided to printf");
+}</code></pre>
+  </div>
+
+  <p>The standard library provides <code>std::is_integral</code> and <code>std::is_floating_point</code>, but you’d have to craft <code>Is_C_style_string</code> yourself.</p>
+
+  <h3 id="s28-6-2">28.6.2 Technical Details</h3>
+  <p class="pages">Book pages 812–813</p>
+  <p>If you are familiar with functional programming, you should find the printf() example an unusual notation for a pretty standard technique. If not, here are minimal technical examples that might help. First, we can declare and use a simple variadic template function:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 812</span><span class="name">f() — declarations and calls</span></div>
+<pre><code data-quote="c28_variadic">template&lt;typename... Types&gt;
+void f(Types... args);  // variadic template function
+
+f();                 // OK: args contains no arguments
+f(1);                // OK: args contains one argument: int
+f(2, 1.0);           // OK: args contains two arguments: int and double
+f(2, 1.0, "Hello");  // OK: args contains three arguments: int, double, and const char*
+
+template&lt;typename... Types&gt;
+void f(Types... args);  // variadic template function</code></pre>
+  </div>
+
+  <p>The <code>typename...</code> in the declaration of <code>Types</code> specifies that <code>Types</code> is a <strong>template parameter pack</strong>. The <code>...</code> in the type of <code>args</code> specifies that <code>args</code> is a <strong>function parameter pack</strong>. The type of each <code>args</code> function argument is the corresponding <code>Types</code> template argument. The ellipsis (<code>...</code>) is a separate lexical token, so you can place whitespace before or after it. That ellipsis can appear in many different places in the grammar, but it always means “zero or more occurrences of something” — think of a parameter pack as a sequence of values for which the compiler has remembered the types:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 812</span><span class="name">char int string double layout</span></div>
+<pre><code data-quote="c28_tuple_1">char int string double
+
+'c' 127 "Bob" 3.14</code></pre>
+  </div>
+
+  <p>If you have a parameter pack, you can expand it into its sequence of elements by placing a <code>...</code> after it. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 813</span><span class="name">Expansion into a function call</span></div>
+<pre><code data-quote="c28_pack_call">template&lt;typename T, typename ... Args&gt;
+void printf(const char* s, T value , Args... args)
+{
+    // ...
+    return printf(++s, args...);  // do a recursive call with the elements of args as
+                                  // arguments
+    // ...
+}</code></pre>
+  </div>
+
+  <p>Expansion of a parameter pack into its elements is not restricted to function calls. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 813</span><span class="name">template&lt;typename... Bases&gt; class X</span></div>
+<pre><code data-quote="c28_bases_pack">template&lt;typename... Bases&gt;
+class X : public Bases... {
+public:
+    X(const Bases&amp;... b) : Bases(b)... { }
+};
+
+X&lt;&gt; x0;
+X&lt;Bx&gt; x1(1);
+X&lt;Bx,By&gt; x2(2,3);
+X&lt;Bx,By,Bz&gt; x3(2,3,4);</code></pre>
+  </div>
+
+  <p>Here, <code>Bases...</code> says that <code>X</code> has zero or more bases. When it comes to initializing an <code>X</code>, the constructor requires zero or more values of types specified in the <code>Bases</code> variadic template argument.</p>
+  <p>We can use the ellipsis to mean “zero or more elements of something” in most places where a list of elements is required (§iso.14.5.3), such as in:</p>
+  <ul>
+    <li>A template argument list</li>
+    <li>A function argument list</li>
+    <li>An initializer list</li>
+    <li>A base specifier list</li>
+    <li>A base or member initializer list</li>
+    <li>A sizeof... expression</li>
+  </ul>
+  <p>A <code>sizeof...</code> expression is used to obtain the number of elements in a parameter pack. For example, we can define a constructor for a tuple given a pair provided the number of tuple elements is two:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 813</span><span class="name">tuple pair constructor</span></div>
+<pre><code data-quote="c28_tuple_pair">template&lt;typename... Types&gt;
+class tuple {
+    // ...
+    template&lt;typename T, typename U, typename = Enable_if&lt;sizeof...(Types)==2&gt;
+        tuple(const pair&lt;T,U&gt;&gt;&amp;);
+};</code></pre>
+  </div>
+
+
+  <h3 id="s28-6-3">28.6.3 Forwarding</h3>
+  <p class="pages">Book pages 814–815</p>
+  <p>One of the major uses of variadic templates is forwarding from one function to another. Consider how to write a function that takes as arguments something to be called and a possibly empty list of arguments to give to the “something” as arguments:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 814–815</span><span class="name">call() + g0/g1/g1d/g2 + test()</span></div>
+<pre><code data-quote="c28_call">template&lt;typename F, typename ... T&gt;
+void call(F&amp;&amp; f, T&amp;&amp;... t)
+{
+    f(forward&lt;T&gt;(t)...);
+}
+
+void g0()
+{
+    cout &lt;&lt; "g0()\n";
+}
+
+template&lt;typename T&gt;
+void g1(const T&amp; t)
+{
+    cout &lt;&lt; "g1(): " &lt;&lt; t &lt;&lt; '\n';
+}
+
+void g1d(double t)
+{
+    cout &lt;&lt; "g1d(): " &lt;&lt; t &lt;&lt; '\n';
+}
+
+template&lt;typename T, typename T2&gt;
+void g2(const T&amp; t, T2&amp;&amp; t2)
+{
+    cout &lt;&lt; "g2(): " &lt;&lt; t &lt;&lt; ' ' &lt;&lt; t2 &lt;&lt; '\n';
+}
+
+void test()
+{
+    call(g0);
+    call(g1);  // error: too few arguments
+
+    call(g1&lt;int&gt;,1);
+    call(g1&lt;const char*&gt;,"hello");
+    call(g1&lt;double&gt;,1.2);
+    call(g1d,1.2);
+    call(g1d,"No way!");            // error: wrong argument type for g1d()
+    call(g1d,1.2,"I can't count");  // error: too many arguments for g1d()
+    call(g2&lt;double ,string&gt;,1,"world!");
+
+    int i = 99;                     // testing with lvalues
+    const char* p = "Tr ying";
+    call(g2&lt;double ,string&gt;,i,p);
+
+    call([](){ cout &lt;&lt;"l1()\n"; });
+    call([](int i){ cout &lt;&lt;"l0(): " &lt;&lt; i &lt;&lt; "\n";},17);
+    call([i](){ cout &lt;&lt;"l1(): " &lt;&lt; i &lt;&lt; "\n"; });
+}</code></pre>
+  </div>
+
+  <p>That is pretty simple and not a hypothetical example — the standard-library thread has constructors using this technique (§5.3.1, §42.2.2). I use pass-by-rvalue-reference of a deduced template argument type to be able to correctly distinguish between rvalues and lvalues (§23.5.2.1) and <code>std::forward()</code> to take advantage of that. The <code>...</code> in <code>T&amp;&amp;...</code> is read as “accept zero or more <code>&amp;&amp;</code> arguments, each of the type of the corresponding <code>T</code>.”</p>
+  <p>We can test <code>call()</code> — but we have to be specific about which specialization of a template function to pass, because <code>call()</code> cannot deduce which one to use from the types of the other arguments. Note that we cannot <code>call(g1)</code> without an argument, and <code>call(g1d, "No way!")</code> is an error — the wrong argument type for <code>g1d()</code>.</p>
+
+  <h3 id="s28-6-4">28.6.4 The Standard-Library tuple</h3>
+  <p class="pages">Book pages 815–818</p>
+  <p>The simple Tuple in §28.5 has an obvious weakness: it can handle at most four elements. This section presents the definition of the standard-library tuple (from <code>&lt;tuple&gt;</code>; §34.2.4.2) and explains the techniques used to implement it. The key difference is that the former uses variadic templates to remove the limitation on the number of elements. Here are the key definitions:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 815–816</span><span class="name">tuple&lt;Head,Tail...&gt; + assignment</span></div>
+<pre><code data-quote="c28_std_tuple">template&lt;typename Head, typename... Tail&gt;
+class tuple&lt;Head, Tail...&gt;
+    : private tuple&lt;Tail...&gt; {  // here is the recursion
+/*
+    Basically, a tuple stores its head (first (type,value) pairs)
+    and derives from the tuple of its tail (the rest of the (type/value) pairs).
+    Note that the type is encoded in the type, not stored as data
+*/
+    typedef tuple&lt;Tail...&gt; inherited;
+public:
+    constexpr tuple() { }       // default: the empty tuple
+
+    // Construct tuple from separate arguments:
+    tuple(Add_const_reference&lt;Head&gt; v, Add_const_reference&lt;Tail&gt;... vtail)
+        : m_head(v), inherited(vtail...) { }
+
+    // Construct tuple from another tuple:
+    template&lt;typename... VValues&gt;
+    tuple(const tuple&lt;VValues...&gt;&amp; other)
+        : m_head(other.head()), inherited(other.tail()) { }
+
+    template&lt;typename... VValues&gt;
+    tuple&amp; operator=(const tuple&lt;VValues...&gt;&amp; other)  // assignment
+    {
+        m_head = other.head();
+        tail() = other.tail();
+        return *this;
+    }
+    // ...
+
+protected:
+    Head m_head;
+private:
+    Add_reference&lt;Head&gt; head() { return m_head; }
+    Add_const_reference&lt;const Head&gt; head() const { return m_head; }
+
+    inherited&amp; tail() { return *this; }
+    const inherited&amp; tail() const { return *this; }
+};</code></pre>
+  </div>
+
+  <p>There is no guarantee that <code>std::tuple</code> is implemented as hinted here — several popular implementations derive from a helper class (also a variadic class template), so as to get the element layout in memory to be the same as a struct with the same member types. The “add reference” type functions add a reference to a type if it isn’t a reference already; they are used to avoid copying (§35.4.1).</p>
+  <p>Curiously, <code>std::tuple</code> does not provide <code>head()</code> and <code>tail()</code> functions, so I made them private. In fact, <code>tuple</code> does not provide any member functions for accessing an element. If you want to access an element of a tuple, you must (directly or indirectly) call a function that splits it into a value and …</p>
+  <p>If I want head() and tail() for the standard-library tuple, I can write them:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 816</span><span class="name">head() and tail()</span></div>
+<pre><code data-quote="c28_head_tail">template&lt;typename Head, typename... Tail&gt;
+Head head(tuple&lt;Head,Tail...&gt;&amp; t)
+{
+    return std::get&lt;0&gt;(t);  // get first element of t (§34.2.4.2)
+}
+
+template&lt;typename Head, typename... Tail&gt;
+tuple&lt;T&amp;...&gt; tail(tuple&lt;Head, Tail...&gt;&amp; t)
+{
+    return /* details */;
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book omits the implementation of <code>tail()</code> (prints <code>/* details */</code>) and its return type is <code>tuple&lt;T&amp;...&gt;</code> — a curious typo that should read <code>tuple&lt;Tail&amp;...&gt;</code>. <strong>Kept verbatim.</strong></div>
+
+  <p>Note how the text has drifted into using <code>tt.head</code> — that’s the book’s own misuse of the <code>head()</code> and <code>tail()</code> functions (which are private in the implementation); we cannot actually do <code>head(tt.head)</code>. The book writes:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 816</span><span class="name">tt — the head()/tail() calls</span></div>
+<pre><code data-quote="c28_tt_use">tuple&lt;string,vector,double&gt; tt("hello",{1,2,3,4},1.2);
+string h = head(tt.head);                      // "hello"
+tuple&lt;vector&lt;int&gt;,double&gt; t2 = tail(tt.tail);  // {{1,2,3,4},1.2};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>head(tt.head)</code> and <code>tail(tt.tail)</code> where the arguments should be the <code>tt</code> object itself (<code>head(tt)</code>, <code>tail(tt)</code>) — kept verbatim.</div>
+
+  <p>For example, using the standard-library make_tuple():</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 817</span><span class="name">make_tuple + get&lt;2&gt;</span></div>
+<pre><code data-quote="c28_make_tuple_std">template&lt;typename... Types&gt;
+tuple&lt;Types...&gt; make_tuple(Types&amp;&amp;... t)  // simplified (§iso.20.4.2.4)
+{
+    return tuple&lt;Types...&gt;(t...);
+}
+
+string s = "Hello";
+vector&lt;int&gt; v = {1,22,3,4,5};
+auto x = make_tuple(s,v,1.2);
+
+auto t = make_tuple("Hello tuple", 43, 3.15);
+double d = get&lt;2&gt;(t);  // d becomes 3.15</code></pre>
+  </div>
+
+  <p>The standard-library tuple has many more members than listed above (hence the <code>// ...</code>). In addition, the standard provides several helper functions. For example, <code>get()</code> is provided for element access. Every member of std::tuple is useful to someone and most are useful to many, but none adds to our understanding of variadic templates, so I do not go into details. Unusually, the standard library does not offer <code>&lt;&lt;</code> or <code>&gt;&gt;</code> for tuple — and worse, writing a <code>&lt;&lt;</code> for <code>std::tuple</code> is amazingly complicated because there is no simple and general way of iterating through the elements of a standard-library tuple.</p>
+  <p>First we need a helper — a struct with two print() functions. One print() recurses through a list printing elements, and the other stops the recursion when there is no more elements to print:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 817–818</span><span class="name">print_tuple + operator&lt;&lt; + user()</span></div>
+<pre><code data-quote="c28_print_tuple">template&lt;size_t N&gt;                                  // print element N and following
+                                                    // elements
+struct print_tuple {
+    template&lt;typename... T&gt;
+    typename enable_if&lt;(N&lt;sizeof...(T))&gt;::type
+    print(ostream&amp; os, const tuple&lt;T...&gt;&amp; t) const  // nonempty tuple
+    {
+        os &lt;&lt; ", " &lt;&lt; get&lt;N&gt;(t);                    // print an element
+        print_tuple&lt;N+1&gt;()(os,t);                   // print the rest of the elements
+    }
+
+    template&lt;typename... T&gt;
+    typename enable_if&lt;!(N&lt;sizeof...(T))&gt;::type     // empty tuple
+    print(ostream&amp;, const tuple&lt;T...&gt;&amp;) const
+    {
+    }
+};
+
+std::ostream&amp; operator &lt;&lt; (ostream&amp; os, const tuple&lt;&gt;&amp;)     // the empty tuple
+{
+return os &lt;&lt; "{}";
+}
+
+template&lt;typename T0, typename ...T&gt;
+ostream&amp; operator&lt;&lt;(ostream&amp; os, const tuple&lt;T0, T...&gt;&amp; t)  // a nonempty tuple
+{
+os &lt;&lt; '{' &lt;&lt; std::get&lt;0&gt;(t);                                // print first element
+print_tuple&lt;1&gt;::print(os,t);                                // print the rest of the
+                                                            // elements
+return os &lt;&lt; '}';
+}
+
+void user()
+{
+    cout &lt;&lt; make_tuple() &lt;&lt; '\n';
+    cout &lt;&lt; make_tuple("One meatball!") &lt;&lt; '\n';
+    cout &lt;&lt; make_tuple(1,1.2,"Tail!") &lt;&lt; '\n';
+}</code></pre>
+  </div>
+
+  <p>The pattern is that of a recursive function with a terminating overload (like <code>printf()</code> from §28.6.1). Note how it wastefully lets <code>get&lt;N&gt;()</code> count from 0 to N. The operator<< is defined for the empty tuple and for nonempty tuples alike:</p>
+</section>
+
+<section id="s28-7">
+  <h2><span class="num">28.7</span>SI Units Example</h2>
+  <p class="pages">Book pages 818–824</p>
+  <p>Using constexpr and templates, we can compute just about anything at compile time. Providing input for such computations can be tricky, but we can always <code>#include</code> data into the program text. However, I prefer simpler examples that stand a better chance of maintenance. Here, I will show an example that provides a reasonable tradeoff between implementation complexity and utility. The compilation overhead is minimal and there is no run-time overhead. The example is to provide a small library for computations using units — such as meters, kilograms, and seconds. These MKS units are a subset of the international standard (SI) units used universally in science.</p>
+  <p>We want to attach units to our values, so as to avoid meaningless computations:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 818</span><span class="name">The initial units example</span></div>
+<pre><code data-quote="c28_units_intro">auto distance = 10_m;        // 10 meters
+auto time = 20_s;            // 20 seconds
+auto speed = distance/time;  // .5 m/s (meters per second)
+
+if (speed == 20)             // error: 20 is dimensionless
+// ...
+if (speed == distance)       // error: can't compare m to m/s
+// ...</code></pre>
+  </div>
+
+  <p>Units provide a type system for physical values. As shown, we can use <code>auto</code> to hide types when we want to, user-defined literals to introduce typed values (§19.2.6), and a type <code>Quantity</code> for use when we want to be explicit about units. A Quantity is a numeric value with a Unit.</p>
+
+  <h3 id="s28-7-1">28.7.1 Units</h3>
+  <p class="pages">Book pages 819–820</p>
+  <p>First, I will define <code>Unit</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 819</span><span class="name">Unit&lt;M,K,S&gt;</span></div>
+<pre><code data-quote="c28_units">template&lt;int M, int K, int S&gt;
+struct Unit {
+    enum { m=M, kg=K, s=S };
+};</code></pre>
+  </div>
+
+  <p>A Unit has components representing the three units of measurement — meters for length, kilograms for mass, and seconds for time. Note that the unit values are encoded in the type. A Unit is meant for compile-time use. We can provide more conventional notation for the most common units:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 819</span><span class="name">using M/Kg/S/MpS/MpS2</span></div>
+<pre><code data-quote="c28_unit_usings">using M = Unit&lt;1,0,0&gt;;      // meters
+using Kg = Unit&lt;0,1,0&gt;;     // kilograms
+using S = Unit&lt;0,0,1&gt;;      // seconds
+using MpS = Unit&lt;1,0,-1&gt;;   // meters per second (m/s)
+using MpS2 = Unit&lt;1,0,-2&gt;;  // meters per square second (m/(s*s))</code></pre>
+  </div>
+
+  <p>Negative unit values indicate division by a quantity with that unit. This three-value representation of a unit is very flexible — we can represent the proper unit of any computation involving distance, mass, and time. We can represent the units of any computation involving distance, mass, and time. Unit&lt;0,0,0&gt; indicates a dimensionless entity, a value without a unit.</p>
+  <p>When we multiply two quantities, their units are added — thus addition of Units is useful:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 819–820</span><span class="name">Uplus + Uminus</span></div>
+<pre><code data-quote="c28_unit_plus">template&lt;typename U1, typename U2&gt;
+struct Uplus {
+    using type = Unit&lt;U1::m+U2::m, U1::kg+U2::kg, U1::s+U2::s&gt;;
+};
+
+template&lt;typename U1, U2&gt;
+using Unit_plus = typename Uplus&lt;U1,U2&gt;::type;
+
+template&lt;typename U1, typename U2&gt;
+struct Uminus {
+    using type = Unit&lt;U1::m-U2::m, U1::kg-U2::kg, U1::s-U2::s&gt;;
+};
+
+template&lt;typename U1, U2&gt;
+using Unit_minus = typename Uminus&lt;U1,U2&gt;::type;</code></pre>
+  </div>
+
+  <p>Unit_plus and Unit_minus are simple type functions (§28.2) on Units.</p>
+
+  <h3 id="s28-7-2">28.7.2 Quantitys</h3>
+  <p class="pages">Book pages 820–821</p>
+  <p>A Quantity is a value with an associated Unit:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 820</span><span class="name">Quantity&lt;U&gt; + x/y</span></div>
+<pre><code data-quote="c28_quantity">template&lt;typename U&gt;
+struct Quantity {
+    double val;
+    explicit Quantity(double d) : val{d} {}
+};
+
+Quantity&lt;M&gt; x {10.5};  // x is 10.5 meters
+Quantity&lt;S&gt; y {2};     // y is 2 seconds</code></pre>
+  </div>
+
+  <p>A further refinement would have made the type used to represent the value a template parameter, possibly defaulted to double. I made the Quantity constructor explicit to make it less likely to get implicit conversions from dimensionless entities, such as plain C++ floating-point literals:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 820</span><span class="name">Quantity errors</span></div>
+<pre><code data-quote="c28_quantity_errors">Quantity&lt;MpS&gt; s = 7;      // error: attempt to convert an int to meters/second
+
+Quantity&lt;M&gt; comp(Quantity&lt;M&gt;);
+// ...
+Quantity&lt;M&gt; n = comp(7);  // error: comp() requires a distance</code></pre>
+  </div>
+
+  <p>Now we can start thinking about computations. What do we do to physical measurements? We need addition, subtraction, multiplication, and division. You can only add and subtract values with the same units:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 820–821</span><span class="name">operator+/-/ * /</span></div>
+<pre><code data-quote="c28_arithmetic">template&lt;typename U&gt;
+Quantity&lt;U&gt; operator+(Quantity&lt;U&gt; x, Quantity&lt;U&gt; y)  // same dimension
+{
+    return Quantity&lt;U&gt;{x.val+y.val};
+}
+
+template&lt;typename U&gt;
+Quantity&lt;U&gt; operator-(Quantity&lt;U&gt; x, Quantity&lt;U&gt; y)  // same dimension
+{
+    return Quantity&lt;U&gt;{x.val-y.val};
+}
+
+template&lt;typename U1, typename U2&gt;
+Quantity&lt;Unit_plus&lt;U1,U2&gt;&gt; operator*(Quantity&lt;U1&gt; x, Quantity&lt;U2&gt; y)
+{
+    return Quantity&lt;Unit_plus&lt;U1,U2&gt;&gt;{x.val*y.val};
+}
+
+template&lt;typename U1, typename U2&gt;
+Quantity&lt;Unit_minus&lt;U1,U2&gt;&gt; operator/(Quantity&lt;U1&gt; x, Quantity&lt;U2&gt; y)
+{
+    return Quantity&lt;Unit_minus&lt;U1,U2&gt;&gt;{x.val/y.val};
+}</code></pre>
+  </div>
+
+  <p>Note that Quantity’s constructor is explicit, so we have to convert the resulting double value back to Quantity.</p>
+  <p>Multiplication Quantitys require addition of their Units, and division of Quantitys requires subtraction of their Units. Given these arithmetic operations, we can express most computations. However, we find that real-world computations contain a fair number of scaling operations — multiplications and divisions by dimensionless values. We could use <code>Quantity&lt;Unit&lt;0,0,0&gt;&gt;</code> but that gets tedious. To eliminate that verbosity, we can add a couple of variants to the arithmetic operations:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 821</span><span class="name">Scaling with dimensionless values</span></div>
+<pre><code data-quote="c28_scaling">Quantity&lt;MpS&gt; speed {10};
+auto double_speed = Quantity&lt;Unit&lt;0,0,0&gt;&gt;{2}*speed;
+
+template&lt;typename U&gt;
+Quantity&lt;U&gt; operator*(Quantity&lt;U&gt; x, double y)
+{
+    return Quantity&lt;U&gt;{x.val*y};
+}
+
+template&lt;typename U&gt;
+Quantity&lt;U&gt; operator*(double x, Quantity&lt;U&gt; y)
+{
+    return Quantity&lt;U&gt;{x*y.val};
+}
+
+Quantity&lt;MpS&gt; speed {10};
+auto double_speed = 2*speed;
+
+Quantity&lt;MpS&gt; speed {10};
+auto increased_speed = 2.3+speed;  // error: can't add a dimensionless scalar to a speed</code></pre>
+  </div>
+
+  <p>We can now write <code>2*speed</code>. The main reason I do not define an implicit conversion from <code>double</code> to <code>Quantity&lt;Unit&lt;0,0,0&gt;&gt;</code> is that we do not want that conversion for addition or subtraction:</p>
+  <div class="watch"><b>Watch out:</b> The book’s <code>quantity</code> aliases (<code>_speed</code>, <code>_double_speed</code>, <code>_increased_speed</code>) are all <code>Quantity&lt;MpS&gt;</code> — the book uses <code>2.3+speed</code> where the <code>2.3</code> is dimensionless — an error case by design (kept verbatim).</div>
+
+
+  <h3 id="s28-7-3">28.7.3 Unit Literals</h3>
+  <p class="pages">Book pages 822–823</p>
+  <p>Thanks to the type aliases for the most common units, we can now write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 822</span><span class="name">Quantity&lt;M&gt; + literals + 10_m example</span></div>
+<pre><code data-quote="c28_quantity_literals">auto distance = Quantity&lt;M&gt;{10};  // 10 meters
+auto time = Quantity&lt;S&gt;{20};      // 20 seconds
+auto speed = distance/time;       // .5 m/s (meters per second)
+
+auto distance = 10.0;        // 10 meters
+double time = 20;            // 20 seconds
+auto speed = distance/time;  // .5 m/s (meters per second)
+
+constexpr Quantity&lt;M&gt; operator"" _m(double d) { return Quantity&lt;M&gt;{d}; }
+constexpr Quantity&lt;Kg&gt; operator"" _kg(double d) { return Quantity&lt;Kg&gt;{d}; }
+constexpr Quantity&lt;S&gt; operator"" _s(double d) { return Quantity&lt;S&gt;{d}; }
+
+auto distance = 10_m;        // 10 meters
+auto time = 20_s;            // 20 seconds
+auto speed = distance/time;  // .5 m/s (meters per second)
+
+if (speed == 20)             // error: 20 is dimensionless
+// ...
+if (speed == distance)       // error: can't compare m to m/s
+// ...
+if (speed == 10_m/20_s)      // OK: the units match</code></pre>
+  </div>
+
+  <p>That’s not bad, but it is still verbose compared to code that conventionally simply leaves the units in the heads of the programmers. We needed the <code>.0</code> or the explicit <code>double</code> to ensure that the type is double (and get the correct result for the division). The code generated for the two examples should be identical, and we can do better still notationally. We can introduce user-defined literals (UDLs; §19.2.6) for the Quantity types:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 822</span><span class="name">More literals</span></div>
+<pre><code data-quote="c28_more_literals">constexpr Quantity&lt;M&gt; operator"" _km(double d) { return 1000*d; }
+constexpr Quantity&lt;Kg&gt; operator"" _g(double d) { return d/1000; }
+constexpr Quantity&lt;Kg&gt; operator"" _mg(double d) { return d/10000000; }   // milligram
+constexpr Quantity&lt;S&gt; operator"" _ms(double d) { return d/1000; }        // milliseconds
+constexpr Quantity&lt;S&gt; operator"" _us(double d) { return d/1000; }        // microseconds
+constexpr Quantity&lt;S&gt; operator"" _ns(double d) { return d/1000000000; }  // nanoseconds
+// ...</code></pre>
+  </div>
+
+  <p>Obviously, this could really get out of control through overuse of nonstandard suffixes (e.g., <code>us</code> is suspect even though it is widely used because <code>u</code> looks a bit like a Greek <code>μ</code>). I could have provided the various magnitudes as more types (as is done for <code>std::ratio</code>; §35.3) but thought it simpler to keep the Unit types simple and focused on doing their primary task well. I use underscores in my units <code>_s</code> and <code>_m</code> so as not to get in the way of the standard library providing the shorter and nicer <code>s</code> and <code>m</code> suffixes.</p>
+
+  <h3 id="s28-7-4">28.7.4 Utility Functions</h3>
+  <p class="pages">Book pages 823–824</p>
+  <p>To finish the job (as defined by the initial example), we need the utility function <code>square()</code>, the equality operator, and the output operator. Defining <code>square()</code> is trivial:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 823</span><span class="name">square()</span></div>
+<pre><code data-quote="c28_square">template&lt;typename U&gt;
+Quantity&lt;Unit_plus&lt;U,U&gt;&gt; square(Quantity&lt;U&gt; x)
+{
+    return Quantity&lt;Unit_plus&lt;U,U&gt;&gt;(x.val*x.val);
+}</code></pre>
+  </div>
+
+  <p>That basically shows how to write arbitrary computational functions. I could have constructed the Unit right there in the return value definition, but using the existing type function was easier. Alternatively, we could easily have defined a type function <code>Unit_double</code>. The <code>==</code> looks more or less like all <code>==</code>s. It is defined for values of the same Units only:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 823</span><span class="name">operator==/!=</span></div>
+<pre><code data-quote="c28_equality">template&lt;typename U&gt;
+bool operator==(Quantity&lt;U&gt; x, Quantity&lt;U&gt; y)
+{
+    return x.val==y.val;
+}
+
+template&lt;typename U&gt;
+bool operator!=(Quantity&lt;U&gt; x, Quantity&lt;U&gt; y)
+{
+    return x.val!=y.val;
+}</code></pre>
+  </div>
+
+  <p>Note that I pass Quantitys by value — at run time, they are represented as doubles. The output functions just do conventional character manipulation:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 823–824</span><span class="name">suffix() + operator&lt;&lt;</span></div>
+<pre><code data-quote="c28_suffix">string suffix(int u, const char* x)  // helper function
+{
+    string suf;
+    if (u) {
+        suf += x;
+        if (1&lt;u) suf += '0'+u;
+
+        if (u&lt;0) {
+            suf += '-';
+            suf += '0'-u;
+        }
+    }
+    return suf;
+}
+
+template&lt;typename U&gt;
+ostream&amp; operator&lt;&lt;(ostream&amp; os, Quantity&lt;U&gt; v)
+{
+    return os &lt;&lt; v.val &lt;&lt; suffix(U::m,"m") &lt;&lt; suffix(U::kg,"kg") &lt;&lt; suffix(U::s,"s");
+}</code></pre>
+  </div>
+
+  <p>Finally, we can write the final example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 824</span><span class="name">The final example</span></div>
+<pre><code data-quote="c28_final_example">auto distance = 10_m;                                 // 10 meters
+auto time = 20_s;                                     // 20 seconds
+auto speed = distance/time;                           // .5 m/s (meters per second)
+
+if (speed == 20)                                      // error: 20 is dimensionless
+// ...
+if (speed == distance)                                // error: can't compare m to m/s
+// ...
+if (speed == 10_m/20_s)                               // OK: the units match
+// ...
+
+Quantity&lt;MpS2&gt; acceleration = distance/square(time);  // MpS2 means m/(s*s)
+
+cout &lt;&lt; "speed==" &lt;&lt; speed &lt;&lt; " acceleration==" &lt;&lt; acceleration &lt;&lt; "\n";</code></pre>
+  </div>
+
+  <p>Such code will, given a reasonable compiler, generate exactly the same code as would have been generated using doubles directly — but it is “type checked” (at compile time) according to the rules for physical units. It is an example of how we can add a whole new set of application-specific types with their own checking rules to a C++ program.</p>
+</section>
+
+<section id="s28-8">
+  <h2><span class="num">28.8</span>Advice</h2>
+  <p class="pages">Book page 825</p>
+  <ol class="advice">
+    <li>Use metaprogramming to improve type safety; §28.1.</li>
+    <li>Use metaprogramming to improve performance by moving computation to compile time; §28.1.</li>
+    <li>Avoid using metaprogramming to an extent where it significantly slows down compilation; §28.1.</li>
+    <li>Think in terms of compile-time evaluation and type functions; §28.2.</li>
+    <li>Use template aliases as the interfaces to type functions returning types; §28.2.1.</li>
+    <li>Use constexpr functions as the interfaces to type functions returning (non-type) values; §28.2.2.</li>
+    <li>Use traits to nonintrusively associate properties with types; §28.2.4.</li>
+    <li>Use Conditional to choose between two types; §28.3.1.1.</li>
+    <li>Use Select to choose among several alternative types; §28.3.1.3.</li>
+    <li>Use recursion to express compile-time iteration; §28.3.2.</li>
+    <li>Use metaprogramming for tasks that cannot be done well at run time; §28.3.3.</li>
+    <li>Use Enable_if to selectively declare function templates; §28.4.</li>
+    <li>Concepts are among the most useful predicates to use with Enable_if; §28.4.3.</li>
+    <li>Use variadic templates when you need a function that takes a variable number of arguments of a variety of types; §28.6.</li>
+    <li>Don’t use variadic templates for homogeneous argument lists (prefer initializer lists for that); §28.6.</li>
+    <li>Use variadic templates and std::move() where forwarding is needed; §28.6.3.</li>
+    <li>Use simple metaprogramming to implement efficient and elegant unit systems (for fine-grained type checking); §28.7.</li>
+    <li>Use user-defined literals to simplify the use of units; §28.7.</li>
+  </ol>
+
+  <h3 id="s28-8-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you
+    open it; each compiles with g++ 12 in C++20 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>holder.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">holder.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c28holder" data-std="c++20" data-file="holder.cpp">// Chapter 28 — type functions: choosing between implementations at compile time (§28.2)
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;array&gt;
+
+constexpr int on_stack_max = sizeof(std::string);   // max size of object we want on the stack
+
+template &lt;typename T&gt;
+struct Scoped {                                     // object on the stack
+    Scoped() : x(T()) {}
+    T&amp; operator*() { return x; }
+    T* operator-&gt;() { return &amp;x; }
+    Scoped(const Scoped&amp;) = delete;
+    Scoped&amp; operator=(const Scoped&amp;) = delete;
+private:
+    T x;
+};
+
+template &lt;typename T&gt;
+struct On_heap {                                    // object on the free store
+    On_heap() : p(new T) {}
+    ~On_heap() { delete p; }
+    T&amp; operator*() { return *p; }
+    T* operator-&gt;() { return p; }
+    On_heap(const On_heap&amp;) = delete;
+    On_heap&amp; operator=(const On_heap&amp;) = delete;
+private:
+    T* p;
+};
+
+template &lt;typename T&gt;
+struct Obj_holder {
+    using type = typename std::conditional&lt;(sizeof(T) &lt;= on_stack_max),
+                                    Scoped&lt;T&gt;,     // first alternative
+                                    On_heap&lt;T&gt;     // second alternative
+                                &gt;::type;
+};
+
+template &lt;typename T&gt;
+using Holder = typename Obj_holder&lt;T&gt;::type;
+
+int main()
+{
+    Holder&lt;double&gt; small;                 // the double goes on the stack
+    (*small) = 7.7;
+    std::cout &lt;&lt; "double:  " &lt;&lt; (*small) &lt;&lt; "\n";
+
+    Holder&lt;std::array&lt;double,100&gt;&gt; big;   // the array goes on the free store
+    (*big)[0] = 3.14;
+    std::cout &lt;&lt; "array[0]: " &lt;&lt; (*big)[0] &lt;&lt; "\n";
+
+    std::cout &lt;&lt; "sizeof(double) = " &lt;&lt; sizeof(double) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; "sizeof(array)  = " &lt;&lt; sizeof(std::array&lt;double,100&gt;) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; "sizeof(string) = " &lt;&lt; sizeof(std::string) &lt;&lt; " bytes\n";
+}</code></pre>
+  </div>
+<pre class="output" data-for="c28holder">double:  7.7
+array[0]: 3.14
+sizeof(double) = 8 bytes
+sizeof(array)  = 800 bytes
+sizeof(string) = 32 bytes</pre>
+  </details>
+
+  <p><strong>Type functions</strong>, as in §28.2: a <code>Holder&lt;T&gt;</code> — an <code>Obj_holder</code> type function that puts small objects
+    on the stack and large ones on the free store, behind a uniform interface.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>enable_if.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">enable_if.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c28enable" data-std="c++20" data-file="enable_if.cpp">// Chapter 28 — Enable_if: choosing among overloads at compile time (§28.4)
+#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+template &lt;bool B, typename T = void&gt;
+struct EnableIfBox { typedef T type; };
+
+template &lt;typename T&gt;
+struct EnableIfBox&lt;false, T&gt; {};   // no ::type if false
+
+template &lt;bool B, typename T = void&gt;
+using EnableIf = typename EnableIfBox&lt;B, T&gt;::type;
+
+template &lt;typename T&gt;
+EnableIf&lt;std::is_integral&lt;T&gt;::value, T&gt; pick(T a, T b)   // integers
+{
+    std::cout &lt;&lt; "pick: integral overload\n";
+    return a &gt; b ? a : b;
+}
+
+template &lt;typename T&gt;
+EnableIf&lt;!std::is_integral&lt;T&gt;::value, T&gt; pick(T a, T b)  // everything else
+{
+    std::cout &lt;&lt; "pick: non-integral overload\n";
+    return a &gt; b ? a : b;
+}
+
+int main()
+{
+    std::cout &lt;&lt; "max(3, 7) = " &lt;&lt; pick(3, 7) &lt;&lt; "\n";
+    std::cout &lt;&lt; "max(2.5, 1.5) = " &lt;&lt; pick(2.5, 1.5) &lt;&lt; "\n";
+}</code></pre>
+  </div>
+<pre class="output" data-for="c28enable">max(3, 7) = pick: integral overload
+7
+max(2.5, 1.5) = pick: non-integral overload
+2.5</pre>
+  </details>
+
+  <p><strong>Enable_if</strong>, as in §28.4: a <code>pick()</code> template that selectively declares an integral overload and a
+    non-integral overload based on a type predicate — the concept behind the <code>Enable_if</code> patterns of §28.4.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>printf.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">printf.cpp</span><span class="std">C++20</span></div>
+<pre><code data-test="c28printf" data-std="c++20" data-file="printf.cpp">// Chapter 28 — a type-safe printf via a variadic template (§28.6.1)
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+namespace mp {
+
+void printf(const char* s)      // no arguments left: print the rest
+{
+    while (s &amp;&amp; *s) std::cout &lt;&lt; *s++;
+}
+
+template &lt;typename T, typename... Args&gt;
+void printf(const char* s, T value, Args... args)
+{
+    while (s &amp;&amp; *s) {
+        if (*s == '%' &amp;&amp; *++s != '%') {  // a format specifier
+            std::cout &lt;&lt; value;          // print the first argument
+            return printf(++s, args...); // recurse with the tail
+        }
+        std::cout &lt;&lt; *s++;
+    }
+    throw std::runtime_error("extra arguments provided to printf");
+}
+
+}  // namespace mp
+
+int main()
+{
+    mp::printf("the value of %s is %g\n", "answer", 3.14);
+}</code></pre>
+  </div>
+<pre class="output" data-for="c28printf">the value of answer is 3.14</pre>
+  </details>
+
+  <p><strong>Variadic templates</strong>, as in §28.6.1: a type-safe <code>printf()</code> that peels off arguments one at a time
+    until the format string is exhausted, throwing on extra arguments.</p>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all twenty-seven chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all twenty-eight chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -42333,6 +44332,16 @@ v[2] = 3
     <li>implementation is replaced by a module-internal implementation; the weakly typed base is never exported.</li>
     <li><code>std::is_base_of_v</code> and the three-way <code>std::is_convertible_v</code> traits in <code>&lt;type_traits&gt;</code></li>
     <li>make §27.2.2’s hand-rolled <code>Ptr</code> conversion operator a two-line constrained template.</li>
+    <li>C++20 <strong>concepts</strong> replace the <code>Enable_if</code> idiom of §28.4 — a constrained</li>
+    <li><code>auto</code> or class template can be written once with a <code>requires</code> clause instead of</li>
+    <li>per-overload <code>Enable_if</code> wrappers, and the <code>Is_*</code> predicates of §28.2.2 are concepts</li>
+    <li>like <code>std::integral</code>, <code>std::derived_from</code> and friends.</li>
+    <li>Fold expressions (§28.6.2) replace many explicit variadic-template recursions, including the</li>
+    <li>recursive tail-call in the printf() of §28.6.1 and the getNth() recursion of §28.5.2.</li>
+    <li>C++20 <code>consteval</code> makes compile-time computation mandatory, and</li>
+    <li><code>std::is_constant_evaluated()</code> lets a function pick a compile-time or run-time path.</li>
+    <li>C++23 <code>std::print</code> gives §28.6.1’s type-safe printf() for free — the format string is checked</li>
+    <li>and arguments print with their own <code>operator&lt;&lt;</code>, which the book’s version cannot do.</li>
     <li>Old-style dynamic exception specifications were removed in C++17, and the garbage-collection interface in C++23.</li>
     <li>C++26 failed its first ISO ballot in October 2026, was revised in November, and
         <a href="https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/">awaits a second ballot</a>.</li>
@@ -42340,7 +44349,7 @@ v[2] = 3
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–27 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–28 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
