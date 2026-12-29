@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–29 Summary · The C++ Programming Language</title>
+<title>Chapters 1–30 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -915,6 +915,35 @@
     <li><a class="sub" href="#s29-5-4">29.5.4 Fused Operations</a></li>
     <li><a href="#s29-6">29.6 Advice</a></li>
     <li><a class="sub" href="#s29-6-a">Three programs — the chapter in code</a></li>
+  </ul>
+  <h2>Chapter 30</h2>
+  <ul>
+    <li><a href="#ch30">Chapter 30 overview</a></li>
+    <li><a href="#s30-1">30.1 Introduction</a></li>
+    <li><a class="sub" href="#s30-1-1">30.1.1 Standard-Library Facilities</a></li>
+    <li><a class="sub" href="#s30-1-2">30.1.2 Design Constraints</a></li>
+    <li><a class="sub" href="#s30-1-3">30.1.3 Description Style</a></li>
+    <li><a href="#s30-2">30.2 Headers</a></li>
+    <li><a href="#s30-3">30.3 Language Support</a></li>
+    <li><a class="sub" href="#s30-3-1">30.3.1 initializer_list Support</a></li>
+    <li><a class="sub" href="#s30-3-2">30.3.2 Range-for Support</a></li>
+    <li><a href="#s30-4">30.4 Error Handling</a></li>
+    <li><a class="sub" href="#s30-4-1">30.4.1 Exceptions</a></li>
+    <li><a class="sub" href="#s30-4-1-1">30.4.1.1 The Standard Exception Hierarchy</a></li>
+    <li><a class="sub" href="#s30-4-1-2">30.4.1.2 Exception Propagation</a></li>
+    <li><a class="sub" href="#s30-4-1-3">30.4.1.3 terminate()</a></li>
+    <li><a class="sub" href="#s30-4-2">30.4.2 Assertions</a></li>
+    <li><a class="sub" href="#s30-4-3">30.4.3 system_error</a></li>
+    <li><a class="sub" href="#s30-4-3-1">30.4.3.1 Error Codes</a></li>
+    <li><a class="sub" href="#s30-4-3-2">30.4.3.2 Error Categories</a></li>
+    <li><a class="sub" href="#s30-4-3-3">30.4.3.3 Exception system_error</a></li>
+    <li><a class="sub" href="#s30-4-3-4">30.4.3.4 Potentially Portable Error Conditions</a></li>
+    <li><a class="sub" href="#s30-4-3-5">30.4.3.5 Mapping Error Codes</a></li>
+    <li><a class="sub" href="#s30-4-3-6">30.4.3.6 errc Error Codes</a></li>
+    <li><a class="sub" href="#s30-4-3-7">30.4.3.7 future_errc Error Codes</a></li>
+    <li><a class="sub" href="#s30-4-3-8">30.4.3.8 io_errc Error Codes</a></li>
+    <li><a href="#s30-5">30.5 Advice</a></li>
+    <li><a class="sub" href="#s30-5-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
 </nav>
@@ -932,7 +961,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch29">29</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch30">30</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -45772,11 +45801,1340 @@ residual (A*x - b) = {0.000000, 0.000000, 0.000000}</pre>
   <p><strong>Classical Gaussian elimination</strong>, as in §29.5.1: solving a 3×3 system with elimination and back
     substitution, then verifying that <code>A*x</code> equals <code>b</code>.</p>
 </section>
+<header class="hero" id="ch30">
+  <p class="eyebrow">Chapter 30 · Study summary · Part IV: The Standard Library</p>
+  <h1>Standard-Library Overview</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 859–885</p>
+  <blockquote class="epigraph">Many secrets of art and nature are thought by the unlearned to be magical.<cite>Roger Bacon · Chapter 30 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  This chapter has <strong>one figure</strong> — the standard-library exception hierarchy (p. 869) — plus code listings reproduced
+  verbatim (marked <span class="tag book">From the book</span> with the page) and tables quoted from the book. The folded
+  <span class="tag">Original code</span> programs are checked with g++ 12 in C++17 mode. Any “Watch out” notes flag the book’s
+  own errors and leftovers, which are kept verbatim.
+</div>
+
+<section id="ch30-overview">
+  <h2>Chapter 30 in one minute</h2>
+  <ul>
+    <li>The standard library is the set of components specified by the ISO C++ standard and shipped with identical behavior
+      (modulo performance) by every implementation. The book strongly recommends using it whenever feasible — long-term
+      maintainability and portability beat a hand-rolled alternative.</li>
+    <li>The library serves three roles: a <strong>foundation for portability</strong>, <strong>compact and efficient components</strong>
+      for performance-sensitive libraries, and <strong>components enabling intra-library communications</strong>.</li>
+    <li>Its design is constrained: valuable and affordable to every programmer, efficient enough to replace hand-coding,
+      policy-free (or policy-argument-able), primitive, convenient for common uses, complete, type-safe by default.</li>
+    <li>The library is organized as a set of <strong>headers</strong> (§30.2) — roughly 65 of them, grouped by function —
+      with <code>&lt;cX&gt;</code> headers for C facilities.</li>
+    <li>A small set of <strong>language-support features</strong> (§30.3): <code>initializer_list</code> and range-for.</li>
+    <li>Error handling (§30.4) is 40-year-old practice: <strong>exceptions</strong> (a standard hierarchy), <strong>assertions</strong>,
+      and <strong>system_error</strong> with its <code>error_code</code>/<code>error_condition</code> family.</li>
+    <li>The chapter closes with advice: use standard facilities for portability, maintenance cost and as a model;
+      always <code>#include</code> the right header; prefer exceptions; catch <code>exception&amp;</code> and <code>...</code>;
+      consider <code>&lt;system_error&gt;</code> when you cannot use exceptions.</li>
+  </ul>
+</section>
+
+<section id="s30-1">
+  <h2><span class="num">30.1</span>Introduction</h2>
+  <p class="pages">Book pages 859–862</p>
+  <p>The standard library is the set of components specified by the ISO C++ standard and shipped with identical behavior
+    (modulo performance) by every C++ implementation. For portability and long-term maintainability, the book strongly
+    recommends using the standard library whenever feasible. Maybe you can design and implement a better alternative for
+    your application, but:</p>
+  <ul>
+    <li>How easy will it be for some future maintainer to learn that alternative design?</li>
+    <li>How likely is the alternative to be available on a yet unknown platform ten years from now?</li>
+    <li>How likely is the alternative to be useful for future applications?</li>
+    <li>How likely is it that your alternative will be interoperable with code written using the standard library?</li>
+    <li>How likely is it that you can spend as much effort optimizing and testing your alternative as was done for the standard library?</li>
+  </ul>
+  <p>And, of course, if you use an alternative, you (or your organization) will be responsible for the maintenance and
+    evolution of the alternative “forever.” In general: <strong>try not to reinvent the wheel</strong>.</p>
+  <p>The standard library is rather large: its specification in the ISO C++ standard is 785 dense pages — and that is without
+    describing the ISO C standard library, which is a part of the C++ standard library (another 139 pages). To compare, the C++
+    language specification is 398 pages. The book summarizes here, relying heavily on tables, with references to the standard
+    for complete details. The standard-library chapters are not intended to be read in their order of presentation.</p>
+
+  <h3 id="s30-1-1">30.1.1 Standard-Library Facilities</h3>
+  <p class="pages">Book pages 860–861</p>
+  <p>What ought to be in the standard C++ library? “Everything!” is a reasonable first approximation to an answer to the
+    question “What ought to be in some library?” but not to the standard library question — a standard library is something
+    that every implementer must supply so that every programmer can rely on it. The C++ standard library provides:</p>
+  <ul>
+    <li>Support for language features, such as memory management, the range-for statement, and run-time type information.</li>
+    <li>Information about implementation-defined aspects of the language, such as the largest finite float value.</li>
+    <li>Primitive operations that cannot be easily or efficiently implemented in the language itself, such as <code>is_polymorphic</code>, <code>is_scalar</code>, and <code>is_nothrow_constructible</code>.</li>
+    <li>Facilities for low-level (“lock-free”) concurrent programming.</li>
+    <li>Support for thread-based concurrency.</li>
+    <li>Minimal support for task-based concurrency, such as <code>future</code> and <code>async()</code>.</li>
+    <li>Functions that most programmers cannot easily implement optimally and portably, such as <code>uninitialized_fill()</code> and <code>memmove()</code>.</li>
+    <li>Minimal support for (optional) reclamation of unused memory (garbage collection), such as <code>declare_reachable()</code>.</li>
+    <li>Nonprimitive foundational facilities that a programmer can rely on for portability, such as lists, maps, <code>sort()</code>, and I/O streams.</li>
+    <li>Frameworks for extending the facilities it provides, such as conventions and support facilities for user-defined I/O.</li>
+  </ul>
+  <p>A few facilities are provided simply because it is conventional and useful to do so — standard mathematical functions
+    such as <code>sqrt()</code>, random number generators, complex arithmetic, and regular expressions.</p>
+  <p>The library aims to be the common foundation for other libraries, playing three supporting roles:</p>
+  <ul>
+    <li>A foundation for portability.</li>
+    <li>A set of compact and efficient components used as the foundation for performance-sensitive libraries and applications.</li>
+    <li>A set of components enabling intra-library communications.</li>
+  </ul>
+  <p>The last role especially limits the design: string and list facilities are provided (so separately developed libraries
+    can communicate), but advanced linear algebra and graphics facilities are not — they are rarely involved in communication
+    between separately developed libraries. Unless a facility is needed to support these roles, it can be left to a library
+    outside the standard.</p>
+
+  <h3 id="s30-1-2">30.1.2 Design Constraints</h3>
+  <p class="pages">Book pages 861–862</p>
+  <p>The roles impose constraints on the design. The facilities offered by the C++ standard library are designed to be:</p>
+  <ul>
+    <li>Valuable and affordable to essentially every student and professional programmer, including the builders of other libraries.</li>
+    <li>Used directly or indirectly by every programmer for everything within the library’s scope.</li>
+    <li>Efficient enough to provide genuine alternatives to hand-coded functions, classes, and templates in the implementation of further libraries.</li>
+    <li>Either policy free or with an option to supply policies as arguments.</li>
+    <li>Primitive in the mathematical sense — a component that serves two weakly related roles will almost certainly suffer overhead compared to individual components designed to perform only a single role.</li>
+    <li>Convenient, efficient, and reasonably safe for common uses.</li>
+    <li>Complete in what they do. The standard library may leave major functions to other libraries, but if it takes on a task, it must provide enough functionality so that individual users or implementers need not replace it to get the basic job done.</li>
+    <li>Easy to use with built-in types and operations.</li>
+    <li>Type safe by default, and therefore in principle checkable at run time.</li>
+    <li>Supportive of commonly accepted programming styles.</li>
+    <li>Extensible to deal with user-defined types in ways similar to the way built-in types and standard-library types are handled.</li>
+  </ul>
+  <p>For example, building comparison criteria into a sort function is unacceptable — the same data can be sorted according
+    to different criteria. That is why the C standard library’s <code>qsort()</code> takes a comparison function as an argument
+    rather than relying on a fixed operator like <code>&lt;</code>. The function-call overhead per comparison, though, can
+    dominate execution time for some algorithms and cause users to seek alternatives. The alternative — supplying comparison
+    criteria through a template argument, as in §25.2.3 — solves that problem for <code>sort()</code> and many other standard-library
+    algorithms. A standard library is not merely required to perform its tasks; it must also perform them so efficiently that
+    users are not tempted to supply their own alternatives. Otherwise, implementers of more advanced features are forced to
+    bypass the standard library in order to remain competitive.</p>
+  <p>The requirements of “primitiveness” and “convenience of common uses” can conflict. The former requirement precludes
+    exclusively optimizing the standard library for common cases; however, components serving common, but nonprimitive, needs
+    can be included in addition to the primitive facilities, rather than as replacements. The cult of orthogonality must not
+    prevent us from making life convenient for the novice and the casual user — and it must not cause us to leave the default
+    behavior of a component obscure or dangerous.</p>
+
+  <h3 id="s30-1-3">30.1.3 Description Style</h3>
+  <p class="pages">Book pages 861–862</p>
+  <p>A full description of even a simple standard-library operation, such as a constructor or an algorithm, can take pages.
+    The book therefore uses an extremely abbreviated style of presentation, with sets of related operations typically
+    presented in tables:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c30_describe">
+        <thead><tr><th>Some Operations</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>p=op(b,e,x)</td><td>op does something to the range [b:e) and x, returning p</td></tr>
+        <tr><td>foo(x)</td><td>foo does something to x but returns no result</td></tr>
+        <tr><td>bar(b,e,x)</td><td>Does x have something to do with [b:e)?</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>The book tries to be mnemonic when choosing identifiers: <code>b</code> and <code>e</code> are iterators specifying a range,
+    <code>p</code> a pointer or iterator, and <code>x</code> some value, all depending on context. In this notation, only the
+    commentary distinguishes no result from a Boolean result, so you can confuse those if you try hard enough — for an operation
+    returning a Boolean, the explanation usually ends with a question mark.</p>
+  <p>Where an algorithm follows the usual pattern of returning the end of an input sequence to indicate “failure,” “not found,”
+    etc., the book does not mention that explicitly. Usually such an abbreviated description is accompanied by a reference to the
+    ISO C++ standard, some further explanation, and examples.</p>
+</section>
+
+<section id="s30-2">
+  <h2><span class="num">30.2</span>Headers</h2>
+  <p class="pages">Book pages 863–866</p>
+  <p>The facilities of the standard library are defined in the <code>std</code> namespace and presented as a set of
+    headers. The headers identify the major parts of the library. Thus, listing them gives an overview of the library.</p>
+  <p>A standard header with a name starting with the letter <code>c</code> is equivalent to a header in the C standard
+    library. For every header <code>&lt;X.h&gt;</code> defining part of the C standard library in the global namespace and also in
+    namespace <code>std</code>, there is a header <code>&lt;cX&gt;</code> defining the same names. Ideally, the names from a
+    <code>&lt;cX&gt;</code> header do not pollute the global namespace, but unfortunately (due to complexities of maintaining
+    multilanguage, multi-operating-system environments) most do.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Containers — §30.2</span></div>
+    <div class="scroll">
+      <table data-table="c30_hdr_0">
+        <thead><tr><th>Header</th><th>Description</th><th>Described in</th></tr></thead><tbody>
+<tr><td>&lt;vector&gt;</td><td>One-dimensional resizable array</td><td>§31.4.2</td></tr>
+<tr><td>&lt;deque&gt;</td><td>Double-ended queue</td><td>§31.4.2</td></tr>
+<tr><td>&lt;forward_list&gt;</td><td>Singly-linked list</td><td>§31.4.2</td></tr>
+<tr><td>&lt;list&gt;</td><td>Doubly-linked list</td><td>§31.4.2</td></tr>
+<tr><td>&lt;map&gt;</td><td>Associative array</td><td>§31.4.3</td></tr>
+<tr><td>&lt;set&gt;</td><td>Set</td><td>§31.4.3</td></tr>
+<tr><td>&lt;unordered_map&gt;</td><td>Hashed associative array</td><td>§31.4.3.2</td></tr>
+<tr><td>&lt;unordered_set&gt;</td><td>Hashed set</td><td>§31.4.3.2</td></tr>
+<tr><td>&lt;queue&gt;</td><td>Queue</td><td>§31.5.2</td></tr>
+<tr><td>&lt;stack&gt;</td><td>Stack</td><td>§31.5.1</td></tr>
+<tr><td>&lt;array&gt;</td><td>One-dimensional fixed-size array</td><td>§34.2.1</td></tr>
+<tr><td>&lt;bitset&gt;</td><td>Array of bool</td><td>§34.2.2</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The associative containers <code>multimap</code> and <code>multiset</code> can be found in <code>&lt;map&gt;</code> and <code>&lt;set&gt;</code>, respectively. The <code>priority_queue</code> (§31.5.3) is declared in <code>&lt;queue&gt;</code>.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">General Utilities — §30.2</span></div>
+    <div class="scroll">
+      <table data-table="c30_hdr_1">
+        <thead><tr><th>Header</th><th>Description</th><th>Described in</th></tr></thead><tbody>
+<tr><td>&lt;utility&gt;</td><td>Operators and pairs</td><td>§35.5, §34.2.4.1</td></tr>
+<tr><td>&lt;tuple&gt;</td><td>Tuples</td><td>§34.2.4.2</td></tr>
+<tr><td>&lt;type_traits&gt;</td><td>Type traits</td><td>§35.4.1</td></tr>
+<tr><td>&lt;typeindex&gt;</td><td>Use a type_info as a key or a hash code</td><td>§35.5.4</td></tr>
+<tr><td>&lt;functional&gt;</td><td>Function objects</td><td>§33.4</td></tr>
+<tr><td>&lt;memory&gt;</td><td>Resource management pointers</td><td>§34.3</td></tr>
+<tr><td>&lt;scoped_allocator&gt;</td><td>Scoped allocators</td><td>§34.4.4</td></tr>
+<tr><td>&lt;ratio&gt;</td><td>Compile-time rational arithmetic</td><td>§35.3</td></tr>
+<tr><td>&lt;chrono&gt;</td><td>Time utilities</td><td>§35.2</td></tr>
+<tr><td>&lt;ctime&gt;</td><td>C-style date and time</td><td>§43.6</td></tr>
+<tr><td>&lt;iterator&gt;</td><td>Iterators and iterator support</td><td>§33.1</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Iterators provide the mechanism to make standard algorithms generic (§3.4.2, §33.1.4).</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Algorithms — §30.2</span></div>
+    <div class="scroll">
+      <table data-table="c30_hdr_2">
+        <thead><tr><th>Header</th><th>Description</th><th>Described in</th></tr></thead><tbody>
+<tr><td>&lt;algorithm&gt;</td><td>General algorithms</td><td>§32.2</td></tr>
+<tr><td>&lt;cstdlib&gt;</td><td>bsearch(), qsort()</td><td>§43.7</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>A typical general algorithm can be applied to any sequence (§3.4.2, §32.2) of any type of element. The C standard library functions <code>bsearch()</code> and <code>qsort()</code> apply to built-in arrays with elements of types without user-defined copy constructors and destructors only (§12.5).</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Diagnostics — §30.2</span></div>
+    <div class="scroll">
+      <table data-table="c30_hdr_3">
+        <thead><tr><th>Header</th><th>Description</th><th>Described in</th></tr></thead><tbody>
+<tr><td>&lt;exception&gt;</td><td>Exception class</td><td>§30.4.1.1</td></tr>
+<tr><td>&lt;stdexcept&gt;</td><td>Standard exceptions</td><td>§30.4.1.1</td></tr>
+<tr><td>&lt;cassert&gt;</td><td>Assert macro</td><td>§30.4.2</td></tr>
+<tr><td>&lt;cerrno&gt;</td><td>C-style error handling</td><td>§13.1.2</td></tr>
+<tr><td>&lt;system_error&gt;</td><td>System error support</td><td>§30.4.3</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Assertions using exceptions are described in §13.4.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Strings and Characters — §30.2</span></div>
+    <div class="scroll">
+      <table data-table="c30_hdr_4">
+        <thead><tr><th>Header</th><th>Description</th><th>Described in</th></tr></thead><tbody>
+<tr><td>&lt;string&gt;</td><td>String of T</td><td>Chapter 36</td></tr>
+<tr><td>&lt;cctype&gt;</td><td>Character classification</td><td>§36.2.1</td></tr>
+<tr><td>&lt;cwctype&gt;</td><td>Wide-character classification</td><td>§36.2.1</td></tr>
+<tr><td>&lt;cstring&gt;</td><td>C-style string functions</td><td>§43.4</td></tr>
+<tr><td>&lt;cwchar&gt;</td><td>C-style wide-character string functions</td><td>§36.2.1</td></tr>
+<tr><td>&lt;cstdlib&gt;</td><td>C-style allocation functions</td><td>§43.5</td></tr>
+<tr><td>&lt;cuchar&gt;</td><td>C-style multibyte characters</td><td></td></tr>
+<tr><td>&lt;regex&gt;</td><td>Regular expression matching</td><td>Chapter 37</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The <code>&lt;cstring&gt;</code> header declares the <code>strlen()</code>, <code>strcpy()</code>, etc., family of functions. The <code>&lt;cstdlib&gt;</code> declares <code>atof()</code> and <code>atoi()</code> which convert C-style strings to numeric values.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Input/Output — §30.2</span></div>
+    <div class="scroll">
+      <table data-table="c30_hdr_5">
+        <thead><tr><th>Header</th><th>Description</th><th>Described in</th></tr></thead><tbody>
+<tr><td>&lt;iosfwd&gt;</td><td>Forward declarations of I/O facilities</td><td>§38.1</td></tr>
+<tr><td>&lt;iostream&gt;</td><td>Standard iostream objects and operations</td><td>§38.1</td></tr>
+<tr><td>&lt;ios&gt;</td><td>iostream bases</td><td>§38.4.4</td></tr>
+<tr><td>&lt;streambuf&gt;</td><td>Stream buffers</td><td>§38.6</td></tr>
+<tr><td>&lt;istream&gt;</td><td>Input stream template</td><td>§38.4.1</td></tr>
+<tr><td>&lt;ostream&gt;</td><td>Output stream template</td><td>§38.4.2</td></tr>
+<tr><td>&lt;iomanip&gt;</td><td>Manipulators</td><td>§38.4.5.2</td></tr>
+<tr><td>&lt;sstream&gt;</td><td>Streams to/from strings</td><td>§38.2.2</td></tr>
+<tr><td>&lt;cctype&gt;</td><td>Character classification functions</td><td>§36.2.1</td></tr>
+<tr><td>&lt;fstream&gt;</td><td>Streams to/from files</td><td>§38.2.1</td></tr>
+<tr><td>&lt;cstdio&gt;</td><td>printf() family of I/O</td><td>§43.3</td></tr>
+<tr><td>&lt;cwchar&gt;</td><td>printf()-style I/O of wide characters</td><td>§43.3</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Manipulators are objects used to manipulate the state of a stream (§38.4.5.2).</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Localization — §30.2</span></div>
+    <div class="scroll">
+      <table data-table="c30_hdr_6">
+        <thead><tr><th>Header</th><th>Description</th><th>Described in</th></tr></thead><tbody>
+<tr><td>&lt;locale&gt;</td><td>Represent cultural differences</td><td>Chapter 39</td></tr>
+<tr><td>&lt;clocale&gt;</td><td>Represent cultural differences C-style</td><td></td></tr>
+<tr><td>&lt;codecvt&gt;</td><td>Code conversion facets</td><td>§39.4.6</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>A locale localizes differences such as the output format for dates, the symbol used to represent currency, and string collation criteria that vary among different natural languages and cultures.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Language Support — §30.2</span></div>
+    <div class="scroll">
+      <table data-table="c30_hdr_7">
+        <thead><tr><th>Header</th><th>Description</th><th>Described in</th></tr></thead><tbody>
+<tr><td>&lt;limits&gt;</td><td>Numeric limits</td><td>§40.2</td></tr>
+<tr><td>&lt;climits&gt;</td><td>C-style numeric scalar-limit macros</td><td>§40.2</td></tr>
+<tr><td>&lt;cfloat&gt;</td><td>C-style numeric floating-point limit macros</td><td>§40.2</td></tr>
+<tr><td>&lt;cstdint&gt;</td><td>Standard integer type names</td><td>§43.7</td></tr>
+<tr><td>&lt;new&gt;</td><td>Dynamic memory management</td><td>§11.2.3</td></tr>
+<tr><td>&lt;typeinfo&gt;</td><td>Run-time type identification support</td><td>§22.5</td></tr>
+<tr><td>&lt;exception&gt;</td><td>Exception-handling support</td><td>§30.4.1.1</td></tr>
+<tr><td>&lt;initializer_list&gt;</td><td>initializer_list</td><td>§30.3.1</td></tr>
+<tr><td>&lt;cstddef&gt;</td><td>C library language support</td><td>§10.3.1</td></tr>
+<tr><td>&lt;cstdarg&gt;</td><td>Variable-length function argument lists</td><td>§12.2.4</td></tr>
+<tr><td>&lt;csetjmp&gt;</td><td>C-style stack unwinding</td><td></td></tr>
+<tr><td>&lt;cstdlib&gt;</td><td>Program termination</td><td>§15.4.3</td></tr>
+<tr><td>&lt;ctime&gt;</td><td>System clock</td><td>§43.6</td></tr>
+<tr><td>&lt;csignal&gt;</td><td>C-style signal handling</td><td></td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The <code>&lt;cstddef&gt;</code> header defines the type of values returned by <code>sizeof()</code>, <code>size_t</code>, the type of the result of pointer subtraction and of array subscripts, <code>ptrdiff_t</code> (§10.3.1), and the infamous <code>NULL</code> macro (§7.2.2).</p>
+  <p>C-style stack unwinding (using <code>setjmp</code> and <code>longjmp</code> from <code>&lt;csetjmp&gt;</code>) is incompatible with the
+    use of destructors and with exception handling (Chapter 13, §30.4) and is best avoided. C-style stack unwinding and signals
+    are not discussed in this book.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Numerics — §30.2</span></div>
+    <div class="scroll">
+      <table data-table="c30_hdr_8">
+        <thead><tr><th>Header</th><th>Description</th><th>Described in</th></tr></thead><tbody>
+<tr><td>&lt;complex&gt;</td><td>Complex numbers and operations</td><td>§40.4</td></tr>
+<tr><td>&lt;valarray&gt;</td><td>Numeric vectors and operations</td><td>§40.5</td></tr>
+<tr><td>&lt;numeric&gt;</td><td>Generalized numeric operations</td><td>§40.6</td></tr>
+<tr><td>&lt;cmath&gt;</td><td>Standard mathematical functions</td><td>§40.3</td></tr>
+<tr><td>&lt;cstdlib&gt;</td><td>C-style random numbers</td><td>§40.7</td></tr>
+<tr><td>&lt;random&gt;</td><td>Random number generators</td><td>§40.7</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For historical reasons, <code>abs()</code> and <code>div()</code> are found in <code>&lt;cstdlib&gt;</code> rather than in <code>&lt;cmath&gt;</code> with the rest of the mathematical functions (§40.3).</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Concurrency — §30.2</span></div>
+    <div class="scroll">
+      <table data-table="c30_hdr_9">
+        <thead><tr><th>Header</th><th>Description</th><th>Described in</th></tr></thead><tbody>
+<tr><td>&lt;atomic&gt;</td><td>Atomic types and operations</td><td>§41.3</td></tr>
+<tr><td>&lt;condition_variable&gt;</td><td>Waiting for an action</td><td>§42.3.4</td></tr>
+<tr><td>&lt;future&gt;</td><td>Asynchronous task</td><td>§42.4.4</td></tr>
+<tr><td>&lt;mutex&gt;</td><td>Mutual exclusion classes</td><td>§42.3.1</td></tr>
+<tr><td>&lt;thread&gt;</td><td>Threads</td><td>§42.2</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>C provides standard-library facilities of varying relevance to C++ programmers. The C++ standard library provides access to all such facilities:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">C Compatibility — §30.2</span></div>
+    <div class="scroll">
+      <table data-table="c30_hdr_10">
+        <thead><tr><th>Header</th><th>Description</th><th>Described in</th></tr></thead><tbody>
+<tr><td>&lt;cinttypes&gt;</td><td>Aliases for common integer types</td><td>§43.7</td></tr>
+<tr><td>&lt;cstdbool&gt;</td><td>C bool</td><td></td></tr>
+<tr><td>&lt;ccomplex&gt; &lt;complex&gt;</td><td></td><td></td></tr>
+<tr><td>&lt;cfenv&gt;</td><td>Floating-point environment</td><td></td></tr>
+<tr><td>&lt;cstdalign&gt;</td><td>C alignment</td><td></td></tr>
+<tr><td>&lt;ctgmath&gt;</td><td>C "type generic math": &lt;complex&gt; and &lt;cmath&gt;</td><td></td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The <code>&lt;cstdbool&gt;</code> header will not define macros <code>bool</code>, <code>true</code>, or <code>false</code>. The <code>&lt;cstdalign&gt;</code> header will not define a macro <code>alignas</code>. The .h equivalents to <code>&lt;cstdbool&gt;</code>, <code>&lt;ccomplex&gt;</code>, <code>&lt;calign&gt;</code>, and <code>&lt;ctgmath&gt;</code> approximate C++ facilities for C. Avoid them if you can.</p>
+  <p>The <code>&lt;cfenv&gt;</code> header provides types (such as <code>fenv_t</code> and <code>fexcept_t</code>), floating-point status flags, and control modes describing an implementation’s floating-point environment.</p>
+  <p>A user or a library implementer is not allowed to add or subtract declarations from the standard headers. Nor is it
+    acceptable to try to change the contents of a header by defining macros to change the meaning of declarations in a header
+    (§15.2.3). Any program or implementation that plays such games does not conform to the standard, and programs that rely
+    on such tricks are not portable. Even if they work today, the next release of any part of an implementation may break them.
+    <strong>Avoid such trickery</strong>.</p>
+  <p>For a standard-library facility to be used, its header must be included. Writing out the relevant declarations yourself
+    is not a standards-conforming alternative. The reason is that some implementations optimize compilation based on standard
+    header inclusion, and others provide optimized implementations of standard-library facilities triggered by the headers. In
+    general, implementers use standard headers in ways programmers cannot predict and shouldn’t have to know about.</p>
+  <p>A programmer can, however, specialize utility templates, such as <code>swap()</code> (§35.5.2), for non-standard-library, user-defined types.</p>
+</section>
+
+<section id="s30-3">
+  <h2><span class="num">30.3</span>Language Support</h2>
+  <p class="pages">Book pages 867–868</p>
+  <p>A small but essential part of the standard library is <strong>language support</strong>, that is, facilities that must be
+    present for a program to run because language features depend on them.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · p. 867</span><span class="name">Library Supported Language Features</span></div>
+    <div class="scroll">
+      <table data-table="c30_langfeat">
+        <thead><tr><th>Header</th><th>Description</th><th>Described in</th></tr></thead>
+        <tbody>
+        <tr><td>&lt;new&gt;</td><td>new and delete</td><td>§11.2</td></tr>
+        <tr><td>&lt;typeinfo&gt;</td><td>typeid() and type_info</td><td>§22.5</td></tr>
+        <tr><td>&lt;iterator&gt;</td><td>Range-for</td><td>§30.3.2</td></tr>
+        <tr><td>&lt;initializer_list&gt;</td><td>initializer_list</td><td>§30.3.1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 id="s30-3-1">30.3.1 initializer_list Support</h3>
+  <p>A <code>{}</code>-list is converted into an object of type <code>std::initializer_list&lt;X&gt;</code> according to the rules
+    described in §11.3. In <code>&lt;initializer_list&gt;</code>, we find <code>initializer_list</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 867</span><span class="name">initializer_list — the class</span></div>
+<pre><code data-quote="c30_init_list">template&lt;typename T&gt;
+class initializer_list {              // §iso.18.9
+public:
+    using value_type = T;
+    using reference = const T&amp;;       // note const: initializer_list elements are immutable
+    using const_reference = const T&amp;;
+    using size_type = size_t;
+    using iterator = const T*;
+    using const_iterator = const T*;
+
+    initializer_list() noexcept;
+
+    size_t size() const noexcept;     // number of elements
+    const T* begin() const noexcept;  // first element
+    const T* end() const noexcept;    // one-past-last element
+};
+
+template&lt;typename T&gt;
+    const T* begin(initializer_list&lt;T&gt; lst) noexcept { return lst.begin(); }
+template&lt;typename T&gt;
+    const T* end(initializer_list&lt;T&gt; lst) noexcept { return lst.end(); }</code></pre>
+  </div>
+  <p>Unfortunately, <code>initializer_list</code> does not offer a subscript operator. If you want to use <code>[]</code> rather
+    than <code>*</code>, subscript a pointer:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 867</span><span class="name">f — subscripting an initializer_list</span></div>
+<pre><code data-quote="c30_f">void f(initializer_list&lt;int&gt; lst)
+{
+    for(int i=0; i&lt;lst.size(); ++i)
+        cout &lt;&lt; lst[i] &lt;&lt; '\n';  // error
+
+    const int* p = lst.begin();
+    for(int i=0; i&lt;lst.size(); ++i)
+        cout &lt;&lt; p[i] &lt;&lt; '\n';    // OK
+}</code></pre>
+  </div>
+  <p>Naturally, an initializer_list can also be used by a range-for. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 868</span><span class="name">f2 — range-for over an initializer_list</span></div>
+<pre><code data-quote="c30_f2">void f2(initializer_list&lt;int&gt; lst)
+{
+    for (auto x : lst)
+        cout &lt;&lt; x &lt;&lt; '\n';
+}</code></pre>
+  </div>
+  <h3 id="s30-3-2">30.3.2 Range-for Support</h3>
+  <p>A range-for statement is mapped to a for-statement using an iterator as described in §9.5.1. In <code>&lt;iterator&gt;</code>, the standard
+    library provides <code>std::begin()</code> and <code>std::end()</code> functions for built-in arrays and for every type that
+    provides member <code>begin()</code> and <code>end()</code>; see §33.3.</p>
+  <p>All standard-library containers (e.g., vector and unordered_map) and strings support iteration using range-for; container
+    adaptors (such as stack and priority_queue) do not. The container headers, such as <code>&lt;vector&gt;</code>, include
+    <code>&lt;initializer_list&gt;</code>, so the user rarely has to do so directly.</p>
+</section>
+
+<section id="s30-4">
+  <h2><span class="num">30.4</span>Error Handling</h2>
+  <p class="pages">Book pages 868–883</p>
+  <p>The standard library consists of components developed over a period of almost 40 years. Thus, their style and
+    approaches to error handling are not consistent:</p>
+  <ul>
+    <li>C-style libraries consist of functions, many of which set <code>errno</code> to indicate that an error happened (§13.1.2, §40.3).</li>
+    <li>Many algorithms operating on a sequence of elements return an iterator to the one-past-the-last element to indicate “not found” or “failure” (§33.1.1).</li>
+    <li>The I/O streams library relies on a state in each stream to reflect errors and may (if the user requests it) throw exceptions to indicate errors (§38.3).</li>
+    <li>Some standard-library components, such as vector, string, and bitset, throw exceptions to indicate errors.</li>
+  </ul>
+  <p>The standard library is designed so that all facilities obey “the basic guarantee” (§13.2); that is, even if an
+    exception is thrown, no resource (such as memory) is leaked and no invariant for a standard-library class is broken.</p>
+
+  <h3 id="s30-4-1">30.4.1 Exceptions</h3>
+  <p class="pages">Book pages 868–869</p>
+  <p>Some standard-library facilities report errors by throwing exceptions:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · pp. 868–869</span><span class="name">Standard-Library Exceptions</span></div>
+    <div class="scroll">
+      <table data-table="c30_exceptions">
+        <thead><tr><th>Standard-Library Exceptions</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>bitset</td><td>Throws invalid_argument, out_of_range, overflow_error</td></tr>
+        <tr><td>iostream</td><td>Throws ios_base::failure if exceptions are enabled</td></tr>
+        <tr><td>regex</td><td>Throws regex_error</td></tr>
+        <tr><td>string</td><td>Throws length_error, out_of_range</td></tr>
+        <tr><td>vector</td><td>Throws out_of_range</td></tr>
+        <tr><td>new T</td><td>Throws bad_alloc if it cannot allocate memory for a T</td></tr>
+        <tr><td>dynamic_cast&lt;T&gt;(r)</td><td>Throws bad_cast if it cannot convert the reference r to a T</td></tr>
+        <tr><td>typeid()</td><td>Throws bad_typeid if it cannot deliver a type_info</td></tr>
+        <tr><td>thread</td><td>Throws system_error</td></tr>
+        <tr><td>call_once()</td><td>Throws system_error</td></tr>
+        <tr><td>mutex</td><td>Throws system_error</td></tr>
+        <tr><td>condition_variable</td><td>Throws system_error</td></tr>
+        <tr><td>async()</td><td>Throws system_error</td></tr>
+        <tr><td>packaged_task</td><td>Throws system_error</td></tr>
+        <tr><td>future and promise</td><td>Throws future_error</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>These exceptions may be encountered in any code that directly or indirectly uses these facilities. In addition, any
+    operation that manipulates an object that may throw an exception must be assumed to throw (that exception) unless care has been
+    taken to avoid that. For example, a packaged_task will throw an exception if the function it is required to execute throws.</p>
+  <p>Unless you know that no facility is used in a way that could throw an exception, it is a good idea to always catch one of
+    the root classes of the standard-library exception hierarchy (such as <code>exception</code>) as well as any exception
+    (<code>...</code>) somewhere (§13.5.2.3), for example, in <code>main()</code>.</p>
+
+  <h3 id="s30-4-1-1">30.4.1.1 The Standard Exception Hierarchy</h3>
+  <p class="pages">Book pages 869–870</p>
+  <p>Do not throw built-in types, such as <code>int</code> and C-style strings. Instead, throw objects of types specifically
+    defined to be used as exceptions.</p>
+  <p>This hierarchy of standard exception classes provides a classification of exceptions:</p>
+  <figure class="bookfig">
+    <div class="paper"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA6oAAAGECAIAAACwJ0omAAAACXBIWXMAABuvAAAbrwFeGpEcAACnkUlEQVR4nOydB3gUxfvHIyjdHwkltIQAoVel946AVGkRkCLSBOlEQJA/TQUUCCAovYkgvSgdCSAIIggISlPpgdCEQCCQZP7vZNa5zdW9u727XO77efbJk52bnZ29m/Kd2Xfe8WMAAAAAAAD4DH6ezgAAAAAAAADuA/IXAAAAAAD4EJC/AAAAAADAh4D8BQAAAAAAPgTkLwAAAAAA8CEgfwEAAAAAgA8B+QsAAAAAAHwIyF8AAAAAAOBDQP4CAAAAAAAfAvIXAAAAAAD4EJC/AAAAAADAh4D8BQAAAAAAPgTkLwAAAAAA8CEgfwEAAAAAgA8B+QsAAAAAAHwIyF8AAAAAAOBDQP4CAAAAAAAfAvIXAAAAAAD4EJC/AAAAAADAh4D8BQAAAAAAPgTkLwAAAAAA8CEgfwEAAAAAgA8B+QsAAAAAAHwIyF8AAAAAAOBDQP4CAAAAAAAfAvIXAAAAAAD4EJC/AADgATZsYJMm8ePuXU9nBQAAfAzIXwAAcC1Pn7LRo/mxcqUhMCyM+fnx49w5z+UMAAB8EshfAABwLf/+qyjdVq0MgZC/AADgKSB/AQDAtZiVv48ecbMHOuLjPZczAADwSSB/AQBeTHQ0Cw9nZcqw3Ln530GD2M2bykfz57Nu3fgxZYoScv8+695dCbx2TQl89oxNn86qV2fBwaxcOT4pGxmp9RbE6tWsc2d+3LrFFi9mtWqxokVZy5bsxx+VCFu3sv79FfkbGsqGDWM//cTDv/xSuVCd2smTrGNHli8fy5CBBQayZs3Y7t3JMvP++zzzkyez69fZe+/xe5UsyUMuXtTn+wQAAF8A8hcA4K2cP8/y5lWUpTwCAtiZM/zTS5dYxoxK4JEjPGTwYOW0SxclhSdPWNWqxinQMW6cplsQI0Yoge3aGUf76isegfSuUTgJX2bO+GHTJvbyy2YyM22a4ZGzZuUhJNMLFUoW59VX+fMCAADQAuQvAMBbKV9eEX8dO7J58/hfcVqqFEtM5BFmzlRCKlXiQlaIyzx52IMHSgpDhigRChZkY8fyuWFxmiYNu3JF0y2k/BV36duXa1NxSrf7+2924AD77DMlpHRpFhHBp3iZify9dYv973+Ge5F07tePZ0Nk5tdflQwL+UtHzpxszBi+nC57diXkww/d++0DAIDXAvkLAPBKfv5ZkX0tWhgC27ZVAvfv56ekUGvVUkKCg5V/fvhBifz8OcuShYdkyMBu3FACe/VSos2fr+kWUv6++aYiiF+8YA0aKIETJ/IQLUvfKKY47d/fEIe0sgh8+20lRMrfY8eUkA0blJC33tLjawUAAB8A8hcA4JVMn67Ivs6d2cKFykH/i8DPP1eiqU0g6Hj3XUMKx48rgQ0bGgIfPOCGDXRER2u6hZS/UlUT9L8IbNOGn2qRv3XrKqenThniPH6sBAYGKiFC/spT4uxZJU6zZs5/qQAA4BNA/gIAvJKRI82YycpDbQlA/0uThtu3DeHbtinh0hTYgVtI+av2X3bxohLYoAE/1SJ/ixdXTqVhhiBbNiVcOIgQ8rdoUUMEuhzyFwAA7ALyFwDglYwbZxCvX3xhfAjLBJbk7SFPHoNmJbUq2bnT2LTAgVtI+SsXwxHHjimBLVvyUy3yVxoZC5tjQWIie+UVHpg+vRIi5G+xYoY4kL8AAGAvkL8AAK9k+XJF9o0fbwgkoXn5Mj9iYpQQaasg1r2lScOOHlU+knO0xYsbUliwgLsno2PtWk23kPJ33jxDnEmTlMDwcOUSm/L33XeV08WLDXEOHFACq1RRQiB/AQDAeSB/AQBeya1bfE6UZF+WLOzQIR5y7RrXhUILClcJGzcqp6VLs0WLlP9LlOC+fgVFixoMeZ8/Z3/9xQoX5qdp07J//tF0Cyl/c+Rg27fzbSzWrGGZMyuBpF+ZSv7WqMESEpRbG8nfyEiDme+ePSwujp04YbCIED7UGOQvAADoAeQvAMBb+fRTg1XDq68a/u/WjX965w73DiZC9u7lhgQVKxqbQKxbZ96ud+hQTbdgKvkrJa88mjdX4sTHKzYMYvp57lweaOr3V05UGx1Vq3JvEgLIXwAAcB7IXwCAFzN/vkHjCguHIUMUsdi+vRIoPYIdOmTQoNIEglKQDnfFvC9pXzlHa/0WTCV/ly0zTAz7JfnuffLEkMjkycpEsp/lbS+eP+dbyhntfEFP8e+/hnQgfwEAwHkgfwEA3k1cHN9G+Lvv+FI2I7cJGomN5XsUf/st+/57br1g1y2k/D1yhIvmEye46YL0Iqzm2TNuUHH5cjJZbAqJXbrLypV8t+SoKEceBwAAgHUgfwEAwHHU8hcAAIBXAPkLAACOA/kLAABeB+QvAAA4DuQvAAB4HZC/AADgODdvspMn+WHdohcAAEDKAfIXAAAAAAD4EJC/AAAAAADAh4D8BQAAAAAAPgTkLwAAAAAA8CEgfwEAAAAAgA8B+QsAAAAAAHwIyF8AAAAAAOBDQP4CAAAAAAAfAvIXAAAAAAD4EJC/AAAAAADAh4D8BQAAAAAAPgTkLwAgFbJ169Yp9jNx4sQXL164IXvPnj2jezmQw23btrkhewAAkLqB/AUApELGjx/vZw9p0qR54403du7c6bYc0r3ojnRfu/I5YcIEt+UQAABSK5C/AIBUyN69e7VryurVq69atcoj+aT70t21ZzUyMtIj+QQAgNQE5C8AIBUSHx9foEABm2qybNmys2fPTkhI8GBW6e6UB8qJzdwWLFjQs1kFAIDUAeQvACAVEhcX16BBAytSsnDhwhMmTHj27Jmnc6pAOaH8UK6s5PmNN954+vSpp3MKAABeD+QvACCVQJL34MGDEydOJOGbKVOm4OBgsyIyT548w4cPv3fvnqfzawbK1bBhwyiHlmZ/M2bMWKdOnXHjxu3btw9SGAAAHAPyFwDgxQjJO2HChPr165PkLV269AcffLBu3bo7d+5s2bLFSD76+/v37dv38uXLns61DSiHlE/KrVH+d+3adf/+/U2bNg0cOPC1114TUnjs2LGQwgAAYBeQvwAAL+PZs2dC8tarV09I3gEDBqxfv54krzpabGxs/vz5hXAkpdixY8eTJ096Ks8OQLmlPFPOxSOEhIQYOWUTUnjQoEFCCteuXRtSGAAAtAD5CwDwAkjyHjhwwEjybtiwwUjyGtG0adO0adO2aNFi9+7dbsuqvlDOKf/0FC1btrQSzUgK16pVC1IYAAAsAfkLAEihkOTdv3//+PHjheQtU6aMkLx3797VmMLcuXPXr1/v0ky6B3qKJUuWaIwspPDgwYNJCmfIkEFK4djYWFfmEQAAvAbIXwBACkJI3nHjxtWtW5ckb9myZQcOHGiX5AVqSApv3rzZSArv3bsXUhgA4MtA/gIAPMzTp0+F5K1Tp46UvJs2bYLk1RdTKfzxxx9DCgMAfBDIXwCAByDJGxkZKSRvxowZy5UrJyRvyvRHlvogKbxlyxa1FB4zZgykMADAR4D8BQC4CZK8+/btGzt2rJC8JLyE5CUp5ums6czhw4c9nQU7ePDggVoK16xZE1IYAJC6gfwFALgQKXlr1aolJC/JrFQgeQcNGiT/3759u/hn6tSpwqlw/fr1r1275pmcOYdaCtPvVaNGDUhhAEDqA/IXAKAzJJV+/PFHIXkzZMggJC+JKm+XvJK1a9c2btxYnpJGFP+MHj36ww8/pH9atmzZsWNHz2ROP6QUfv311+l3lFL4yZMnns4aAAA4BeQvAEAHSPKSMJKzvCSYhOQlCeXprOlMYmJi/fr169WrJ07PnDlD0pD+0v8DBgwoXLgwfRVdu3ZNly7dd99959Gc6olZKbx7925IYQCANwL5CwBwECF5SQYJyVu+fPnUKnnVrF271s/Pr06dOuJ06tSpdDpt2jT6v1u3bvT/9OnTBw4cSP+ULVv28ePHnsyra5BSmH5xIYVHjx4NKQwA8CIgfwEAdiAlb82aNYXkHTp0aKqXvBIx9UvStkqVKiKkU6dOdNq5c2f6v02bNvR/tWrVRo0aJXYqHjBggEfz63JMpfBHH30EKQwASOFA/gIAbEBSZs+ePSR5SdyQxBGSd+vWrT4iedWsWrVK6NpKlSqJkJIlS9JpmTJl6P+GDRuKT7t27Sr+yZo168GDBz2aZfchpPCQIUOEFK5evTqkMAAgZQL5CwAwA0kWEi5S8lasWFFI3ocPH3o6ax4jMTGxbt26QtcKvXvq1Km0adPS6SuvvPLnn3+SJhaflitXzu8/ateuHR8f7+m8uxshhanMkBROnz69lMKp0hoEAOB1QP4CABSE5CWZIiXvsGHDfFzyqpFTv0SpUqUoZMqUKTJkxowZxYoVE/+nS5fOT8WkSZM8nXdPYlYK79q1C1IYAOApIH8B8GlIggjJS6JESN7hw4d///33kLxGJCYm1qlTRyra0NBQCuzYsaMM6dKlS758+fzMkTdv3kuXLnn6CVIEJIVpQKWWwqNGjdq5cyekMADAnUD+AuBzkNQgwWEkeX/44QdIXiusWLFCrWgLFChAgSVKlJAhZcqU+d///mdW/hKtW7f29BOkOP79918jKTxy5EhIYQCAG4D8BcAnEJJ31KhRQvJWrlxZSN5Hjx55OmtegNHUL5EnT57jx4+nSZNGhrzyyisvvfSSJfmbNm3aJUuWePo5Ui5GUrhatWqQwgAA1wH5C0CqRUhekhEkJoTkDQ8Ph+R1gOXLlxvJ2Zw5c06ePNmS2DVL8eLFfdBXhgM8fPhQSOEKFSqQFK5atSqkMABAXyB/AUhVxMTECMlLokFI3g8//HDbtm2QvA6TmJhYq1YtIy3r7+/frl07u+Qv0atXL08/jZehlsLp0qWTUpjKuaezBgDwYiB/AUgNXL9+XUje9OnTV6lShSTv9u3bIXl1YenSpaZCNnPmzIULF7ZX/tJVJN08/UDeipTCFStWlFI4KirK0/kCAHgfkL8ApAaOHj1KUoAkL2bF9CUxMbFmzZqmQvbll1+2V/sKSLQ9f/7c04/l9QgpTMO806dPezovAADvA/IXAAAssnjxYsdkrlmKFy/+/vvv37p1y9OPBQAAPg3kLwAAWCQsLCxr1qxOql5/f//WrVtv27YtMTHR0w8EAAAA8hcAAKxy7969ZcuWDRs2LHfu3JY2tjDVu9mzZ8+cOXOFChWGDx/+6aefdu/e3dPPAQAAQAHyFwAAbBMXF5chQ4bbt29HRkZ+/PHHhQsX7tq16+DBgz/44AOSxfRPpUqVypYtW7169V27ds2ZM6d9+/YJCQni2uvXr2fLlg0mvwAAkEKA/AUAANscPXq0aNGipuH//vvv//73P6PAw4cPlytXTh1Csnjbtm0uzB8AAADNQP4CAIBtIiIiunXrZhpuVv7GxMSkT59ePd07c+ZM2D8AAEAKAfIXAABsExYW9vXXX5uGm5W/RGhoqNonF+wfAAAg5QD5CwAAtgkJCTl58qRpuCX527p162+++UYdUr169e3bt7sqfwAAADQD+QsAADaIiorKnDlzfHy86UeW5O/48eOHDx+uDomIiID9AwAApAQgfwEAwAYbNmxo2LCh2Y8syV+6pHHjxuoQ2D8AAEAKAfIXAABsEB4e/vHHH5v9yJL8vXTpUu7cuY0CYf8AAAApAchfAACwQY0aNSy5LbMkfxMTE7NkyRIdHa0OnDFjxrvvvuuSLAIAANAM5C/wXR4+ZAsX8mPfPp1TvnuXTZrEjw0bdE4ZuB+x4cW9e/fMfmpJ/hJVq1bdu3evOgT2Dw5DVUnUKapcAADgJJC/wHe5dIn5+fGjc2edUz53Tkk5LEznlIH7sbThhcCK/O3Tp8+0adOMAmH/YJOnT9no0fxYudIQSFVJ1CmqXAAA4CSQv8B3gfwFWrC04YXAivydO3eu6YWwf7DJv/8q1adVK0Mg5C8AQEcgf4Hv4jr5Gx/PX9HS8eiRzikD9xMWFjZ//nxLn1qRvz/99NPrr79uFAj7B5uYlb9UlUSdMud9DgAA7APyF/guZuXvs2ds+nRWsSIjSZM5MytVin30EXvwINmFcXFsyhRWvjwrUIA1bcoOHWKrV/NE6Lh2jUe4eVM5/fJL45SrV2fBwaxcOT6bFRlpX4bpvrNmsWrVWJ48rEgR1qkT++UXw6fnzys33bWLHT/OmjRhxYvz8E2bDHmjfFapwrp2VS45eZJ17Mjy5WMZMrDAQNasGdu9O9kdu3ThF86cyW7dYt27s9BQduqUfXlOBYSEhJw5c8bSp1bk76NHj9KnT//ixQujcG+3f/jsM14q+vRh9GTjxvE68tVXPHzsWKWkxcQYIosiNGKEckoFuFs3flB1GD+eVwQqVFTwfvxRibB1K+vfX6mY9NGwYTSK4OFUlUTiVLlY0gsWkQ59kfv28dJerBirX5+J75UuIelctCirUYN9+22yzFuvRBrZsoVXfKrIISGscWNerdSYrTWWqidx+zYbPJjnNlMm5u/Pm4h585KpfEtfOADAYSB/ge9iKn+fPmW1aimB6qNwYRYVpcRJSOBdl/rTdOlYw4bK/0ImmRo/PHnCqlY1kzJ1ZhqJjWU1axpfniYNW7FCiUBdvggcOJBlycL/IflOTJqkhI8erfxDaoMlyeKXXzaTJbW1atq0PKR5cy5TxKe//ur4F+6NREVFkbpNoF/dAlbkL1GgQIGzZ88aBXq7/UODBrwkZM/O+vZVSsUXX/BwGlmJU/XqNFGESLEJSJWKOG3aGBe8NWt4BNK7RuFiDGlk/EBDR3H65pu8FsjIdDsqwOoQOhYsUO5usxJpwTSHdPTqZfzIRrXGUvW8eJELcdME6YuShc7SFw4AcBjIX+C7mMrfESOUkKAgPuMyfTorU8b4PeyiRUpI+vTsnXdYjx4sa1ZDp2VJ/g4ZooQULMgnybp3N3S9V65oyq1MgUTGnDksPJxnQIhvMeUs+1fR97/yCp/WZSr5K8IzZmQdOvB5KdJsIrxjRz6Z1K+fEoH+So0rOnIR/tJLfGrqxAldvnuvwcqGFwLr8rdVq1bfGk0/Mvq9rmXPnt177R+EGqPyIMoPPf2sWTzcLvlLQy8qcp9+aqhilSvzCAcO8KonQkqXZhERTGw1bUn+0lG3LhswgOXPbwgpVoyLVEpQnMqFizYrkU22bFFSyJuXa9DPP+f/iJC1a5M9slGtsVQ95ai4WjU+YTx+PMuWTQmhZ7f+hQMAHAbyF/guRvI3NlaZlaEe8fp1Jc6TJ4buTfS7lSoppxs3KnHOnlU6PEvyl3SOSDlDBnbjhnJVr15KHMtmpQYohcyZeeTcudnjx0rgl18qKVCXyVTyV0x3yVfuUv7myMEOHlQCJ05UAvv3N9yFulsR+PbbSoh8Lsrtw4d2fbupBCsbXgisy1+6doR88a/Cq+0fhBoTIvKffwzhdslfEo6C6GhFEQYEKCFalr5J+VuzphKBJKbff29j7tzhIVSj6X8hHBMTNVUim7zxhhL/+HElhKq8VOHqRzaqNWarJ9VHEfLaa4YK+9tvBoVN2bbyhQMAHAbyF/guRvJ3/37ltHXrZNHku86vvuKGg6Jvy5kzWRxpDmFW/lJPKU7V04gPHvDIdCTfGME8smuvWFHxVUyHlLBvvsnjyP61Tp1k10r5qza0oK5aBKpteUkTiMDAQCVEPCyp9qdPbWcyVWJlwwuBdfm7du3apk2bmoZ7tf2DVGNGxut2yd8//zTEoYGZ33/GAMxO+du3rxJBlt4yZQxXFSmiBD57pqkS2eTVV3lk+itToEMEZsqU7JGNao3Z6kmaWwTOnJnsLhUqJPuWLH3hAACHgfwFvouR/P3uO+V04MBk0WbPVsLHjOE2A+J/owX9vXtbk78kn8Rply4OZnXnTsPUkekh3hrL/vW995JdK+XvN98YAosXVwKNVvXJF69i5Y3oyENDHcy2t2N9wwuBdfl78eLFvHnzmoZ7tf2DVGPyJYnALvkrjemJXLkcl7/y9QUJXDlFKilWTAmkb1pLJbIOjX6tpECH0Ltma43Z6ilteeWrJIE0jBa7plj6wgEADgP5C3wXI/m7daty2r17smhSPk6ebOiYCxRIFqdtW2vyV/a70qjAXmRnX706tzg0OoSulf2r2p5Bnf916wyB5csrgWrL48REbpLol2T+ITDSLr7G0aNHS5YsaT2OdfmbkJCQKVMmswLae+0fpBoz2oBNyl9he0C8eKGEmMpfGklK3CB/KSdaKpF1EhIUA1zKsGkKdAgDBrO1xmz1HDpUCVy2zPw3fOSItS8cAOAwkL/AdzGSv1evKqcFCybzOlSvnhK+Ywc/lcu0f/tNiUC9dUCANfl78aJyKl0dEQsW8PkhOuSKGSvIvEn7QpbU31++zA+hNuySv+++qwQuXmwIPHDAWED4uPyNiIjo0aOH9TjW5S9RuXLlH6VbLxXea/9gSY1J/ydU4AXSjNXj8pdqtJZKZBNqHPySDBvoQolIQS6e0y5/ly9XAtXvhR49UlbTUjrChRzkLwC6A/kLfBdTzw916ighvXpxZ5zUDX/yiRKSLx8Tb6oHD1ZC8ufnEnbFCm4I4fff209Lnh+KFlVCPv+cp/PXX9yZmujhNK5lkU6UvvyST9M+ecLat1dChBcku+SvVA+BgWzPHv5W98QJg0WE9Crq4/I3LCxs4cKF1uPYlL+9evWKkGv4VXiv/YMlNUYjBSnmSGv+/rthPtgx+VujhsH5l5PyV6RjsxLZZNAgwzPS5ZQIXShChD9BZo/8ffhQsRumS6jSPX7MzRtat1Ziduhg4wsHADgM5C/wXUzl7+nT3C+Y1LLyeOkl7vBIcP8+t3wwiiBDLMlfkp6mydIxdKjW3FJ/LywT/JKcl0mXvSVK8BXuzE75S9BTm81S1aqGReg+Ln+tb3ghsCl/Z8+ebWkK2UvtHyypMXoUo7KUIYPi88Qu+RsfbyjqadKwuXN5oJPyV7hQsFmJbEKj4uBg5SqqHbK5yJSJSf/O2uUvQcMrs9UwIIAPIax/4QAAh4H8Bb6L2V3fDh/mfaG6H8qTh61fn+zCqCg+9yOmbUj4LljAl7OIyKILNJW/xPz5Ble7ou8k7Wt5OwUzHDzIPaGq89akiUFG2Ct/nz/nU1lGO1+0b8/n3iS+LH9tbnghsCl/Dxw4UL58ebMfean9gxU1Nm6c4knXL+mFyZ49fF80e+UvMXmyIR3r215olL8S65VIC9eu8S0t1ClQiyGMdAV2yV+W5EpcLjkVR4UKfO5cAvkLgO5A/gJghlOnuFj87jveq6ntgI2Qs6TSG6h062uW2Fi+ueu337Lvv3e8Jzt9mpsLb9nCzQ2dh8Tuzp1s5Uq+8k+9GB/Y3PBCYFP+UoQMGTLEmytG3mv/YIVHj7ghzV9/2Te0M4Xk7D//8EL+5IlOOVPhfCW6epXvm0gD45MnlallZ6AiQLp81SoqdclcwgEAXATkLwD20bEjn1KiQy5Zo/5PeNfPmdPBjnDFCj5Ha+VQe+cF7iE8PHychj2pbcpfIn/+/H9aEDXVqlXbIdZUAk9z4ICNaigtoAAA3g7kLwD2IbeJ8ktysF++vGGTp6lTHUxz6VL+1tjKIfZ9Be6kZs2au3btshlNi/xt0aLF6tWrzX7kpfYPqZLISBvVcNMmT2cRAKATkL8A2EdiIpe5gYHJbPVI/0yZ4umcAf2Ii4vLmDHjv2o7aAtokb8fJWH2o1Rp/wAAACkcyF8AHIHkyrFjfK8mOo4eZVAvqQwtG14ItMjfNWvWNJNusUyoWrXqzp077csfAAAAJ4D8BQAAY7RseCHQIn/PnTsXHBxs6VPYPwAAgJuB/AUAAGO0bHgh0CJ/4+PjM2TI8ODBA7Ofwv4BAADcDOQvAAAYExISclZuY2AVLfKXqFSpUmRkpKVPYf8AAADuBPIXAACSERUVFRAQkKjNiZ1G+dujR4/Zs2db+hT2DwAA4E4gfwEAIBkbNmxo0qSJxsga5e/MmTPfe+89S5/C/gEAANwJ5C8AACQjPDx8/PjxGiNrlL+RkZGVKlWyEgH2DwAA4DYgfwEAIBkaN7wQaJS/9+7dy5QpU4LljYCnT5+u0dcEAAAAJ4H8BQAAA9o3vBBolL9EUFDQuXPnLH0K+wcAAHAbkL8AAGBA+4YXAu3y980331y7dq2VCLB/AAAA9wD5CwAABiIiInr16qU9vnb5O3LkyDFjxliJMH36dCvL4wAAAOgF5C8AABgICwtbsmSJ9vja5e/q1atbtGhhJcLVq1dh/wAAAG4A8hcAAAyEhIRYsdA1Rbv8PXv2bIECBazHgf0DAAC4AchfAABQsGvDC4F2+fvixQubi+pg/wAAAG4A8hcAlxAXF3fx4sVt27YdPHjQ03kBWrFrwwuBdvlLlC9f3np5gP0DAAC4AchfAJzi5s2bO3fuXLp06dSpU4cMGdKpU6dGjRqVLVs2MDDwlVde6dy58/379z2dR6AVuza8ENglf7t16zZnzhzrcWD/kNJITEwcNmzYp59+umrVqn/++cfT2QEA6ADkLwCaiI+PX7Ro0ZQpU0ghkYhp3LhxhQoV8ufPny5dOj9z0EekiT2da2AftWrV2r17t12X2CV/tbiVgP1DCiQqKqpZs2ZUr9OkSRMcHEzlpEuXLmPHjqU6/ssvv8TFxXk6gwAA+4D8BUATCQkJZcuWNat0TWnevPnly5c9nWVgHyRiMmXKFBMTY9dVdsnfvXv3Vq1a1XqcK1eu5MiRA/YPKY3ExMTRo0dnyZLFtL7nzJmzUqVK7du3HzFixJw5c3bu3Il3PgCkcCB/AdDK8OHDbQpf6gi/+OIL02tv3brl/gwDuzh69CiNcOy9yi75e+fOncyZM1vZ+lgA+4cUy9atW4sWLWqzHXj11VdLly69fPlyT+cXAGAeyF8AtPLnn3+SdrHS59WuXfv3339XX/L8+fNly5a1bt06LCzMU9kGGomIiOjdu7e9V9klf4m8efNevHjRehzYP6QQYmNjTQOvXbvWpEkTmwo4d+7cNNpxf54BAFqA/AVAKyR0XnvtNUuTPaNGjVLP6v3yyy/Dhg0rVaoUfUqdZXx8vAdzDrRg74YXAnvlb+PGjTds2GA9jrB/ePHihb2ZAfoyadKkTp06/fbbb0bhVNM//PBD64Phfv36eSTPAAAtQP4CYAPq6nbv3k29YNasWc3K39dff33//v0i8oMHD2bNmkUSJ0OGDOLTKlWqPH782LOPALRg74YXAnvlL8mmjz/+2GY0Kjawf0gJtG3blga3b7/99s8//2z00bp16woUKGBW+2bMmPHXX3/1SIYBAFqA/AXAIpcuXRozZkxwcHD58uVnz55979692NhYEkmyk0ufPv3777//9OnTxMTEHTt29O7dOygoSN0LFilS5MKFCzJB6hH79u3rwScClnBgwwuBvfJ35cqVrVu3thkN9g+eIiEJeRodHV28eHGhaNu0abNv3z515L///rtu3bqm8rdgwYIjRoy4evWqu3MPANAG5C8AxsTExCxZsqRWrVqBgYGDBw8+ffq0+tOePXuKHq5YsWKbNm26fPnyJ598UrVq1ZdeesmoC8ybN696j4OpU6fmzJlzy5Ytbn8gYJsNGzY0b97cgQvtlb+///57oUKFbEaD/YOnoFHuW2+9pX5js2vXLunwIV26dC1atNi2bZv8ND4+fuDAgTQSVtf9iIiIIUOGZMuWrW3btgcOHPDEcwAArAH5C4CCMHLo2rWrv79/y5YtSdqadT5FcagLDAsLmz9/focOHQICAsy+/cycOfM333wjLiEpQ9KKAhs3bixCqIsdOnSo+54N2CI8PJyGMQ5caK/8JUVLUunRo0c2Y8L+wZ08fPhQGuh37NixUaNG165dk59+9NFH6tqdNm1airB+/XoZ4dtvv82fP7/4tHz58mL+mAbSc+bMoXHya6+9tnjx4qdPn7r5oQAAloD8BSCZkcPMmTNv375tPb5c02aJl19+edKkSSIyiWBhIEiBYur38ePH1HdOmTJFRCBxfOPGDZc+ILBJrVq19u7d68CF9spfoly5cocPH7YZDfYP7uTEiRN9+vQR/2/cuJEqbIUKFY4fPy5CEhMTaexqWtPr1KkjR7kXLlygUkSBEydOVKdM19IwpmnTpoGBgaNGjbp+/bo7nwsAYBbIX+C7WDdysALpV+oarchf0Y9S+j169HjllVdEoJj6jYuLa9WqVdq0aU+ePClSa9mypfwfeATHNrwQOCB/u3bt+tVXX9mMBvsHd0LfMw2AhadeEqw0RPFLMuH9/vvvRYR//vmHTs3W96pVqy5cuJCuokQGDBhgaWqf9DF9mi1btvbt2x86dMh9zwYAMAHyF/gc1Evt37+/W7du1o0crEMpUDdmti9s3rx5fHz83r171W4ixNQvhXfu3JlO5fYKGzZsyJgxY1RUlN5PCezAsQ0vBA7I32nTpmlcAVm5cuVdu3Y5lC9gN6Rig4KChJuzUaNGiZqbPXt2OVZZu3atkY2vGrFA1uaeJiSOZ82aVaRIEYq/dOnSZ8+eufzBAAAmQP4CH0IYORQqVKh06dLTp0+3aeRgnY8//ti0C6xWrRrpodGjR5MkUoc3btyYZHefPn3Eaa9evSgF6vkqVKiQNWvWJ0+e6PSIwBEc2/BC4ID8JUVbvXp1LTFh/+BOOnXqJKZyHz58SG3Fq6++KmprhgwZSA0LryADBgywJH+FAta43TGp5G3btr3xxhu5cuWi5uLmzZsufjgAQDIgf0Hqx8jI4cSJE86neebMmTJlyhQrVkzd+VEIdWn169c36hRffvnlTZs2qfdMnj9/PiUycuRI+j9PnjzO5wc4Q1hY2LJlyxy71gH5Gx0dnSVLFi1O1mD/4E7k+jbSwfTrtGjRQl2Lu3Xr9vTp0+fPnwsDX1NoXG206aMWzp07169fv4CAALOuhQEALgLyF6RadDFyMJvsnDlzsmbNOmPGjL/++kuaA+bNm3fo0KH017RfbNy48fjx46VnNFJLJIBOnz6dM2dOOi1cuLDzuQLOEBISYnMjYks4IH+JXLly/f3331piVq5ceffu3fbnC9gNDUpFDaWq+sknnyxcuNCoIjdp0iQqKurs2bP58uUz+ih79uybN292+NZUiqg9IQFdsWLFFStWxMXF6fhcAABTIH9BKuTKlSsTJkzQy8hBDcnW5s2blyxZ8tSpUyJk2bJl6dKle/XVV826/hVTv++99x79lSF16tShC+XcUrly5fTKHnAAEjQ5cuRw+HLH5G+jRo02btyoJea0adNg/+AeaEQqK2lAQMCWLVuKFCliVJ1Jnv7+++8klNU1+pVXXilVqpRGswcrJCQk0E0bNmyYO3fusWPHYkkAAK4D8hekHoSRQ926dbNnz96/f3/dNx3dsWMHdUv9+vWLjY1Vhzdt2lTM45qF+sWMGTOqQ8LDwxcuXJgmTRpxqtEMFLgIhze8EDgmf4cPHz5+/HgtMWH/4Dbi4+PVb2+KFy/etWtX0xodGhq6a9eu7t27y5BBgwb17du3cOHCDmyabZazZ8/26dPH39+/U6dOR48e1SVNAIAayF/g9RgZOWzcuFH3xdSU4ODBg0njbt261eynYWFhZrUvadxMmTIZBa5cubJEiRLy9I033tA3t8AuHN7wQuCY/F2+fHnbtm01Rob9g9ugsai6qlapUiVdunSm9ZoG2HPnzq1YsSL936ZNG2HGPWfOHBqo6Oip48GDB1988UWBAgUoG9Ro6GK7BQAQQP4CL8Z1Rg5qzp49W7Zs2caNG1t5F0n935AhQ6SLX4lp3xkUFCT9PwjeeustV2QbaMThDS8EjsnfU6dOhYaGaowM+we3IZw/qDE18xVkzJixZ8+ejRo1Um+PTKMUUsBffvmljlmKj4+nIX29evVy585Nzd2tW7d0TBwAnwXyF3gfsbGx33zzTYMGDVxk5CAhUTt37lx/f/8ZM2ZoWaf/7rvvGtk5mFKzZk0jn2jvvPOOi/IPbOLMhhcCx+Tv8+fPaWikVk5WgP2D2zD1Zqi28TUa2b7//vumKVy4cKFo0aJ9+/bV/ff6/fffSXBTc9SlS5djx47pmzgAvgbkL/Aa1EYOTZs2XbNmjUs9xkdHR7do0UK9ys06e/fuJY0yffr0PHnyWJG/phtHadwBAbiCo0ePli9f3pkUHJO/RJkyZY4cOaIxMuwf3IOptwe/JBMmo5BChQp99913lhK5f/9+w4YN69evf+/ePd1zSGlOmTIlODi4WrVqq1evhkUEAI4B+Qu8ACMjBze8/tu5cyepWNNVbpY4e/YsaV/xDn3Hjh1m7QUtMWzYMBc/DbBIREQE/crOpOCw/H3nnXfmzZunMfIXX3zRs2dPB+4C7IIqsln/LWqKFSt2+fJl6+m8ePGCypWOi+GMiI+PX7duXe3atfPmzTtp0iQaq7viLgCkYiB/QcrFbUYOap49ezZkyJDAwECzq9zMQn1PaGjookWLZMiSJUvMzgGbGgcT//d//+eSJwEaCAsLW7FihTMpOCx/p06dSqVaY2TYP7iHhISEoKAgS8I3W7ZsEydOrF+//pgxY7Sk9tVXX+XMmZPG0q7L8MmTJ3v06EElsHv37sePH3fdjQBIZUD+gpTI4cOHe/XqFRAQ4AYjBzV//PFHuXLlrK9yM+LJkyeVK1ceMWKEUXhiYuLChQsLFy5sc/Z3ypQpej8H0IozG14IHJa/pIpq1qypPT7sH9wD/Shm62nGjBlpNE4Rbty4QaL24MGDWlLbu3cvRdZ3MZwpd+7c+fTTT/Ply0eZpwYTwyQAbAL5C1IQwsghNDS0WLFikydPpm7GnXefO3cuCW6Nq9wEFPPtt98OCwsze0lsbGxQUFCPHj3y589vRf7OmTNH1+cAWnFywwuBw/KX7m7XhV988QWNCR24EbCLzp07q6tn+vTpmzVrNnr06KdPn8o4GzdupEr94MEDLQnS+IoatD59+rjaTpdU73fffVejRg3SwZ999hlpYpfeDgCvBvIXeB6PGDmooX7CrlVukhEjRlSuXPnJkydmP/3000+p4xTpV6tW7eUkTOXv0qVLdXgGYD9ObnghcFj+EiS+bVqRSigm7B/cgHT+kDNnzqZNm7755ptmo9FQhIa+GtMkodyoUSMXLYYz5fjx4926daNiSWPvkydPuuGOAHgdkL/Ak3jKyEHN7t27xSo39eyOFhYtWhQaGmpp0QmF03OdPXtWhkRFRR05cmTUqFGFCxdW+0ejB3fqAYCjhIeHT5482clEnJG/DRs23Lx5s/b4sH9wA0uWLClRosTYsWPv3r0bExNDtdiseQwNeosVK7Z8+XKNycbHxw8YMIDq/p9//qlrfi1y+/btiRMnUuNWu3btdevWUQbcc18AvALIX+ABrl+/TrKjWBLuN3KQkNoeNmyYXavcJMLNmVrdGvH+++/36dPHNJwUf/ny5f/66y968DfffJOU008//WTv3YEu1KpVa//+/U4m4oz8HTJkyKRJk7THh/2DG3jx4kVCQoI8pSbigw8+MBvz+PHj2bJlo7qsPfF58+a5ejGcEc+fP1+1alWVKlWCg4OnTJlCmt5ttwYgJQP5C9yHNHKgPoN6cRKCHszMH3/88dprr9m1yk1y5swZ6ebMLOfOnfP39zfroI16U7XiIfEUFxdnbwaA89DXniVLFkuGK9pxRv4uXbq0Xbt22uPD/sH9XLlyJWvWrJbMfKdOnUrK0q5fZN++faSAZ8+erVMGtXLs2LHOnTvTs/Ts2fP06dNuvjsAKQ3IX+AOUoKRg5qvv/6aMhMREaF9lZtEuDlbvHixlTitWrWyNKtH11qZMwZuw/kNLwTOyN/ffvutaNGidl0C+wf30759+88//9zsR9SAaPeDJrl06VLx4sXdsBjOFBrtjxs3LleuXHXr1t24cSMsIoDPAvkLXMiNGzdSgpGDmjt37pA2dWCVm8CSmzM1kZGR+fLlMzutePLkSXvlDnARzm94IXBG/tI4MF26dHbNQMP+wf38/PPPwcHBlqZ4hR+0AwcO2JUmFZvGjRvXq1fPPYvhjIiLi/vmm28qVaoUEhJCyv7+/fvuzwMAngXyF+hPbGzsmjVrmjZtGhAQ4HEjBzW7d+/OmzevA6vcBImJiR06dOjYsaOVOWP6qGLFikuWLDH76bhx40aOHOnArYHuOL/hhcAZ+UuULl366NGj2uP/888/JLZg/+BmqlSpYmWX402bNmn3gyaJj48fNGiQOxfDmULK/u23386aNWvv3r3PnDnjqWwA4H4gf4GeSCOHRo0affPNNxp3DHYDcXFxw4YNy5Ur1/fff+9wItbdnAm+/fbbcuXKqZfOqClbtuwvv/zicAaAjoSEhFy6dMn5dJyUvzSaWrhwoV2XwP7B/ZD2JQVsJQLJRxpQOZDyggUL3LwYzpSbN2+OHj2amsf69etv3rzZUvMFQGoC8hfoQAo0clDz559/vv76640bNza7Fk0jpFGsuDkTPH36NH/+/JakCYmtoKAgB6yNge5ERUVRZ69LUk7K3ylTplhyLGAJ2D+4nxcvXgQHB//888+WIgg/aMuWLXMg8cjISCqNs2bNciKDOvDs2bOlS5eWL1++YMGC06ZNs3cyGwDvAvIXOA41lynTyEHNvHnzHF7lJhFuzv744w/r0aZOnUrfhqVPP//8c3uFDnARGzZsaN26tS5JOSl/t2/fXrt2bbsuEfYPWLTkZqgNad++vZUIJ06csNcPmoTGxiVLluzdu7f7F8OZ8tNPP9GT+vv79+3b14OGGQC4FMhf4AhHjhzp379/9uzZGzRokKKMHNTcvXuXJA51Kk56+fn999+tuzmTt6POz4r9XNWqVfft2+dMToBehIeHT5kyRZeknJS/169fp+GZvVdVqlQJ9g9uJiYmhlo86+qWhriVK1d2zDL74cOHNHj21GI4U65duzZq1Chq+ho2bPj999/DIgKkMiB/gR2ojRwmTJhw5coVT+fIInv27MmbNy9pdMdWuUmEmzNLS9nUDBw40Mor6Zs3b2LGLuWgy4YXAiflL0va+tjeqgT7B49gZQsMgfCDNnr0aMfSp/Zh6NCh1OCknDlXaj8XL15crlw5ytWMGTNIo3s6RwDoQ8qVv99+yxYu5H9TAg8esNWr+XHsmKez4gm8wshBEhcXN3z4cCdXuQm0uDkTXLx40d/f38oOGnPnzn333XedzA/QBb02vBA4L3/r1atnb1mF/YNHsL4FhkAMdO31g6Zm4cKFHl8MZ0pkZGTbtm3p8fv163f+/HlPZwcAZ0m58jdfPubnx/+6nz/+YDR6p0PKvJMneWboMLeLbWrm119/TflGDmrOnTtXvnx5J1e5CRITE9u3b9+pUyctRsNt2rQZP368lQgNGzZ0YGtl4Ar02vBC4Lz8HTRo0CeffGLvVbB/8AhWtsCQOOYHTQ2p58DAwJkzZzqcgougAcCHH35IPQK1sdu2bcNCXuC9QP6aYdMmRexGRCghPih/582bV7p06UKFCqVwIwc18+fPz5YtG/UZujTKWtycCQ4dOpQ3b14rMe/fvx8QEODxve6AICIiYsCAAXql5rz8XbJkSYcOHey9CvYPHsH6FhiSPn36OPCbqvn7779LlSqVQhbDGREbG0uNbdWqVeEqGHgvkL9mgPwl+fj555/v37/fWwb3d+/efeutt5xf5SZZsGCBTTdnAvqKqlSpsmjRIitxli9fbn3NOHAnYWFhq1at0is15+Xvr7/+WqJECXuvgv2Dp7C+BYZA+EFbunSpMzd69OhRs2bN6tatm0IWwwGQmvAm+RsXx2bNYtWqsTx5WJEirFMnpt5A4OpV1q0bP0i8Hj3KmjVjBQqwChXYqFHUPyVL+cQJ1rYtK1iQvf46//ThQ9a5Mz/EiyaSvC1bKmK3bl02bBiLikomf3/6iTVqxPLmZSVL8stjYux7LhJU4eGsTBmWOzf/O2gQu3nT8Olnn/Gc0F1evGDjxrFSpdhXX/HwLl2UHN66xbp3Z6GhTG7Zu3Ejz0+OHCxDBhYSwt59l124YEjw/Hnl6XbtYsePsyZNWPHi9mU45bN3796goCDnV7mpE8yRI4fG1Sdr1qwpU6aM9WXRrVu3Xr16tS55A84TEhJC2lGv1JyXv1Ru06VL54BlUcWKFffs2ePMrYED2NwCQ/Dbb79ly5bNya1VaHgzfPjwFLUYzmGsdEbUyVJXW748CwrivR510OvWMTn3QvFF537uHFu5klWvznu6WrXYggXMaPS3di3vtfPnZzVrssWLeS8p7yix3gVrwboUIQUibnrtGl8vRCWla1cebqlzZ0nzax07crVDnXhgIFcvRmZNVgQAcBivkb/UNVCBFhpUHmnSMLlrqVSob77J0qdPFq1sWSZfVUVGsnTpkn3avLnyD1U5ghSz0V3OnDEkTor5lVeSfVq7NtM+Q0r1n3SzUfoBAUy+QWrQgIdkz8769lU+/eILHp42rZLVcuWU8F9/5eHDhxunRkemTEyuuyCxLgIHDmRZsvB/Mmd26ndJUTx//jw8PDxXrlw//PCDXmmePn1ai5szwbNnzwoVKmR9kcqTJ0+yZs366NEjnTIInELHDS8EzstfokSJEr+KKm0PsH/wCC9evMifP7+VLTAk9AM57AdNzeLFi1PgYjh7sdQZkaQz7RbpIL0riIhQQtq0MY7Tr58hfdKXRp/Kzv3LL5U4Nrtgm9iUIpMmKYGjRyv/kJxlljt3kssvv2zm8adNM9zUkgAAzuA18nfIEOVXp7HUnDl89CY0LmlZGmMxlfwVenfyZPb+++yll5SQ7dt5HGqFChY0xBkwgI8j5VVC/n77LevRQwlp3ZpXvLt3kyVOg7apU9ngwYbESVJrhEa34hIa6s2bx//KNIWGFjVEpky9qtgJSJR+qmPiU39/Poe9Y4cSjb4K0sH0tcjaTjX88WN+oWxxxLWk3T1iT+IKzp8/r9cqN0l0dDTJWe1bN02fPp0yYD3O+vXr36QxGUgZ6LjhhUAX+duhQweSOPZeBfsHTzFr1iwt5kyJiYkNGjT46KOPnL/jwYMHc+fOnQIXw2nHUmckJ3FatmRLlnBRSHpUhNy+zSNI+UtHixa8/yVBKU6pZxQTC6RrRS9JR5MmvPcPDTVcJeWvzS7YJjaliJS/4jEzZmTCCNxs5059F/0js/TVV1zQiwvpr9S4ZgUAcBLvkL/Pn/NhIp3mzq2oOoIKtCg0YsG9VKiBgYY4JHBFoBCR27YppxUrMrmcQFYAIX+ZVdtfKnbS72HPnkqgxm7r558NFVhCNxWBwgmpqCGiaqlfz8qK3auXIQP16yuB69YZYrZqpQRS3WaqFoeOBQuY09MQKYWFCxfquMpNoN3NmeD+/fs5cuSwaW3cuXNn65bBwJ3ouOGFQBf5+9lnnw0cONCBC2H/4BHEFhha1gQLP2i6OJmm0U7p0qV79eqVAhfDacFSZ0Q9aYUK3JZALh6WnbIQeVL+ymkEavXLllUCRQNMMtTvv6llQUwMt0xQy18tXbB1tEgRKX9z5KBBi+Fas537xIlKYP/+hpjyed9+WwkxKwCAk3iH/KU6IGXrwoXKIcuNqBJSoaqX29LgzE/1lmHMGOWUwiVHj9ohf996y3ChLKPq1KwwfboSv3Nnw1PQ/yJQ+NKRNcRoRlmU/gwZmLRupbZDmGHQQFmtAL//Ptn3IFucOnU0ZTLlc+/evbfeeqtUqVJ6rXITkIxu166dRjdngqFDh/bo0cN6HOqoSKZrWUIH3EOtWrUOqjslp9FF/n7//ff16tVz4MLPP/+8d+/eTt4dOMCwYcOGDBmiJebmzZud9IMmIdndvHlzL10MZ70zunGDbdnC3/i/845B7YnpT9nVSmNZol27ZHGkQcLZs4Y4NM5Vy18tXbB1tEgRKX/HjUt2rdnOvW5dJVBty0vCWs7lCUwFAHAe75C/O3caRo2mR+XKPI5UqOq+4Ouvk8nfPn2UU6pmkqgoO+SvOnE55pMvVqwzcqS1p/jwQx5H1pDr15NdK0p/aKgh5PZtJSYNgtX8/rsSTs0BU7U4772nKZMpnB9//FHfVW4S4eZM+/Kjv/76KyAg4KatRRM7duyok2pGHt5PXFxc1qxZ9S08usjfa9eu0TDJgQth/+AptGyBIXHeD5okISEhPDy8UKFCXrcYzlJnRMK3SZNkvaFcvWMkf9X+WsLCksUpVkw5VS+yoPjqPlpLF2wdLVJEyt9vvkl2rdnOvXhxJdCoHFFjIMJFzTYVAMB5vEP+0mhJFIXq1bmQNTpEITPrm8xI/g4apJyqbTvPnLFD/qoTt1f+0lhQxO/SxcxTGBk/3L2b7FpR+kuVMoTExCgxCxRIFlM2McIkVZ6q3614I8+fPyeFqu8qN8m8efM0ujmTUGc2duxYm9F69+7t1eZ6qYyjR49WqlRJ3zR1kb8EjaauG416tQH7B0+hZQsMwZMnT4oXL65l73SNLFu2jIY9NLrWK0E3YKkzkhO3JILnzOHzoP36mZe/avc5RvJXrglTG6QY9dFaumDraJEiUv6qjRKZhc5d2iKrs52YqLzapWGAwFQAAOfxDvl79apSROrWNUR49oxdvsyPO3f4qRb5O3++ctqypSGOfHPhavm7fLkSX7072L//Kk8hHKhpl7+EWMb30ktM7VpnwgQlBWHCmjrk7/nz5ytUqNCkSRMdV7lJhJszu7bxJBWVJ0+ex9L4ywIJCQm5c+e+SsUXpAwiIiIcM7G1gl7yt3bt2tvFEl07gf2Dp9C4BYZA+EG7ePGiXnc/dOgQNS8RspdK8ZjtjOTb11q1DIFyDbd2+SvNhWfMMMSRy2NEH62lC7aOFilil/x9910lUL2C6MABJVC614P8dQXeIX+ZamxH5ZjGRk+e0Mg7mbTVIn9v3zZ4PevZk61fzzWiNDMylb8jRyohushfUm7inU6WLNRy8ZBr1wyvbEQdtkv+yrEsVZJz53gl3LBBcSjj958JVCqQvwsXLsyePbu+q9wkdrk5k1SvXn3BggU2o/30008VK1Z0NGtAf/Td8EKgl/wlXf7ZZ585cCHsHzyIli0wJNOmTatcubKOC9euXLlStmxZb1kMZ7Yzok7QT2Wtx5IWqEnjh2PHeIgW+bt5s3JK1376KVuzxqAQZB+tpQu2iU0pYpf8ldPJgYFszx7uUfjECYNFhLR1hvx1BV4jf6mUSIe7GTMa/OSVKMGEuaYW+cuSu1Dx+894wEj+yrEXHXQjtd9fZ+QvQdVSpvzqq4b/pYNDu+Tv48esaFHjxxHHsGFKHK+Wv/fv32/btq3uq9wk0dHRBQsWXL58uV1XrV+/vnTp0lrUxpAhQz755BNHcwf0R98NLwR6yV8a5nXs2NGxa2H/4Ck0boEhoAF8w4YNdfGDJomJiWnZsmWdOnVS/mI4S51RSIgS/vrr3P/DSy9x1/UihC5h2uQvU3k9Mu3cZR9tswu2iU0pYpf8Zcyw9s7oqFrV4BwD8tcVeI38ZdzxIStdOln5aNKEyZfhGuUvsXIlL0Z+SesoW7c2OENp106JkJDAPTzIu+gof1mSAUbOnMnk9ZAhhlJul/xl3KuO8aIBeqhx4wy+ILxX/u7bty84OPiDDz7QfZWbwF43Z4Lnz58XKVJE40tq0tZetzwlFaP7hhcCveTvL7/8UrJkSceunTp1ah8f2ZA9hfHixYsCBQpo2QJDcPPmzcDAwEjtvuI1kJCQQO1YoUKF/vjjDx2T1R1LnRF9eUFBykfU01GHuHixcioWyWmUv3Fx3LmT2NUiIICns2iREkftncl6F6wF61LEXvn7/DlflWS080X79sl2q4X8dQUpV/5a4vRpvrHhli3c1MYZZHGX8rdnz2QRHj5kf/3FbX1095VLtZQagu++48tI9XCGwzO5eTPfsGPPHmbLHtULIIk5cuTI3Llzu2KVmyAxMbFt27Z2uTkTzJo1q2HDhlpi/vbbb8VT3wbT3syGDRvaylc8+qGX/I2NjU2XLt2zZ88cuBb2Dx5E4xYYEuEH7f79+/pmY8WKFSSsHTMf9zhPn/KOmPJu7/7DZpGWIHIfuJUrk0XQpQvWS4oISOxSZiifW7dye2jgBrxP/jrD4cPc0IeON95Q/OdRfyFN5jW67zXLlSt8zGflmD1br4dI5Vy8eLFixYouWuUmEW7O7J1XJqFDIuOUtt3WP/74Y33fcgInCQ8Pn6beSFQn9JK/RNGiRWnU5Ni1sH/wFNq3wJD07dtXLz9oag4fPpw3b14vWgynI/TQonMfPlwJofGFNKJVOwO2gvVOnA71jCzwdnxL/pLakS9ZsmfntjV58iin9I8zE7E0/hs3ztrhky2S3SxatIg6klmzZrlilZvk66+/ttfNmeDDDz/s3r27xsilS5c+JhZugJRBrVq1DokFL7qio/xt3769w76xYP/gQYYloT2+7n7QJKTCy5Ur17NnT69YDKcjJ08aVrEXKMCXg8tV4E2bak3EeidOB+RvasK35C9x7hxr1MjYxrx2bR4OPMj9+/fbtWtHktFFq9wkws3ZhQsX7L2Q+pWAgIAbN25oiUzp58+f36UiHtiFKza8EOgofydNmqRxIzFT/v7778DAQNg/eARqHGjc/ki944ItdPeDJomJiWndunWdOnXuGhmZpna2blVW9ciDBHH37syenwX4ED4nfwXXrrEff+S+UXbsYNr0DHAhkZGRJBZdt8pN4pibM0GnTp3GjBmjMfLUqVN19y8LnMEVG14IdJS/mzdvbtCggcOXw/7Bg2jfAkMybdo0KpOumKalgfeoUaNCQ0NT+GI4V0BPvH07t8rdtw/CF1jDR+UvSCFQ00/NtEtXuUmio6MLFCiwYsUKB6799ddfKZMxWhyjJ1GlShV9F3cDJ3HFhhcCHeXvlStXaHjm8OWwf/Agdm2BISCR2qhRI2oAXZSllStXeu9iOABcDeQv8BgXL16sVKlS06ZNXbrKTeCYmzNJnTp15s2bpzHyjRs38Bo6pREWFqZ9ewK70FH+EpRUlKMLv2H/4Fns2gJDcPPmzVy5crluqHzkyJG8efPOUO+EBgBIAvIXeIbFixfnyJHD1avcBHSLt956ywE3Z4LNmzeXLFlS+7zOl19+2aNHDwduBFxHSEjItWvXXJGyvvK3Vq1aO3bscPhy2D94ELu2wJC4yA+ahIr9a6+95oOL4QCwDuQvcDcPHjxo3769G1a5SYSbs7i4OAeuJdVbvHhxu2wz6tevv23bNgfuBVxEVFRUPvUOOrqir/zt37//1KlTHb4c9g8ehNqK0NBQ7VtgSPr27WuX52B7efz4cZs2bWrXru1ri+EAsALkL3Ar+/fvd88qN8lXX33lmJszeTnJWe3x7927ly1bNsc2LwAuwkUbXgj0lb/z5s175513HL4c9g+exd4tMARPnjwpUaKEK/ygSRITE0ePHk0t4VmNLnABSO1A/gI38eLFi48++ihPnjzunBkVbs4c9i708OHDXLly2bUTwdKlS8PCwhy7HXARLtrwQqCv/D169Gjp0qWdSQH2Dx7EgS0wBK7zg6Zm1apVNDrCuykAGOQvcA+XLl1y2yo3iTNuzgSk17t27WrXJS1btnTREivgMC7a8EKgr/x9/PhxunTpnDHThP2DZ7F3CwzJ9OnTaejiagtdGl8FBQVhMRwAkL/A5SxdutRtq9wk0dHRISEh33zzjcMpXLt2LXv27Hatl4qJifH399fuHw24ASp1OXPmdJ2xjb7ylyhcuPDJkycdvhz2D55FbIHhQCMg/KCNHDnSFblSQ21a+fLl33vvPSyGA74M5C9wIQ8ePAgLCytduvTvv//uzvs66eZM0LVr148++siuS9atW9e8eXNnbgpcgUvfOeguf9u2bbt8+XJnUhg2bBhVAb3yA+ylffv2NNp34MKoqCiX+kGTUPFo165d7dq179y54+p7AZAygfwFruLAgQNuXuUmSExMbN26tcNuzgS//fZb7ty5Hz58aNdVHTt2XLx4scM3Bd6I7vJ3/Pjxw4cP1zFB4GZ+/vnnkJAQu7bAkGzZsiU4ONh1ftAk1DyOHTs2NDT0zJkzrr4XACkQyF+gP9Tujx492s2r3CQjRoyoUqWKY27OJA0aNPjqq6/suoTuGBAQANdCvobu8nfTpk0NGzbUMUHgfhzYAkPSt2/fdu3a6ZsfS6xevTpXrlxYDAd8EMhfoDOXLl2ipr9p06a3b992/93nzp3rjJszAXUGxYsXt3fyZvv27fXq1XPmvsAb0V3+/v3336RIdEwQuB/HtsAQxMbGlihRwm3vkY4dOxYUFDR9+nT33A6AFALkL9CTZcuW5cyZ082r3CR79+6luzvpPCg+Pr5kyZJbt26198KePXvOnj3bmVsDb0R3+Ut1J0uWLB4ZPQK9SEhIcGwLDMHJkyfd4AdNcuPGjQoVKrz33ntOvjQDwIuA/AX6QCLAI6vcJM67ORMsWLCgbt269l5FvV2uXLlctK0uSMnoLn+JGjVq7Nq1S980gZtxbAsMiXv8oEliY2M7dOgAqxvgO0D+Ah24fPlySEjIgAED3LzKTRIdHZ0/f35n3JwJYmJi8ubNe/z4cXsv3L9/f6VKlZy8O/BGXCF/+/bt67p9OoB7cHgLDEFiYuIbb7zhpPsae+/4008/ue12AHgWyF+gAzdu3HD4NZ/zCDdnuvjLHDt2rGNbzg4ePHjy5MnOZwB4Ha6Qv19//XWXLl30TRO4H4e3wBAIP2j79u3TL0cAAIVUKH+PHGFLl/LD47Zzd++ySZP4sWGDh3OSiklMTGzVqpWTbs4EN2/edHi2JiQk5Pz581YiXLumFEtX2IZs2sRTXrZM/5RTIMePK9XK/jl6l+AK+Xv48OFy5crpm6ZNtm7lpWjFCv1TvnxZKfynTumfeErG4S0wJFu3bnWPH7QUwqNHbMkSNmoUGzGC/0/PvXAhPzArDXQnFcrf/v2Znx8/PF5hzp1TchIW5uGcpGJGjBhRtWpVXVZs9OjRw7Ep5BMnTpQoUcJ6nO+/VwqDK+aIS5XiKadNq3/KHueHH9jo0fyIilJCvv5a+Sbpn5SAK+Tvo0eP0qdP75jjWIepUIF/q+nT65/yunXKT0aDlpTD06dK0Vq50oV3cXgLDMn777/ftm1bvfKTkomPZ2XLKkWFjuvX2Zkzyv/YxhvoDuSvC4H8dTW6uDkTnD59OleuXPbucyEYnYT1OJC/jjFokPK9yW2AfUH+ElSwqUzqnqwVfE3+/vuvkqtWrVx4l59//pl+yoSEBIdTEH7QFi1apGOuUiY7dii/SJYsrFo1Ru065C9wHZC/LoTGsnfv8uPRIw/nJFWii5szSePGjefMmePYtSVLlrS5Wg7y1zFM5e/Tp0q18tAyS2NcJH9bt2690qXTkiZA/rqIKlWqrKOvwAlOnTqVLVu2Cxcu6JWllAk1wOIXkTsOQf4C1+H18vfFCzZjBqtUiQUHs/r12Y8/mpe/1Hd27Mjy5WMZMrDAQNasGdu9O1k63brxg5L66y/2zjusRAmeJp0SV6+y997jCqNcOTZ+PFO/ZqcOePp0Vrs2CwlhhQuzhg3Zl18yaeh18ybr3JkfFCjYtUu50blz/I1b9er8wlq12IIFXCvbxZYtrGlT/tSUQuPGbPVqw0fnzyv3pduRKmvShBUvbi2cuH2bDR7MihZlmTIxf3+esXnzkmXps8/4hdQG0Rc+bhz/NuzcE01n9HJzJti9e3fRokUde9d8/vz5EPoNbKGWv1T26CcrUoTVqMFmzWJGt12/njVvzkJD+S9brRobM4YZWSOT8qMfq2RJVqAAf7Hw99+OyF8qxnRrSj9PHp6TTp3YL78oHx04oJTS3r0NpX3ECCVQXXE2bOCFkLJRrBgvTitWJHsWK7dgvEdXSuO+ffyO9MhU/KgqUV0QM2V0+bBh7PXXle+tSxf28cc8nH5zcaH6x3/2jNfEihUZCdHMmfkX8tFH7MEDQwTKicg/xaRaTHWZvmFqB6jFcBIXyd+xY8eGh4frnqwVpPyl4frw4fw1NDWD1Bga7YkbFcV/l/LlWVAQ/57btuXq1sjwfvNm3hjmz8+jff01W7vWEfl76xa/Ef1S1MpVrsw++IAZDXVPnGBdu/JMUk7oRr16saNHk0WgZr9DB/5pQACvL92780sEW7caegoqCXQj102XkPZ1eAsMyYwZM9zjB816VRowQKl9ly4ZLtm0SQmk310QHc2o8JYpw3Ln5n9pEEu9ocRsb0ItDFV/8Yu8+Sb/RaikmZW/1nNItVtk5vJlJYRKnQihplJAOluEWF2vkYzTp3kTREUlb15WtSqbMoVnQ0IfUWozZ/JCS8WMolH7ZqXDtdleya/02jXeuVPxoaIO9MW75S91k1RPpKkQHWnSGIyHZHNGJenll5NFE4fas5AIIclL1VUdZ/Ro4xDqxQXU4lMTb5osNcdPnvAIpsYPERFKSJs2xlf162fHg1PTYHpfav0F9OAiZOBA/haJ/qEKZiWcOhUSKKYJtmrF5Cu7Bg14SPbsrG9f5dMvvrD/B9OJ6Ojo4OBg592cCRISEsqUKbNZttx2Mnny5MGkRm0h5S81nUbfc8uWBvVALbXpD0E/k1wwR10CyU31p7lyKT+fdvkbG8tq1jS+C9UdseyJdGfp0krg1Kk8hL4bcUoqlq4VUEdomlUagopRk/VbMNWLztatebg62ttv8wiPHxtfTsWPmTN+oFEojSFNM0MjUmkxTIXZUtVbs0br92YWF8nfDRs2NKZBkhsR8peaSuqV1d9PhgyGtpR6d+r+Tb9qGldIaIBn9ClpUz875e8ff/B5CqN0XnmF7dypRKDBD52a5mTJEiXC/v0sXTozJVBUdNMmVE5S6I6TW2AI3OMHzWZVku2/epO4N95QAoW1Dsk+00JCIxA5jjLbm9C4y+gSim8qf23mkEZuIkQuBc6RQwmR++iJ+YKMGbW+QVq/3kxho1Itp7qo7aUQGsPTaE18+uuvFjtcLe2V7AhIgYh/aKwO9MW75a/sCKnJbt+ez9GKQiYO0WRTe019kwjp2JGPMkloiu6W/lIZFcirihXj/Xrlysnq7Qcf8EkOGXLjBr/khx+UU6pL8+bxzEjlvXYtj2BF/tLRogXXFlSmxSnVH402Elu2KJdQE0OtxuefG9oacV9Z68RjUr3Nl89auBRk1arx8SuNnrNlU0IowwLRYL30khJOX6lzyzkcR7g5GzVqlF4JLl68uHbt2g5fXqlSpf3U09pCyl868ufn7T6pXhmyfDmPc++e0gf4+/OysXQpl4YighwdUVkSITlzsh49uJiTP4p2+TtkiHJJlSp8IiQ8XLkvyQWxccfx40qDThXq6lWuesWvf/iwkoIshBSBUqMuR9Yy8cbe5i2k/KUjOJh/IST2ZAgNbZ4/58VPTgjRLYTeNZW/JAlESFAQn1iijrlMGSVEvteW8pfaCvoyP/3UEIcquzO4SP5evHgxL1VsNyLkr/ihqXV6/33+u8iOWYyEpbag0ktCk9ofah5FiPC0c/asYTBTty7/qtWjNe3yVypmEgoTJvBhlcyJQGr0oUO50JEZK1lSifDaa0pLtXo1I+VJ7aSIQEM7lvSKg4qKDKGSJq1rXIGTW2AIoqKicufO/aPzLywsY7MqHTqknMr9MZ48UYYZ4otlqt+OOlzqGemv7CjFON9sb0Jdc7t2Skj37nw0Qu2hqfy1mUMaF4lTalIYd75hKH4iEepnxa01CkqSpJkyKW3Xhx+yuXN5m2bULIvWUpR8Spwa8BMnLHa4WtorKX/FtaTUO3Rw/GcFZvFu+StfjK5apYRQ4ytH/EL+TpyonPbvb7hQylAxz8T+k79UysXap2fPDENG6ukFcjYrMpKfUu9LHQYd8o3b/PlKBDEytiJ/33xTCaHmQIpmjQtd5FBbmpvKNkLsViZrHR0LFhjeR5sNP3hQCaHeQsb87TclkPpfdYMl1Mw//2jKpytITExs2bKlLm7OBCSmg4KCjh075tjl165dy5Url5Z1LVL+UgsoX3LJeTIhvykXokRRCyu4cEGJQHKEJelj0c5myGB4kbdwoRJHo/wlWZk5M4+fOzefYRVQZyMSocGPQM46SA2kfhUvC6F06vftt4Y+T8stpPzNk4dJt05jxyqBJHcENpe+xcYqg16S19evK3GoS5ZjQqqGTCV/SQYJoqOVroUEnDO4SP5SocqSJYsuyzo1IuWvfLFDv4t8LyScz/bsyaPROFm84CKkuBF2BXLY07u3EiEmhr/z9bNH/pJaFfGphRcvE6i6Fy2qBFKloJaKBi2UExoBSkRWX32V/081UkQm8X33rhKBZDQJIFJFor66zfaXOb0FhkT4QbtHDYEL0FiVChZUtKAoA1u3Kp+KN0XytxNNlkBOHomJAku9iWwipC2fkfzVksO4OEWtUuFhSQZafkkzDjJE6mPZzFpHDpPkhDdlQ7SKlA1hAiGaZb+kd7By+bTZDlfjlyzlL+kQ6qOBK/Bi+fv0qdJ7URer1kKypgn5S4pQnKpdTsr3qoGBSog4laY5TNUZyL6ZSrYIoZ5bQmWdRuNUkQYMMEyaiv7DivxVG87KIa+cirYOte+ilRcOEcUhAqnaM1Wtq1Mn2YVmw0mLiMCZM5NFlo//55/8VDZYQvp7ihEjRlSrVk3HjeknTJjQSZqz2M/s2bN7kiLQgJS/ahFJhUfMQ4iXYgLSjr/8whYt4tZgUjeIiYpdu5RT9UwAFf6cOe2QvyRTRCIVKxrKjxwlyoGZ2gRCVA21rZtowUmFyyETZVu8rKT+TMstpPwdPjzZFyIqNVUlgU35Sx2qOG3dOtljyrfboq5J+SvKs0AMcdVfvgO4SP4y/lqmql7W7VoQVZ6+f/VrqKFDjTUx49vc8EmBadO4ZbDs+EXzRcrY9HuWskaj/KWURfxPPjEECjdYdEjlTdBdVq3i0WQDJX/NkBAlhHJYvTqftyMFrx6oulP+Mqe3wJD069fPRX7QNFalMWOUU2rT2H/mENSOibc6pBHFp507G+o+/e+nGnxa6k1syl+NOWzeXPndqaiMGsX/JwlLBZtCSH1++qkSWRoHW4d0vIhPLZh8IvnyQcycyFkJtTWF2Q5X4yNI+TtunKZMAgfwYvl79apSPqhpUzNyZDL5KwWE2q6ckFJVzC6I/0uVMkSQLzhkr081UISQCmFJ+uCDD5JZLMn/bcpfOV3NVK+ztchfuqm8ndmDqp+sde+9l+xas+HS+mrjxmSRpYmk6H9lgyUHrO5HRzdnglu3buXIkeOyxlbQHPXq1du+fbuWmFL+GrmXyJ49WTmcN8/w2kFdooT8Xb5cOSVlrEaYr2iUvzt3Wis/aksAejIZrl65Tl2ICAwOdvwWUv4a+S8TsyDyWWzK3+++U04HDkyWzuzZSjj11kwlf6V1HZErFw9JsfK3V69eM8TyW7cg5C8VPzVSkQjPfiR8mzRJ9mvKIiqaLzE1SId6jZYsDxrlLw0RRXxprGnKoUN8lYXMBskvscBD/pqbN3M5YlT2KHtyLs3N8tf5LTAEsbGxJUuWXEgSTG80ViXZr4kXqmJitV49JbLsf80eNAhhlnsTm/JXYw5lOgcOKO+pfvlFectKxUZYnUkjGZuYrtZQH6L5F/I3NDTZhWY7XI2PIOWvTitcgBm8WP5SQyzKBxVrNe+/r4QL+SvtkNTvnRITFUt26eXHzx75Kxa/y0Fw6dJ8cEkDWfn+16b8VTtqsEv+JiQo84XUc9NdTI8XLwy1Tm3vwZj5cDm7Y7RnmGyhjhxJdirfJLoZfd2cCfr06fOhaI8d4u7duwEBARqnos06PqNyKNSDKId79ihxcubk9mHUf1+6pIQI+btypfmmU+gAjfKXCqrff+NG0/Kjbm2bNjW08tWqGWbO5Bgsd27HbyHlr9GSI/HiUupJm/JXvnvt3j1ZOrL/EF+4lL+3bhnipHD5S+O9buo1ZS7GrOMz+eZ3yhR+Kg3ASATTQO7UKW7+qG6+ChdWTtXTDWvWKIEa5a+UUDQaNAu1Qlmz8ggkeUlbrFjBpx5J0Bj9mjTUmTqVvwBU62B/f6URc7P8ZXpsgSEQftCsbzPpABqrEvvP8LpQIW5t6Jd8oDJunBLSpYuZum9k/GDUm9iUvxpzKJtN+vWzZ+d2GtRk9e7NQ6ZPV5ZUql86WadOHSW18ePNPJEwQhPyV60fmIUOV+MjyFPnPOYBa3ix/I2PV97AkpCV+xuTnpDTvUL+vvuucf1kSeseRKB0R2OX/CWZQghbNGpYpXWjfGfnOvnL/ptfofuqX0ZfvswP8frJLvkrJxSptZI8eqT0LlSrxWyFZ+Wvvm7OBGfPns2VKxdpF4dTWLx4cceOHTVGlvJXLhlhfG9bJZCUByEaaD8/g0uv48eTyd+jR5VT9Ya4V68qja9G+StfmwhLcQGVJVGE7txRQqRJsfSaol7rLS3VpJo8fZpPfggfUlpuIeWvtL9nqiJaqZISYlP+yntRvVC76qtXTwkXpkreKH8PHjxYnobv7kLaOx06ZAhs1EgJpAJMalL8X6uWIYJ40SybLzk3vGmTIY5sOTXK3wULlPhi9ZKAZK4oYPSLr1qlRBBTZSyp5RcGYOLXJAFExYMO4WuPyt7OnYYFRiRBmCfkr/NbYEgiIiIqVqyooxkY01yViJkzlRDRZNGQSRq8yg5FriJgSV+1qPvWexOb8ld7Dqmc+P3ncqRqVR5CAkD0+CKmdis+KSHUK5ypGRFPJKy/tMtfjY8A+esGvFj+Ep06KUXkjTe4967r17k1gt9/o3whf+VEFI35SLZSc3HihEEiSxtcu+SvUCc09vVLMrcVpnLR0coCeb//LJxcJH+lICDB+uQJb/dJbatFkl3yl5ot0W1QBaZvg6Q8fY3S4YC0MfWg/I2Ojg4KCtLLzZmkWbNms2fPdiaFFi1arBW+NjSg9vwwcSJvPUnPCf87fkmmaYzvupysgFFZbd9eCRH2stRcyoVoI0fyRP74wzAhp93zg/TOQ/0NlR8qRfJGYuR25YpSKmiUtXu38qqE/pfzTdIOni588ICXIllmxA9l8xZS/r70Eu9NSRMfOWJY3jRhgnIjWdqlxytTzw9yeoZyRSNh6ms/+UQJyZdPeQvvjfL34cOHGTJkcNvWx1L+FivGB1r0i0ydqoT4+3OLFxpdi1MqcoKffzYYPwgjSKlcCxTgMpqaCwqRIyiN8pduJEzAqXWlRpuK/Y8/KoVQvF9esUJJUMpf2bQarX+gZlwqMzm8FPMXUv7WqMH0UKSaqFKlyib1yMBREhMTGzdurLsfNC1ViSX5iVf7OlD7tKD6JYpElizKOIp+TSpR6j7OYfmrPYfSqTMdwi+lnKj2S3q5pL1W0c8lrqLhk7DWOHBAeZ9A9ULcUbv81fgIkL9uwLvl799/G9wtyUMsA/JT+f2VdvdGBw0KZR3ws0f+Cs8zXbsqp/nz86EbdaLiva1s5V0kf6nCSA1EtS5jRkO7TzWc2Sl/mWqez+gICOBDVYGn5K9wc/aRka2r0/z4449FihRxxod8TEyMv7+/dks+KX+FSwT1ERKivEBYskQJIenZsCE3LZAvben7F8gNtNSHMCDWLn9pTCjdWFL5keqkRAmuckitSj9TYqcJaSEjTSD++cfMg/glzdqKCNZvwVTy1zSdoCAmJ+VJB8twYWthKn9PnzbUAvVBwlq6bfFG+UsUKFDgrKjVrkf6/TV1cSoNVOR6stdf54WBvmHZ6In2lqqUtDczbZO1Oz5Tyxf1IX7QixcN8qtuXcX4R5QByj9LMhKT2aDfl4SLMFH1SxLQYs6UVLV8UkpHox8AJ9mwYUNNOXpwDlf4QdNSlQRqE3Cjj+TaMtGUyf+lIY8z8ldjDtXTDd99x0Pk+wE62rWz4zuhC9U+GdXOVZcuVeLYJX+1PALkrxvwbvnLkl4Hy8UWfkkTonKBuZS/1CIPGmS88wUNWNXvvf3skb/ivcmdO8mM4hs1Mix4L16c39RF8pcljaflO0e//1SFMNJl9stfYtEiw1pAcVBfKLdaYB6SvwkJCS1atNDRzZlMtnz58hukyy6HWLNmTcuWLbXHl80x9Q3qxpRkhJxSpafs2dPwEfXTVKJE8aYuXC6lJ5Usm2Dqv6nPEAnatevbwYPJHDv4JVlzCmkotx4lGSpW2VNNkQvypAnEoUPKG0Z5NG3K1OsSrdyCqeTvmDEG79d+Sc4i1AbeVNTlHLmlbS9YkhmJeiGUX5I/tfXrDRG8VP5S+V+tbixciZC/9CWvWaPYPvkl+bdSa9aff+alQnxE5W3IEOWdsp9qfQ+VAelvR7Qk9EP42Sl/X7wwOGgXh7+/Yc8UlrRIVGoIkjX0kXxJLd4/3LyZrKKJgyS7eruyyZMNs9eu2/ZCjS5bYEi2bt0aFBSkrx80m1VJINchUMdhOo0wf75hzOOXNCahoiInm5yRvxpz+PixYWwjl/3IUb3cG0UjT5/yKWT1Lir01OpE7JK/Wh4B8tcNeL38ZUmDeCpMJC/++staNOrCd+7klXbr1mSrv52B9MqpU3z/C7WXH7dx9Sp/L0N15uRJ401HHYCaMNIrq1ZxR4keeRxTRowYUaNGDX3t2xi3Tlvu/ARMWFjYEnsbURVUVvft46YLpvzzD9u2jQ9mrLyQjYnhNglUnp0cjZw+zbdK2bJFqw8gIyiHx47xyRUqM2pVoeUWUv6KpR4XLvAnslTwbt/m35h631SzUGWk3oLyQ9+evbuIO4xL5e/HH3/s6o2+zELDnqNHeYMgLQckJAVIvG3fbuPnOHuWt7TSN7lj3LnDW9dvv+Uv3NRLHQRU+Pfs4R/J1Rem0PCJUqBmjTJjtoOgZKnGUeFU+1NzKbpsgSHp379/mzZt9EpN4nxVomab9B+lQM2UkdslXXB/ZRcSggaHVC906ZQ80l4BSWqQv6mJFSv4sM/KofZenLrR3c2Z4OnTp/nz5z8qtypxiGfPnmXLls1FzuedxFuKkJH89V5cKn/Xrl37pnTFnCq4csVG+XTOIN8L0GsLDEFsbGypUqVc4QfNFzhwwEZpNLLrAKkJyN+UxdKl3HGMlcOlO3OmHPbs2RMYGKivmzPBZ5999rba14BDbNu2rb7clyyF4S1FCPJXC+fPn88ndkpNLVy+bKN8yo3WUzF6bYEhcJEfNF8gMtJGadRjmSJIoUD+ghSHK9ycCaKjoynlf5zetblHjx5fusdUMPUC+auFhISETJkypcz3DMBh9NoCQxIREVGhQgXd7cQASMVA/oKUxe3bt13h5kzQv3//4drdnVsgPj4+MDDwxo0bumTJZ3n0iM9D0yGddnspLpW/RKVKlSI9u9U4cAF6bYEhSExMbNKkiUfMxAHwUiB/QQpCuDkbLfZX1Zvz58/nypXrgdOrMEiLVJHbpQCfx9Xyt2fPnhG+YBDgY+i4BYbAFX7QAEjFQP6ClEJ8fLwr3JxJWrVqpYuMGDhw4NSpU51PB6QOXC1/Z8+e3aNHD9elDzxF1apVddkCQ+IKP2gApFYgf0FKYcSIETVr1nSR+dqBAwdCQ0Od2edCQNI8f/78Fy5c0CVXIBXgavkbGRlZ8f/bOw8wKYosjq+BJCAgWaISBJWcJMqdCRUTCMoRBDGQFEHBgPqhYiaIhwISPUQEBAT0lCii5IyAICIIhwQRJbNLqHtvX1Hd0zM707M7sz078/999c03XVNdXd3T9epfuXbt6MUPvIK074033hjZOLt3737fffdFNk4A4hLIXxATRGmZM4E0a506dT6PxALiq1evvs6xuDlIbKItfyn+nDlznsW6oHGHbIGxJoNrI/ty6tQpMlCjRo2KYJwAxCWQv8B75s2bV7Ro0WgscyZMmjSpQYMGEYnqhRdeeEk2AgYglWjLX6JUqVJbt26N6iWAJ0R2Cwxh48aNWAcNgJBA/gKPid4yZ8Lp06fLli0bqV1GK1WqtG7duohEBeKDTJC/zZs3nzx5clQvATwhsltgGIYOHVqzZk2sgwZAECB/gZfs27cvesucCQMHDmzdunVEotq6dSsp6YhEBeKGTJC/L6QS1UsAr4jsFhiCrIPWt2/fyEYLQDwB+Qs8Q5Y5i+pYgkOHDhUpUmTHjh0Rie3111/v1atXRKICccPp06fbtm0b1UtMnjz5gQceiOolgFdEfAsMYf/+/VgHDYAgQP4Cb4j2MmdCz549IyhYa9eu/cMPP0QqNgBcQnlk3759XqcCRIvIboFh+PLLL0uUKIF10AAICOQv8Ia+ffs2btw4qqPTfvnll6JFix4+fDgise3evbtYsWIRXKYeAABUFLbAMGAdNADSAvIXeEBUlzkztGzZcvDgwZGKbejQoY899likYgMAAEODBg0iuwWGIOugzZw5M+IxA5DVgfwFmc2OHTuiusyZsGTJElLYEWxdvvHGG7/55ptIxQYAAIZobIEhHDhwAOMfAPAH8hdkNiRJDx06FNVLnD9/vn79+lOmTIlUhAcPHrziiisyvmkcAAD4I1tgrF271uuEAJAoQP6COGTq1KkkfyM4qW7MmDHRnt0PAEhk3n///fbt23udCgASBchfEG8kJyeXK1duyZIlEYzzzjvvnDZtWgQjBAAAO8eOHStUqFDEt8AAAAQE8hfEG0OGDGnZsmUEIzx69Gi+fPmOHz8ewTgBAMBBNLbAAAAEBPI3ptm2TQ0erPr2VR9+6HVSsgh//fVXsWLFfvnllwjG+dlnn917770RjDCrsGqVGj+e3R9/RDjm06d1zHPmRCzOrVvV6NHs6Ivw6ad8SJ/xx5kz+gHOmxf5yL/4gmP++OPIxxxxDh1SAwawmz49WLCsckdR2gIjI+zapd+0DRsiENvRo2rcOPX88+rZZ/n74cM6z2I5dZD5QP5mlGHDVL9+bH8jDlmEbNlUUhK7WrUiH39c0rt37549e0Y2ztatW38c+yVnFHj6af36LV8e4ZhJtUjMN90UsTipEJU46YtQogQf0mf8cfy4vtnbbot85NddxzFfconb8KdOsQ0kN3Fi5BMTHKrqyHMIvileuHfkIVHaAiPdfP65fsIZL+POnlVVq+rYyP3vf2rTJv398ccjkVYAwgHyN6NUq8a5N1++yMfctq02DRUqqEcfjXz88cfOnTuLFi0a2VV+Tp8+XaBAgUjtnZG1gPyNWWJK/v79t07MPfdEPjHBiT/5G70tMNJHBOXvN9/oqPLkUfXrq4MHIX+Bl0D+ZpToyd8mTbRpiPLuEPHDgw8+OHDgwMjGOXv27JtvvjmycWYVIH9jFshf4exZfpfIHT0aLFgWkr9E48aNo7EFRvqIoPz94AMd1fDh2gfyF3hI4srf06d5WG3t2uryy1Xu3GwfX3hB/fWXFeCzz7j9ldzKlZbnm29qz2PH1JYtrA8KFeLcmz07fw+rh3zGDHXLLXx6zpyqTBnVqZP6+Wf9k8R85ZXaNPTsydd1A9lMSd6ePZz+evVUhw76p7Vr+XvlyqpkSVWzJjcnr1hhnTh3rnroIXZbt3IPZoMGnKTGjdWoUVzA2Jk6VTVtqkqXVo0aqbFjeUCYXJFiMGzcqNq3V+XK8S3ccIN6+21+2tFmxYoVV1999elIX6lTp04fJurIayN/ly7l0ef0V1aooG6/XX35pU+wU6c4K1Ftjd6Z8uUVVRaGDVOO4Yv0Sjz4oLr6alWxonrmGfXbb+mRv8HfYZfyN0i+M6xbp9q146SWLcv39cYbPpYhFrDL3+3bOQNWqqSqV+dn61hTO/hDU6lVkaeeUtdeyzf7wAPq11/DE4uzZ6vu3XViKMvTO/PDD2rIEG0Wvv3WCklaRzylb98Y2P372ZKQtaEHfvfdauFCn/iTkzl8/fqqeHF+/f71Lx+D/PvvOhJ65SJ1R54T7hYYIYsqxXu2awtPZQS9AHfeyQ+nVi0ehku1FzszZ3IWJgtPb8uIEWzw/eVvcAsvlyZFe+aM6t+fHz7p3WeftRp07riD35N9+wLL3yBFc0oKX5cif+QRHfjcOe3z8MNWDPRCkk/Hjsp9G/qsWWzZSpVim0B5ih6pHbnE0KH8rlK0dONU8G3bZpV9a9aoZs04DwoHDvAbSO/zZZep/Pm5PB050qckDfiIQCaToPKXCmyytmYQknFUeFOeFCi7iidVfw1UWosnWVgSAY7T3a83QKWU/9UpqyxezL/6x0z5zQ1koSR8v376C5k5YsECaxix3Y0bp0987z3t06KFM0y3blb8lGkdvzZvrr+Y4mfatADXIksa7ekcjRo1+sxhtDLM2bNnCxcu/DuVsQmJkb9kvh1/qNlM+vx5Liz9Xy3SWydO6DCLFqkcOZzvQ7jyN+Q77Eb+Bs93wuTJrJMcYSiS//0vnY8xGhj5SyVugQI+SaU6hukvCvnQyNyRDLL/VLQoC033YtG8JMaRKfjoI/3dvo7tK69oTxK7ymZg77/fGYORAidPcjXb8evFF6sJE3QA/8EPGb8jzwl3C4yQRRWxfr0+JOnpyIxVq7IIE956K4DpTvKVvyEtvFy6YEHVpYv+deBA50XJkfb1l78hi2aSxeIjC8Rt3myFoXqOsvUsNW3q9oH7v8Pk7AMOxSBQYSedveRWr+Zqnnx/8kkezkFfSKwTVB2V983h7rnHkuMBHxHIZBJU/hp7UbIkSzoqy6tUsd5RR5i0bAplNlKN0kabMyd/d7SKpYUZAkUWgcrjDz6wRCTFRgXbzp1chFDdUTyHDLHMfXCM/KUSgj5z5VKtW7O/MRm9e3MTtREB116rTzTyl9xdd6l33mHdLIeU86VjkSq7RhZQTbdrVxbl9jJPpZY9JCaSUpvDZcGKevV0ALuMjjgzZsyoW7duBPe5EL799tsbbrghsnFmIeylQp063KZCn3J46aVqxw4O89VX2ue667iFY8QIa3bL1KkcICWF21SSLmhiem3q17eidS9/Q77DIeVvyHynUlsT5QUm17ateuklKxuaBqdYwMhfKXQ7dOCGPfoiPp066WAhHxqpRvEpXJjbz6j2e9FFVsZ3A9UcTK34+uvZkpDSOnxYKyQq4E2RL/87WQZpbjQGVt4u0gFGW9DbJVKmVy/tQ2aE/q8+fbSKokj27OEA/vI343cUC4S1BUZY8jcpVe+SzKWcaJ7M119zGJKSUnCIdiSLba9IiPx1Y+Hl0ibyyy/n9nuq0ph6TseOXF78+WcA+RuyaH7xRX1I1VSC3mqTQmn9MBbJpaCcNcsyAnTKu+9a/a5iwdQF+SsPh+4rf37uVDHyV/zphRdTQyWG+NMLP3Qo1/quuEL7UO4I8ohAJpOI8vfkSV1XI0tqWnROnLBeelk4yY1NUeka+/vPfwaImfK2eJKGcFzLfX++kb+FCqnvv9eeVLOvW5f7uezdQ1I9zZtXHxr5e8cd2oeUpNExGzeyD5U9SRcquwJV9ytU0J4if01BaFoH6WmL+qGnHaUhECkpKRUqVPghCmvn9OjR410yh4mKkb8kE6VmQZ/0hojnyy+zD+lderXImS510/In74ApXapX55dBaNdOe7qUv27e4ZDy102+My/wE0/oACSzpJSiy8UORv5S2syTX7ZMe1JeO3Uq9EMj/SHlOtXeRW4q22PM4NhfqkWL59KlfEiCWFSCWULQGFh6o+TtogQbo/faa1xxEkFfrJgyi26TnZEApCqUn/yN1B15zrFjx9z3O4Ulf4sUsR4mveTiKdrLVDYee8wkg7sX7PLXjYU3lyZlvHOnlSTz35leOof8dVM0L1miv1NqzS2ULm35GH28ZYurR33rrTr8mjXOVJn2Y9Pu8+ij6sgR7WnkL7lRo3QLOhW7xtyZNvV167Qn3Yi86mk9IpCZJKL8/e47/eY51nI1hb10vUVJ/lKWkHaRAgWUvbHSDHiQ9lqVMfnbv3+AX3/6SU2apF5/3YpZOmuUTf7aRyCZyvrq1XxoeiE3b7bCvP22j/w1ZR6VXrKgIznTBLVqldsbCYt///vf9913X8SjPX/+fMmSJSO7hHDWwuSI//7X8pw9W3vKuBqBioSFC7kpiEoj09QhrS/PPx/g1TIFTLhT34K8w8Hlr8t8Z9qD7ZsGbtumO2pjByN/69Tx8Tdd1ZJnhbQe2ty5TpujUms4hQtHQP6SxBFPegGIKVP0IX0RjIH96ivrLNN016IFN7DJdzIgxpiQYTGiWfnJ30jdUSzw9NNP9+3b103IsOSv/cmYuWiSVU23DL0wBqNZRf66sfDm0osW+aQzpPx1UzSfPculbVJq26pJ8zvv8GeDBuxzyy38vUwZN0+OoapgUmqF0NwOOfG87DIdxtSpqFZpMPLXPk7bjPAZOtTnKlQLtT/btB4RyEwSUf5OnqzfPNOKKfz739qfqo8qavL3wAEdQ9WqPv4//qj9SWU6rpUO+fvJJz7+VJZXrqx/SkptMbr00sDyl4pJg+lGlKL0mmv0oX2SNYW3y1/T7xPQSRdbZDly5Ejx4sW3b98e8ZhXrlxZ1fEnJRim1LFXeEyJ1bAhHyYnqx49fAb2me9SpnbqpA/tGzTQWUlhyt+Q73Bw+esy35nRHabtMDYx8pfqqHZattT+8+fzYfCH9p//aP8XXvCJRHJxBuXviRO67bZKFT6U1yBPHqsHwBhYs02JSh03aV6MOXOCGZO6dTm8Q/5G6o5iAfdbYIQlf03LrkrturFn1auu0ocpKVYY8y+I/HVj4c2lHcPlQ8pfl0WzvOTSxZErF79mf/zBPiRPybCIOHY51s4YorSc6F2Rv44ZOEb+du5seZqxvDNm+AQ2k2oWLAj2iEBmkojy1zRfdezo42+041tv8aGxKWYAEEFFvt2mqPDlL1kziaFsWR9/k5fMSkYZkb92O0hJFYtAJR9l1AkTuD/32mt9pIORv/bJYw75a0bm2TelNxZN5C/Vg+WQKsFkUh0uGpLi2WeffcJ0VEeU559//mXp4E9UAi58ZnrYmzXjQ9PVeP313DG6aBHvsmYvUx95JEB5cPCgpXLc4OYdDi5/XeY7U7pv2xb+88pE0lr4zPTkrlgR+qFNnBhYbYhizvjCZ2bl8l279KCLdu2sX42BtTerr1qlPe++m98l+d6gQQBjIjV8h/yN1B3FCC63wHBTVBn5a19jwSF/y5fXh/Z1TkyzvchfNxbev5FICCl/XRbNJqePG8ef//gHe8oYfWN87F0KQTh3Tg9tKlo0wO2QkwEMIn+vu87nXGM6une3PHv31p6OZaDMMxFbmtYjAplJIsrf3bv1m0eVXftaJJSLxP+bb/jw9df14ahROgDlhIIFMyp/1YVKNuU6e7/6q6/qmMmWCZGSv6aBVqrOKrU3UDp3wpK/bdrowyFDrDBmPKXIX9PU9913Vpj9+7n8I2fGQkWK3377rWjRooeiY0IqVqy4ngqNBMbIX8oLhjfe0J70q7pQ6uTMaQ0oHDTIp0w1w2Psm/GZnnGX8tfNOxxy7K+bfPevf+lDmVijUgvIqlW54cd0y8QCRv6S5TFPnr7kz6/v8ciR0A+NJLIEICNmIPMohX3G5e9//2uJmyRb66BgRJuZ7aBsFqxPH8tQ26fwkzEUYyIbcTvkb6TuKEZwuQWGm6LKjfylCq0c2hcdNv+dyF83Fj7d8tdl0Uy1ODmUoT7PPcee7dvzd5mHR+bIdDKERMwCnWIvZ+V2ZHqlCkf+mv4H+8TFo0d1RZTikdZ8yN9YIBHlr7JVYR99lHtFyXwbC0KFpXT9TJigfajw27yZcyYFTkpyvrUif7NlC2Nhr/79dSSUV8l8U66bPl0P+U+ydTRHSv6aGzGloBG7ZmyTG/k7c6Y+zJGDNdCUKapVK+uBiPwluymHVarobp3Fi9mykA8VzPY+tYjQrl27d955J8KRprJly5arr746GjFnIYz8pZdz6lSeVzR7Nk9SFs9lyzgMPSR5kWRIzMGD1mxImTS4bZs+pNdg4kSOZOFCa2Egl/LXzTscUv66yXem9ahSJVbJycnWUlD2Lk7Psa/8cO+9nFQqqlu31j633sphQj40UhhmUQ7SECRitmyxhvinQ/42bOiz0qoRYTLpjb7bK8BG/hYqxLKYLCqZFLN4hSxFZ3qcyLyQdj9xwrI5otgc8jdSdxQ73HjjjSG3wHBTVLmRv6Se5bBsWR42QyeSj4yWSbogf91Y+HTLX+WuaFYX9jERRwWTso1jJnf77WE8YaqWG8FKLxi9ZvQ0xMdMb3Avf6naKTVMOmX4cM6n9JQoh0pI/4k9kL8ekqDyd+NGHjNkcotxF13EE9WFP/6wbLFxMoXC/taaimlSqI03DZQlzGpKDictakKk5O/27da6LU2b6n5AuX0ybYIb+ats0+SNMyvjiPwl23HbbdavRluQGz/e7V24ZPXq1VddddUp+2SEyDFgwICn7X9GQmLkr39GMEtcd+igfUqX5rxAIc3CYWah0B49nKcXKKAlkUv56+YdDil/3eQ70mfVqwcIQEW7fcyP5xj56//XUFVc5rC7eWhmTy+7E83qXiyS6DQLwdK17LvEdO1qRduli89ZRv7630Lz5jrMokVWzJRyI8XoXqR5z3/hs4jcUezgZgsMN0WVG/lL4tJMnfSPR7KzGwufEfnrpmhWvmsyUiVHcXFg+ZAUdg+JbFNlojfEXJ3smGmKci9/lc0Q+Rs9qpkEf0QgM0lQ+UssXeozKSQpdWGjadN8wsyerTd1k8wweDAvrul4a+fNs8K43/bi99+tniZxVIHu399nTnqk5C8xcqSVq6luOmGC1YclQ+hcyt/kZG5JkmVoKDP36qXGjHFaHJKjTz3Fq0KaW7viCmuZ/QjStGnTTz/9NPLxplKzZs2lsmJTAmPKGHorzLhAcq1aWR3uVPTaZ8Pccos1Yb9SJd1aQ/KIFLBZ5LJIEV4eSGbIuZ/6FvIddrPthZt8t2+fT52W3DXX+CykEAsY+duiBY8TMLqQnq199fGQD42gvGlEDGlN0iiib8ISi2+9ZU15tG/AZl8cyr63iLLJ348/tqbVkmvTxtowRaWuJHX99T5/B/2DonhUIPkbqTuKEVxugRGyqHIjf1Vq7w3VlMyjrlWLy8Qkm/xVLix8RuSvclc0U7ErP5mh/GRqpBE6Kfx5q3v2WEu+JF2oX9knPIQlfwkqFs0COOZJ/vhj6EcEMpPElb/Chg2sFCdP5nfdsbuvcOYMv7XkgmjQc+c4/1CW+/PP8K5OdcGZM7m/df58S09ECcpmdJWFCyNzIdMJZZaBnDjRJ8Dff/OU4SlTuPQi0RxxZs+eXbt27YjvcyHs2rWrePHiIYfcJRT0MKgEXbQowFRl+hMoH331lc96Sf7s3cthKIZ0L/8cqXfYTb7bvp2HRlA5vWqVis5bFklItZC4pKT6D69389COHWM9QRk2I4Ux/a07d/KISbt4pUcnDZNlyjgfo5G/ZHvp7SKBR+mklyQgGzfy8JtZszh+N0TkjmIEl1tguCmqXLJ5M+tpsw5uQKJt4UMWzRGHzMIXX7DOJkOX8SxPRSQ9mUmT2IwEN4zAKxJd/kacCRO4lhzEUa6OtZhd8t573EhD7plntM/hw9ai6Pa1saLNmTNnKleuvNjRmhQ5hgwZ0sXRUwuiSfAXm5zsEwYynwyaHdKsYh/811Cxy18QhLC2wAB2qIgI/vbaB1SARAPyN8KMH899qUFcutcSiF7MLqH4zeY3Zcvy/CHTwxjWVIOMM3z48Hsck8wjSpMmTebOnRu9+IGD4C82Ochfr0i32fn2W2vcRfbsyl+8Qf665+mnn+7Xr5/Xqch6LFoU4u0NNasQxDOQvyAMZs/2mXIrw+k6dvTZCCPaHD16tESJEtuiti7rgQMHChYsmBLxVSoASCTmz7esRMDVWSB/3SMrPLrZAgMA4BLIXxA2W7bwQkVTp3IDT2YKX+HFF1/s7j/XIHKMGjXKzUg7AEAQ/vyTJ+GRoTCz3R38/ju3HJOzjxUGaeFyCwwAgEsgf0FWYs+ePcWKFTt48GD0LtGsWbPp06dHL34AAAiXlStXutkCAwDgEshfkJXo2LHjW7LxZXQ4cuRI/vz5T7rfMggAADIFN1tgAABcAvkLsgwbNmwoU6ZMlPa5ECZNmnTfffdFL34AAEgfbrbAAAC4BPIXZBluuummT8xi/dHh/vvvnzBhQlQvAQAA6cDlFhgAADdA/oKswddff12zZs0o7XMhnDp1Kn/+/H/99Vf0LgEAAOnG5RYYAICQQP6CLMDZs2evv/76RYsWRfUqM2fOvPXWW6N6CQAASDfYAgOASAH5C7IAo0ePvuuuu6J9lY4dO44YMSLaVwEAgHSDLTAAiAiQvyDWOX78eMmSJX+K8r7pZ86cKVSo0L59+6J6FQAAyAiyBQZWpwEgg0D+glinf//+Xbt2jfZVFixY0KBBg2hfBQAAMkirVq1Gjx7tdSoAyNpA/oKYJjk5uXjx4gcOHIj2hbp37z5o0KBoXwUAADLI7t27N2zY4HUqAMjaQP6CWGf//v3RvsT58+evvPLKX3/9NdoXAgAAAIDnQP4CoFasWFGtWjWvUwEAAACAzADyFwDVt2/fV155xetUAAAAACAzgPwFQFWoUGHjxo1epwIAAAAAmQHkL0h0Nm3aVL58ea9TAQAAAIBMAvIXJDqvvfbaM88843UqAAAAAJBJJKL8PXRIDRjAbvr0zLvo1q1q9Gh29EUYMoTTQJ9B2LVLjR/PDqvcRI/q1asvW7bM61SAAAwePNjrJAAAAIhDElH+kgBNSmL3wAOZd1ESvnJRs1p50aJ8SJ9B+PxzfRYJZRCSLVtUv37sli51e8rOnTuLFy9+/vz5aKYLpIe9e/fWrl3b61QAkKB89ZU2p9gKE8QlkL+ZBORvJvDFF/pxvfee21MGDx7crVu3aCYKpJPevXtfc801XqcCgASlZ09tTtev9zopAESBRJS/Z8/y+AdyR49m3kX95e+ff3Ia6DMIkL9hkQ7526hRo/nz50czUSA9HDlypFSpUqVLl/Y6IQAkKJC/IL5JRPn7+++qbVt2w4Zpn/ffVw89xO70afXKK6paNVWunLrzTrVwIf964IAO//DDyt5J/uab2v/nn/lw3z719NOqZk1VsqS67jrVsiWLVxPeX/5268bnOloeZ85UN9+sqNCneEaMUFOnpkf+TpummjfnWyhTRtWvr158Uf32m/Vr+/Z83aFD1f79qmNHDiYDi5OT1dtv83XLllW3366WLFGffaZvcM8eDkDB5PDjj63YSHGK58qV2kee5JAhascO1a6dqlxZ1amjhzjv3q06d+aHQ0+YnjNd0c6sWXzdUqU42bfdxle307UrR/vWW+p//+NIKlZU117LPtu36wAkee++Wz+upk35vwjZZ7d///6CBQumpKSE8XBBpvDyyy8nJSUVKlTo3LlzXqcFgJjj4EH15JNsBvPn16UVmWKBrL3Y5B49fE559VXtTyaUOHNGDRzIBr9AAS6zGjVSH3ygTp7kn8gyk/2sUUObUyoyXnpJR0I/UXFJxUrx4qpCBfWvf1mWX6X2rIr9//pr9e23qlkzdc016p//5EPihx/UPfdwmhs2VJ9+Gt79Br/utm361ubOVWvW8HUrVWJ/UzxREUYFSr16qkMHfQpp+jZtVIkSKmdOVaQIP8B583yumFZBCeKGRJS//oMfKE+KT4sW+otxU6ZwAMpLcrh2rT6FJFOePOxTuDDbEcohV17pPJccGQLBzeAH0naO08k2hSt/KaR/MnLnVj/+qANccgn7kD4mDSq/rl6tSGOQybCfkj07C3H5vmkTn/jNN/qwe/cAlyOtL8ghSd5ixXwi7NfP6UMmzEDW1j/Zjz5qBciXj30ozVdf7RMmb171yy8coFYt5+mS7CCMHDnyIfMPgZghOTm5YsWKJH9z5879999/e50cAGKLAwe4jcDfYMoCNufPs6oTnx079CmnTrHOI5/SpTkAuTvuCBDDDTdwcXb8uNO/YEGOhMQxqWTHTxdfrCZM0FdZtEh7UuTkb8JQoTNokI8PuVGj3N5vyOuSsBZPqhJIuUxFnrIVT1T6yBeSuSpVFl96aYDbp0QaAhaUIJ6A/GWM/KUs0a2beuMNVaWK9qlblwO8/ro+pC/CggXa54kn+JDsjhzefbcaN45r1VSlFh8yVcqF/N282bIOTZtyMsqWtbKlS/n7558qRw4Onz+/eucdXjLi3nt1DKaZWXK1XOuiizgkafoxY3QwOr1dO27nFrmZbvlLjur99HDoARofeiY9enC7uPHZu5dPmTVLH1IVgh7du+9adYmpU3W0Jj1U33jxRTZnZJHFp29fDvDpp5xs8aG7fu89HlsSnNtuu+0L02YCYoZBgwYlXeA3e88FAECpp57Shu7NN9Xy5Wz6yCqKVZfixrQmvP++PmXuXO3z7LN8OHOmVQguWaLmzOEGC/GZNo0bd8h+NmliqeoRI/isXr20T7163FTcp48ubrJn1z2ERv5KKUb2n9S2vUSghJkSoWJFt/cb8rpG/kq5li0bVwCUrXgS/1y5VOvW3FZ1+eXav00bNXw4F44SgD6Nxg1YUIJ4AvKXMfKXhJdw8KB+70mxKV4fQAegOqjQu7f2kS6YRx7h1sf69dWJEzoA5SsJIHkmpPw1Ofyxx7TPsWNWq7NL+btqFSeD3Icfap+ff9Yx3HWX9pFcnZTatnrkiPY0tm/GDO1DctyETIf8vewyHfnp06pQIe1JMlcwVXkyl8Stt+rDNWt0ALqisaGCkb90j8L06drnvvu0T1hjf//+++8CBQqclN4+EDOcO3euRo0aRv6uMv83ACAVI0yNwfzsM/X44+xkYU0qdCTALbfoAKZ8kR78l1/Wh2ZpQTpFYjBW2jH2lzRx7tx8WKwYNw8Lw4bpMLJnvJG/pqA0KSGp+scf7EMWl76LpnSz4o6b6xr5m5TaqHzmjA5miicqg77/Xnu+9lqAgoyKDPF88EHtE7CgBPEE5C9j5O9PP1nBRLRJH4q6oNgoS0hnrAjTChV8Yt67l23HoEHcgGoyj9QmQ8pfks7+aTCZPKyxv2QvSJSPGaNeeMES0NLpoy7k6pw5uTtMSE7WnoUL+8RjhkOkQ/7K0CvBDEs4fFj7kEERH4qTyJuXv9OnLI0sTjxJRgsif4sUsaIlge64tbDk78SJE1u0aBE6HMhcRo0alWTjq6++8jpFAMQWDz1kqb3KlVWXLjxIz7S8CNdcw79my8bNKAQFk8DC+PFWDMWLc2PNiBHOyRIO+WuEbO3alpU2UvKOOziMkb+UJMGMo6hSxYqZyk3xPH069M26ua6Rvzfe6HOuKZ7697c8mzb1qQk40mmKGP+CEsQZkL+Mkb/2/C/y1MjfkSMtnWcag199Vf9KwtcxdlZ6Z9zL36uu0gHsE7HmzAlb/lI6TWurPRkO+VuunHXK/v06TI0aPlE99lj65e9111lh6tVzGrvHH9c+c+ey+LY/N38n1kfkr72/zPyP6ZO/pH1JAYcOBzKXRo0a2eXveCqoAQA2duzgyWoOO5knjx6iIFDZJP7Tp/NkOEc5QqWMUYHGXXQRy1YzI9khf01hFNDJKEEjf00ZQTZffKgUMIg0dxR2aeHmukb+du7sc64pnj75xPI0TUJ//eUT+IortP/Zs3zoX1CCOAPylzHyl4SgwSF/Dx/mmrRksA8+0OHNxALTm08imH6lamW3buHJ3/LlA+RJqtOHJX/nz9fhCxfmMV4zZ/K0sIDy1y5P//5bhylb1ic2M0jXIX/tq1WYKQXpk7/z5vGsOzK78igGDgzgpCdL5K99HdiMyN+TJ08WKFAA06pijSlTpiT5Mnz4cK8TBUDMcfIkt+Ded58l2sQtWKADbN+ufTp1Uh99pL/LLGHh/HlekIGKM9PyIs4s8uCQv0baNmgQwEqLvgxX/ppRCkFwc10jf+1NMypQ6wxhJpTbpxXQ05DyPUcO7eNfUII4A/KXcSN/CZlGduWVvD4XfalfX/vv26dPb9zYCty8eXjy1zQe2+diGZnoUv6a9lpjBNesCS1/ieLFdbB167QPKUMze0/k75Il+tC+YoNZayx98leW3BX7mzOnT1/Yrl3sZGaDirT8/eKLL2677bYQgUCm06xZM4f8HUhFHADgAiR8R4xgJyUF6TYy8vffr01f795WSJnRUaSILuCkoVT47DMdiYy+3bmTB9FKDKQOBYf83b1bH5r5GCpV3YqhlnG94cpfaWcNjpvrhiV/qT4gnmPHWp6LFzvTCfkb90D+Mi7l77RpOpjMijPTy0iiib8Z779smTXqQKbuhJS/o0bpAGXLstA8dIh9zOIsLuWvWfpA5G9ysmrVSvvIGCmVRq42U4lLl+brTphgLfpo5K+5zcsv50ELBw/ynFlpuE23/JV0Gjvbvj2PYCOLTJrHIW3Dkr/PPRfiQXXo0OGjjz5y9UxBZjF37txLL73UIX9fNQOMAACp4xZy5WIrlzevter5pEna9PXrZ4U007mkwLI3Ctx0k/5JVvZUqeP3xJg3bKh9jFmeM0f7mCXAhg1jK0222pQvUksNV/66XNQ75HXDkr8mkVQxmD+fS8m1a60REaa3CfI37oH8ZVzKX8rJZv0BEqb2dbXMKoykGuvXZzty2WXah3KmciF/yaiZThnjZDkb9/J33DgdnizjzTfzVFlZ65Ec2TshYK4+fNhnnTUjxO3yl7CvYuZIYfrkr9lYpFQp7UPJE+OelDrvbfNmfYob+Wtq8PIHpbXub0pKSsGCBffb/2wQA7Rs2TLJjz59+nidLgBiCyNMycqRSbz2Wn2YLZvPzOl9+6zFNKlI+v136yfTUiBNHqQvTUlh2kTN6OGk1FUXVKpwlBECSamLiJnWmcqV9X4Z4cpfNys/uLluWPKXaNvWWZCJk2WPBcjfuAfyl3Epf1XqAmcS0qwjJixbZs1FoGzTqxcbETmUwfhutr04eNBnOkKtWlZ7s0v5S9bEpDApddg+1WtlaAHdiFjGtHI12cr27fV6CyR8R43ilEs8RoP+/LO1InJS6qYeH36YIfkrC5+p1KZlM1zEmLbly61I3Mjfc+d4MJyJIS35O2/evMb2cSogBli1alWuXLn85e8TsrA2AOACKSm8gLpRhOJKldIL6dgxrbz/+IfzJ7LwjnHDefLwxp8GsslkxuUn2faC+P57df31Pmc1a2aVm+HKX/cEv2648pceIFUhHDtftGql7JNBIH/jnkSUv1Hi1CkWwV9/7VPJTgekNWfPthZ0TAc7d6r//pe1Y/r2izXVX7Mcr2xOYfjlF05eNKaN7d7NzRIk+tevd9sw4M+RIzwlkaJKa15Ft27dBpvlLkFs0LFjR3/tSzxC9TkAgB9kgRcsUJMns8FcuzawtX/3XW3Dx40L8GtyMhcTJA2nTGF96Vg6TThwgM2po1DbuJE3JJo1i0ffZiaRvS49wDlz1MSJXOA6Fn0DiQDkb5Zh8WKuywZxZrnydNCmDdfIyZld1kiAyuLkhQunX4nGIOfOnStevPhOqiKAmGHr1q358uULKH/btm3rdeoAyJIcPap73nLn5u+xyYQJIco1++q8AEQQyN8sw6JFvHZ3EJeR7XvN/hpJqeuT16xpbdvxzjuRu4cYYNmyZTUc6xsDrzly5MikSZNefPHFFi1aVKxY8ZJLLjHy99577/U6dQBkPW65xRr426OH16lJm/HjQ5Rrsu4EABEH8hcw58+zzC1SxGcs1OWX+wwFiw+eeeaZ1157zetUgDSZOHFis2bNxo8f/9xzz919993t2rXzOkUAZD0aNtRm/KqreFYJAMAB5C+wSEnhZdpmzGC3YoWrLXmyHOXLl9+U1pw4EAM89dRTqJ8AkEGWL+chrUuXWru4AQDsQP6CBGLjxo0VKlTwOhUgGE2aNPnGfwY7AAAAEDkgf0EC8corr/Tt29frVIA0OXfuXJ48eQ6isxYAAEA0gfwFCUS1atVWrFjhdSpAmvz000+lS5f2OhUAAADiHMhfkCjs2LGjRIkS5+NpFbe445NPPmnRooXXqQAAABDnQP6CRGHQoEHdHZsCgRjjqaeeeuONN7xOBQAAgDgH8hckCvXr11+wYIHXqQDBaNy48dy5c71OBQAAgDgH8hckBPv27StUqNDZs2e9TghIk3PnzuXOnfvQoUNeJwQAAECcA/kLEoIRI0Z07NjR61SAYPz0009XXXWV16kAAAAQ/0D+goRg0qRJa9as8ToVIBgTJky4//77vU4FAACA+AfyFwAQE/Ts2fPt+NtlGwAAQOwB+QsAiAkaNWo0f/58r1MBAAAg/oH8BQB4z9mzZ/PkyfPXX395nRAAAADxD+QvAMB7tmzZUr58ea9TAQAAICGA/AUAeM/HH3/cunVrr1MBAAAgIYD8BQB4z5NPPjlw4ECvUwEAyDzOnTs3atQor1MBEhTIXwCA9zRs2HDhwoVepwIAkKk8/PDDDzzwwLFjx7xOCEg4IH9jkW3b1ODBqm9f9eGHXicFgOgj896OHDnidUIAAJnKtm3b8ufPX7169RUrVnidFpBYQP7GHD/8oLJlU0lJ7GrVcnvWqVOqXz92EydGM3EARIHNmzdXrFjR61QAADygbdu2SUlJhQsXHjp0qNdpAQkE5G/M0bat1r4VKqhHH3V71t9/67PuuSeaiQMgCnz88cdt2rTxOhUAAA/4/vvvc+TIQQr44osvJil88uRJr1MEEgLI35ijSRMtZA8eDOMsyF+QdXniiScGDx7sdSoAAN7QvHnzpAvUqlVr9erVXqcIxD+QvzHEli3q6afVlVdqIduzp3rzTfZ/+WVuEiZnnx7Qvj37PPssf589W3Xvrs8qV44j+eEHVycSX3yhw+zZoz77TNWrpzp00D+R/u7TR1WpoooV409Kz++/h3dHycnq/fdV/fqqeHFuzP7Xv9TKldavaV06SJLWr1dt2qgSJVTOnKpIEXXnnWrePJ8ryt0NHar271cdO/LT2LAhvDSDzKdBgwaLFy/2OhUAAG+YPn16ko3ixYt/9NFHXicKxDmQvzHEl19qCWscqTeC9J8cHjpkBb7kEva57jr+TnrXceKwYa5OJAYM0GH69dNfSFOq1Ol3RogbV6CA2rTJ7e2cPKkaNXLGcPHFasKEEJdOy59k8aWXOiMkN2iQ8+6aN1fVqulf0Y4Q48i8N0z9BiCRadKkiV0BZ8uWrXPnzqdPn/Y6XSBugfyNIXbuZNlasaLWbUOGaKUYUsUuXsztxBLm+uvVe+9xK6mbE5VNa5Iwpc9cuZRsPlCzpvZv00aNHMmfckgnnj/v6nZ69dKnUDI++IAbknPk4MPs2blZN8ilA/rv368uv9xK0vDhqls3HYA+jcaVuxP/iy5S+fOrtWvT/YeAzGDTpk2VKlXyOhUAAC8ZPnx4kh8NGjT48ccfvU4aiE8gf2OOm27SIs/Ue92o2IBjf8OSv4UKqe+/157LlmnPu+6yTmzZUnt+913ou0hJUblzc+BixdTx49qTxL3E8MoraV46Lf/XXtOe3btbIUnoi+eDD/rcHblHH1VYRytLMH78+Pbt23udCgCAl5w5c6ZatWr+CrhkyZLjxo3zOnUgDoH8jTm8kr/9+1thBg/Wnm3bqtGjtTNLUrz7bui7WLtWB65d24rBSNg77kjz0mn5N22qPe1jeUlYi2eRIj53lzMnrwQHsgRPPPHEe1SPAQAkNgMGDPCXv0T27Nm7dOmSkpLidQJBXAH5G3N4JX8/+cQK89xzAYbYGte3b+i7mDMnWAx166Z56bT8K1XSnn/95RP4iiu0/9mz1t3JmGmQJbjhhht+kKmaAIAE5vjx42XKlAmogIk7pNUEgAgB+RtzBJG/f/yhfc6csUbiCsHlb5ATjdb8/HPrxP79tWf79mrgQKdzM/hh0SIdQ4MGAWIQXRvw0mn5m7HIv/1meZ4/r7cIyZFD+zjEPYhxZN7biRMnvE4IAMB7+vTpE1D71q5de/PmzV6nDsQVkL8xh7/8vflm7bN9u/ZZt86V/HVzYkCt+Z//+AzSNZfYtYudmzn6u3frGJo2tTzpjiQGkeNhyd9OnbTn2LGW5+LF2pOEvgD5m7XYuHHjdfi3AACp7N27t1ChQg7t26pVK+yFASIO5G/M4S9/H37YaoslWfnjj1azrr/8bdhQnTsXxokBteb+/XqVhjx51JIl7LNnj7rmGh3S5VJiZumxYcO4mfbECdWqlfYZODDNS6flb5qTixRR8+fzisJr11ojIoYP18Egf7MW48aNe+ihh7xOBQAgVnjssceM8M2TJ0+pUqV27NjhdaJAHAL5G3P4y9+vv3aOnc2Zk4WpXeedPauHASSlLvv14YduT0xLg77xhnVW3rzWd/dahQSrSVKuXNaSvZUrK6nJhyV/lW07aIe74QYe1CFA/mYtevTo8f7773udCgBArLBu3bq8efOS9i1btuyMGTPGjBlTpUoVjI8CEQfyN+bwl78qdTCuNMeSK1GCmz/LlHHqvLfessLIthduTkxLaxIffaQKF7ZUJunXXr0soemG77/ndYjtUrVZM25aDn7ptPxTUnjnOcfOF61accu3AfI3a1GvXr1ly5Z5nQoAQAzRsmXLBg0abN26VQ4ff/zx1q1bn3e54DwA7oD8zTIcPcrd/Tt2WGMb/CHFvHMnD661V5XdnJgWycm8f/LkybySg2PJBfds3KimTlWzZnHCMg6JXUrMxIm81fO+fRGIEHjFmTNn8ubNi1F9AAA727dvt5uF5OTk+vXrD5QxcwBECMhfkB4GDAjh7C2yAARk48aNVatW9ToVAIBYZ+/evSVLlpw7d67XCQHxA+QvSA/9+4dwkL8gJGPHju3UqZPXqQAAZAGWLFlSrFixX3/91euEgDgB8hcA4A3du3f/UCZpAgBAKIYPH161alVMgwMRAfIXAOAN9erVW7lypdepAABkGTp16vTAAw94nQoQD0D+AgA8QOa9nTp1yuuEAACyDMnJyXXq1Bk0aJDXCQFZHshfAIAHbNiwoUaNGl6nAgCQxdizZ0+xYsXmzZvndUJA1gbyFwDgAWPHju3cubPXqQAAZD2+++47UsA7d+70OiEgCwP5CwDwgK5du44cOdLrVAAAsiRDhw6tVq0apsGBdAP5CwDwgLp1665evdrrVAAAsiodOnRo06aN16kAWRXIXwBAZiPz3pKTk71OCAAgq3LixIkaNWpgGhxIH5C/AIDMZt26dbVq1fI6FQCArM2uXbuKFi06f/58rxMCsh6QvwCAzGbMmDGPP/6416kAAGR5FixYQAqYdLDXCQFZDMhfAEBm06VLl1GjRnmdCgBAPDBo0KDq1atjGhwIC8hfAEBmU6dOnbVr13qdCgBAnEA16uXLl3udCpCVgPwFAGQqZ86cyZcvH316nRAAAAAJCuQvACBTWbt2bZ06dbxOBQAAgMQF8hcAkKmMHj26a9euXqcCAABA4gL5CwDIVLp06TJ27FivUwEAACBxgfwFAGQqtWvX3rBhg9epAAAAkLhA/gIAMo+UlJQCBQpg3hsAAAAPgfwFIH7Ys0eNH8/uxx8jHPPp0zrmOXMyFM+uXbuaNWsWoUQlBEeOqNGj2X37rddJSWXbNvXZZ+x++83rpIDwmT5dDRjA7tChTL3u7NlsPSZMyNSLZpCUFPX55+qll1Tfvurnn12dMmQIP1v6FLZu1ZmXvoBYA/IXgPjhyy9VUhK7t96KcMxUWErMN92U0ajOnTsXiRQlCr/8op9827YeXH3YMNWvH5fohvfe0+khBQyyHA88oP++TBZktWrxRXPkyNSLZpDbb9fPihyZVjcULcqB6VMg4Sun0xcQa0D+AhA/ZAn5C8LCW/lbrRpfOl8+ywfyN0sD+esSk++yZ1dNmqglS1ydBfmbhYD8BSB+gPyNPyB/QQQ5epTzMrmzZzP1ullO/n77rX7Pw1qk8c8/+dnSpwD5G8tA/gIQP9jl77x56rbbVIUKqmFD9f77yjHZbNo01by5KldOlSmj6tdXL77oHMq5caN68EF19dWqYkX1zDP8azrk79q1qkMHVbmyKllS1aypHn1UrVhh/frFFyzpyO3Zw1qqXj0OTLz5Jns+/jinuX9/dd11avjwEMmmT4mqRw+fBLz6qvb/3/9cJZiKuoce4qdH4Tt35nu/9lr22b7dJ9jBg6pPH1WliipWjD979lS//87+KSmqfXu+3COP6JDnzmmfhx+2Tu/enX06dlRuhoEElL9pJUCYO5fTTG7rVjVxomrQgB9X48Zq1Cin6Jk6VTVtqkqXVo0aqbFj1YYN+nFRDFu2qKefVoUK6QYw+v7xx3yKkb+TJvEptWur4sX5v/voI1dPGHjLsGH6L7a/MOvXqzZtVIkSKmdOVaSIuvNOth4OZszgvE+/Fi6satRQzz+v9u4N47pG/pL+JntStSqbhXbt1KZNPsH27eM3jWwFWQzK+C1b8ujb8+etAPTmP/kkZ8z8+dkOUFLJjDiYNYvHLZQqxa892UBHPY0SsHw5u59+sjwpv4un3BS95Pffr9/zOnU4SWvWsP+pU2rwYG4MppjLl1c338zP89gxK55u3fjZ0qfgkL9kH+ThP/usdcq2bdpT8pcKagDJLJM9oRu/8kp1ww3q7bd5VgZIH5C/AMQPRv6SZTSj1sTdfbdVigwY4PyVXO7c1oS5RYu4oLL/SgVSuPJ3wQKVLVuAC40b50xGv376CxVmBF2CvhcsqLp00f4DB4ZINt0aFd7is2OHjp/KKirOyYfknb0EDUK+fBy+WjXW/far5M3LMlSg4orKHkcyChTQBTnJQfERXb55sxXm11/Zx7Sjk+50g7/8DZ4AZVOoLVo4g5mCWaWWso5fqWohX6hQN++ScaRF7JH7v2MvveTqjoCH+A9+IPl46aUBctagQdZZJLP8A1AO3bXL7XVF/tKFTAYRRzn0hx90mP37A7zY5KgiJxw4wLrTPwDpaQNJVf8AVPE20OXEk5SxwdgW6TeT1NrdJ5+wDSG96x856fgTJ3Q8wQc/kFSVQ1K0/umhWrGQlgGkyr+/RSXLbNffwD2QvwDED3bJQpqPrCepXuPzn/9wmD//1NI2f371zjs8Hfvee320UUoKN5wYy961K7ezmkjcy19TzvXuzQ0bVETJ4bXX6gCmyLn4Yv7MlUu1bs3+Yv0vukj/evnl3HodMtmm2KPAwty52sfe1hIckb/kChfmpmXS5VQIiU/fvjqMqQm0aaNGjuRPU6RRAUlnyeHkyRyYbtw8OmmF+uornyItJP7yN3gClE2hkrvrLn5cVK+Qw0su4dYvlaqh6bt4NmvG/3K5ctZZJH9JrFM8IkdIo9B3mf1jj/yOO3iS+z336EP6g9AWFeM45C8pTspf5nUaPpxzk+RH+ly9msMcPKhVF1ULKU8tXsx6VE5xdLYEwQhKytf0TtL7ZoxM+fK6G8SYCLJaVEmmDEKVOvEh4Us89ZQ+pJrb8uXq0085n0pSJcCsWToAvbd0+rvvWnp66lSdEjfylzKvuZY08VJ+MTmXMhrluxEjuA3bEXkE5a/DAO7bpy67jA+zZ2db9OGH3OViN4AgXCB/AYgfjPwtUUL99Zf2JIMunk2a8OGqVVwUkSMDKvz8syWVlK0IqV5dnTypw7RrF578PXNG1a3LV7F3+hcvzjHkzasPTZFTqJD6/nsrmFh/cmTfd+7UniGTvXatPrzlFh2gVy/t436TDSN/6XLC9Ona5777+HDZMp+LCi1bas/vvuMpMvKdrk488QR/p6qI8TH6eMsWV0lyyN+QCVA2hUryVCBZbIrqjRvZp08fffjkkzrMsWM8VMbIXyHI2N9//tOKvGJF7Skt3CBmccjf115zai9l+4sffJAPzShYes2Sk9nn+HHumifnsgqnbPLXnHL4sDYI5GRRv0ce4WBU2TaNqaZqR7mbIAsmhzIUgaAqpaREbufWW50BNm3SPqazhfIdVdjIvfKKlbwpU7TntGnax6hSU3kmvSsmyIzg+ugjHWbwYO0TQfnrMICmr8Zci4yzVCFQ7UwfkL8AxA9G/pK4MRw5ohsScue2PFNS1MqVaswY9cILqlIlfZaMPXj+eX1oBpwpWykS7tS3n37iQaKvv27ZdJMMI3/79/c5xYRctMgZW5BkE9dcw4fZsunewMqV+ZA+3SPyt0gRy8eMXpCrUNljxKis6EmOvovnu+/y4FqJhEpxQhrO33mHPxs0YB9S5/S9TBm3SXLI35AJUDb5Yv8HzVhGadJr1Egf0g0aTB+3G/lrWtkJ0wBsjw3EIA75S6LQv4pI6lY8JSOQAku60N6fJw8PqyUp5hizGxKRvxdfrDsfhN69nZqY2LuXa+CDBnGV23RQyEtrWp0lX3fpwrLVaGWCqtZJqRVskzXIiedll4WXYH/5K5A5XbiQK+FUs73iCmf6Iyt/7QaQqrviSTUWc2umh81U14F7IH8BiB+M/P3gAx9/04MvM59GjtRTmpIu9FnbFV6nTvrQPv0lOTls+btkiRagSRc6PWWIob/8/eQTnxON9XfMVwuebJU60U18pk+35urZ16wNiSjXihUtH1IJ9qs895yVAH8nAySkLZaSd+oUj+ig+/3jD/bJmZMfo1zCfX+lQ/66SYB9dprB6B5RElJVIGeXIxTevfy1R26an8NVRSCTcchfU4c0nUWCEXZiMUyV2O7+8Q+etOoSkb+Uf+3QayZR9evHhyR8mzXzuYTJ4/LS7tjBU+IcySBFPmIE/2psVFqO8qN7/OUvxd+jh8+kCPM9SvLXbgD9h9rb3ddfh3FrQID8BSB+CLjw2fnz2kzLqkPz5+swhQuzZZ850xJYovAeeUQfzphhRXLwYHjy99AhrfNI8nbuzLs9UUl57bWB5e/nn/uca6y/fWOqkMkmtm/XPqTgTb+kmbLmBkkzSUODQ/72768P27fnMs/hZOyBKfPGjdMqgZDhAZ9+qn/66iu3SXLIXzcJCLg2mUP+iq5NSvJZ8cPIETfy1x455G9WwSF/zThy+2tAFkMG+9rXKdu4kfuUqle3xqSSa9zY7XUDLnxmOvTffpsPTY8EiWCqwG/YwLVE+0urUnv8x4/nkUhGoItbsIAHEEvaSH36Zw1yYW217i9/zbCl66/nlC9aZGXncOWvmf+gbJbNX/7aDeCNN2rPV14JcGsYdJQOIH8BiB+M/L35Zstz6VLtSSUQ8dhjVoEhrFnjo/BMD3jPnlYkpHXCkr+mHZHKDIHKVOmFTJ/8DZlsoU4d9ilSRHfH163rKrWGkPL3P/+xCiHD33/zFHhyMuiChL6EEW3x3HPsSWo1KUnPVsmZ0xpUHRKH/HWTADfy14yqNBu0Ev/8J+RvnOOQv6arZ+xYK8zixdqTXlc5HDGCnTRGHj7MtVkzYc7eexAEM/bXvn+EDARKSt1Tbd++AJLaLEVCLy1lGUmGrHRG9oQsgBnS07s3e151lc5f9rGwkjXcN1QL/vJXarAU+fHj2mfQoPDkLyH1iiuvtC5EGdCN/DX/lFRxhf379d2FpeyBAPkLQPxgX/nhtdfYOK5fzx1t4vPmmxzm4Yd9dGRysmrVSvvITKlt2/QhGfqJE3nJhYULrUkqLuUvFZAO+WtkkxmEF5b8DZlsx1Vk9jodhkVI+UuPVJrS8+TRBTkVq2YggWmjMs+c3MyZ7PPBB5bP7beHkSSH/HWTADfyl1KVdKED9403eAyleZ7+8tcMp04rcsjfrIJD/i5apA+pxjh/PmertWutEREydtzkU9JnskRDSgq3gCal9u24HFFg5C+9qytW8HAgGRCflLqWC0lbU2ls1EifsmyZNbpg1Sq+aK5c/J1q0WYdblPNluETVGNPutA3cuIES2QSpvb8S9DVSZ6Sk4l9AmlQ8fz3v7WPv/yVxRDJfIniP3jQmioqY+6VC/lrVlR8/33Oy/Pm6cUrQspfEv3iWaWKrodQtUQWdqQHSA8HhAvkLwDxg5G/uXNbUkZcmTK60UJ65KUUuflm3jdBbKhd2vbo4Ty9QAEtKF3KXyqfZNoKndW0qR4ELKUXFZlCWPLXTbJV6rL5ks6k1NHG9rX93RBS/hIkFs1jkfZscWZ1UuW7+CgVcgSJTuPjGJkdHP+Fz0ImwI38Vbb5asaVLeuUv//4h/UrxZBW5JC/WQX/dX/NvEmHu+EG3aZIwpTqWuJZqBCPfzADD0hlusSs++u/cq152cyavjVq8JxRyr+y1Bc5WRvYqFuKhzKpDKZKSq2eyR4WBw5Y66mR/RGDI5rVTMp0s/CZCiR/O3TQPqVLc74gG2uSZyYYhJS/ffs6b9+l/CUpTwk2Z5l/hNz48W7/BWAH8heA+MHIX1JIdltJxcm2bToMmVEzupdcuXLc3iOdhmTQpRQ5e5YVsBnkV6QIL0wmLTHup76NHGkVP6TSJkyw+u9krltY8tdNsh2ny6DbsHAjf1Xqgkem0JLCuFcvn/7HefMsQSmkpFh6PayBegF3fQueAJfyNzmZ2+ZlYVSq3lAMY8boMEag042Y6YaObS8gf7Mi/vKX3kySlY6dL1q14hE1hqVLrR4GcVTJbNfOZ9WF4Ij8LViQ+xnM8oLZs/vMTF22zJrZRuKVXsixY/Vh5846qWSXHAKa9O4331iRkFg3QybEUd17+XIrQLrl7x9/+Mw/u+UWa7HFSpV0+2tI+Xv8OA9cNpFQhGZdueDyV6Xu4/PUU/zQzOlUDzG7CIFwgfwFIG7ZsYNta8D1ZXfuVP/9L5cKQfbd3buXZ2gtWpT+RSXJfM+fz2MnzGi5DOIm2e++q8uGqBYMpB2pgJw8Wc2Z45w1nzlEMAGm59RMRZo40fqVHjVJCpLsf/6ZoauAWIbELr1I9L/Pns1dKAHZvJm74KnaM3cud/2nGxLNK1ZwjfrIEedPpPBIBH/9dbB+G0rqggX85k+bxgI0oCnYvZuTSgHWr3e746MbKKoNG9gq2uvb6WD/fq6FpvWcgyP/FNUi6AHKMswgfUD+AgDCZsCAEM7edJSZHD2qp5flzu0zKee330Ik2Iz5y0wmTAiRKvcbdoTLe+9xex45s2Hs4cPWoE8s3wvcE7PWAIAgQP4CAMKmf/8QzpMC75ZbrIG/ju1Yd+0KkeBwJ8lFhPHjQ6Rq/fpoXZpiNnsKlC3LdQYzmjCsmXkAxKY1ACA4kL8AgDihYUMt4K66KkOdswnC7Nk+K1TIgMuOHd0uZQUAAFkXyF8AQJywfDlLuqVLMSQuDLZs4aGWU6fyMHEIXwBAggD5CwAAAAAAEgjIXwAAAAAAkEBA/gIAAAAAgAQC8hcAAAAAACQQkL8AAAAAACCBgPwFAAAAAAAJBOQvAAAAAABIICB/AQAAAABAAgH5CwAAAAAAEgjIXwAAAAAAkEBA/gIAAAAAgAQC8hcAAAAAACQQkL8AAAAAACCBgPwFAAAAAAAJBOQvAAAAAABIICB/AQAAAABAAgH5CwAAAAAAEoj/A4ugaY4ZBw3GAAAAAElFTkSuQmCC" style="width:520px" alt="The standard-library exception hierarchy"></div>
+    <figcaption><span class="tag book">From the book · p. 869</span>The standard-library exception hierarchy, rooted in exception.</figcaption>
+  </figure>
+  <p>The hierarchy attempts to provide a framework for exceptions beyond the ones defined by the standard library.
+    Logic errors are errors that in principle could be caught either before the program starts executing or by tests of
+    arguments to functions and constructors. Run-time errors are all other errors. The <code>system_error</code> is described in §30.4.3.3.</p>
+  <p>The standard-library exception hierarchy is rooted in <code>class exception</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 870</span><span class="name">class exception — the root</span></div>
+<pre><code data-quote="c30_exception_class">class exception {
+public:
+    exception();
+    exception(const exception&amp;);
+    exception&amp; operator=(const exception&amp;);
+    virtual ~exception();
+    virtual const char* what() const;
+};</code></pre>
+  </div>
+  <p>The <code>what()</code> function can be used to obtain a string that is supposed to indicate something about the error
+    that caused the exception. A programmer can define an exception by deriving from a standard-library exception like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 870</span><span class="name">My_error — a user-defined exception</span></div>
+<pre><code data-quote="c30_my_error">struct My_error: runtime_error {
+    My_error(int x) :runtime_error{"My_error"}, interesting_value{x} { }
+    int interesting_value;
+};</code></pre>
+  </div>
+  <p>Not all exceptions are part of the standard-library exception hierarchy. However, all exceptions thrown by the
+    standard library are from the exception hierarchy.</p>
+  <p>Unless you know that no facility is used in a way that could throw an exception, it is a good idea to somewhere catch
+    all exceptions. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 870</span><span class="name">main() — catch by what</span></div>
+<pre><code data-quote="c30_catch">int main()
+try {
+    // ...
+}
+catch (My_error&amp; me) {       // a My_error happened
+    // we can use me.interesting_value and me.what()
+}
+catch (runtime_error&amp; re) {  // a runtine_error happened
+    // we can use re.what()
+}
+catch (exception&amp; e) {       // some standard-library exception happened
+    // we can use e.what()
+}
+catch (...) {                // Some unmentioned exception happened
+    // we can do local cleanup
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s catch-by-what chain is the recommended main() pattern — but note that it catches <code>My_error&amp;</code> <em>before</em> <code>runtime_error&amp;</code>, so the <code>My_error</code> is recognized while the base class does not shadow it. Order matters.</div>
+  <p>As for function arguments, we use references to avoid slicing (§17.5.1.4).</p>
+  <h3 id="s30-4-1-2">30.4.1.2 Exception Propagation</h3>
+  <p class="pages">Book pages 870–872</p>
+  <p>In <code>&lt;exception&gt;</code>, the standard library provides facilities for making propagation of exceptions accessible to
+    programmers:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · p. 871</span><span class="name">Exception Propagation (§iso.18.8.5)</span></div>
+    <div class="scroll">
+      <table data-table="c30_ep_ptr">
+        <thead><tr><th>Exception Propagation (§iso.18.8.5)</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>exception_ptr</td><td>Unspecified type used to point to exceptions</td></tr>
+        <tr><td>ep=current_exception()</td><td>ep is an exception_ptr to the current exception, or to no exception if there is no currently active exception; noexcept</td></tr>
+        <tr><td>rethrow_exception(ep)</td><td>Re-throw the exception pointed to by ep; ep’s contained pointer must not be nullptr; noreturn (§12.1.7)</td></tr>
+        <tr><td>ep=make_exception_ptr(e)</td><td>ep is an exception_ptr to exception e; noexcept</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>An exception_ptr can point to any exception, not just exceptions from the exception hierarchy. Think of exception_ptr as a
+    smart pointer (like shared_ptr) that keeps its exception alive for as long as an exception_ptr points to it. That way, we can
+    pass an exception_pointer to an exception out of a function that caught it and re-throw elsewhere. In particular, an exception_ptr
+    can be used to implement a re-throw of an exception in a different thread from the one in which the exception was caught. This is
+    what promise and future (§42.4) rely on. Use of rethrow_exception() on an exception_ptr (from different threads) does not introduce
+    a data race.</p>
+  <p>The <code>make_exception_ptr()</code> could be implemented as:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 871</span><span class="name">make_exception_ptr — the implementation</span></div>
+<pre><code data-quote="c30_make_ptr">template&lt;typename E&gt;
+exception_ptr make_exception_ptr(E e) noexcept;
+try {
+    throw e;
+}
+catch(...) {
+    return current_exception();
+}</code></pre>
+  </div>
+  <p>A <code>nested_exception</code> is class that stores an <code>exception_ptr</code> obtained from a call of
+    <code>current_exception()</code>:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · p. 871</span><span class="name">nested_exception (§iso.18.8.6)</span></div>
+    <div class="scroll">
+      <table data-table="c30_nested_exc">
+        <thead><tr><th>nested_exception (§iso.18.8.6)</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>nested_exception ne {};</td><td>Default constructor: ne holds an exception_ptr to the current_exception(); noexcept</td></tr>
+        <tr><td>nested_exception ne {ne2};</td><td>Copy constructor: both ne and ne2 hold an exception_ptr to the stored exception</td></tr>
+        <tr><td>ne2=ne</td><td>Copy assignment: both ne and ne2 hold an exception_ptr to the stored exception</td></tr>
+        <tr><td>ne.˜nested_exception()</td><td>Destructor; virtual</td></tr>
+        <tr><td>ne.rethrow_nested()</td><td>Rethrow ne’s stored exception; terminate() if no exception is stored in ne; noreturn</td></tr>
+        <tr><td>ep=ne.nested_ptr()</td><td>ep is an exception_ptr pointing to ne’s stored exception; noexcept</td></tr>
+        <tr><td>throw_with_nested(e)</td><td>Throw an exception of type derived from nested_exception and e’s type; e must not be derived from nested_exception; noreturn</td></tr>
+        <tr><td>rethrow_if_nested(e)</td><td>dynamic_cast&lt;const nested_exception&amp;&gt;(e).rethrow_nested(); e’s type must be derived from nested_exception</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>The intended use of <code>nested_exception</code> is as a base class for a class used by an exception handler to
+    pass some information about the local context of an error together with a exception_ptr to the exception that caused it
+    to be called. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 872</span><span class="name">throw_with_nested — context + exception</span></div>
+<pre><code data-quote="c30_nested_throw">struct My_error: runtime_error {
+    My_error(const string&amp;);
+    // ...
+};
+
+void my_code()
+{
+    try {
+        // ...
+    }
+    catch (...) {
+        My_error err {"something went wrong in my_code()"};
+        // ...
+        throw_with_nested(err);
+    }
+}</code></pre>
+  </div>
+  <p>Now <code>My_error</code> information is passed along (rethrown) together with a <code>nested_exception</code> holding an
+    <code>exception_ptr</code> to the exception caught. Further up the call chain, we might want to look at the nested exception:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 872</span><span class="name">user() — rethrow_if_nested</span></div>
+<pre><code data-quote="c30_user_rethrow">void user()
+{
+    try {
+        my_code();
+    }
+    catch(My_error&amp; err) {
+
+    // ... clear up My_error problems ...
+
+        try {
+            rethrow_if_nested(err);  // re-throw the nested exception, if any
+        }
+        catch (Some_error&amp; err2) {
+            // ... clear up Some_error problems ...
+        }
+    }
+}</code></pre>
+  </div>
+  <p>This assumes that we know that <code>some_error</code> might be nested with <code>My_error</code>. An exception cannot
+    propagate out of a <code>noexcept</code> function (§13.5.1.1).</p>
+  <h3 id="s30-4-1-3">30.4.1.3 terminate()</h3>
+  <p class="pages">Book pages 872–873</p>
+  <p>In <code>&lt;exception&gt;</code>, the standard library provides facilities for dealing with unexpected exceptions:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · p. 873</span><span class="name">terminate (§iso.18.8.3, §iso.18.8.4)</span></div>
+    <div class="scroll">
+      <table data-table="c30_terminate">
+        <thead><tr><th>terminate (§iso.18.8.3, §iso.18.8.4)</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>h=get_terminate()</td><td>h is the current terminate handler; noexcept</td></tr>
+        <tr><td>h2=set_terminate(h)</td><td>h becomes the current terminate handler; h2 is the previous terminate handler; noexcept</td></tr>
+        <tr><td>terminate()</td><td>Terminate the program; noreturn; noexcept</td></tr>
+        <tr><td>uncaught_exception()</td><td>Has an exception been thrown on the current thread and not yet been caught? noexcept</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>Avoid using these functions, except very occasionally <code>set_terminate()</code> and <code>terminate()</code>. A call of
+    <code>terminate()</code> terminates a program by calling a terminate handler set by a call of <code>set_terminate()</code>.
+    The — almost always correct — default is to immediately terminate the program. For fundamental operating system reasons, it is
+    implementation-defined whether destructors for local objects are invoked when <code>terminate()</code> is called. If
+    <code>terminate()</code> is invoked as the result of a <code>noexcept</code> violation, the system is allowed (important)
+    optimizations that imply that the stack may even be partially unwound (§iso.15.5.1).</p>
+  <p>It is sometimes claimed that <code>uncaught_exception()</code> can be useful for writing destructors that behave
+    differently depending on whether a function is exited normally or by an exception. However, <code>uncaught_exception()</code> is
+    also true during stack unwinding (§13.5.1) after the initial exception has been caught. The book considers
+    <code>uncaught_exception()</code> too subtle for practical use.</p>
+
+  <h3 id="s30-4-2">30.4.2 Assertions</h3>
+  <p class="pages">Book pages 873–874</p>
+  <p>The standard provides:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · p. 873</span><span class="name">Assertions (§iso.7)</span></div>
+    <div class="scroll">
+      <table data-table="c30_assertions">
+        <thead><tr><th>Assertions (§iso.7)</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>static_assert(e,s)</td><td>Evaluate e at compile time; give s as a compiler error message if !e</td></tr>
+        <tr><td>assert(e)</td><td>If the macro NDBUG is not defined, evaluate e at run time and if !e, write a message to cerr and abort(); if NDBUG is defined, do nothing</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 873</span><span class="name">draw_all — static_assert and assert</span></div>
+<pre><code data-quote="c30_draw_all">template&lt;typename T&gt;
+void draw_all(vector&lt;T*&gt;&amp; v)
+{
+    static_assert(Is_base_of&lt;Shape,T&gt;(),"non-Shape type for draw_all()");
+
+    for (auto p : v) {
+        assert(p!=nullptr);
+        // ...
+    }
+}</code></pre>
+  </div>
+  <p>The <code>assert()</code> is a macro found in <code>&lt;cassert&gt;</code>. The error message produced by <code>assert()</code> is
+    implementation-defined but should contain the source file name (<code>__FILE__</code>), and the source line number
+    (<code>__LINE__</code>) containing the <code>assert()</code>. The name of the function (<code>__func__</code>) may also be included in the
+    message.</p>
+  <p>Asserts are (as they should be) used more frequently in production code than in small illustrative textbook examples.
+    It can be a serious mistake to assume that the <code>assert()</code> is evaluated when it is not. For example, given a usual
+    compiler setup, <code>assert(p!=nullptr)</code> will catch an error during debugging, but not in the final shipped product.
+    For a way to manage assertions, see §13.4.</p>
+  <h3 id="s30-4-3">30.4.3 system_error</h3>
+  <p class="pages">Book pages 874–883</p>
+  <p>In <code>&lt;system_error&gt;</code>, the standard library provides a framework for reporting errors from the operating
+    system and lower-level system components. For example, we may write a function to check a file name and then open a file like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 874</span><span class="name">open_file — error_code-based checking</span></div>
+<pre><code data-quote="c30_open_file">ostream&amp; open_file(const string&amp; path)
+{
+    auto dn = split_into_directory_and_name(path);    // split into {path,name}
+
+    error_code err {does_directory_exist(dn.first)};  // ask "the system" about the path
+    if (err) {                                        // err!=0 means error
+
+        // ... see if anything can be done ...
+
+        if (cannot_handle_err)
+            throw system_error(err);
+    }
+
+    // ...
+    return ofstream{path};
+}</code></pre>
+  </div>
+  <p>Assuming that “the system” doesn’t know about C++ exceptions, we have no choice about whether to deal with error
+    codes or not; the only questions are “where?” and “how?” In <code>&lt;system_error&gt;</code>, the standard library provides facilities
+    for classifying error codes, for mapping system-specific error codes into more portable ones, and for mapping error
+    codes into exceptions:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · p. 874</span><span class="name">System Error Types</span></div>
+    <div class="scroll">
+      <table data-table="c30_errortypes">
+        <thead><tr><th>System Error Types</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>error_code</td><td>Holds a value identifying an error and the category of that error; system-specific (§30.4.3.1)</td></tr>
+        <tr><td>error_category</td><td>A base class for types used to identify the source and encoding of a particular kind (category) of error code (§30.4.3.2)</td></tr>
+        <tr><td>system_error</td><td>A runtime_error exception containing an error_code (§30.4.3.3)</td></tr>
+        <tr><td>error_condition</td><td>Holds a value identifying an error and the category of that error; potentially portable (§30.4.3.4)</td></tr>
+        <tr><td>errc</td><td>enum class with enumerators for error codes from &lt;cerrno&gt; (§40.3); basically POSIX error codes</td></tr>
+        <tr><td>future_errc</td><td>enum class with enumerators for error codes from &lt;future&gt; (§42.4.4)</td></tr>
+        <tr><td>io_errc</td><td>enum class with enumerators for error codes from &lt;ios&gt; (§38.4.4)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <h3 id="s30-4-3-1">30.4.3.1 Error Codes</h3>
+  <p class="pages">Book pages 875–876</p>
+  <p>When an error “bubbles up” from a lower level as an error code, we must handle the error it represents or turn it into an exception. But first we must classify it: different systems use different error codes for the same problem, and different systems simply have different kinds of errors.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · p. 875</span><span class="name">error_code (§iso.19.5.2)</span></div>
+    <div class="scroll">
+      <table data-table="c30_error_code">
+        <thead><tr><th>error_code (§iso.19.5.2)</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>error_code ec {};</td><td>Default constructor: ec={0,&amp;generic_category}; noexcept</td></tr>
+        <tr><td>error_code ec {n,cat};</td><td>ec={n,cat}; cat is an error_category and n is an int representing an error in cat; noexcept</td></tr>
+        <tr><td>error_code ec {n};</td><td>ec={n,&amp;generic_category}; n represents an error; n is a value of type EE for which is_error_code_enum&lt;EE&gt;::value==true; noexcept</td></tr>
+        <tr><td>ec.assign(n,cat)</td><td>ec={n,cat}; cat is an error_category; n represents an error; n is a value of type EE for which is_error_code_enum&lt;EE&gt;::value==true; noexcept</td></tr>
+        <tr><td>ec=n</td><td>ec={n,&amp;generic_category}; ec=make_error_code(n); n represets an error; n is a value of type EE for which is_error_code_enum&lt;EE&gt;::value==true; noexcept</td></tr>
+        <tr><td>ec.clear()</td><td>ec={0,&amp;generic_category()}; noexcept</td></tr>
+        <tr><td>n=ec.value()</td><td>n is ec’s stored value; noexcept</td></tr>
+        <tr><td>cat=ec.category()</td><td>cat is a reference to ec’s stored category; noexcept</td></tr>
+        <tr><td>s=ec.message()</td><td>s is a string representing ec potentially used as an error message: ec.category().message(ec.value())</td></tr>
+        <tr><td>bool b {ec};</td><td>Convert ec to bool; b is true if ec represents an error; that is, b==false means “no error”; explicit</td></tr>
+        <tr><td>ec==ec2</td><td>Either or both of ec and ec2 can be an error_code; to compare equal ec and ec2 must have equivalent category()s and equivalent value()s; if ec and ec2 are of the same type, equivalence is defined by ==; if not, equivalence is defined by category().equivalent().</td></tr>
+        <tr><td>ec!=ec2</td><td>!(ec==ec2)</td></tr>
+        <tr><td>ec&lt;ec2</td><td>An order ec.category()&lt;ec2.category() || (ec.category()==ec2.category() &amp;&amp; ec.value()&lt;ec2.value())</td></tr>
+        <tr><td>e=ec.default_error_condition()</td><td>e is a reference to an error_condition: e=ec.category().default_error_condition(ec.value())</td></tr>
+        <tr><td>os&lt;&lt;ec</td><td>Write ec.name() to the ostream os</td></tr>
+        <tr><td>ec=make_error_code(e)</td><td>e is an errc; ec=error_code(static_cast&lt;int&gt;(e),&amp;generic_category())</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s error_code table (§30.4.3.1) has a typo in the <code>ec=n</code> row — it spells “represents” as “represets” — kept verbatim above.</div>
+  <p>For a type representing the simple idea of an error code, error_code provides a lot of members. It is basically as
+    simple map from an integer to a pointer to an error_category:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 876</span><span class="name">class error_code — the representation</span></div>
+<pre><code data-quote="c30_error_code_class">class error_code {
+public:
+    // representation: {value,category} of type {int,const error_category*}
+};</code></pre>
+  </div>
+  <p>An error_category is an interface to an object of a class derived from <code>error_category</code>. Therefore, an
+    error_category is passed by reference and stored as a pointer. Each separate error_category is represented by a unique object.</p>
+  <p>Consider again the open_file() example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 876</span><span class="name">open_file — if-then-else chain + errc</span></div>
+<pre><code data-quote="c30_open_file_errc">ostream&amp; open_file(const string&amp; path)
+{
+    auto dn = split_into_directory_and_name(path);          // split into {path,name}
+
+    if (error_code err {does_directory_exist(dn.first)}) {  // ask "the system" about the
+                                                            // path
+        if (err==errc::permission_denied) {
+            // ...
+        }
+        else if (err==errc::not_a_directory) {
+            // ...
+        }
+        throw system_error(err);                            // can't do anything locally
+    }
+
+    // ...
+    return ofstream{path};
+}</code></pre>
+  </div>
+  <p>The errc error codes are described in §30.4.3.6. Note that the book used an if-then-else chain rather than
+    the more obvious switch-statement. The reason is that == is defined in terms of equivalence, taking both the error
+    category() and the error value() into account.</p>
+  <p>The operations on error_codes are system-specific. In some cases, error_codes can be mapped into error_conditions
+    (§30.4.3.4) using the mechanisms described in §30.4.3.5. An error_condition is extracted from an error_code using
+    default_error_condition(). An error_condition typically contains less information than an error_code, so it is usually a good idea
+    to keep the error_code available and only extract its error_condition when needed.</p>
+  <p>Manipulating error_codes does not change the value of <code>errno</code> (§13.1.2, §40.3). The standard library leaves the
+    error states provided by other libraries unchanged.</p>
+
+  <h3 id="s30-4-3-2">30.4.3.2 Error Categories</h3>
+  <p class="pages">Book pages 876–877</p>
+  <p>An error_category represents a classification of errors. Specific errors are represented by a class derived from class <code>error_category</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 876</span><span class="name">class error_category — the base interface</span></div>
+<pre><code data-quote="c30_error_category_class">class error_category {
+public:
+    // ... interface to specific categories derived from error_category ...
+};</code></pre>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · p. 877</span><span class="name">error_category (§iso.19.5.1.1)</span></div>
+    <div class="scroll">
+      <table data-table="c30_error_category">
+        <thead><tr><th>error_category (§iso.19.5.1.1)</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>cat.˜error_category()</td><td>Destructor; virtual; noexcept</td></tr>
+        <tr><td>s=cat.name()</td><td>s is the name of cat; s is a C-style string; virtual; noexcept</td></tr>
+        <tr><td>ec=cat.default_error_condition(n)</td><td>ec is the error_condition for n in cat; virtual; noexcept</td></tr>
+        <tr><td>cat.equivalent(n,ec)</td><td>Is ec.category()==cat and ec.value()==n? ec is an error_condition; virtual; noexcept</td></tr>
+        <tr><td>cat.equivalent(ec,n)</td><td>Is ec.category()==cat and ec.value()==n? ec is an error_code; virtual; noexcept</td></tr>
+        <tr><td>s=cat.message(n)</td><td>s is a string describing the error n in cat; virtual</td></tr>
+        <tr><td>cat==cat2</td><td>Is cat the same category as cat2? noexcept</td></tr>
+        <tr><td>cat!=cat2</td><td>!(cat==cat2); noexcept</td></tr>
+        <tr><td>cat&lt;cat2</td><td>Is cat&lt;cat2 in an order based on error_category addresses: std::less&lt;const error_category∗&gt;()(cat, cat2)? noexcept</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>Because error_category is designed to be used as a base class, no copy or move operations are provided. Access an
+    error_category through pointers or references.</p>
+  <p>There are four named standard-library categories:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · p. 877</span><span class="name">Standard-library Error Categories (§iso.19.5.1.1)</span></div>
+    <div class="scroll">
+      <table data-table="c30_named_cat">
+        <thead><tr><th>Standard-library Error Categories (§iso.19.5.1.1)</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>ec=generic_category()</td><td>ec.name()=="generic"; ec is a reference to an error_category</td></tr>
+        <tr><td>ec=system_category()</td><td>ec.name()=="system"; ec is a reference to an error_category; represents system errors: if ec corresponds to a POSIX error then ec.value() equals that error’s errno</td></tr>
+        <tr><td>ec=future_category()</td><td>ec.name()=="future"; ec is a reference to an error_category; represents errors from &lt;future&gt;</td></tr>
+        <tr><td>iostream_category()</td><td>ec.name()=="iostream"; ec is a reference to an error_category; represents errors from the iostream library</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>These categories are necessary because a simple integer error code can have different meanings in different contexts (categorys).
+    For example, 1 means “operation not permitted” (EPERM) in POSIX, is a generic code (state) for all errors as an iostream error,
+    and means “future already retrieved” (future_already_retrieved) as a future error.</p>
+  <div class="watch"><b>Watch out:</b> The book misspells “categories” as “categorys” in §30.4.3.2 — kept verbatim in the prose above.</div>
+  <h3 id="s30-4-3-3">30.4.3.3 Exception system_error</h3>
+  <p class="pages">Book pages 877–878</p>
+  <p>A <code>system_error</code> is used to report errors that ultimately originate in the parts of the standard library
+    that deal with the operating system. It passes along an <code>error_code</code> and optionally an error-message string:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 877</span><span class="name">class system_error — the class</span></div>
+<pre><code data-quote="c30_system_error_class">class system_error: public runtime_error {
+public:
+    // ...
+};</code></pre>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · p. 878</span><span class="name">Exception Class system_error (§iso.19.5.6)</span></div>
+    <div class="scroll">
+      <table data-table="c30_system_error">
+        <thead><tr><th>Exception Class system_error (§iso.19.5.6)</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>system_error se {ec,s};</td><td>se holds {ec,s}; ec is an error_code; s is a string or a C-style string intended as part of an error message</td></tr>
+        <tr><td>system_error se {ec};</td><td>se holds {ec}; ec is an error_code</td></tr>
+        <tr><td>system_error se {n,cat,s};</td><td>se holds {error_code{n,cat},s}; cat is an error_category and n is an int representing an error in cat; s is a string or a C-style string intended as part of an error message</td></tr>
+        <tr><td>system_error se {n,cat};</td><td>se holds error_code{n,cat}; cat is an error_category and n is an int representing an error in cat</td></tr>
+        <tr><td>ec=se.code()</td><td>ec is a reference to se’s error_code; noexcept</td></tr>
+        <tr><td>p=se.what()</td><td>p is a C-style string version of se’s error string; noexcept</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>Code catching a system_error has its <code>error_code</code> available. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 878</span><span class="name">catching a system_error</span></div>
+<pre><code data-quote="c30_system_error_catch">try {
+    // something
+}
+catch (system_error&amp; err) {
+    cout &lt;&lt; "caught system_error " &lt;&lt; err.what() &lt;&lt;'\n';  // error message
+
+    auto ec = err.code();
+    cout &lt;&lt; "category: " &lt;&lt; ec.category().what() &lt;&lt;'\n';
+    cout &lt;&lt; "value: " &lt;&lt; ec.value() &lt;&lt;'\n';
+    cout &lt;&lt; "message: " &lt;&lt; ec.message() &lt;&lt;'\n';
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s catch example calls <code>ec.category().what()</code> — <code>error_category</code> has no <code>what()</code> method, so the example as printed does not compile. The book’s intended method is <code>name()</code>. Kept verbatim.</div>
+  <p>Naturally, system_errors can be used by code that is not part of the standard library. A system-specific
+    error_code is passed, rather than a potentially portable error_condition (§30.4.3.4). To get an error_condition from an
+    error_code use <code>default_error_condition()</code> (§30.4.3.1).</p>
+  <h3 id="s30-4-3-4">30.4.3.4 Potentially Portable Error Conditions</h3>
+  <p class="pages">Book page 878</p>
+  <p>Potentially portable error codes (<code>error_conditions</code>) are represented almost identically to the system-specific
+    <code>error_codes</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 878</span><span class="name">class error_condition — the portable one</span></div>
+<pre><code data-quote="c30_error_condition">class error_condition {  // potentially portable (§iso.19.5.3)
+public:
+    // like error_code but
+    // no output operator (&lt;&lt;) and
+    // no default_error_condition()
+};</code></pre>
+  </div>
+  <p>The general idea is that each system has a set of specific (“native”) codes that are mapped into the potentially
+    portable ones for the convenience of programmers of programs (often libraries) that need to work on multiple platforms.</p>
+
+  <h3 id="s30-4-3-5">30.4.3.5 Mapping Error Codes</h3>
+  <p class="pages">Book pages 879–880</p>
+  <p>Making an error_category with a set of error_codes and at least one error_condition starts with defining an enumeration
+    with the desired error_code values. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 879</span><span class="name">enum class future_errc</span></div>
+<pre><code data-quote="c30_future_errc_enum">enum class future_errc {
+    broken_promise = 1,
+    future_already_retrieved,
+    promise_already_satisfied,
+    no_state
+};</code></pre>
+  </div>
+  <p>The meaning of these values is completely category-specific. The integer values of these enumerators are
+    implementation-defined. The future error category is part of the standard, so you can find it in your standard library.
+    The details are likely to differ from what the book describes.</p>
+  <p>Next, we need to define a suitable category for our error codes:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 879</span><span class="name">future_category — name and message</span></div>
+<pre><code data-quote="c30_future_cat">class future_cat : error_category {  // to be returned from future_category()
+public:
+    const char* name() const noexcept override { return "future"; }
+
+    string message(int ec) const override;
+};
+
+const error_category&amp; future_category() noexcept
+{
+    static future_cat obj;
+    return &amp;obj;
+}</code></pre>
+  </div>
+  <p>The mapping from integer values to error message() strings is a bit tedious. We have to invent a set of messages
+    that are likely to be meaningful to a programmer. Here, the book is not trying to be clever:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 879</span><span class="name">future_error::message</span></div>
+<pre><code data-quote="c30_message_switch">string future_error::message(int ec) const
+{
+    switch (ec) {
+    default: return "bad future_error code";
+    future_errc::broken_promise: return "future_error: broken promise";
+    future_errc::future_already_retrieved: return "future_error: future already retrieved";
+    future_errc::promise_already_satisfied: return "future_error: promise already satisfied";
+    future_errc::no_state: return "future_error: no state";
+    }
+}</code></pre>
+  </div>
+  <p>We can now make an error_code out of a future_errc:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 879</span><span class="name">make_error_code(future_errc)</span></div>
+<pre><code data-quote="c30_make_error_code">error_code make_error_code(future_errc e) noexcept
+{
+    return error_code{int(e),future_category()};
+}</code></pre>
+  </div>
+  <p>For the error_code constructor and assignment that take a single error value, it is required that the argument
+    be of the appropriate type for the error_category. For example, an argument intended to become the value() of an error_code
+    of future_category() must be a future_errc. In particular, we can’t just use any int. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 880</span><span class="name">error_code with an enum argument</span></div>
+<pre><code data-quote="c30_ec_ec2">error_code ec1 {7};                            // error
+error_code ec2 {future_errc::no_state};        // OK
+
+ec1 = 9;                                       // error
+ec2 = future_errc::promise_already_satisfied;  // OK
+ec2 = errc::broken_pipe;                       // error: wrong error category</code></pre>
+  </div>
+  <p>To help the implementer of error_code, we specialize the trait <code>is_error_code_enum</code> for our enumeration:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 880</span><span class="name">is_error_code_enum — opt in</span></div>
+<pre><code data-quote="c30_is_enum">template&lt;&gt;
+struct is_error_code_enum&lt;future_errc&gt; : public true_type { };
+
+template&lt;typename&gt;
+struct is_error_code_enum : public false_type { };</code></pre>
+  </div>
+  <p>This states that anything we don’t deem an error code value isn’t. For error_condition to work for our category,
+    we must repeat what we did for error_code. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 880</span><span class="name">make_error_condition + trait</span></div>
+<pre><code data-quote="c30_make_ec">error_condition make_error_condition(future_errc e) noexcept;
+
+template&lt;&gt;
+struct is_error_condition_enum&lt;future_errc&gt; : public true_type { };</code></pre>
+  </div>
+  <p>For a more interesting design, we could use a separate enum for the error_condition and have
+    <code>make_error_condition()</code> implement a mapping from future_errc to that.</p>
+  <h3 id="s30-4-3-6">30.4.3.6 errc Error Codes</h3>
+  <p class="pages">Book pages 880–883</p>
+  <p>Standard error_codes for the system_category() are defined by <code>enum class</code> <code>errc</code> with values
+    equivalent to the POSIX-derived contents of <code>&lt;cerrno&gt;</code>:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · pp. 880–882</span><span class="name">enum class errc Enumerators (§iso.19.5)</span></div>
+    <div class="scroll">
+      <table data-table="c30_errc_table">
+        <thead><tr><th>errc Enumerators</th><th>POSIX macro</th></tr></thead>
+        <tbody>
+
+<tr><td>address_family_not_supported</td><td>EAFNOSUPPORT</td></tr>
+        <tr><td>address_in_use</td><td>EADDRINUSE</td></tr>
+        <tr><td>address_not_available</td><td>EADDRNOTAVAIL</td></tr>
+        <tr><td>already_connected</td><td>EISCONN</td></tr>
+        <tr><td>argument_list_too_long</td><td>E2BIG</td></tr>
+        <tr><td>argument_out_of_domain</td><td>EDOM</td></tr>
+        <tr><td>bad_address</td><td>EFAULT</td></tr>
+        <tr><td>bad_file_descriptor</td><td>EBADF</td></tr>
+        <tr><td>bad_message</td><td>EBADMSG</td></tr>
+        <tr><td>broken_pipe</td><td>EPIPE</td></tr>
+        <tr><td>connection_aborted</td><td>ECONNABORTED</td></tr>
+        <tr><td>connection_already_in_progress</td><td>EALREADY</td></tr>
+        <tr><td>connection_refused</td><td>ECONNREFUSED</td></tr>
+        <tr><td>connection_reset</td><td>ECONNRESET</td></tr>
+        <tr><td>cross_device_link</td><td>EXDEV</td></tr>
+        <tr><td>destination_address_required</td><td>EDESTADDRREQ</td></tr>
+        <tr><td>device_or_resource_busy</td><td>EBUSY</td></tr>
+        <tr><td>directory_not_empty</td><td>ENOTEMPTY</td></tr>
+        <tr><td>executable_format_error</td><td>ENOEXEC</td></tr>
+        <tr><td>file_exists</td><td>EEXIST</td></tr>
+        <tr><td>file_too_large</td><td>EFBIG</td></tr>
+        <tr><td>filename_too_long</td><td>ENAMETOOLONG</td></tr>
+        <tr><td>function_not_supported</td><td>ENOSYS</td></tr>
+        <tr><td>host_unreachable</td><td>EHOSTUNREACH</td></tr>
+        <tr><td>identifier_removed</td><td>EIDRM</td></tr>
+        <tr><td>illegal_byte_sequence</td><td>EILSEQ</td></tr>
+        <tr><td>inappropriate_io_control_operation</td><td>ENOTTY</td></tr>
+        <tr><td>interrupted</td><td>EINTR</td></tr>
+        <tr><td>invalid_argument</td><td>EINVAL</td></tr>
+        <tr><td>invalid_seek</td><td>ESPIPE</td></tr>
+        <tr><td>io_error</td><td>EIO</td></tr>
+        <tr><td>is_a_directory</td><td>EISDIR</td></tr>
+        <tr><td>message_size</td><td>EMSGSIZE</td></tr>
+        <tr><td>network_down</td><td>ENETDOWN</td></tr>
+        <tr><td>network_reset</td><td>ENETRESET</td></tr>
+        <tr><td>network_unreachable</td><td>ENETUNREACH</td></tr>
+        <tr><td>no_buffer_space</td><td>ENOBUFS</td></tr>
+        <tr><td>no_child_process</td><td>ECHILD</td></tr>
+        <tr><td>no_link</td><td>ENOLINK</td></tr>
+        <tr><td>no_lock_available</td><td>ENOLCK</td></tr>
+        <tr><td>no_message</td><td>ENOMSG</td></tr>
+        <tr><td>no_message_available</td><td>ENODATA</td></tr>
+        <tr><td>no_protocol_option</td><td>ENOPROTOOPT</td></tr>
+        <tr><td>no_space_on_device</td><td>ENOSPC</td></tr>
+        <tr><td>no_stream_resources</td><td>ENOSR</td></tr>
+        <tr><td>no_such_device</td><td>ENODEV</td></tr>
+        <tr><td>no_such_device_or_address</td><td>ENXIO</td></tr>
+        <tr><td>no_such_file_or_directory</td><td>ENOENT</td></tr>
+        <tr><td>no_such_process</td><td>ESRCH</td></tr>
+        <tr><td>not_a_directory</td><td>ENOTDIR</td></tr>
+        <tr><td>not_a_socket</td><td>ENOTSOCK</td></tr>
+        <tr><td>not_a_stream</td><td>ENOSTR</td></tr>
+        <tr><td>not_connected</td><td>ENOTCONN</td></tr>
+        <tr><td>not_enough_memory</td><td>ENOMEM</td></tr>
+        <tr><td>not_supported</td><td>ENOTSUP</td></tr>
+        <tr><td>operation_canceled</td><td>ECANCELED</td></tr>
+        <tr><td>operation_in_progress</td><td>EINPROGRESS</td></tr>
+        <tr><td>operation_not_permitted</td><td>EPERM</td></tr>
+        <tr><td>operation_not_supported</td><td>EOPNOTSUPP</td></tr>
+        <tr><td>operation_would_block</td><td>EWOULDBLOCK</td></tr>
+        <tr><td>owner_dead</td><td>EOWNERDEAD</td></tr>
+        <tr><td>permission_denied</td><td>EACCES</td></tr>
+        <tr><td>protocol_error</td><td>EPROTO</td></tr>
+        <tr><td>protocol_not_supported</td><td>EPROTONOSUPPORT</td></tr>
+        <tr><td>read_only_file_system</td><td>EROFS</td></tr>
+        <tr><td>resource_deadlock_would_occur</td><td>EDEADLK</td></tr>
+        <tr><td>resource_unavailable_try_again</td><td>EAGAIN</td></tr>
+        <tr><td>result_out_of_range</td><td>ERANGE</td></tr>
+        <tr><td>state_not_recoverable</td><td>ENOTRECOVERABLE</td></tr>
+        <tr><td>stream_timeout</td><td>ETIME</td></tr>
+        <tr><td>text_file_busy</td><td>ETXTBSY</td></tr>
+        <tr><td>timed_out</td><td>ETIMEDOUT</td></tr>
+        <tr><td>too_many_files_open</td><td>EMFILE</td></tr>
+        <tr><td>too_many_files_open_in_system</td><td>ENFILE</td></tr>
+        <tr><td>too_many_links</td><td>EMLINK</td></tr>
+        <tr><td>too_many_symbolic_link_levels</td><td>ELOOP</td></tr>
+        <tr><td>value_too_large</td><td>EOVERFLOW</td></tr>
+        <tr><td>wrong_protocol_type</td><td>EPROTOTYPE</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>These codes are valid for the “system” category: system_category(). For systems supporting POSIX-like facilities, they are
+    also valid for the “generic” category: generic_category().</p>
+  <p>The POSIX macros are integers whereas the errc enumerators are of type errc. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 882–883</span><span class="name">problem() — errc doesn’t convert to int</span></div>
+<pre><code data-quote="c30_problem_errc">void problem(errc e)
+{
+    if (e==EPIPE) {        // error: no conversion of errc to int
+        // ...
+    }
+
+    if (e==broken_pipe) {  // error: broken_pipe not in scope
+        // ...
+    }
+
+    if (e==errc::broken_pipe) {  // OK
+        // ...
+    }
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s make_error_code() table (§30.4.3.1) maps <code>errc</code> values to the <strong>generic</strong> category — it shows <code>ec = error_code(static_cast&lt;int&gt;(e), &amp;generic_category())</code> — while its errc section (§30.4.3.6) says errc is for the <strong>system</strong> category. The two accounts are inconsistent, kept verbatim.</div>
+</section>
+
+<section id="s30-4-3-7">
+  <h3 id="s30-4-3-7">30.4.3.7 future_errc Error Codes</h3>
+  <p class="pages">Book page 883</p>
+  <p>Standard error_codes for the future_category() are defined by <code>enum class</code> <code>future_errc</code>:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · p. 883</span><span class="name">enum class future_errc Enumerators (§iso.30.6.1)</span></div>
+    <div class="scroll">
+      <table data-table="c30_future_errc">
+        <thead><tr><th>future_errc Enumerators</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>broken_promise</td><td>1</td></tr>
+        <tr><td>future_already_retrieved</td><td>2</td></tr>
+        <tr><td>promise_already_satisfied</td><td>3</td></tr>
+        <tr><td>no_state</td><td>4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>These codes are valid for the “future” category: future_category().</p>
+</section>
+
+<section id="s30-4-3-8">
+  <h3 id="s30-4-3-8">30.4.3.8 io_errc Error Codes</h3>
+  <p>Standard error_codes for the iostream_category() are defined by <code>enum class</code> <code>io_errc</code>:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book · p. 883</span><span class="name">enum class io_errc Enumerator (§iso.27.5.1)</span></div>
+    <div class="scroll">
+      <table data-table="c30_io_errc">
+        <thead><tr><th>io_errc Enumerator</th><th></th></tr></thead>
+        <tbody>
+        <tr><td>stream</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>This code is valid for the “iostream” category: iostream_category().</p>
+</section>
+
+
+<section id="s30-5">
+  <h2><span class="num">30.5</span>Advice</h2>
+  <p class="pages">Book pages 883–884</p>
+  <ol class="advice">
+    <li>Use standard-library facilities to maintain portability; §30.1, §30.1.1.</li>
+    <li>Use standard-library facilities to minimize maintenance costs; §30.1.</li>
+    <li>Use standard-library facilities as a base for more extensive and more specialized libraries; §30.1.1.</li>
+    <li>Use standard-library facilities as a model for flexible, widely usable software; §30.1.1.</li>
+    <li>The standard-library facilities are defined in namespace std and found in standard-library headers; §30.2.</li>
+    <li>A C standard-library header X.h is presented as a C++ standard-library header in <code>&lt;cX&gt;</code>; §30.2.</li>
+    <li>Do not try to use a standard-library facility without #includeing its header; §30.2.</li>
+    <li>To use a range-for on a built-in array, #include<code>&lt;iterator&gt;</code>; §30.3.2.</li>
+    <li>Prefer exception-based error handling over return-code-based error handling; §30.4.</li>
+    <li>Always catch <code>exception&amp;</code> (for standard-library and language support exceptions) and <code>...</code> (for unexpected exceptions); §30.4.1.</li>
+    <li>The standard-library exception hierarchy can be (but does not have to be) used for a user’s own exceptions; §30.4.1.1.</li>
+    <li>Call <code>terminate()</code> in case of serious trouble; §30.4.1.3.</li>
+    <li>Use <code>static_assert()</code> and <code>assert()</code> extensively; §30.4.2.</li>
+    <li>Do not assume that <code>assert()</code> is always evaluated; §30.4.2.</li>
+    <li>If you can’t use exceptions, consider <code>&lt;system_error&gt;</code>; §30.4.3.</li>
+  </ol>
+  <p>Advice item <strong>#7</strong> says “#includeing” rather than “#including” — kept verbatim.</p>
+
+  <h3 id="s30-5-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you
+    open it; each compiles with g++ 12 in C++17 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>init_list.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">init_list.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c30initlist" data-std="c++17" data-file="init_list.cpp">// Chapter 30 -- initializer_list + range-for (§30.3): the book's examples in one small program.
+#include &lt;initializer_list&gt;
+#include &lt;iostream&gt;
+
+void print_elements(const char* label, std::initializer_list&lt;int&gt; lst)
+{
+    std::cout &lt;&lt; label &lt;&lt; ": ";
+    for (int x : lst)
+        std::cout &lt;&lt; x &lt;&lt; " ";
+    std::cout &lt;&lt; "(size " &lt;&lt; lst.size() &lt;&lt; ")\n";
+}
+
+int main()
+{
+    print_elements("{1,2,3,4,5}", {1, 2, 3, 4, 5});
+    print_elements("{10,20,30}", {10, 20, 30});
+
+    auto lst = {100, 200};
+    int tally = 0;
+    for (auto x : lst) tally += x;
+    std::cout &lt;&lt; "tally: " &lt;&lt; tally &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c30initlist">{1,2,3,4,5}: 1 2 3 4 5 (size 5)
+{10,20,30}: 10 20 30 (size 3)
+tally: 300</pre>
+  </div>
+  </details>
+
+  <p><strong>initializer_list + range-for</strong>, as in §30.3: an initializer_list is a <code>const T[N]</code> that
+    iterates with a range-for; summing the elements by value, as in the book’s <code>f2()</code> example.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>catch_types.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">catch_types.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c30catch" data-std="c++17" data-file="catch_types.cpp">// Chapter 30 -- exception hierarchy catch-by-what (§30.4.1.1): the book's main() pattern.
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+
+struct My_error : std::runtime_error {
+    My_error(const std::string&amp; msg, int x)
+        : std::runtime_error(msg), interesting_value(x) {}
+    int interesting_value;
+};
+
+void my_code()
+{
+    throw My_error("something went wrong in my_code()", 42);
+}
+
+int main()
+{
+    try {
+        my_code();
+    } catch (My_error&amp; me) {
+        std::cout &lt;&lt; "caught My_error: " &lt;&lt; me.what() &lt;&lt; " / value="
+                  &lt;&lt; me.interesting_value &lt;&lt; "\n";
+    } catch (std::runtime_error&amp; re) {
+        std::cout &lt;&lt; "caught runtime_error: " &lt;&lt; re.what() &lt;&lt; "\n";
+    } catch (std::exception&amp; e) {
+        std::cout &lt;&lt; "caught std::exception: " &lt;&lt; e.what() &lt;&lt; "\n";
+    } catch (...) {
+        std::cout &lt;&lt; "caught unspecified exception\n";
+    }
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c30catch">caught My_error: something went wrong in my_code() / value=42</pre>
+  </div>
+  </details>
+
+  <p><strong>Exception catch-by-what</strong>, as in §30.4.1.1: <code>main()</code> catching the first matching
+    derived class — <code>My_error&amp;</code> before <code>std::runtime_error&amp;</code> — before falling back to
+    <code>std::exception&amp;</code> and <code>...</code>.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>errors.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">errors.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c30errs" data-std="c++17" data-file="errors.cpp">// Chapter 30 -- error_code / errc / system_error (§30.4.3): the book's mapping, in miniature.
+#include &lt;iostream&gt;
+#include &lt;system_error&gt;
+
+int main()
+{
+    std::error_code ec {42, std::generic_category()};
+    std::cout &lt;&lt; "ec.category():  " &lt;&lt; ec.category().name() &lt;&lt; "\n";
+    std::cout &lt;&lt; "ec.value():     " &lt;&lt; ec.value() &lt;&lt; "\n";
+    std::cout &lt;&lt; "ec is error:    " &lt;&lt; (ec ? "yes" : "no") &lt;&lt; "\n";
+
+    std::error_code ec2 = std::make_error_code(std::errc::broken_pipe);
+    std::cout &lt;&lt; "ec2.category(): " &lt;&lt; ec2.category().name() &lt;&lt; "\n";
+    std::cout &lt;&lt; "ec2 == ec:      " &lt;&lt; (ec2 == ec ? "yes" : "no") &lt;&lt; "\n";
+
+    try {
+        throw std::system_error(ec);
+    } catch (const std::system_error&amp; se) {
+        std::cout &lt;&lt; "system_error: code category = " &lt;&lt; se.code().category().name()
+                  &lt;&lt; ", value = " &lt;&lt; se.code().value() &lt;&lt; "\n";
+    }
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c30errs">ec.category():  generic
+ec.value():     42
+ec is error:    yes
+ec2.category(): generic
+ec2 == ec:      no
+system_error: code category = generic, value = 42</pre>
+  </div>
+  </details>
+
+  <p><strong>error_code / errc / system_error</strong>, as in §30.4.3: a value-plus-category error code, an
+    <code>errc</code> to an error_code mapping, and a <code>system_error</code> carrying the code — with the same
+    semantics as the book’s <code>open_file()</code> and <code>system_error</code> catch chain.</p>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all twenty-nine chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all thirty chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -45974,6 +47332,11 @@ residual (A*x - b) = {0.000000, 0.000000, 0.000000}</pre>
     <li>choices of §29.4.2 — and <code>layout_left</code> with static extents is a better default for Matrix-like use.</li>
     <li>Expression-template libraries (Eigen, Blaze) are the industrial realization of the deferred-evaluation idea of</li>
     <li>§29.5.4: fused U = M*V + W becomes an assignment whose loops are merged by the library.</li>
+    <li>C++11/14/17 <strong>error codes</strong> are subsumed by <code>std::system_error</code> plus the <code>error_category</code>/<code>error_code</code> framework;</li>
+    <li>error conditions in user code should usually be <code>std::expected</code> (C++23) or C++20 <code>std::optional</code> rather than return codes.</li>
+    <li><code>&lt;expected&gt;</code> (C++23) carries a value-or-error — a typed alternative to the exception-vs-error-code trade-off.</li>
+    <li><code>std::error_condition</code> is still available in C++17/20 as the portable half of the system-error API.</li>
+    <li><code>static_assert</code> + <code>consteval</code> (C++20) can turn the book’s assert-style checks into compile-time failures.</li>
     <li>Old-style dynamic exception specifications were removed in C++17, and the garbage-collection interface in C++23.</li>
     <li>C++26 failed its first ISO ballot in October 2026, was revised in November, and
         <a href="https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/">awaits a second ballot</a>.</li>
@@ -45981,7 +47344,7 @@ residual (A*x - b) = {0.000000, 0.000000, 0.000000}</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–29 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–30 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
