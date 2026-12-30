@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–32 Summary · The C++ Programming Language</title>
+<title>Chapters 1–33 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -1018,6 +1018,28 @@
     <li><a class="sub" href="#s32-8-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
+  <h2>Chapter 33</h2>
+  <ul>
+    <li><a href="#ch33">Chapter 33 overview</a></li>
+    <li><a href="#s33-1">33.1 Introduction</a></li>
+    <li><a class="sub" href="#s33-1-1">33.1.1 Iterator Model</a></li>
+    <li><a class="sub" href="#s33-1-2">33.1.2 Iterator Categories</a></li>
+    <li><a class="sub" href="#s33-1-3">33.1.3 Iterator Traits</a></li>
+    <li><a class="sub" href="#s33-1-4">33.1.4 Iterator Operations</a></li>
+    <li><a href="#s33-2">33.2 Iterator Adaptors</a></li>
+    <li><a class="sub" href="#s33-2-1">33.2.1 Reverse Iterator</a></li>
+    <li><a class="sub" href="#s33-2-2">33.2.2 Insert Iterators</a></li>
+    <li><a class="sub" href="#s33-2-3">33.2.3 Move Iterator</a></li>
+    <li><a href="#s33-3">33.3 Range Access Functions</a></li>
+    <li><a href="#s33-4">33.4 Function Objects</a></li>
+    <li><a href="#s33-5">33.5 Function Adaptors</a></li>
+    <li><a class="sub" href="#s33-5-1">33.5.1 bind()</a></li>
+    <li><a class="sub" href="#s33-5-2">33.5.2 mem_fn()</a></li>
+    <li><a class="sub" href="#s33-5-3">33.5.3 function</a></li>
+    <li><a href="#s33-6">33.6 Advice</a></li>
+    <li><a class="sub" href="#s33-6-a">Three programs — the chapter in code</a></li>
+    <li><a href="#since">Since this edition</a></li>
+  </ul>
 </nav>
 
 <main>
@@ -1033,7 +1055,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch32">32</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch33">33</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -50403,11 +50425,1037 @@ merge: 0.5, 1, 1.5, 2, 2, 2.5, 3, 4,</pre>
     sorted vector with a sorted list — the chapter’s “set operations” and “merge” in one program.</p>
 </section>
 
+<header class="hero" id="ch33">
+  <p class="eyebrow">Chapter 33 · Study summary · Part IV: The Standard Library</p>
+  <h1>STL Iterators</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 954–972</p>
+  <blockquote class="epigraph">The reason that STL containers and algorithms work so well together is that they know nothing of each other.<cite>Alex Stepanov · Chapter 33 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  Code listings are reproduced verbatim (marked <span class="tag book">From the book</span> with the page) — including the book’s own
+  errors, which are kept verbatim and flagged. The printed tables in §33.1.3, §33.1.4, §33.2, §33.2.2, §33.2.3, §33.3, §33.4, and §33.5
+  are quoted as tables, and the folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++17 mode.
+  Any “Watch out” notes flag the book’s own errors and leftovers, which are kept verbatim.
+</div>
+
+<section id="ch33-overview">
+  <h2>Chapter 33 in one minute</h2>
+  <ul>
+    <li><strong>Iterators are the glue</strong> between algorithms and containers. A sequence is a half-open range <code>[begin:end)</code>; algorithms that search return the end as “not found”.</li>
+    <li><strong>Five categories of iterators</strong> — input, output, forward, bidirectional, random-access — are concepts, not classes; <code>iterator_traits</code> exposes the key properties, and tag dispatch picks the optimal algorithm.</li>
+    <li><strong>Iterator adaptors</strong> — <code>reverse_iterator</code>, <code>back/front_inserter</code>, <code>insert_iterator</code>, <code>move_iterator</code> — generate related iterator types; insert iterators grow a container, move iterators move instead of copy.</li>
+    <li><strong><code>&lt;iterator&gt;</code></strong> also gives nonmember <code>begin()</code>/<code>end()</code> (used by the range-for), and <strong><code>&lt;functional&gt;</code></strong> gives the function objects and adaptors (<code>bind()</code>, <code>mem_fn()</code>, <code>function</code>) used to turn functions into arguments.</li>
+    <li>Binders are largely superseded by lambdas (§33.5.1, §33.5.2), and <code>function</code> is the type for a variable that can hold anything callable (§33.5.3).</li>
+  </ul>
+</section>
+
+<section id="s33-1">
+  <h2><span class="num">33.1</span>Introduction</h2>
+  <p class="pages">Book page 954</p>
+  <p>This chapter presents the STL iterators and utilities, notably standard-library function objects. The STL consists of the
+    iterator, container, algorithm, and function object parts of the standard library. The rest of the STL is presented in
+    Chapter 31 and Chapter 32.</p>
+  <p>Iterators are the glue that ties standard-library algorithms to their data. Conversely, you can say that iterators are the
+    mechanism used to minimize an algorithm’s dependence on the data structures on which it operates. An iterator is akin to a
+    pointer in that it provides operations for indirect access (e.g., <code>*</code> for dereferencing) and for moving to point to a
+    new element (e.g., <code>++</code> for moving to the next element). A sequence is defined by a pair of iterators defining a
+    half-open range <code>[begin:end)</code>:</p>
+
+  <h3 id="s33-1-1">33.1.1 Iterator Model</h3>
+  <p>That is, <code>begin</code> points to the first element of the sequence, and <code>end</code> points to the one-beyond-the-last
+    element of the sequence. <strong>Never read from or write to <code>*end</code></strong>. Note that the empty sequence has
+    <code>begin==end</code>; that is, <code>[p:p)</code> is the empty sequence for any iterator <code>p</code>.</p>
+  <p>To read a sequence, an algorithm usually takes a pair of iterators <code>(b,e)</code> and iterates using <code>++</code> until the end is reached:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 954</span><span class="name">the [b:e) half-open range</span></div>
+<pre><code data-quote="c33_while_loop">while (b!=e) {  // use != rather than &lt;
+    // do something
+    ++b;        // go to next element
+}</code></pre>
+  </div>
+  <p>The reason to use <code>!=</code> rather than <code>&lt;</code> for testing whether we have reached the end is partially because
+    that is the more precise statement of what we are testing for and partially because only random-access iterators support <code>&lt;</code>.
+    Algorithms that search for something in a sequence usually return the end of the sequence to indicate “not found”; for example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 954</span><span class="name">find() — the end of the sequence is “not found”</span></div>
+<pre><code data-quote="c33_find_ex">auto p = find(v.begin(),v.end(),x);  // look for x in v
+
+if (p!=v.end()) {
+    // x found at p
+}
+else {
+    // x not found in [v.begin():v.end())
+}</code></pre>
+  </div>
+  <p>Algorithms that write to a sequence often are given only an iterator to its first element. In that case, it is the programmer’s
+    responsibility not to write beyond the end of that sequence. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 955</span><span class="name">forward() — writing may go wrong</span></div>
+<pre><code data-quote="c33_forward">template&lt;typename Iter&gt;
+void forward(Iter p, int n)
+{
+    while (n&gt;0)
+        *p++ = --n;
+}
+
+void user()
+{
+    vector&lt;int&gt; v(10);
+    forward(v.begin(),v.size());  // OK
+    forward(v.begin(),1000);      // big trouble
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>forward()</code> example shows the “big trouble” case: <code>forward(v.begin(),1000)</code> on a vector of <code>10</code> elements. Some standard-library implementations range check — that is, throw an exception for that last call of <code>forward()</code> — but you can’t rely on that for portable code.</div>
+  <h3 id="s33-1-2">33.1.2 Iterator Categories</h3>
+  <p>The standard library provides five kinds of iterators (five iterator categories):</p>
+  <ul>
+    <li><strong>Input iterator:</strong> we can iterate forward using ++ and read each element (repeatedly) using <code>*</code>. We can compare input iterators using <code>==</code> and <code>!=</code>. This is the kind of iterator that istream offers.</li>
+    <li><strong>Output iterator:</strong> we can iterate forward using ++ and write an element once only using <code>*</code>. This is the kind of iterator that ostream offers.</li>
+    <li><strong>Forward iterator:</strong> we can iterate forward repeatedly using ++ and read and write elements repeatedly using <code>*</code>. If a forward iterator points to a class object, we can use <code>-&gt;</code> to refer to a member. We can compare forward iterators using <code>==</code> and <code>!=</code>. This is the kind of iterator that forward_list offers.</li>
+    <li><strong>Bidirectional iterator:</strong> we can iterate forward (using ++) and backward (using −−) and read and write elements repeatedly using <code>*</code>. We can compare bidirectional iterators using <code>==</code> and <code>!=</code>. This is the kind of iterator that list, map, and set offer.</li>
+    <li><strong>Random-access iterator:</strong> we can iterate forward (using ++ or +=) and backward (using − or −=) and read and write elements repeatedly using <code>*</code> or <code>[]</code>. If a random-access iterator points to a class object, we can use <code>-&gt;</code> to refer to a member. We can subscript a random-access iterator using [], add an integer using +, and subtract an integer using −. We can find the distance between two random-access iterators to the same sequence by subtracting one from the other. We can compare random-access iterators using ==, !=, &lt;, &lt;=, &gt;, and &gt;=. This is the kind of iterator that vector offers.</li>
+  </ul>
+  <p>Logically, these iterators are organized in a hierarchy — the <strong>Iterator → Input Iterator → Forward Iterator → Bidirectional Iterator → Random-access Iterator</strong> chain, with Output Iterator a sibling of Input Iterator — but the categories are concepts, not classes, so this hierarchy is not a class hierarchy implemented using derivation. If you need to do something advanced with iterator categories, use <code>iterator_traits</code> (directly or indirectly).</p>
+
+  <h3 id="s33-1-3">33.1.3 Iterator Traits</h3>
+  <p>In <code>&lt;iterator&gt;</code>, the standard library provides a set of type functions that allow us to write code specialized for
+    specific properties of an iterator:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Iterator Traits — p. 956</span></div>
+    <div class="scroll">
+      <table data-table="c33_traits">
+        <thead><tr><th>Name</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>iterator_traits&lt;Iter&gt;</td><td>Traits type for a non-pointer Iter</td></tr>
+<tr><td>iterator_traits&lt;T*&gt;</td><td>Traits type for a pointer T*</td></tr>
+<tr><td>iterator&lt;Cat,T,Dist,Ptr,Re&gt;</td><td>Simple class defining the basic iterator member types</td></tr>
+<tr><td>input_iterator_tag</td><td>Category for input iterators</td></tr>
+<tr><td>output_iterator_tag</td><td>Category for output iterators</td></tr>
+<tr><td>forward_iterator_tag</td><td>Category for forward iterators; derived from input_iterator_tag; provided for forward_list, unordered_set, unordered_multiset, unordered_map, and unordered_multimap</td></tr>
+<tr><td>bidirectional_iterator_tag</td><td>Category for bidirectional iterators; derived from forward_iterator_tag; provided for list, set, multiset, map, multimap</td></tr>
+<tr><td>random_access_iterator_tag</td><td>Category for random-access iterators; derived from bidirectional_iterator_tag; provided for vector, deque, array, built-in arrays, and string</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The iterator tags are types used to select among algorithms based on the type of an iterator. For example, a random-access
+    iterator can go directly to an element:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 957</span><span class="name">advance_helper() — the random-access case</span></div>
+<pre><code data-quote="c33_adv_ra">template&lt;typename Iter&gt;
+void advance_helper(Iter p, int n, random_access_iterator_tag)
+{
+    p+=n;
+}</code></pre>
+  </div>
+  <p>On the other hand, a forward iterator must get to the nth element by moving one step at a time (e.g., following links on a list):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 957</span><span class="name">advance_helper() — the forward case</span></div>
+<pre><code data-quote="c33_adv_fwd">template&lt;typename Iter&gt;
+void advance_helper(Iter p, int n, forward_iterator_tag)
+{
+    if (0&lt;n)
+        while (n--) ++p;
+    else if (n&lt;0)
+        while (n++) --p;
+}</code></pre>
+  </div>
+  <p>Given these helpers, <code>advance()</code> can consistently use the optimal algorithm:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 957</span><span class="name">advance() — tag dispatch for the optimal algorithm</span></div>
+<pre><code data-quote="c33_advance">template&lt;typename Iter&gt;
+void advance(Iter p, int n)  // use the optimal algorithm
+{
+    advance_helper(p,n,typename iterator_traits&lt;Iter&gt;::iterator_category{});
+}</code></pre>
+  </div>
+  <p>Typically, <code>advance()</code> and/or <code>advance_helper()</code> will be inlined to ensure that no run-time overhead is introduced by this tag dispatch technique. Variants of this technique are pervasive in the STL.</p>
+  <p>The key properties of an iterator are described by the aliases in <code>iterator_traits</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 957</span><span class="name">iterator_traits — the key properties</span></div>
+<pre><code data-quote="c33_traits">template&lt;typename Iter&gt;
+struct iterator_traits {
+    using value_type = typename Iter::value_type;
+    using difference_type = typename Iter::difference_type;
+    using pointer = typename Iter::pointer;                      // pointer type
+    using reference = typename Iter::reference;                  // reference type
+    using iterator_category = typename Iter::iterator_category;  // (tag)
+};</code></pre>
+  </div>
+  <p>For an iterator that does not have these member types (e.g., an int*), we provide a specialization of <code>iterator_traits</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 957</span><span class="name">iterator_traits&lt;T*&gt; — the pointer specialization</span></div>
+<pre><code data-quote="c33_traits_ptr">template&lt;typename T&gt;
+struct iterator_traits&lt;T*&gt; {  // specialization for pointers
+    using difference_type = ptrdiff_t;
+    using value_type = T;
+    using pointer = T*;
+    using reference = T&amp; reference;
+    using iterator_category = random_access_iterator_tag;
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s specialization of <code>iterator_traits&lt;T*&gt;</code> contains a typo in the reference line: it reads <code>using reference = T&amp; reference;</code> — as printed, <code>reference</code> after the <code>&amp;</code> would be a reference to a variable named <code>reference</code>. It should read <code>using reference = T&amp;;</code>.</div>
+  <p>We cannot in general say:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 958</span><span class="name">read() — not general</span></div>
+<pre><code data-quote="c33_read_not">template&lt;typename Iter&gt;
+typename Iter::value_type read(Iter p, int n)  // not general
+{
+    // ... do some checking ...
+    return p[n];
+{</code></pre>
+  </div>
+  <p>This is an error waiting to happen. Calling this <code>read()</code> with a pointer argument would be an error. The compiler would catch it, but the error messages might be voluminous and obscure. Instead, we can write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 958</span><span class="name">read() — more general</span></div>
+<pre><code data-quote="c33_read_more">template&lt;typename Iter&gt;
+typename iterator_traits&lt;Iter&gt;::value_type read(Iter p, int n)  // more general
+{
+    // ... do some checking ...
+    return p[n];
+{</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> Both <code>read()</code> examples have a closing typo in the book: the last line of the function body reads <code>{</code> where it should read <code>}</code>. Kept verbatim.</div>
+  <p>The idea is that to find a property of an iterator, you look in its iterator_traits (§28.2.4), rather than at the iterator itself. To avoid directly referring to the iterator_traits, which after all is just an implementation detail, we can define an alias. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 958</span><span class="name">alias templates for the traits</span></div>
+<pre><code data-quote="c33_category">template&lt;typename Iter&gt;
+using Category&lt;Iter&gt; = typename std::iterator_traits&lt;Iter&gt;::iterator_category;
+
+template&lt;typename Iter&gt;
+using Difference_type&lt;Iter&gt; = typename std::iterator_traits&lt;Iter&gt;::difference_type;</code></pre>
+  </div>
+  <p>So, if we want to know the type of the difference between two iterators (pointing to the same sequence), we have some choices:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 958</span><span class="name">distance() — choosing the right type for the difference</span></div>
+<pre><code data-quote="c33_tempate">tempate&lt;typename Iter&gt;
+void f(Iter p, Iter q)
+{
+    Iter::difference_type d1 = distance(p,q);                          // syntax error:
+                                                                       // "typename" missing
+
+    typename Iter::difference_type d2 = distance(p,q);                 // doesn't work for
+                                                                       // pointers, etc.
+
+    typename iterator_traits&lt;Iter&gt;::distance_type d3 = distance(p,q);  // OK, but ugly
+    Distance_type&lt;Iter&gt; d4 = distance(p,q);                            // OK, much better
+
+    auto d5 = distance(p,q);                                           // OK, if you don't
+                                                                       // need to mention
+                                                                       // the type
+                                                                       // explicitly
+    // ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s listing opens with <code>tempate&lt;typename Iter&gt;</code> — <code>template</code> is misspelled as <code>tempate</code>. The <code>d1</code> line is the book’s own documented example of the canonical “<code>typename</code> missing” syntax error, kept verbatim with its comment.</div>
+  <p>I recommend the last two alternatives.</p>
+  <p>The iterator template simply bundles the key properties of an iterator into a struct for the convenience of iterator implementers and provides a few defaults:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 959</span><span class="name">iterator — bundling the key properties</span></div>
+<pre><code data-quote="c33_iterator">template&lt;typename Cat, typename T, typename Dist = ptrdiff_t, typename Ptr = T*, typename Ref = T&amp;&gt;
+struct iterator {
+    using value_type = T;
+    using difference_type = Dist ;  // type used by distance()
+    using pointer = Ptr;            // pointer type
+    using reference = Ref;          // reference type
+    using iterator_category = Cat;  // category (tag)
+};</code></pre>
+  </div>
+  <h3 id="s33-1-4">33.1.4 Iterator Operations</h3>
+  <p>Depending on its category (§33.1.2), an iterator provides some or all of these operations:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Iterator Operations — pp. 959–960</span></div>
+    <div class="scroll">
+      <table data-table="c33_ops">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>++p</td><td>Pre-increment (advance one element): make p refer to the next element or to the one-beyond-the-last element; the resulting value is the incremented value</td></tr>
+<tr><td>p++</td><td>Post-increment (advance one element): make p refer to the next element or to the one-beyond-the-last element; the resulting value is p’s value before the increment</td></tr>
+<tr><td>*p</td><td>Access (dereference): *p refers to the element pointed to by p</td></tr>
+<tr><td>--p</td><td>Pre-decrement (go back one element): make p point to the previous element; the resulting value is the decremented value</td></tr>
+<tr><td>p--</td><td>Post-decrement (go back one element): make p point to the previous element; the resulting value is p’s value before the decrement</td></tr>
+<tr><td>p[n]</td><td>Access (subscripting): p[n] refers to the element pointed to by p+n; equivalent to *(p+n)</td></tr>
+<tr><td>p-&gt;n</td><td>Access (member access): equivalent to (*p).m</td></tr>
+<tr><td>p==q</td><td>Equality: Do p and q point to the same element or do both point to the one-beyond-the-last element?</td></tr>
+<tr><td>p!=q</td><td>Inequality: !(p==q)</td></tr>
+<tr><td>p&lt;q</td><td>Does p point to an element before the one q points to?</td></tr>
+<tr><td>p&lt;=q</td><td>p&lt;q || p==q</td></tr>
+<tr><td>p&gt;q</td><td>Does p point to an element after the one q points to?</td></tr>
+<tr><td>p&gt;=q</td><td>p&gt;q || p==q</td></tr>
+<tr><td>p+=n</td><td>Advance n: make p point to the nth element after the one to which it points</td></tr>
+<tr><td>p-=n</td><td>Advance −n: make p point to the nth element before the one to which it points</td></tr>
+<tr><td>q=p+n</td><td>q points to the nth element after the one p points to</td></tr>
+<tr><td>q=p-n</td><td>q points to the nth element before the one p points to</td></tr>
+<tr><td>advance(p)</td><td>Like p+=n; p must be at least an input iterator</td></tr>
+<tr><td>x=distance(p,q)</td><td>Like x=q−p; p must be at least an input iterator</td></tr>
+<tr><td>q=next(p,n)</td><td>Like q=p+n; p must be at least a forward iterator</td></tr>
+<tr><td>q=next(p)</td><td>q=next(p,1)</td></tr>
+<tr><td>q=prev(p,n)</td><td>Like q=p−n; p must be at least a bidirectional iterator</td></tr>
+<tr><td>q=prev(p)</td><td>q=prev(p,1)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>A ++p returns a reference to p, whereas p++ must return a copy of p holding the old value. Thus, for more complicated iterators, ++p is likely to be more efficient than p++.</p>
+</section>
+
+<section id="s33-2">
+  <h2><span class="num">33.2</span>Iterator Adaptors</h2>
+  <p class="pages">Book page 960</p>
+  <p>In <code>&lt;iterator&gt;</code>, the standard library provides adaptors to generate useful related iterator types from a given
+    iterator type:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Iterator Adaptors — p. 960</span></div>
+    <div class="scroll">
+      <table data-table="c33_adaptors">
+        <thead><tr><th>Adaptor</th><th>What it does</th><th>See</th></tr></thead><tbody>
+<tr><td>reverse_iterator</td><td>Iterate backward</td><td>§33.2.1</td></tr>
+<tr><td>back_inserter_iterator</td><td>Insert at end</td><td>§33.2.2</td></tr>
+<tr><td>front_inserter_iterator</td><td>Insert at beginning</td><td>§33.2.2</td></tr>
+<tr><td>insert_iterator</td><td>Insert anywhere</td><td>§33.2.2</td></tr>
+<tr><td>move_iterator</td><td>Move rather than copy</td><td>§33.2.3</td></tr>
+<tr><td>raw_storage_iterator</td><td>Write to uninitialized storage</td><td>§34.6.2</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Iterators for iostreams are described in §38.5. In particular, reverse iterators allow us to traverse a sequence in reverse —
+  from end to begin — if the sequence allows bidirectional access:</p>
+
+  <h3 id="s33-2-1">33.2.1 Reverse Iterator</h3>
+  <p>A reverse iterator iterates from the end of the sequence defined by its underlying iterator to the beginning of that sequence.
+    To get a half-open sequence, we must consider b−1 as one past the end and e−1 as the start of the sequence: [e−1,b−1).</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 961</span><span class="name">reverse_iterator — the class</span></div>
+<pre><code data-quote="c33_reverse">template&lt;typename Iter&gt;
+class reverse_iterator
+    : public iterator&lt;Iterator_category&lt;Iter&gt;,
+                Value_type&lt;Iter&gt;,
+                Difference_type&lt;Iter&gt;,
+                Pointer&lt;Iter&gt;,
+                Reference&lt;Iter&gt;&gt; {
+public:
+    using iterator_type = Iter;
+
+    reverse_iterator(): current{} { }
+    explicit reverse_iterator(Iter p): current{p} { }
+    template&lt;typename Iter2&gt;
+        reverse_iterator(const reverse_iterator&lt;Iter2&gt;&amp; p) :current(p.base()) { }
+
+    Iter base() const { return current; }                        // current iterator value
+
+    reference operator*() const { tmp = current; return *--tmp; }
+    pointer operator-&gt;() const;
+    reference operator[](difference_type n) const;
+
+    reverse_iterator&amp; operator++() { --current; return *this; }  // note: not ++
+    reverse_iterator operator++(int) { reverse_iterator t = current; --current; return t; }
+    reverse_iterator&amp; operator--() { ++current; return *this; }  // note: not --
+    reverse_iterator operator--(int) { reverse_iterator t = current; ++current; return t; }
+
+    reverse_iterator operator+(difference_type n) const;
+    reverse_iterator&amp; operator+=(difference_type n);
+    reverse_iterator operator-(difference_type n) const;
+    reverse_iterator&amp; operator-=(difference_type n);
+    // ...
+protected:
+    Iterator current;                                            // current points to the
+                                                                 // element after the one
+                                                                 // *this refers to
+private:
+    // ...
+    iterator tmp;                                                // for temporaries that
+                                                                 // need to outlive a
+                                                                 // function scope
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>reverse_iterator</code> is an illustration — <em>“looks something like this”</em> — not a compilable definition: the helper names are not defined as printed (e.g. <code>Iterator current;</code> where <code>current</code> should be of type <code>Iter</code>, <code>iterator tmp;</code> in the private section, and <code>Iterator_category&lt;Iter&gt;</code> in the base-class list). Kept verbatim.</div>
+  <p>A reverse_iterator&lt;Iter&gt; has the same member types and operations as Iter. In particular, if Iter is a random-access iterator, its reverse_iterator&lt;Iter&gt; has [], +, and &lt;. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 962</span><span class="name">reverse iterators — [] vs next()</span></div>
+<pre><code data-quote="c33_f_rev">void f(vector&lt;int&gt;&amp; v, list&lt;char&gt;&amp; lst)
+{
+    v.rbegin()[3] = 7;              // OK: random-access iterator
+    lst.rbegin()[3] = '4';          // error: bidirectional iterator doesn't support []
+    *(next(lst.rbegin(),3)) = '4';  // OK!
+}</code></pre>
+  </div>
+  <p>I use <code>next()</code> to move the iterator because (like []) + wouldn’t work for a bidirectional iterator, such as list&lt;char&gt;::iterator.</p>
+  <p>Reverse iterators allow us to use algorithms in a way that views a sequence in the reverse order. For example, to find the last occurrence of an element in a sequence, we can apply find() to its reverse sequence:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 962</span><span class="name">reverse sequences — finding the last occurrence</span></div>
+<pre><code data-quote="c33_auto_ri">auto ri = find(v.rbegin(),v.rend(),val);  // last occurrence</code></pre>
+  </div>
+  <p>Note that C::reverse_iterator is not the same type as C::iterator. So, if I wanted to write a <code>find_last()</code> algorithm using a reverse sequence, I would have to decide which type of iterator to return:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 962</span><span class="name">find_last() — the reverse-sequence approach</span></div>
+<pre><code data-quote="c33_find_last1">template&lt;typename C, typename Val&gt;
+auto find_last(C&amp; c, Val v) -&gt; decltype(c.begin())  // use C's iterator in the interface
+{
+    auto ri = find(c.rbegin(),c.rend(),v);
+    if (ri == c.rend()) return c.end();             // use c.end() to indicate "not found"
+    return prev(ri.base());
+}</code></pre>
+  </div>
+  <p>For a reverse_iterator, ri.base() returns an iterator pointing one beyond the position pointed to by ri. So, to get an iterator pointing to the same element as the reverse iterator ri, I have to return ri.base()−1. However, my container may be a list that does not support − for its iterators, so I use prev() instead.</p>
+  <p>A reverse iterator is a perfectly ordinary iterator, so I could write the loop explicitly:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 962</span><span class="name">find_last() — the explicit-loop approach</span></div>
+<pre><code data-quote="c33_find_last2">template&lt;typename C, Val v&gt;
+auto find_last(C&amp; c, Val v) -&gt; decltype(c.begin())
+{
+    for (auto p = c.rbegin(); p!=c.rend(); ++p)  // view sequence in reverse order
+        if (*p==v) return --p.base();
+    return c.end();                              // use c.end() to indicate "not found"
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The second version of <code>find_last()</code> drops the <code>typename</code> before <code>Val</code> — it reads <code>template&lt;typename C, Val v&gt;</code>. Kept verbatim.</div>
+  <p>The equivalent code searching backward using a (forward) iterator is:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 962</span><span class="name">find_last() — the forward-iterator approach</span></div>
+<pre><code data-quote="c33_find_last3">template&lt;typename C&gt;
+auto find_last(C&amp; c, Val v) -&gt; decltype(c.begin())
+{
+    for (auto p = c.end(); p!=c.begin(); )  // search backward from end
+        if (*--p==v) return p;
+    return c.end();                         // use c.end() to indicate "not found"
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The third version of <code>find_last()</code> is missing the <code>Val</code> parameter entirely — it reads <code>template&lt;typename C&gt; auto find_last(C&amp; c, Val v)</code>, so <code>Val</code> is not declared. Kept verbatim.</div>
+  <p>As for the earlier definitions of find_last(), this version requires at least a bidirectional iterator.</p>
+
+  <h3 id="s33-2-2">33.2.2 Insert Iterators</h3>
+  <p>Producing output through an iterator into a container implies that elements following the one pointed to by the iterator can be overwritten. This implies the possibility of overflow and consequent memory corruption. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 963</span><span class="name">fill_n — an overwrite risk</span></div>
+<pre><code data-quote="c33_fill_n">void f(vector&lt;int&gt;&amp; vi)
+{
+    fill_n(vi.begin(),200,7);  // assign 7 to vi[0]..[199]
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>fill_n()</code> example assigns to <code>vi[0]..[199]</code> — if <code>vi</code> has fewer than 200 elements, we are in trouble. No exception is guaranteed.</div>
+  <p>In <code>&lt;iterator&gt;</code>, the standard library provides a solution in the form of an inserter: when written to, an inserter inserts a new element into a sequence rather than overwriting an existing element.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 963</span><span class="name">back_inserter — grow the container</span></div>
+<pre><code data-quote="c33_g_fill">void g(vector&lt;int&gt;&amp; vi)
+{
+    fill_n(back_inserter(vi),200,7);  // add 200 7s to the end of vi
+}</code></pre>
+  </div>
+  <p>There are three insert iterators:</p>
+  <ul>
+    <li><strong>insert_iterator</strong> inserts before the element pointed to using insert().</li>
+    <li><strong>front_inserter_iterator</strong> inserts before the first element of a sequence using push_front().</li>
+    <li><strong>back_inserter_iterator</strong> inserts after the last element of the sequence using push_back().</li>
+  </ul>
+  <p>An inserter is usually constructed by a call to a helper function:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Inserter Construction Functions — p. 963</span></div>
+    <div class="scroll">
+      <table data-table="c33_inserter_construct">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>ii=inserter(c,p)</td><td>ii is an insert_iterator pointing to p in container c</td></tr>
+<tr><td>ii=back_inserter(c)</td><td>ii is a back_inserter_iterator pointing to back() in container c</td></tr>
+<tr><td>ii=front_inserter(c)</td><td>ii is a front_inserter_iterator pointing to front() in container c</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The iterator passed to <code>inserter()</code> must be an iterator into the container. For a sequence container, that implies that it must be a bidirectional iterator (so that you can insert before it). For example, you can’t use inserter() to make an iterator to insert into a forward_list.</p>
+  <p>An inserter is an output iterator:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">insert_iterator Operations — pp. 963–964</span></div>
+    <div class="scroll">
+      <table data-table="c33_inserter_ops">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>insert_iterator p {c,q};</td><td>Inserter for container c pointing to *q; q must point into c</td></tr>
+<tr><td>insert_iterator p {q};</td><td>Copy constructor: p is a copy of q</td></tr>
+<tr><td>p=q</td><td>Copy assignment: p is a copy of q</td></tr>
+<tr><td>p=move(q)</td><td>Move assignment: p points to what q pointed to</td></tr>
+<tr><td>++p</td><td>Make p point to the next element; the value is p’s new value</td></tr>
+<tr><td>p++</td><td>Make p point to the next element; the value is p’s old value</td></tr>
+<tr><td>*p=x</td><td>Insert x before p</td></tr>
+<tr><td>*p++=x</td><td>Insert x before p, then increment p</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The front_inserter_iterator and back_inserter_iterator differ in that their constructors don’t require an iterator. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 964</span><span class="name">front/back inserters — no iterator needed</span></div>
+<pre><code data-quote="c33_front_back">vector&lt;string&gt; v;
+back_insert_iterator&lt;v&gt; p;</code></pre>
+  </div>
+  <p>You cannot read through an inserter.</p>
+
+  <h3 id="s33-2-3">33.2.3 Move Iterator</h3>
+  <p>A move iterator is an iterator where reading from the pointed-to element moves rather than copies. We usually make a move iterator from another iterator using a helper function:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Move Iterator Construction Function — p. 964</span></div>
+    <div class="scroll">
+      <table data-table="c33_move_iter">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>mp=make_move_iterator(p)</td><td>mp is a move_iterator pointing to the same element as p; p must be an input iterator</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>A move iterator has the same operations as the iterator from which it is made. For example, we can do −−p if the move iterator p was made from a bidirectional iterator. A move iterator’s operator∗() simply returns an rvalue reference (§7.7.2) to the element pointed to: std::move(q). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 964</span><span class="name">move_iterator — copying with move semantics</span></div>
+<pre><code data-quote="c33_read_strings">vector&lt;string&gt; read_strings(istream&amp;);
+auto vs = read_strings(cin);                        // get some strings
+
+vector&lt;string&gt; vs2;
+copy(vs,back_inserter(vs2));                       // copy strings from vs into vs2
+
+vector&lt;string&gt; vs3;
+copy(vs2,make_move_iterator(back_inserter(vs3)));  // move strings from vs2 into vs3</code></pre>
+  </div>
+  <p>This assumes that a container version of <code>std::copy()</code> has been defined.</p>
+</section>
+
+<section id="s33-3">
+  <h2><span class="num">33.3</span>Range Access Functions</h2>
+  <p class="pages">Book pages 964–965</p>
+  <p>In <code>&lt;iterator&gt;</code>, the standard library provides a nonmember <code>begin()</code> and <code>end()</code> functions for containers:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">begin() and end() — p. 964</span></div>
+    <div class="scroll">
+      <table data-table="c33_begin_end">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>p=begin(c)</td><td>p is an iterator for the first element of c; c is a built-in array or has c.begin()</td></tr>
+<tr><td>p=end(c)</td><td>p is an iterator for the one-past-the-end of c; c is a built-in array or has c.end()</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>These functions are very simple:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 965</span><span class="name">begin() and end() — the nonmember versions</span></div>
+<pre><code data-quote="c33_begin_decl">template&lt;typename C&gt;
+    auto begin(C&amp; c) -&gt; decltype(c.begin());
+template&lt;typename C&gt;
+    auto begin(const C&amp; c) -&gt; decltype(c.begin());
+template&lt;typename C&gt;
+    auto end(C&amp; c) -&gt; decltype(c.end());
+template&lt;typename C&gt;
+    auto end(const C&amp; c) -&gt; decltype(c.end());
+
+template&lt;typename T, size_t N&gt;  // for built-in arrays
+    auto begin(T (&amp;array)[N]) -&gt; T*;
+template&lt;typename T, size_t N&gt;
+    auto end(T (&amp;array)[N]) -&gt; T*;</code></pre>
+  </div>
+  <p>These functions are used by the range-for-statement (§9.5.1) but can of course also be used directly by users. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 965</span><span class="name">print() — a plain range over a vector and an array</span></div>
+<pre><code data-quote="c33_print">template&lt;typename Cont&gt;
+void print(Cont&amp; c)
+{
+    for(auto p=begin(c); p!=end(c); ++p)
+        cout &lt;&lt; *p &lt;&lt; '\n';
+}
+
+void f()
+{
+    vector&lt;int&gt; v {1,2,3,4,5};
+    print(v);
+
+    int a[] {1,2,3,4,5};
+    print(a);
+}</code></pre>
+  </div>
+  <p>Had I said <code>c.begin()</code> and <code>c.end()</code>, the call <code>print(a)</code> would have failed.</p>
+  <p>A user-defined container with member <code>begin()</code> and <code>end()</code> automatically gets nonmember versions when <code>&lt;iterator&gt;</code> is #included. To provide nonmember begin() and end() for a container, <code>My_container</code>, that doesn’t have them, I have to write something like:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 965</span><span class="name">My_container — nonmember begin() and end()</span></div>
+<pre><code data-quote="c33_my_container">template&lt;typename T&gt;
+Iterator&lt;My_container&lt;T&gt;&gt; begin(My_container&lt;T&gt;&amp; c)
+{
+    return Iterator&lt;My_container&lt;T&gt;&gt;{&amp;c[0]};           // iterator to first element
+}
+
+template&lt;typename T&gt;
+Iterator&lt;My_container&lt;T&gt;&gt; end(My_container&lt;T&gt;&amp; c)
+{
+    return Iterator&lt;My_container&lt;T&gt;&gt;{&amp;c[0]+c.size()};  // iterator to last element
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>end()</code> example returns one-past-the-end (<code>&amp;c[0]+c.size()</code>) but the comment says “iterator to last element” — the comment is wrong.</div>
+  <p>Here, I assume that passing the address of the first element is a way to create an iterator to the first element of My_container and that My_container has a size().</p>
+</section>
+
+<section id="s33-4">
+  <h2><span class="num">33.4</span>Function Objects</h2>
+  <p class="pages">Book page 966</p>
+  <p>Many of the standard algorithms take function objects (or functions) as arguments to control the way they work. Common uses are comparison criteria, predicates (functions returning bool), and arithmetic operations.</p>
+  <p>In <code>&lt;functional&gt;</code>, the standard library supplies a few common function objects:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Predicates — p. 966</span></div>
+    <div class="scroll">
+      <table data-table="c33_predicates">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>p=equal_to&lt;T&gt;(x,y)</td><td>p(x,y) means x==y when x and y are of type T</td></tr>
+<tr><td>p=not_equal_to&lt;T&gt;(x,y)</td><td>p(x,y) means x!=y when x and y are of type T</td></tr>
+<tr><td>p=greater&lt;T&gt;(x,y)</td><td>p(x,y) means x&gt;y when x and y are of type T</td></tr>
+<tr><td>p=less&lt;T&gt;(x,y)</td><td>p(x,y) means x&lt;y when x and y are of type T</td></tr>
+<tr><td>p=greater_equal&lt;T&gt;(x,y)</td><td>p(x,y) means x&gt;=y when x and y are of type T</td></tr>
+<tr><td>p=less_equal&lt;T&gt;(x,y)</td><td>p(x,y) means x&lt;=y when x and y are of type T</td></tr>
+<tr><td>p=logical_and&lt;T&gt;(x,y)</td><td>p(x,y) means x&amp;&amp;y when x and y are of type T</td></tr>
+<tr><td>p=logical_or&lt;T&gt;(x,y)</td><td>p(x,y) means x||y when x and y are of type T</td></tr>
+<tr><td>p=logical_not&lt;T&gt;(x)</td><td>p(x) means !x when x is of type T</td></tr>
+<tr><td>p=bit_and&lt;T&gt;(x,y)</td><td>p(x,y) means x&amp;y when x and y are of type T</td></tr>
+<tr><td>p=bit_or&lt;T&gt;(x,y)</td><td>p(x,y) means x|y when x and y are of type T</td></tr>
+<tr><td>p=bit_xor&lt;T&gt;(x,y)</td><td>p(x,y) means x^y when x and y are of type T</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 966</span><span class="name">greater&lt;int&gt; — sorting in decreasing order</span></div>
+<pre><code data-quote="c33_sort_greater">vector&lt;int&gt; v;
+// ...
+sort(v.begin(),v.end(),greater&lt;int&gt;{});  // sort v into decreasing order</code></pre>
+  </div>
+  <p>Such predicates are roughly equivalent to simple lambdas. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 966</span><span class="name">the same sorting with a lambda</span></div>
+<pre><code data-quote="c33_sort_lambda">vector&lt;int&gt; v;
+// ...
+sort(v.begin(),v.end(),[](int a, int b) { return a&gt;b; });  // sort v into decreasing order</code></pre>
+  </div>
+  <p><strong>Note that logical_and and logical_or always evaluate both their arguments (&& and || do not).</strong></p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Arithmetic Operations — p. 966</span></div>
+    <div class="scroll">
+      <table data-table="c33_arithmetic">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>f=plus&lt;T&gt;(x,y)</td><td>f(x,y) means x+y when x and y are of type T</td></tr>
+<tr><td>f=minus&lt;T&gt;(x,y)</td><td>f(x,y) means x−y when x and y are of type T</td></tr>
+<tr><td>f=multiplies&lt;T&gt;(x,y)</td><td>f(x,y) means x*y when x and y are of type T</td></tr>
+<tr><td>f=divides&lt;T&gt;(x,y)</td><td>f(x,y) means x/y when x and y are of type T</td></tr>
+<tr><td>f=modulus&lt;T&gt;(x,y)</td><td>f(x,y) means x%y when x and y are of type T</td></tr>
+<tr><td>f=negate&lt;T&gt;(x)</td><td>f(x) means −x when x is of type T</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="s33-5">
+  <h2><span class="num">33.5</span>Function Adaptors</h2>
+  <p class="pages">Book pages 967–970</p>
+  <p>A function adaptor takes a function as argument and returns a function object that can be used to invoke the original function:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Adaptors — p. 967</span></div>
+    <div class="scroll">
+      <table data-table="c33_adaptors_fn">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>g=bind(f,args)</td><td>g(args2) is equivalent to f(args3) where args3 is obtained by replacing placeholders in args with arguments from args2; for the use of placeholders, such as _1, _2, and _3</td></tr>
+<tr><td>g=mem_fn(f)</td><td>g(p,args) means p-&gt;f(args) if p is a pointer and p.mf(args) if p is not; args is a (possibly empty) list of arguments</td></tr>
+<tr><td>g=not1(f)</td><td>g(x) means !f(x)</td></tr>
+<tr><td>g=not2(f)</td><td>g(x,y) means !f(x,y)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The bind() and mem_fn() adaptors do argument binding, also called Currying or partial evaluation. These binders, and their deprecated predecessors (such as <code>bind1st()</code>, <code>mem_fun()</code>, and <code>mem_fun_ref()</code>), were heavily used in the past, but most uses seem to be more easily expressed using lambdas (§11.4).</p>
+
+  <h3 id="s33-5-1">33.5.1 bind()</h3>
+  <p>Given a function and a set of arguments, <code>bind()</code> produces a function object that can be called with “the remaining” arguments, if any, of the function. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 967</span><span class="name">bind() — fixing one argument</span></div>
+<pre><code data-quote="c33_cube">double cube(double);
+
+auto cube2 = bind(cube,2);</code></pre>
+  </div>
+  <p>A call cube2() will invoke cube with the argument 2, that is, cube(2). We don’t have to bind every argument of a function. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 967</span><span class="name">bind() — argument binding with a placeholder</span></div>
+<pre><code data-quote="c33_placeholders">using namespace placeholders;
+
+void f(int,const string&amp;);
+auto g = bind(f,2,_1);  // bind f()'s first argument to 2
+f(2,"hello");
+g("hello");             // also calls f(2,"hello");</code></pre>
+  </div>
+  <p>The curious _1 argument to the binder is a placeholder telling bind() where arguments to the resulting function object should go. In this case, g()’s (first) argument is used as f()’s second argument. The placeholders are found in the (sub)namespace std::placeholders that is part of <code>&lt;functional&gt;</code>.</p>
+  <p>The placeholder mechanism is very flexible. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 967</span><span class="name">bind() — reordering arguments</span></div>
+<pre><code data-quote="c33_bind_reverse">f(2,"hello");
+bind(f)(2,"hello");                              // also calls f(2,"hello");
+bind(f,_1,_2)(2,"hello");                        // also calls f(2,"hello");
+bind(f,_2,_1)("hello",2);                        // reverse order of arguments: also calls
+                                                 // f(2,"hello");
+
+auto g = [](const string&amp; s, int i) { f(i,s); }  // reverse order of arguments
+g("hello",2);                                    // also calls f(2,"hello");</code></pre>
+  </div>
+  <p>To bind arguments for an overloaded function, we have to explicitly state which version of the function we want to bind:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 968</span><span class="name">bind() — an overloaded function</span></div>
+<pre><code data-quote="c33_pow">int pow(int,int);
+double pow(double,double);                             // pow() is overloaded
+
+auto pow2 = bind(pow,_1,2);                             // error: which pow()?
+auto pow2 = bind((double(*)(double,double))pow,_1,2);  // OK (but ugly)</code></pre>
+  </div>
+  <p>Note that <code>bind()</code> takes ordinary expressions as arguments. This implies that references are dereferenced before <code>bind()</code> gets to see them. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 968</span><span class="name">bind() — the reference problem</span></div>
+<pre><code data-quote="c33_incr">void incr(int&amp; i)
+{
+    ++i;
+}
+
+void user()
+{
+    int i = 1;
+    incr(i);  // i becomes 2
+    auto inc = bind(incr,_1);
+    inc(i);   // i stays 2; inc(i) incremented a local copy of i
+}</code></pre>
+  </div>
+  <p>To deal with that, the standard library provides yet another pair of adaptors:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">reference_wrapper — p. 968</span></div>
+    <div class="scroll">
+      <table data-table="c33_ref">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>r=ref(t)</td><td>r is a reference_wrapper for T&amp; t; noexcept</td></tr>
+<tr><td>r=cref(t)</td><td>r is a reference_wrapper for a const T&amp; t; noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>This solves the “reference problem” for bind():</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 968</span><span class="name">ref() — delaying the dereference</span></div>
+<pre><code data-quote="c33_incr_ref">void user()
+{
+    int i = 1;
+    incr(i);      // i becomes 2
+    auto inc = bind(incr,_1);
+    inc(ref(i));  // i becomes 3
+}</code></pre>
+  </div>
+  <p>This ref() is needed to pass references as arguments to threads because thread constructors are variadic templates (§42.2.2).</p>
+  <p>So far, I either used the result of bind() immediately or assigned it to a variable declared using auto. This saves me the bother of specifying the return type of a call of bind(). That can be useful because the return type of bind() varies with the type of function to be called and the argument values stored. In particular, the returned function object is larger when it has to hold values of bound parameters. However, we sometimes want to be specific about the types of the arguments required and the type of result returned. If so, we can specify them for a <strong>function</strong> (§33.5.3).</p>
+
+  <h3 id="s33-5-2">33.5.2 mem_fn()</h3>
+  <p>The function adaptor <code>mem_fn(mf)</code> produces a function object that can be called as a nonmember function. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 969</span><span class="name">mem_fn() — the object-oriented-to-functional mapping</span></div>
+<pre><code data-quote="c33_mem_fn_user">void user(Shape* p)
+{
+    p-&gt;draw();
+    auto draw = mem_fn(&amp;Shape::draw);
+    draw(p);
+}</code></pre>
+  </div>
+  <p>The major use of mem_fn() is when an algorithm requires an operation to be called as a nonmember function. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 969</span><span class="name">mem_fn() — with for_each</span></div>
+<pre><code data-quote="c33_mem_fn_draw">void draw_all(vector&lt;Shape*&gt;&amp; v)
+{
+    for_each(v.begin(),v.end(),mem_fn(&amp;Shape::draw));
+}</code></pre>
+  </div>
+  <p>Thus, mem_fn() can be seen as a mapping from the object-oriented calling style to the functional one.</p>
+  <p>Often, lambdas provide a simple and general alternative to binders. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 969</span><span class="name">the same with a lambda</span></div>
+<pre><code data-quote="c33_lambda_draw">void draw_all(vector&lt;Shape*&gt;&amp; v)
+{
+    for_each(v.begin(),v.end(),[](Shape* p) { p-&gt;draw(); });
+}</code></pre>
+  </div>
+  <h3 id="s33-5-3">33.5.3 function</h3>
+  <p>A bind() can be used directly, and it can be used to initialize an auto variable. In that, bind() resembles a lambda.</p>
+  <p>If we want to assign the result of bind() to a variable with a specific type, we can use the standard-library type <code>function</code>. A function is specified with a specific return type and a specific argument type:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">function constructions — p. 969</span></div>
+    <div class="scroll">
+      <table data-table="c33_function_construct">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>function f {};</td><td>f is an empty function; noexcept</td></tr>
+<tr><td>function f {nullptr};</td><td>f is an empty function; noexcept</td></tr>
+<tr><td>function f {g};</td><td>f is a function holding g; g can be anything that can be invoked with f’s argument types</td></tr>
+<tr><td>function f {allocator_arg_t,a};</td><td>f is an empty function; use allocator a; noexcept</td></tr>
+<tr><td>function f {allocator_arg_t,a,nullptr_t};</td><td>f is an empty function; use allocator a; noexcept</td></tr>
+<tr><td>function f {allocator_arg_t,a,g};</td><td>f is a function holding g; use allocator a; noexcept</td></tr>
+<tr><td>f2=f</td><td>f2 is a copy of f</td></tr>
+<tr><td>f=nullptr</td><td>f becomes empty</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">function operations — p. 970</span></div>
+    <div class="scroll">
+      <table data-table="c33_function_ops">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>f.swap(f2)</td><td>Swap the contents of f and f2; f and f2 must be of the same function type; noexcept</td></tr>
+<tr><td>f.assign(f2,a)</td><td>f gets a copy of f2 and the allocator a</td></tr>
+<tr><td>bool b {f};</td><td>conversion of f to bool; b is true if f is nonempty; explicit; noexcept</td></tr>
+<tr><td>r=f(args)</td><td>Invoke the contained function with args; the argument types must match f’s</td></tr>
+<tr><td>ti=f.target_type()</td><td>ti is the type_info for f; if f doesn’t contain something callable ti==typeid(void); noexcept</td></tr>
+<tr><td>p=f.target&lt;F&gt;()</td><td>If f.target_type()==typeid(F), p points to the contained object, otherwise, p==nullptr; noexcept</td></tr>
+<tr><td>f==nullptr</td><td>Is f empty? noexcept</td></tr>
+<tr><td>nullptr==f</td><td>f==nullptr</td></tr>
+<tr><td>f!=nullptr</td><td>!(f==nullptr)</td></tr>
+<tr><td>nullptr!=f</td><td>!(f==nullptr)</td></tr>
+<tr><td>swap(f,f2)</td><td>f.swap(f2)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 970</span><span class="name">function — the type that holds anything callable</span></div>
+<pre><code data-quote="c33_fct">int f(double);
+function&lt;int(double)&gt; fct {f};                // initialize to f
+int g(int);
+
+void user()
+{
+    fct = [](double d) { return round(d); };  // assign lambda to fct
+    fct = f;                                  // assign function to fct
+    fct = g;                                  // error: incorrect return type
+}</code></pre>
+  </div>
+  <p>The target functions are provided for the rare cases where someone wants to examine a function, rather than simply call it as usually intended.</p>
+  <p>The standard-library <strong>function</strong> is a type that can hold any object you can invoke using the call operator () (§2.2.1, §3.4.3, §11.4, §19.2.2). That is, an object of type function is a function object.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 970</span><span class="name">function — a stateful function object</span></div>
+<pre><code data-quote="c33_round">int round(double x) { return static_cast&lt;double&gt;(floor(x+0.5)); }  // conventional 4/5
+                                                                   // rounding
+
+function&lt;int(double)&gt; f;                                           // f can hold anything
+                                                                   // that can be called
+                                                                   // with a double and
+                                                                   // return an int
+
+enum class Round_style { truncate, round };
+
+struct Round {                                                     // function object
+                                                                   // carrying a state
+    Round_style s;
+    Round(Round_style ss) :s(ss) { }
+    int operator()(double x) const { return (s==Round_style::round) ? (x+0.5) : x; };
+};</code></pre>
+  </div>
+  <p>The comments show what each call does:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 971</span><span class="name">function — the three calls through one variable</span></div>
+<pre><code data-quote="c33_t1">void t1()
+{
+    f = round;
+    cout &lt;&lt; f(7.6) &lt;&lt; '\n';                         // call through f to the function round
+
+    f = Round(Round_style::truncate);
+    cout &lt;&lt; f(7.6) &lt;&lt; '\n';                         // call the function object
+
+    Round_style style = Round_style::round;
+    f = [style] (double x){ return (style==Round_style::round) ? x+0.5 : x; };
+
+    cout &lt;&lt; f(7.6) &lt;&lt; '\n';                         // call the lambda
+
+    vector&lt;double&gt; v {7.6};
+    f = Round(Round_style::round);
+    std::transform(v.begin(),v.end(),v.begin(),f);  // pass to algorithm
+
+    cout &lt;&lt; v[0] &lt;&lt; '\n';                           // transformed by the lambda
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s claimed output “8, 8, 7, and 8” is wrong. Tracing the code (and running it) gives <strong>8, 7, 8, 8</strong>: the <code>Round(truncate)</code> branch returns the raw double <code>x</code>, which truncates to 7. The final comment (“transformed by the lambda”) is also wrong — at that point <code>f</code> is the <code>Round</code> object, not the lambda.</div>
+  <p>We get 8, 7, 8, and 8.</p>
+  <blockquote class="epigraph">Obviously, functions are useful for callbacks, for passing operations as arguments, etc.<cite>§33.5.3</cite></blockquote>
+</section>
+
+<section id="s33-6">
+  <h2><span class="num">33.6</span>Advice</h2>
+  <p class="pages">Book pages 971–972</p>
+  <ol class="advice">
+    <li>An input sequence is defined by a pair of iterators; §33.1.1.</li>
+    <li>An output sequence is defined by a single iterator; avoid overflow; §33.1.1.</li>
+    <li>For any iterator p, <code>[p:p)</code> is the empty sequence; §33.1.1.</li>
+    <li>Use the end of a sequence to indicate “not found”; §33.1.1.</li>
+    <li>Think of iterators as more general and often better behaved pointers; §33.1.1.</li>
+    <li>Use iterator types, such as <code>list&lt;char&gt;::iterator</code>, rather than pointers to refer to elements of a container; §33.1.1.</li>
+    <li>Use <code>iterator_traits</code> to obtain information about iterators; §33.1.3.</li>
+    <li>You can do compile-time dispatch using <code>iterator_traits</code>; §33.1.3.</li>
+    <li>Use <code>iterator_traits</code> to select an optimal algorithm based on an iterator’s category; §33.1.3.</li>
+    <li><code>iterator_traits</code> are an implementation detail; prefer to use them implicitly; §33.1.3.</li>
+    <li>Use <code>base()</code> to extract an iterator from a reverse_iterator; §33.2.1.</li>
+    <li>You can use an insert iterator to add elements to a container; §33.2.2.</li>
+    <li>A move_iterator can be used to make copy operations into move operations; §33.2.3.</li>
+    <li>Make sure that your containers can be traversed using a range-for; §33.3.</li>
+    <li>Use <code>bind()</code> to create variants of functions and function objects; §33.5.1.</li>
+    <li>Note that <code>bind()</code> dereferences references early; use <code>ref()</code> if you want to delay dereferencing; §33.5.1.</li>
+    <li>A <code>mem_fn()</code> or a lambda can be used to convert the <code>p-&gt;f(a)</code> calling convention into <code>f(p,a)</code>; §33.5.2.</li>
+    <li>Use <code>function</code> when you need a variable that can hold a variety of callable objects; §33.5.3.</li>
+  </ol>
+
+  <h3 id="s33-6-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you open
+    it; each compiles with g++ 12 in C++17 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c33iter.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c33iter.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c33iter" data-std="c++17" data-file="c33iter.cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector&lt;int&gt; v {3, 5, 1, 4, 5, 9, 5, 2};
+
+    // find the last occurrence via a reverse iterator (§33.2.1)
+    auto ri = std::find(v.rbegin(), v.rend(), 5);
+    if (ri == v.rend())
+    {
+        std::cout &lt;&lt; "not found\n";
+        return 0;
+    }
+    auto it = ri.base();
+    std::cout &lt;&lt; "last 5 at index " &lt;&lt; (std::distance(v.begin(), it) - 1) &lt;&lt; '\n';
+
+    // plain range-for and C-style arrays (§33.3)
+    std::cout &lt;&lt; "vector: ";
+    for (int x : v) std::cout &lt;&lt; x &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    int a[] {1, 2, 3, 4, 5};
+    std::cout &lt;&lt; "array: ";
+    for (int x : a) std::cout &lt;&lt; x &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c33iter">last 5 at index 6
+vector: 3 5 1 4 5 9 5 2
+array: 1 2 3 4 5</pre>
+  </div>
+  </details>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c33insert.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c33insert.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c33insert" data-std="c++17" data-file="c33insert.cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector&lt;std::string&gt; vs {"alpha", "beta", "gamma"};
+
+    // copy with back_inserter (§33.2.2)
+    std::vector&lt;std::string&gt; vs2;
+    std::copy(vs.begin(), vs.end(), std::back_inserter(vs2));
+    std::cout &lt;&lt; "copy: ";
+    for (const auto&amp; s : vs2) std::cout &lt;&lt; s &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    // move with a move iterator (§33.2.3)
+    std::vector&lt;std::string&gt; vs3;
+    std::copy(std::make_move_iterator(vs.begin()), std::make_move_iterator(vs.end()), std::back_inserter(vs3));
+    std::cout &lt;&lt; "move: ";
+    for (const auto&amp; s : vs3) std::cout &lt;&lt; s &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+    std::cout &lt;&lt; "vs sizes after the move:";
+    for (const auto&amp; s : vs) std::cout &lt;&lt; ' ' &lt;&lt; s.size();
+    std::cout &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c33insert">copy: alpha beta gamma
+move: alpha beta gamma
+vs sizes after the move: 0 0 0</pre>
+  </div>
+  </details>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c33func.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c33func.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c33func" data-std="c++17" data-file="c33func.cpp">#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int cube(int x) { return x * x * x; }
+
+std::string f(int i, const std::string&amp; s)
+{
+    std::cout &lt;&lt; "f(" &lt;&lt; i &lt;&lt; ", \"" &lt;&lt; s &lt;&lt; "\")" &lt;&lt; std::endl;
+    return s;
+}
+
+void incr(int&amp; i) { ++i; }
+
+struct Act
+{
+    std::function&lt;std::string()&gt; f{[]{ return "hi"; }};
+    std::string act() const { return f(); }
+};
+
+int main()
+{
+    using namespace std::placeholders;
+
+    // bind, leaving the arguments unbound
+    auto cube2 = std::bind(cube, 2);
+    std::cout &lt;&lt; "cube2() = " &lt;&lt; cube2() &lt;&lt; std::endl;
+
+    // bind, reordering arguments
+    auto g = std::bind(f, _2, _1);
+    g("hello", 2);
+    g("hello", 2);
+
+    // a placeholder is forwarded: the argument is passed by reference
+    int i = 1;
+    auto inc = std::bind(incr, _1);
+    inc(i);
+    std::cout &lt;&lt; "after inc(i): i = " &lt;&lt; i &lt;&lt; std::endl;
+
+    // a value bound to the binder is copied at bind time: the original is untouched
+    int j = 1;
+    auto inc2 = std::bind(incr, j);
+    inc2();
+    std::cout &lt;&lt; "after inc2(): j = " &lt;&lt; j &lt;&lt; std::endl;
+
+    // ref() delays the dereference, so the argument is passed by reference
+    int k = 1;
+    auto inc3 = std::bind(incr, std::ref(k));
+    inc3();
+    std::cout &lt;&lt; "after inc3(): k = " &lt;&lt; k &lt;&lt; std::endl;
+
+    Act a;
+    std::cout &lt;&lt; "act() = " &lt;&lt; a.act() &lt;&lt; std::endl;
+    a.f = []{ return "bye"; };
+    std::cout &lt;&lt; "act() = " &lt;&lt; a.act() &lt;&lt; std::endl;
+}</code></pre>
+<pre class="output" data-for="c33func">cube2() = 8
+f(2, "hello")
+f(2, "hello")
+after inc(i): i = 2
+after inc2(): j = 1
+after inc3(): k = 2
+act() = hi
+act() = bye</pre>
+  </div>
+  </details>
+  <p><strong>reverse iterators + range-for</strong> (§33.2.1, §33.3): find the last occurrence of a value through a reverse iterator (the book’s idiom), then print a vector and an array with a plain range-for.</p>
+    <p><strong>back_inserter + move iterator</strong> (§33.2.2, §33.2.3): copy strings with <code>back_inserter</code> (growing the target), then copy with <code>make_move_iterator</code> (moving instead of copying).</p>
+    <p><strong>bind / placeholders / ref / function</strong> (§33.5.1, §33.5.3): bind one argument with <code>bind()</code>, reorder arguments with placeholders, delay dereferencing with <code>ref()</code>, and assign a lambda to a <code>function&lt;std::string()&gt;</code>.</p>
+</section>
+
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all thirty-two chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all thirty-three chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -50613,6 +51661,9 @@ merge: 0.5, 1, 1.5, 2, 2, 2.5, 3, 4,</pre>
     <li>C++20 <code>std::ranges</code> (C++20, revised in C++23) gives the chapter’s iterator pairs first-class range types; <code>std::ranges::stable_sort</code> and <code>std::ranges::nth_element</code> mirror §32.6.</li>
     <li>C++23 <code>std::ranges::to</code> adaptor and <code>std::ranges::iter_swap</code> simplify the “modify in place” pattern of §32.5.</li>
     <li>Modern C++ has no <code>random_shuffle</code> — <code>std::shuffle</code> (with <code>std::mt19937</code> / <code>std::default_random_engine</code>) replaced it (§32.5.4).</li>
+    <li>C++11 introduced <code>std::bind</code>, <code>std::mem_fn</code>, <code>std::ref</code> and the placeholders — but, as the book itself notes, most uses are now expressed more easily with lambdas; C++23’s <code>std::function_ref</code> is the lightweight non-owning alternative to <code>std::function</code> when you only need to call a callable.</li>
+    <li>C++20’s <code>&lt;ranges&gt;</code> is the modern form of the chapter’s iterator model: <code>std::ranges::reverse_view</code> replaces <code>reverse_iterator</code>, <code>std::ranges::move_view</code> replaces <code>move_iterator</code>, and <code>std::ranges::begin/end</code> provide the nonmember access operators of §33.3.</li>
+    <li>C++17’s <code>if constexpr</code> and C++20 concepts replace tag dispatch like the <code>advance_helper</code> technique of §33.1.3 with overloads constrained on iterator categories.</li>
     <li>C++11/14/17 <strong>error codes</strong> are subsumed by <code>std::system_error</code> plus the <code>error_category</code>/<code>error_code</code> framework;</li>
     <li>error conditions in user code should usually be <code>std::expected</code> (C++23) or C++20 <code>std::optional</code> rather than return codes.</li>
     <li><code>&lt;expected&gt;</code> (C++23) carries a value-or-error — a typed alternative to the exception-vs-error-code trade-off.</li>
@@ -50625,7 +51676,7 @@ merge: 0.5, 1, 1.5, 2, 2, 2.5, 3, 4,</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–32 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–33 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
