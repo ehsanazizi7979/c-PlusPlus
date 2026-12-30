@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–31 Summary · The C++ Programming Language</title>
+<title>Chapters 1–32 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -984,6 +984,40 @@
     <li><a class="sub" href="#s31-6-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
+  <h2>Chapter 32</h2>
+  <ul>
+    <li><a href="#ch32">Chapter 32 overview</a></li>
+    <li><a href="#s32-1">32.1 Introduction</a></li>
+    <li><a href="#s32-2">32.2 Algorithms</a></li>
+    <li><a class="sub" href="#s32-2-1">32.2.1 Sequences</a></li>
+    <li><a href="#s32-3">32.3 Policy Arguments</a></li>
+    <li><a class="sub" href="#s32-3-1">32.3.1 Complexity</a></li>
+    <li><a href="#s32-4">32.4 Nonmodifying Sequence Algorithms</a></li>
+    <li><a class="sub" href="#s32-4-1">32.4.1 for_each()</a></li>
+    <li><a class="sub" href="#s32-4-2">32.4.2 Sequence Predicates</a></li>
+    <li><a class="sub" href="#s32-4-3">32.4.3 count()</a></li>
+    <li><a class="sub" href="#s32-4-4">32.4.4 find()</a></li>
+    <li><a class="sub" href="#s32-4-5">32.4.5 equal() and mismatch()</a></li>
+    <li><a class="sub" href="#s32-4-6">32.4.6 search()</a></li>
+    <li><a href="#s32-5">32.5 Modifying Sequence Algorithms</a></li>
+    <li><a class="sub" href="#s32-5-1">32.5.1 copy()</a></li>
+    <li><a class="sub" href="#s32-5-2">32.5.2 unique()</a></li>
+    <li><a class="sub" href="#s32-5-3">32.5.3 remove() and replace()</a></li>
+    <li><a class="sub" href="#s32-5-4">32.5.4 rotate(), random_shuffle(), and partition()</a></li>
+    <li><a class="sub" href="#s32-5-5">32.5.5 Permutations</a></li>
+    <li><a class="sub" href="#s32-5-6">32.5.6 fill()</a></li>
+    <li><a class="sub" href="#s32-5-7">32.5.7 swap()</a></li>
+    <li><a href="#s32-6">32.6 Sorting and Searching</a></li>
+    <li><a class="sub" href="#s32-6-1">32.6.1 Binary Search</a></li>
+    <li><a class="sub" href="#s32-6-2">32.6.2 merge()</a></li>
+    <li><a class="sub" href="#s32-6-3">32.6.3 Set Algorithms</a></li>
+    <li><a class="sub" href="#s32-6-4">32.6.4 Heaps</a></li>
+    <li><a class="sub" href="#s32-6-5">32.6.5 lexicographical_compare()</a></li>
+    <li><a href="#s32-7">32.7 Min and Max</a></li>
+    <li><a href="#s32-8">32.8 Advice</a></li>
+    <li><a class="sub" href="#s32-8-a">Three programs — the chapter in code</a></li>
+    <li><a href="#since">Since this edition</a></li>
+  </ul>
 </nav>
 
 <main>
@@ -999,7 +1033,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch31">31</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch32">32</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -49070,11 +49104,1310 @@ size after insert: 5</pre>
     the struct-based approach used here works reliably.</p>
 </section>
 
+<header class="hero" id="ch32">
+  <p class="eyebrow">Chapter 32 · Study summary · Part IV: The Standard Library</p>
+  <h1>STL Algorithms</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 927–952</p>
+  <blockquote class="epigraph">Form is liberating.<cite>Engineer’s proverb · Chapter 32 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  Code listings are reproduced verbatim (marked <span class="tag book">From the book</span> with the page) — including the book’s own
+  errors, which are kept verbatim and flagged. The printed Algorithm Complexity table (p. 931) is quoted as a table and the folded
+  <span class="tag">Original code</span> programs are checked with g++ 12 in C++17 mode. Any “Watch out” notes flag the book’s
+  own errors and leftovers, which are kept verbatim.
+</div>
+
+<section id="ch32-overview">
+  <h2>Chapter 32 in one minute</h2>
+  <ul>
+    <li>There are about <strong>80 standard algorithms</strong> in <code>&lt;algorithm&gt;</code>, each operating on one or more sequences defined by
+      iterators (half-open <code>[b:e)</code>). Many return the end of a sequence to represent “not found”.</li>
+    <li>Most algorithms come in two versions: a plain version using <code>&lt;</code> and <code>==</code>, and a policy version taking the
+      key operation as a template argument. <strong>Predicates must not modify their arguments</strong>.</li>
+    <li><strong>Nonmodifying algorithms</strong> just read (for_each, all_of/any_of/none_of, count/count_if, find/*, equal()/mismatch(),
+      search()/search_n()). <strong>Modifying algorithms</strong> can change elements (transform, copy, move, unique, remove/replace,
+      rotate/shuffle/partition, permutations, fill/generate, swap).</li>
+    <li><strong>Sorting and searching</strong> requires random-access iterators; the sort() family, binary-search family, merge() and set
+      algorithms, heap operations, lexicographical_compare(). <strong>Min and Max</strong>: min/max/minmax/&hellip;_element.</li>
+    <li>When extending the STL, prefer a carefully specified algorithm to “random code”; when the pair-of-iterators style becomes tedious,
+      introduce a container/range algorithm.</li>
+  </ul>
+</section>
+
+<section id="s32-1">
+  <h2><span class="num">32.1</span>Introduction</h2>
+  <p class="pages">Book page 927</p>
+  <p>This chapter presents the STL algorithms. The STL consists of the iterator, container, algorithm, and function object parts of the
+    standard library. The rest of the STL is presented in Chapter 31 and Chapter 33.</p>
+</section>
+
+<section id="s32-2">
+  <h2><span class="num">32.2</span>Algorithms</h2>
+  <p class="pages">Book pages 927–929</p>
+  <p>There are about 80 standard algorithms defined in <code>&lt;algorithm&gt;</code>. They operate on sequences defined by a pair of
+    iterators (for inputs) or a single iterator (for outputs). When copying, comparing, etc., two sequences, the first is represented
+    by a pair of iterators, <code>[b:e)</code>, but the second by just a single iterator, <code>b2</code>, which is considered the start of
+    a sequence holding sufficient elements for the algorithm, for example, as many elements as the first sequence:
+    <code>[b2:b2+(e−b))</code>. Some algorithms, such as <code>sort()</code>, require random-access iterators, whereas many, such as
+    <code>find()</code>, only read their elements in order so that they can make do with a forward iterator. Many algorithms follow the
+    usual convention of returning the end of a sequence to represent “not found” (§4.5).</p>
+  <p>Algorithms — both the standard-library algorithms and the users’ own ones — are important:</p>
+  <ul>
+    <li>Each names a specific operation, documents an interface, and specifies semantics.</li>
+    <li>Each can be widely used and known by many programmers.</li>
+  </ul>
+  <p>For correctness, maintainability, and performance, these can be immense advantages compared to “random code” with less
+    well-specified functions and dependencies. If you find yourself writing a piece of code with several loops, local variables
+    that don’t seem to relate to each other, or complicated control structures, consider if the code could be simplified by making
+    a part into a function/algorithm with a descriptive name, a well-defined purpose, a well-defined interface, and well-defined
+    dependencies.</p>
+  <p>Numerical algorithms in the style of the STL algorithms are presented in §40.6.</p>
+
+  <h3 id="s32-2-1">32.2.1 Sequences</h3>
+  <p>The ideal for a standard-library algorithm is to provide the most general and flexible interface to something that can be
+    implemented optimally. The iterator-based interfaces are a good, but not perfect, approximation to that ideal (§33.1.1). For
+    example, an iterator-based interface does not directly represent the notion of a sequence, leading to the possibility of confusion and
+    difficulties in detecting some range errors:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 928</span><span class="name">sort() and copy() — two ways to write them</span></div>
+<pre><code data-quote="c32_algo_sort_bad">void user(vector&lt;int&gt;&amp; v1, vector&lt;int&gt;&amp; v2)
+{
+    copy(v1.begin(),v1.end(),v2.begin());  // may overflow v2
+    sort(v1.begin(),v2.end());             // oops!
+}</code></pre>
+  </div>
+  <p>Many such problems can be alleviated by providing container versions of the standard-library algorithms. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 928–929</span><span class="name">container versions of sort() and copy()</span></div>
+<pre><code data-quote="c32_sort_container">template&lt;typename Cont&gt;
+void sort(Cont&amp; c)
+{
+    static_assert(Range&lt;Cont&gt;(), "sort(): Cont argument not a Range");
+    static_assert(Sortable&lt;Iterator&lt;Cont&gt;&gt;(), "sort(): Cont argument not Sortable");
+
+    std::sort(begin(c),end(c));
+}
+
+template&lt;typename Cont1, typename Cont2&gt;
+void copy(const Cont1&amp; source, Cont2&amp; target)
+{
+    static_assert(Range&lt;Cont1&gt;(), "copy(): Cont1 argument not a Range");
+    static_assert(Range&lt;Cont2&gt;(), "copy(): Cont2 argument not a Range");
+
+    if (target.size()&lt;source.size()) throw out_of_range{"copy target too small"};
+
+    std::copy(source.begin(),source.end(),target.begin());
+}</code></pre>
+  </div>
+  <p>This would simplify the definition of <code>user()</code>, make the second error impossible to express, and catch the first
+    at run time:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 929</span><span class="name">user() — using the container versions</span></div>
+<pre><code data-quote="c32_sort_user">void user(vector&lt;int&gt;&amp; v1, vector&lt;int&gt;&amp; v2)
+{
+    copy(v1,v2);  // overflows will be caught
+    sort(v1);
+}</code></pre>
+  </div>
+  <p>However, the container versions are also less general than the versions that use iterators directly. In particular, you cannot
+    use the container <code>sort()</code> to sort half a container, and you cannot use the container <code>copy()</code> to write to an output
+    stream.</p>
+  <p>A complementary approach is to define a “range” or “sequence” abstraction that allows us to define sequences when needed. I use
+    the concept <code>Range</code> to denote anything with <code>begin()</code> and <code>end()</code> iterators (§24.4.4). That is, there is no
+    <code>Range</code> class holding data – exactly as there is no <code>Iterator</code> class or <code>Container</code> class in the STL. So, in
+    the “container sort()” and “container copy()” examples, I called the template argument <code>Cont</code> (for “container”), but they
+    will accept any sequence with a <code>begin()</code> and an <code>end()</code> that meets the rest of the requirements for the
+    algorithm.</p>
+  <p>The standard-library containers mostly return iterators. In particular, they do not return containers of results (except in a few
+    rare examples, a pair). One reason for that is that when the STL was designed, there was no direct support for move semantics. So,
+    there was no obvious and efficient way to return a lot of data from an algorithm. Some programmers used explicit indirection (e.g.,
+    a pointer, reference, or iterator) or some clever trickery. Today, we can do better:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 929</span><span class="name">find_all() — extending the STL</span></div>
+<pre><code data-quote="c32_find_all">template&lt;typename Cont, typename Pred&gt;
+vector&lt;Value_type&lt;Cont&gt;*&gt;
+find_all(Cont&amp; c, Pred p)
+{
+    static_assert(Range&lt;Cont&gt;(), "find_all(): Cont argument not a Range");
+    static_assert(Predicate&lt;Pred&gt;(), "find_all(): Pred argument not a Predicate");
+
+    vector&lt;Value_type&lt;Cont&gt;*&gt; res;
+    for (auto&amp; x : c)
+        if (p(x)) res.push_back(&amp;x);
+    return res;
+}</code></pre>
+  </div>
+  <p>In C++98, this <code>find_all()</code> would have been a bad performance bug whenever the number of matches was large. If the choice of
+    standard-library algorithms seems restrictive or insufficient, extension with new versions of STL algorithms or new algorithms is
+    often a viable and superior alternative to just writing “random code” to work around the problem.</p>
+  <p>Note that whatever an STL algorithm returns, it cannot be an argument container. The arguments to STL algorithms are iterators (Chapter 33), and an algorithm has no knowledge of the
+    data structure those iterators point into. Iterators exist primarily to isolate algorithms from the data structure on which they
+    operate, and vice versa.</p>
+</section>
+
+<section id="s32-3">
+  <h2><span class="num">32.3</span>Policy Arguments</h2>
+  <p class="pages">Book pages 930–931</p>
+  <p>Most standard-library algorithms come in two versions:</p>
+  <ul>
+    <li>A “plain” version that performs its action using conventional operations, such as <code>&lt;</code> and <code>==</code></li>
+    <li>A version that takes key operations as arguments</li>
+  </ul>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 930</span><span class="name">plain vs policy versions of an algorithm</span></div>
+<pre><code data-quote="c32_two_versions">template&lt;class Iter&gt;
+void sort(Iter first, Iter last)
+{
+    // ... sort using e1&lt;e2 ...
+}
+
+template&lt;class Iter, class Pred&gt;
+void sort(Iter first, Iter last, Pred pred)
+{
+    // ... sort using pred(e1,e2) ...
+}</code></pre>
+  </div>
+  <p>This greatly increases the flexibility of the standard library and its range of uses.</p>
+  <p>The usual two versions of an algorithm can be implemented as two (overloaded) function templates or as a single function
+    template with a default argument. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 930</span><span class="name">the default template argument</span></div>
+<pre><code data-quote="c32_default_arg">template&lt;typename Ran, typename Pred = less&lt;Value_type&lt;Ran&gt;&gt;&gt;  // use a default template
+                                                               // argument
+sort(Ran first, Ran last, Pred pred ={})
+{
+    // ... use pred(x,y) ...
+}</code></pre>
+  </div>
+  <p>The difference between having two functions and having one with a default argument can be observed by someone taking pointers to
+    functions. However, thinking of many of the variants of the standard algorithms as simply “the version with the default predicate”
+    roughly halves the number of template functions you need to remember.</p>
+  <p>In some cases, an argument could be interpreted as either a predicate or a value. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 930</span><span class="name">predicate or value?</span></div>
+<pre><code data-quote="c32_predicate_value">bool pred(int);
+
+auto p = find(b,e,pred);  // find element pred or apply predicate'pred()? (the latter)</code></pre>
+  </div>
+  <p>In general, a compiler cannot disambiguate such examples, and programmers would get confused even in the cases where the
+    compiler could disambiguate.</p>
+  <p>To simplify the task for the programmer, the <code>_if</code> suffix is often used to indicate that an algorithm takes a predicate.
+    The reason to distinguish by using two names is to minimize ambiguities and confusion. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 930</span><span class="name">Predicate — one name for the simple case</span></div>
+<pre><code data-quote="c32_predicate_using">using Predicate = bool(*)(int);</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 931</span><span class="name">find() vs find_if()</span></div>
+<pre><code data-quote="c32_predicate_f">void f(vector&lt;Predicate&gt;&amp; v1, vector&lt;int&gt;&amp; v2)
+{
+    auto p1 = find(v1.begin(),v1.end(),pred);     // find element with the value pred
+    auto p2 = find_if(v2.begin(),v2.end(),pred);  // count elements for which pred() returns
+                                                  // true
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s example uses <code>find_if</code> but the comment says “count elements for which pred() returns true” — the comment describes the count algorithm, not the find_if call. Kept verbatim above.</div>
+  <p>Some operations passed as arguments to an algorithm are meant to modify the element to which they are applied (e.g., some
+    operations passed to <code>for_each()</code>; §32.4.1), but most are predicates (e.g., a comparison object for <code>sort()</code>). Unless
+    otherwise stated, assume that a policy argument passed to an algorithm should not modify an element. In particular, do not try
+    to modify elements through predicates:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 931</span><span class="name">don’t do this — modifying through a predicate</span></div>
+<pre><code data-quote="c32_n_even">int n_even(vector&lt;int&gt;&amp; v)  // don't do this
+    // count the number of even values in v
+{
+    return find_if(v.begin(),v.end(),[](int&amp; x) {++x; return x&amp;1; });
+}</code></pre>
+  </div>
+  <p>Modifying an element through a predicate obscures what is being done. If you are really sneaky, you could even modify the sequence
+    (e.g., by inserting or removing an element using the name of a container being iterated over), so that the iteration would fail
+    (probably in obscure ways). To avoid accidents, you may pass arguments to predicates by const reference.</p>
+  <p>Similarly, a predicate should not carry state that changes the meaning of its operation. The implementation of an algorithm may
+    copy a predicate, and we rarely want repeated uses of a predicate on the same value to give different results. Some function objects
+    passed to algorithms, such as random number generators, do carry mutable state. Unless you are really sure that an algorithm
+    doesn’t copy, keep a function object argument’s mutable state in another object and access it through a pointer or a reference.</p>
+  <p>The <code>==</code> and <code>&lt;</code> operations on pointer elements are rarely appropriate for an STL algorithm: they compare machine addresses
+    rather than the values pointed to. In particular, do not sort or search containers of C-style strings using the default
+    <code>==</code> and <code>&lt;</code> (§32.6).</p>
+
+  <h3 id="s32-3-1">32.3.1 Complexity</h3>
+  <p>As for containers (§31.3), the complexity of algorithms is specified by the standard. Most algorithms are linear, O(n), for some n,
+    which is usually the length of an input sequence.</p>
+  <div class="watch"><b>Watch out:</b> The book’s printed table has a typo: the O(log(n)) row lists <code>upper_bund()</code> where the function is <code>upper_bound()</code>. Kept verbatim in the table below.</div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Algorithm Complexity — p. 931</span></div>
+    <div class="scroll">
+      <table data-table="c32_complexity">
+        <thead><tr><th>Complexity</th><th>Algorithms</th></tr></thead><tbody>
+<tr><td>O(1)</td><td>swap(), iter_swap()</td></tr>
+<tr><td>O(log(n))</td><td>lower_bound(), upper_bund(), equal_range(), binary_search(), push_heap(), pop_heap()</td></tr>
+<tr><td>O(n∗log(n))</td><td>inplace_merge() (worst case), stable_partition() (worst case), sort(), stable_sort(), partial_sort(), partial_sort_copy(), sort_heap()</td></tr>
+<tr><td>O(n∗n)</td><td>find_end(), find_first_of(), search(), search_n()</td></tr>
+<tr><td>O(n)</td><td>All the rest</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>As ever, these are asymptotic complexities, and you have to know what n measures to have an idea of the implications. For
+    example, if n&lt;3, a quadratic algorithm may be the best choice. The cost of each iteration can vary dramatically. For example,
+    traversing a list can be much slower than traversing a vector, even though the complexity in both cases is linear (O(n)).
+    Complexity measures are not a substitute for common sense and actual time measurements; they are one tool among many to ensure
+    quality code.</p>
+</section>
+
+<section id="s32-4">
+  <h2><span class="num">32.4</span>Nonmodifying Sequence Algorithms</h2>
+  <p class="pages">Book pages 931–935</p>
+  <p>A nonmodifying algorithm just reads the values of elements of its input sequences; it does not rearrange the sequence and does
+    not change the values of the elements. Typically, user-supplied operations to an algorithm don’t change the values of elements
+    either; they tend to be predicates (which may not modify their arguments).</p>
+
+  <h3 id="s32-4-1">32.4.1 for_each()</h3>
+  <p>The simplest algorithm is <code>for_each()</code>, which just applies an operation to each element of a sequence:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 932</span><span class="name">for_each()</span></div>
+<pre><code data-quote="c32_for_each">f=for_each(b,e,f)</code></pre>
+  </div>
+  <p>When possible, prefer a more specific algorithm.</p>
+  <p>The operation passed to <code>for_each()</code> may modify elements. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 932</span><span class="name">increment_all() — a predicate that modifies</span></div>
+<pre><code data-quote="c32_increment_all">void increment_all(vector&lt;int&gt;&amp; v)  // increment each element of v
+{
+    for_each(v.begin(),v.end(), [](int&amp; x) {++x;});
+}</code></pre>
+  </div>
+  <p>The <code>increment_all()</code> example above passes an operation that modifies each element of the vector — a use of <code>for_each()</code> exactly as the book describes.</p>
+
+  <h3 id="s32-4-2">32.4.2 Sequence Predicates</h3>
+  <p>Sequence Predicates (§iso.25.2.1):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 932</span><span class="name">sequence predicates</span></div>
+<pre><code data-quote="c32_seq_preds">all_of(b,e,f)
+any_of(b,e,f)
+none_of(b,e,f)</code></pre>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 932</span><span class="name">scale() — general code</span></div>
+<pre><code data-quote="c32_scale">vector&lt;double&gt; scale(const vector&lt;double&gt;&amp; val, const vector&lt;double&gt;&amp; div)
+{
+    assert(val.size()&lt;div.size());
+    assert(all_of(div.begin(),div.end(),[](double x){ return 0&lt;x; });
+
+    vector res(val.size());
+    for (int i = 0; i&lt;val.size(); ++i)
+        res[i] = val[i]/div[i];
+    return res;
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>scale()</code> example has a typo in the second <code>assert</code>: the call <code>all_of(...)</code> is never closed (the statement ends <code>&hellip; return 0&lt;x; });</code> with one closing paren instead of two). Kept verbatim above.</div>
+  <p>When one of these sequence predicates fails, it does not tell which element caused the failure.</p>
+
+  <h3 id="s32-4-3">32.4.3 count()</h3>
+  <p><code>count</code> (§iso.25.2.9):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 933</span><span class="name">count() and count_if()</span></div>
+<pre><code data-quote="c32_count_sig">x=count(b,e,v)
+x=count_if(b,e,v,f)</code></pre>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 933</span><span class="name">isspace — count all whitespace</span></div>
+<pre><code data-quote="c32_count_ex">void f(const string&amp; s)
+{
+    auto n_space = count(s.begin(),s.end(),' ');
+    auto n_whitespace = count_if(s.begin(),s.end(),isspace);
+    // ...
+}</code></pre>
+  </div>
+  <p>The <code>isspace()</code> predicate (§36.2) lets us count all whitespace characters, rather than just space.</p>
+
+  <h3 id="s32-4-4">32.4.4 find()</h3>
+  <p>The <code>find()</code> family of algorithms do linear searches for some element or predicate match:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 933</span><span class="name">the find family</span></div>
+<pre><code data-quote="c32_find_family">p=find(b,e,v)
+p=find_if(b,e,f)
+p=find_if_not(b,e,f)
+p=find_first_of(b,e,b2,e2)
+
+p=find_first_of(b,e,b2,e2,f)
+
+p=adjacent_find(b,e)
+p=adjacent_find(b,e,f)
+p=find_end(b,e,b2,e2)
+
+p=find_end( b,e,b2,e2,f)</code></pre>
+  </div>
+  <p>The algorithms <code>find()</code> and <code>find_if()</code> return an iterator to the first element that matches a value and a
+    predicate, respectively.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 933</span><span class="name">find() and find_if()</span></div>
+<pre><code data-quote="c32_find_ex">void f(const string&amp; s)
+{
+    auto p_space = find(s.begin(),s.end(),' ');
+    auto p_whitespace = find_if(s.begin(),s.end(), isspace);
+    // ...
+}</code></pre>
+  </div>
+  <p>The <code>find_first_of()</code> algorithms find the first occurrence in a sequence of an element from another sequence.
+    For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 934</span><span class="name">find_first_of() — matching across sequences</span></div>
+<pre><code data-quote="c32_find_first_of">array&lt;int&gt; x = {1,3,4 };
+array&lt;int&gt; y = {0,2,3,4,5};
+
+void f()
+{
+    auto p = find_first_of(x.begin(),x.end(),y.begin(),y.end);  // p = &amp;x[1]
+    auto q = find_first_of(p+1,x.end(),y.begin(),y.end());      // q = &amp;x[2]
+}</code></pre>
+  </div>
+  <p>The iterator <code>p</code> will point to <code>x[1]</code> because 3 is the first element of <code>x</code> with a match in <code>y</code>.
+    Similarly, <code>q</code> will point to <code>x[2]</code>.</p>
+
+  <h3 id="s32-4-5">32.4.5 equal() and mismatch()</h3>
+  <p>The <code>equal()</code> and <code>mismatch()</code> algorithms compare pairs of sequences:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 934</span><span class="name">equal() and mismatch()</span></div>
+<pre><code data-quote="c32_equal_mismatch">equal(b,e,b2)
+
+equal(b,e,b2,f)
+
+pair(p1,p2)=mismatch(b,e,b2)
+
+pair(p1,p2)=mismatch(b,e,b2,f)</code></pre>
+  </div>
+  <p>The <code>mismatch()</code> looks for the first pair of elements of two sequences that compare unequal and returns iterators to
+    those elements. No end is specified for the second sequence; that is, there is no <code>last2</code>. Instead, it is assumed that there are at
+    least as many elements in the second sequence as in the first, and <code>first2+(last−first)</code> is used as <code>last2</code>. This
+    technique is used throughout the standard library, where pairs of sequences are used for operations on pairs of elements. We
+    could implement <code>mismatch()</code> like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 934</span><span class="name">mismatch() — an example implementation</span></div>
+<pre><code data-quote="c32_mismatch_impl">template&lt;class In, class In2, class Pred = equal_to&lt;Value_type&lt;In&gt;&gt;&gt;
+pair&lt;In, In2&gt; mismatch(In first, In last, In2 first2, Pred p ={})
+{
+    while (first != last &amp;&amp; p(*first,*first2)) {
+        ++first;
+        ++first2;
+    }
+    return {first,first2};
+}</code></pre>
+  </div>
+  <p>I used the standard function object <code>equal_to</code> (§33.4) and the type function <code>Value_type</code> (§28.2.1).</p>
+
+  <h3 id="s32-4-6">32.4.6 search()</h3>
+  <p>The <code>search()</code> and <code>search_n()</code> algorithms find one sequence as a subsequence in another:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 935</span><span class="name">search() and search_n()</span></div>
+<pre><code data-quote="c32_search_family">p=search(b,e,b2,e2)
+
+p=search(b.e,b2,e2,f)
+
+p=search_n(b,e,n,v)
+
+p=search_n(b,e,n,v,f)</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s search family table has a typo: the second line reads <code>search(b.e,b2,e2,f)</code> — a dot where the comma should be (should be <code>search(b,e,b2,e2,f)</code>). Kept verbatim above.</div>
+  <p>The <code>search()</code> algorithm looks for its second sequence as a subsequence of its first. If that second sequence is
+    found, an iterator for the first matching element in the first sequence is returned. As usual, the end of the sequence is
+    used to represent “not found.” For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 935</span><span class="name">search() — finding a substring</span></div>
+<pre><code data-quote="c32_search_ex">string quote {"Why waste time learning, when ignorance is instantaneous?"};
+
+bool in_quote(const string&amp; s)
+{
+    auto p = search(quote.begin(),quote.end(),s.begin(),s.end());  // find s in quote
+    return p!=quote.end();
+}
+
+void g()
+{
+    bool b1 = in_quote("learning");                                 // b1 = true
+    bool b2 = in_quote("lemming");                                  // b2 = false
+}</code></pre>
+  </div>
+  <p>Thus, <code>search()</code> is a useful algorithm for finding a substring generalized to all sequences.</p>
+  <p>Use <code>find()</code> or <code>binary_search()</code> (§32.6) to look for just a single element.</p>
+</section>
+
+<section id="s32-5">
+  <h2><span class="num">32.5</span>Modifying Sequence Algorithms</h2>
+  <p class="pages">Book pages 935–942</p>
+  <p>The modifying algorithms (also called mutating sequence algorithms) can (and often do) modify elements of their argument
+    sequences.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 935</span><span class="name">transform()</span></div>
+<pre><code data-quote="c32_transform_family">p=transform(b,e,out,f)
+
+p=transform(b,e,b2,out,f)</code></pre>
+  </div>
+  <p>Somewhat confusingly, <code>transform()</code> doesn’t necessarily change its input. Instead, it produces an output that is a
+    transformation of its input based on a user-supplied operation. The one-input-sequence version of <code>transform()</code> may be
+    defined like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 936</span><span class="name">transform() — an example implementation</span></div>
+<pre><code data-quote="c32_transform_impl">template&lt;class In, class Out, class Op&gt;
+Out transform(In first, In last, Out res, Op op)
+{
+    while (first!=last)
+        *res++ = op(*first++);
+    return res;
+}</code></pre>
+  </div>
+  <p>The output sequence may be the same as the input sequence:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 936</span><span class="name">toupper() — in-place transform</span></div>
+<pre><code data-quote="c32_toupper">void toupper(string&amp; s)  // remove case
+{
+    transform(s.begin(),s.end(),s.begin(),toupper);
+}</code></pre>
+  </div>
+  <p>This really transforms the input <code>s</code>.</p>
+
+  <h3 id="s32-5-1">32.5.1 copy()</h3>
+  <p>The <code>copy()</code> family of algorithms copy elements from one sequence into another. The following sections list versions of
+    <code>copy()</code> combined with other algorithms, such as <code>replace_copy()</code> (§32.5.3).</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 936</span><span class="name">the copy family</span></div>
+<pre><code data-quote="c32_copy_family">p=copy(b,e,out)
+p=copy_if(b,e,out,f)
+p=copy_n(b,n,out)
+p=copy_backward(b,e,out)
+
+p=move(b,e,out)
+p=move_backward(b,e,out)</code></pre>
+  </div>
+  <p>The target of a copy algorithm need not be a container. Anything that can be described by an output iterator (§38.5) will do.
+    For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 936</span><span class="name">ostream_iterator — copying to a stream</span></div>
+<pre><code data-quote="c32_copy_os">void f(list&lt;Club&gt;&amp; lc, ostream&amp; os)
+{
+    copy(lc.begin(),lc.end(),ostream_iterator&lt;Club&gt;(os));
+}</code></pre>
+  </div>
+  <p>To read a sequence, we need a pair of iterators describing where to begin and where to end. To write, we need only an iterator
+    describing where to write to. However, we must take care not to write beyond the end of the target. One way to ensure that we don’t
+    do this is to use an <code>inserter</code> (§33.2.2) to grow the target as needed. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 937</span><span class="name">copy() — overwrite risk and inserter</span></div>
+<pre><code data-quote="c32_copy_ex">void f(const vector&lt;char&gt;&amp; vs, vector&lt;char&gt;&amp; v)
+{
+    copy(vs.begin(),vs.end(),v.begin());          // might overwrite end of v
+    copy(vs.begin(),vs.end(),back_inserter(v));  // add elements from vs to end of v
+}</code></pre>
+  </div>
+  <p>The input sequence and the output sequence may overlap. We use <code>copy()</code> when the sequences do not overlap or if the end
+    of the output sequence is in the input sequence.</p>
+  <p>We use <code>copy_if()</code> to copy only elements that fulfill some criterion. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 937</span><span class="name">copy_if() — select and copy</span></div>
+<pre><code data-quote="c32_copy_if_ex">void f(list&lt;int&gt;&amp;ld, int n, ostream&amp; os)
+{
+    copy_if(ld.begin(),ld.end(),
+        ostream_iterator&lt;int&gt;(os),
+        [](int x) { return x&gt;n); });
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>copy_if</code> example has a typo: the lambda returns <code>x&gt;n)</code> with an extra closing paren (<code>[](int x) { return x&gt;n); }</code>). Kept verbatim above.</div>
+  <p>See also <code>remove_copy_if()</code>.</p>
+
+  <h3 id="s32-5-2">32.5.2 unique()</h3>
+  <p>The <code>unique()</code> algorithm removes adjacent duplicate elements from a sequence:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 937</span><span class="name">the unique family</span></div>
+<pre><code data-quote="c32_unique_family">p=unique(b,e)
+p=unique(b,e,f)
+
+p=unique_copy(b,e,out)
+p=unique_copy(b,e,out,f)</code></pre>
+  </div>
+  <p>The <code>unique()</code> and <code>unique_copy()</code> algorithms eliminate adjacent duplicate values. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 937</span><span class="name">unique_copy() — copying without duplicates</span></div>
+<pre><code data-quote="c32_unique_ex">void f(list&lt;string&gt;&amp; ls, vector&lt;string&gt;&amp; vs)
+{
+    ls.sort();  // list sort (§31.4.2)
+    unique_copy(ls.begin(),ls.end(),back_inserter(vs));
+}</code></pre>
+  </div>
+  <p>This copies <code>ls</code> to <code>vs</code>, eliminating duplicates in the process. I used <code>sort()</code> to get equal strings adjacent.</p>
+  <p>Like other standard algorithms, <code>unique()</code> operates on iterators. It does not know which container these iterators point
+    into, so it cannot modify that container. It can only modify the values of the elements. This implies that <code>unique()</code> does
+    not eliminate duplicates from its input sequence in the way we naively might expect. Therefore, this does not eliminate duplicates in
+    a vector:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 937</span><span class="name">warning: unique() does not shrink the vector</span></div>
+<pre><code data-quote="c32_bad_unique">void bad(vector&lt;string&gt;&amp; vs)      // warning: doesn't do what it appears to do!
+{
+    sort(vs.begin(),vs.end());    // sort vector
+    unique(vs.begin(),vs.end());  // eliminate duplicates (no it doesn't!)
+}</code></pre>
+  </div>
+  <p>Rather, <code>unique()</code> moves unique elements toward the front (head) of a sequence and returns an iterator to the end of the
+    subsequence of unique elements. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 938</span><span class="name">unique() — reorders, doesn’t shrink</span></div>
+<pre><code data-quote="c32_unique_main">int main()
+{
+    string s ="abbcccde";
+
+    auto p = unique(s.begin(),s.end());
+    cout &lt;&lt; s &lt;&lt; ' ' &lt;&lt; p-s.begin() &lt;&lt; '\n';
+}
+
+abcdecde 5</code></pre>
+  </div>
+  <p>That is, <code>p</code> points to the second <code>c</code> (that is, the first of the duplicates).</p>
+  <p>Algorithms that might have removed elements (but can’t) generally come in two forms: the “plain” version that reorders elements in a
+    way similar to <code>unique()</code> and a <code>_copy</code> version that produces a new sequence in a way similar to
+    <code>unique_copy()</code>.</p>
+  <p>To eliminate duplicates from a container, we must explicitly shrink it:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 938</span><span class="name">eliminate_duplicates() — the real version</span></div>
+<pre><code data-quote="c32_eliminate_duplicates">template&lt;class C&gt;
+void eliminate_duplicates(C&amp; c)
+{
+    sort(c.begin(),c.end());             // sort
+    auto p = unique(c.begin(),c.end());  // compact
+    c.erase(p,c.end());                  // shrink
+}</code></pre>
+  </div>
+  <p>I could equivalently have written <code>c.erase(unique(c.begin(),c.end()),c.end())</code>, but I don’t think such terseness
+    improves readability or maintainability.</p>
+
+  <h3 id="s32-5-3">32.5.3 remove() and replace()</h3>
+  <p>The <code>remove()</code> algorithm “removes” elements to the end of a sequence:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 938</span><span class="name">the remove family</span></div>
+<pre><code data-quote="c32_remove_family">p=remove(b,e,v)
+
+p=remove_if(b,e,v,f)
+
+p=remove_copy(b,e,out,v)
+p=remove_copy_if(b,e,out,f)
+reverse(b,e)
+p=reverse_copy(b,e,out)</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 939</span><span class="name">the replace family</span></div>
+<pre><code data-quote="c32_remove_replace">replace(b,e,v,v2)
+replace_if(b,e,f,v2)
+p=replace_copy(b,e,out,v,v2)
+
+p=replace_copy_if(b,e,out,f,v2)</code></pre>
+  </div>
+  <p>These algorithms cannot change the size of their input sequence, so even <code>remove()</code> leaves the size of its input sequence
+    unchanged. Like <code>unique()</code>, it “removes” by moving elements to the left. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 939</span><span class="name">remove() — deleting by value</span></div>
+<pre><code data-quote="c32_camel_case">string s {"*CamelCase*IsUgly*"};
+cout &lt;&lt; s &lt;&lt; '\n';                               // *CamelCase*IsUgly*
+auto p = remove(s.begin(),s.end(),'*');
+copy(s.begin(),p,ostream_iterator&lt;char&gt;{cout});  // CamelCaseIsUgly
+cout &lt;&lt; s &lt;&lt; '\n';                               // CamelCaseIsUglyly*</code></pre>
+  </div>
+  <h3 id="s32-5-4">32.5.4 rotate(), random_shuffle(), and partition()</h3>
+  <p>The <code>rotate()</code>, <code>random_shuffle()</code>, and <code>partition()</code> algorithms provide systematic ways of moving elements
+    around in a sequence:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 939</span><span class="name">rotate() and rotate_copy()</span></div>
+<pre><code data-quote="c32_rotate">p=rotate(b,m,e)
+
+p=rotate_copy(b,m,e,out)</code></pre>
+  </div>
+  <p>The movement of elements done by <code>rotate()</code> (and by the shuffle and partition algorithms) is done using
+    <code>swap()</code>.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 939</span><span class="name">random_shuffle() and shuffle()</span></div>
+<pre><code data-quote="c32_shuffle_family">random_shuffle(b,e)
+
+random_shuffle(b,e,f)
+
+shuffle(b,e,f)</code></pre>
+  </div>
+  <p>A shuffle algorithm shuffles its sequence much in the way we would shuffle a pack of cards. That is, after a shuffle, the elements
+    are in a random order, where “random” is defined by the distribution produced by the random number generator.</p>
+  <p>By default, <code>random_shuffle()</code> shuffles its sequence using a uniform distribution random number generator.</p>
+  <p>That is, it chooses a permutation of the elements of the sequence so that each permutation has the same chances of being chosen.
+    If you want a different distribution or a better random number generator, you can supply one. For a call <code>random_shuffle(b,e,r)</code>,
+    the generator is called with the number of elements in the sequence (or a subsequence) as its argument. For example, for a call
+    <code>r(e−b)</code> the generator must return a value in the range <code>[0,e−b)</code>. If <code>My_rand</code> is such a generator, we
+    might shuffle a deck of cards like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 940</span><span class="name">the deck-of-cards example</span></div>
+<pre><code data-quote="c32_deck">void f(deque&lt;Card&gt;&amp; dc, My_rand&amp; r)
+{
+    random_shuffle(dc.begin(),dc.end(),r);
+    // ...
+}</code></pre>
+  </div>
+  <p>The partition algorithm separates a sequence into two parts based on a partition criterion:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 940</span><span class="name">partition() and friends</span></div>
+<pre><code data-quote="c32_partition">p=partition(b,e,f)
+
+p=stable_partition(b,e,f)
+
+pair(p1,p2)=partition_copy(b,e,out1,out2,f)
+
+p=partition_point(b,e,f)
+
+is_partitioned(b,e,f)</code></pre>
+  </div>
+  <h3 id="s32-5-5">32.5.5 Permutations</h3>
+  <p>The permutation algorithms provide a systematic way of generating all permutations of a sequence. Permutations (§iso.25.4.9,
+    §iso.25.2.12):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 940</span><span class="name">next_permutation() family</span></div>
+<pre><code data-quote="c32_permutations">x=next_permutation(b,e)
+x=next_permutation(b,e,f)
+x=prev_permutation(b,e)
+x=prev_permutation(b,e,f)
+is_permutation(b,e,b2)
+
+is_permutation(b,e,b2,f)</code></pre>
+  </div>
+  <p>Permutations are used to generate combinations of elements of a sequence. For example, the permutations of abc are acb, bac,
+    bca, cab, and cba.</p>
+  <p>The <code>next_permutation()</code> takes a sequence <code>[b:e)</code> and transforms it into the next permutation. The next permutation
+    is found by assuming that the set of all permutations is lexicographically sorted. If such a permutation exists,
+    <code>next_permutation()</code> returns true; otherwise, it transforms the sequence into the smallest permutation, that is, the
+    ascendingly sorted one (abc in the example), and returns false. So, we can generate the permutations of abc like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 941</span><span class="name">generating the permutations of abc</span></div>
+<pre><code data-quote="c32_permutations_ex">vector&lt;char&gt; v {'a','b','c'};
+while(next_permutation(v.begin(),v.end()))
+    cout &lt;&lt; v[0] &lt;&lt; v[1] &lt;&lt; v[2] &lt;&lt; ' ';</code></pre>
+  </div>
+  <p>Similarly, the return value for <code>prev_permutation()</code> is false if <code>[b:e)</code> already contains the first permutation
+    (abc in the example); in that case, it returns the last permutation (cba in the example).</p>
+  <h3 id="s32-5-6">32.5.6 fill()</h3>
+  <p>The <code>fill()</code> family of algorithms provide ways of assigning to and initializing elements of a sequence:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 941</span><span class="name">the fill family</span></div>
+<pre><code data-quote="c32_fill_family">fill(b,e,v)
+p=fill_n(b,n,v)
+generate(b,e,f)
+p=generate_n(b,n,f)
+uninitialized_fill(b,e,v)
+p=uninitialized_fill_n(b,n,v)
+p=uninitialized_copy(b,e,out)
+
+p=uninitialized_copy_n(b,n,out)</code></pre>
+  </div>
+  <p>The <code>fill()</code> algorithm repeatedly assigns the specified value, whereas <code>generate()</code> assigns values obtained by calling
+    its function argument repeatedly. For example, using the random number generators <code>Randint</code> and <code>Urand</code> from §40.7:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 941</span><span class="name">fill() and generate()</span></div>
+<pre><code data-quote="c32_fill_generate">int v1[900];
+array&lt;int,900&gt; v2;
+vector v3;
+
+void f()
+{
+    fill(begin(v1),end(v1),99);                              // set all elements of v1 to 99
+    generate(begin(v2),end(v2),Randint{});                   // set to random values (§40.7)
+
+    // output 200 random integers in the interval [0:100):
+    generate_n(ostream_iterator&lt;int&gt;{cout},200,Urand{100});  // see §40.7
+
+    fill_n(back_inserter{v3},20,99);                        // add 20 elements with the
+                                                            // value 99 to v3
+}</code></pre>
+  </div>
+  <p>The <code>generate()</code> and <code>fill()</code> functions assign rather than initialize. If you need to manipulate raw storage,
+    say, to turn a region of memory into objects of well-defined type and state, you use one of the <code>uninitialized_</code> versions
+    (presented in <code>&lt;memory&gt;</code>).</p>
+  <p>Uninitialized sequences should only occur at the lowest level of programming, usually inside the implementation of containers.
+    Elements that are targets of <code>uninitialized_fill()</code> or <code>uninitialized_copy()</code> must be of built-in type or
+    uninitialized. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 942</span><span class="name">uninitialized_copy() — leaks!</span></div>
+<pre><code data-quote="c32_uninitialized">vector&lt;string&gt; vs {"Breugel","El Greco","Delacroix","Constable"};
+vector&lt;string&gt; vs2 {"Hals","Goya","Renoir","Turner"};
+copy(vs.begin(),vs.end(),vs2.begin());                // OK
+uninitialized_copy(vs.begin(),vs.end(),vs2.begin());  // leaks!</code></pre>
+  </div>
+  <p>A few more facilities for dealing with uninitialized memory are described in §34.6.</p>
+
+  <h3 id="s32-5-7">32.5.7 swap()</h3>
+  <p>A <code>swap()</code> algorithm exchanges the values of two objects:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 942</span><span class="name">the swap family</span></div>
+<pre><code data-quote="c32_swap_family">swap(x,y)
+p=swap_ranges(b,e,b2)
+iter_swap(p,q) swap(*p,*q)</code></pre>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 942</span><span class="name">swap_ranges()</span></div>
+<pre><code data-quote="c32_swap_ranges">void use(vector&lt;int&gt;&amp; v, int* p)
+{
+    swap_ranges(v.begin(),v.end(),p);  // exchange values
+}</code></pre>
+  </div>
+  <p>The pointer <code>p</code> had better point to an array with at least <code>v.size()</code> elements.</p>
+  <p>The <code>swap()</code> algorithm is possibly the simplest and arguably the most crucial algorithm in the standard library. It is
+    used as part of the implementation of many of the most widely used algorithms. Its implementation is used as an example in §7.7.2 and
+    the standard-library version is presented in §35.5.2.</p>
+</section>
+
+<section id="s32-6">
+  <h2><span class="num">32.6</span>Sorting and Searching</h2>
+  <p class="pages">Book pages 942–950</p>
+  <p>Sorting and searching in sorted sequences are fundamental, and the needs of programmers are quite varied. Comparison is by
+    default done using the <code>&lt;</code> operator, and equivalence of values a and b is determined by <code>!(a&lt;b)&amp;&amp;!(b&lt;a)</code>
+    rather than requiring <code>operator ==</code>.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 942–943</span><span class="name">the sort family</span></div>
+<pre><code data-quote="c32_sort_family">sort(b,e)
+sort(b,e,f)
+
+stable_sort(b,e)
+stable_sort(b,e,f)
+
+partial_sort(b,m,e)
+
+partial_sort(b,m,e,f)
+
+p=partial_sort_copy(b,e,b2,e2)
+
+p=partial_sort_copy(b,e,b2,e2,f)
+
+is_sorted(b,e)
+is_sorted(b,e,f)
+p=is_sorted_until(b,e)
+p=is_sorted_until(b,e,f)
+
+nth_element(b,n,e)
+
+nth_element(b,n,e,f)</code></pre>
+  </div>
+  <p>The sort() algorithms require random-access iterators (§33.1.2).</p>
+  <p>Despite its name, <code>is_sorted_until()</code> returns an iterator, rather than a bool.</p>
+  <p>The standard list (§31.3) does not provide random-access iterators, so lists should be sorted using the specific list operations
+    (§31.4.2) or by copying their elements into a vector, sorting that vector, and then copying the elements back into the list:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 943</span><span class="name">sort_list() — sorting a list via a vector</span></div>
+<pre><code data-quote="c32_sort_list">template&lt;typename List&gt;
+void sort_list(List&amp; lst)
+{
+    vector v {lst.begin(),lst.end()};  // initialize from lst
+    sort(v);                           // use container sort (§32.2)
+    copy(v,lst);
+}</code></pre>
+  </div>
+  <p>The basic <code>sort()</code> is efficient (on average N<em>log(N)</em>). If a stable sort is required, <code>stable_sort()</code> should be
+    used, that is, an N<em>log(N)</em><em>log(N)</em> algorithm that improves toward N<em>log(N)</em> when the system has sufficient extra
+    memory. The <code>get_temporary_buffer()</code> function may be used for getting such extra memory (§34.6). The relative order of elements
+    that compare equal is preserved by <code>stable_sort()</code> but not by <code>sort()</code>.</p>
+  <p>Sometimes, only the first elements of a sorted sequence are needed. In that case, it makes sense to sort the sequence only as far
+    as is needed to get the first part in order, that is, a partial sort. The plain <code>partial_sort(b,m,e)</code> algorithms put the
+    elements in the range <code>[b:m)</code> in order.</p>
+  <p>The <code>partial_sort_copy()</code> algorithms produce N elements, where N is the lower of the number of elements in the output
+    sequence and the number of elements in the input sequence. We need to specify both the start and the end of the result sequence
+    because that’s what determines how many elements we need to sort. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 944</span><span class="name">partial_sort_copy() — the top ten books</span></div>
+<pre><code data-quote="c32_partial_sort">void f(const vector&lt;Book&gt;&amp; sales)  // find the top ten books
+{
+    vector&lt;Book&gt; bestsellers(10);
+    partial_sort_copy(sales.begin(),sales.end(),
+            bestsellers.begin(),bestsellers.end(),
+            [](const Book&amp; b1, const Book&amp; b2) { return b1.copies_sold()&gt;b2.copies_sold(); });
+    copy(bestsellers.begin(),bestsellers.end(),ostream_iterator&lt;Book&gt;{cout,"\n"});
+}</code></pre>
+  </div>
+  <p>Because the target of <code>partial_sort_copy()</code> must be a random-access iterator, we cannot sort directly to
+    <code>cout</code>.</p>
+  <p>If the number of elements desired to be sorted by a partial_sort() is small compared to the total number of elements, these
+    algorithms can be significantly faster than a complete sort(). Then, their complexity approaches O(N) compared to sort()’s
+    O(N<em>log(N)</em>).</p>
+  <p>The <code>nth_element()</code> algorithm sorts only as far as is necessary to get the Nth element to its proper place with no element
+    comparing less than the Nth element placed after it in the sequence. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 944</span><span class="name">nth_element() — nth order statistic</span></div>
+<pre><code data-quote="c32_nth_element">vector&lt;int&gt; v;
+for (int i=0; i&lt;1000; ++i)
+    v.push_back(randint(1000));  // §40.7
+constexpr int n = 30;
+nth_element(v.begin(), v.begin()+n, v.end());
+cout &lt;&lt; "nth: " &lt;&lt; v[n] &lt; '\n';
+for (int i=0; i&lt;n; ++i)
+    cout &lt;&lt; v[i] &lt;&lt; ' ';</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>nth_element()</code> example has a typo: the output line reads <code>cout &lt;&lt; "nth: " &lt;&lt; v[n] &lt; '\n';</code> (<code>&lt;</code> instead of <code>&lt;&lt;</code>). Kept verbatim above.</div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 944</span><span class="name">output of the nth_element example</span></div>
+<pre><code data-quote="c32_nth_element_out">nth: 24
+10 8 15 19 21 15 8 7 6 17 21 2 18 8 1 9 3 21 20 18 10 7 3 3 8 11 11 22 22 23
+
+nth: 995
+1 2 3 3 3 6 7 7 8 8 8 8 9 10 10 11 11 15 15 17 18 18 19 20 21 21 21 22 22 23</code></pre>
+  </div>
+  <p>The <code>nth_element()</code> differs from <code>partial_sort()</code> in that the elements before n are not necessarily sorted,
+    just all less than the nth element. Replacing <code>nth_element</code> with <code>partial_sort</code> in that example (and using the same
+    seed for the random number generator to get the same sequence), I got:</p>
+  <p>The <code>nth_element()</code> algorithm is particularly useful for people – such as economists, sociologists, and teachers –
+    who need to look for medians, percentiles, etc.</p>
+  <p>Sorting C-style strings requires an explicit sorting criterion. The reason is that C-style strings are simply pointers with a
+    set of conventions for their use, so <code>&lt;</code> on pointers compares machine addresses rather than character sequences. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 945</span><span class="name">sorting C-style strings</span></div>
+<pre><code data-quote="c32_cs_sort">vector&lt;string&gt; vs = {"Helsinki","Copenhagen","Oslo","Stockholm"};
+vector&lt;char*&gt; vcs = {"Helsinki","Copenhagen","Oslo","Stockholm"};
+
+void use()
+{
+    sort(vs);  // I have defined a range version of sort()
+    sort(vcs);
+
+    for (auto&amp; x : vs)
+        cout &lt;&lt; x &lt;&lt; ' '
+    cout &lt;&lt; '\n';
+    for (auto&amp; x : vcs)
+        cout &lt;&lt; x &lt;&lt; ' ';
+
+Copenhagen Helsinki Stockholm Oslo
+Helsinki Copenhagen Oslo Stockholm</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s first loop prints <code>cout &lt;&lt; x &lt;&lt; ' '</code> with no semicolon (the <code>vcs</code> loop below it has one), and the output line for the first vector (<code>Copenhagen Helsinki Stockholm Oslo</code>) is what the book shows — both kept verbatim.</div>
+  <p>Naively, we might have expected the same output from both vectors. However, to sort C-style strings by string value rather than
+    by address we need a proper sort predicate. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 945</span><span class="name">the C-style-string sorting predicate</span></div>
+<pre><code data-quote="c32_cs_sort_predicate">sort(vcs, [](const char* p, const char* q){ return strcmp(p,q)&lt;0; });</code></pre>
+  </div>
+  <p>The standard-library function <code>strcmp()</code> is described in §43.4.</p>
+  <p>Note that I did not have to supply a <code>==</code> to sort C-style strings. To simplify the user interface, the standard library uses
+    <code>!(x&lt;y)||y&lt;x</code> rather than <code>x==y</code> to compare elements (§31.2.2.2).</p>
+
+  <h3 id="s32-6-1">32.6.1 Binary Search</h3>
+  <p>The <code>binary_search()</code> family of algorithms provide binary searches of ordered (sorted) sequences:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 945</span><span class="name">binary search</span></div>
+<pre><code data-quote="c32_binary_search_family">p=lower_bound(b,e,v)
+p=lower_bound(b,e,v,f)
+
+p=upper_bound(b,e,v)
+p=upper_bound(b,e,v,f)
+
+binary_search(b,e,v)
+binary_search(b,e,v,f)
+pair(p1,p2)=equal_range(b,e,v)
+
+pair(p1,p2)=equal_range(b,e,v,f)</code></pre>
+  </div>
+  <p>A sequential search such as <code>find()</code> (§32.4) is terribly inefficient for large sequences, but it is about the best
+    we can do without sorting or hashing (§31.4.3.2). Once a sequence is sorted, however, we can use a binary search to determine
+    whether a value is in a sequence. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 946</span><span class="name">binary_search()</span></div>
+<pre><code data-quote="c32_binary_search_ex">void f(vector&lt;int&gt;&amp; c)
+{
+    if (binary_search(c.begin(),c.end(),7)) {  // is 7 in c?
+        // ...
+    }
+    // ...
+}</code></pre>
+  </div>
+  <p>A <code>binary_search()</code> returns a bool indicating whether a value is present. As with <code>find()</code>, we often also want to
+    know where the elements with that value are in that sequence. However, there can be many elements with a given value in a sequence,
+    and we often need to find either the first or all such elements. Consequently, algorithms are provided for finding a range of
+    equal elements, <code>equal_range()</code>, and algorithms for finding the <code>lower_bound()</code> and <code>upper_bound()</code> of
+    that range. These algorithms correspond to the operations on multimaps (§31.4.3). We can think of <code>lower_bound()</code> as a
+    fast <code>find()</code> and <code>find_if()</code> for sorted sequences. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 946</span><span class="name">find() vs lower_bound()</span></div>
+<pre><code data-quote="c32_bound_ex">void g(vector&lt;int&gt;&amp; c)
+{
+    auto p = find(c.begin(),c.end(),7);         // probably slow: O(N); c needn't be sorted
+    auto q = lower_bound(c.begin(),c.end(),7);  // probably fast: O(log(N)); c must be
+                                                // sorted
+    // ...
+}</code></pre>
+  </div>
+  <p>If <code>lower_bound()</code> doesn’t find <code>k</code>, it returns an iterator to the first element with a key greater than <code>k</code>,
+    or <code>last</code> if no such greater element exists. This way of reporting failure is also used by <code>upper_bound()</code> and
+    <code>equal_range()</code>. This means that we can use these algorithms to determine where to insert a new element into a sorted
+    sequence so that the sequence remains sorted: just insert before the second of the returned pair.</p>
+  <p>Curiously enough, the binary search algorithms do not require random-access iterators: a forward iterator suffices.</p>
+
+  <h3 id="s32-6-2">32.6.2 merge()</h3>
+  <p>The <code>merge</code> algorithms combine two ordered (sorted) sequences into one:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 946</span><span class="name">the merge family</span></div>
+<pre><code data-quote="c32_merge_family">p=merge(b,e,b2,e2,out)
+p=merge(b,e,b2,e2,out,f)
+
+inplace_merge(b,m,e)
+
+inplace_merge(b,m,e,f)</code></pre>
+  </div>
+  <p>The <code>merge()</code> algorithm can take different kinds of sequences and elements of different types. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 947</span><span class="name">merge() — two ordered sequences</span></div>
+<pre><code data-quote="c32_merge_ex">vector&lt;int&gt; v {3,1,4,2};
+list&lt;double&gt; lst {0.5,1.5,2,2.5};                                   // lst is in order
+
+sort(v.begin(),v.end());                                            // put v in order
+
+vector&lt;double&gt; v2;
+merge(v.begin(),v.end(),lst.begin(),lst.end(),back_inserter(v2));  // merger v and lst into
+                                                                   // v2
+for (double x : v2)
+    cout &lt;&lt; x &lt;&lt; ", ";
+
+0.5, 1, 1.5, 2, 2, 2.5, 3, 4,</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s merge example has a typo: the comment reads <code>// merger v and lst into v2</code> (“merger” rather than “merge”). Kept verbatim above.</div>
+  <p>For inserters, see §33.2.2. The output is:</p>
+  <h3 id="s32-6-3">32.6.3 Set Algorithms</h3>
+  <p>These algorithms treat a sequence as a set of elements and provide the basic set operations. The input sequences are supposed
+    to be sorted and the output sequences are also sorted.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 947</span><span class="name">the set algorithms</span></div>
+<pre><code data-quote="c32_set_families">includes(b,e,b2,e2)
+includes(b,e,b2,e2,f)
+
+p=set_union(b,e,b2,e2,out)
+
+p=set_union(b,e,b2,e2,out,f)
+
+p=set_intersection(b,e,b2,e2,out)
+
+p=set_intersection(b,e,b2,e2,out,f)
+
+p=set_difference(b,e,b2,e2,out)
+
+p=set_difference(b,e,b2,e2,out,f)
+
+p=set_symmetric_difference(b,e,b2,e2,out)
+
+p=set_symmetric_difference(b,e,b2,e2,out,f)</code></pre>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 948</span><span class="name">set_union() and set_difference()</span></div>
+<pre><code data-quote="c32_set_ex">string s1 = "qwertyasdfgzxcvb";
+string s2 = "poiuyasdfg/.,mnb";
+sort(s1.begin(),s1.end());           // the set algorithms require sorted sequences
+sort(s2.begin(),s2.end());
+
+string s3(s1.size()+s2.size(),'*');  // set aside enough space for the largest possible
+                                     // result
+cout &lt;&lt; s3 &lt;&lt; '\n';
+auto up = set_union(s1.begin(),s1.end(),s2.begin(),s2.end(),s3.begin());
+cout &lt;&lt; s3 &lt;&lt; '\n';
+for (auto p = s3.begin(); p!=up; ++p)
+    cout &lt;&lt; *p;
+cout &lt;&lt; '\n';
+
+s3.assign(s1.size()+s2.size(),'+');
+up = set_difference(s1.begin(),s1.end(),s2.begin(),s2.end(),s3.begin());
+cout &lt;&lt; s3 &lt;&lt; '\n';
+for (auto p = s3.begin(); p!=up; ++p)
+    cout &lt;&lt; *p;
+cout &lt;&lt; '\n';</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 948</span><span class="name">output of the set example</span></div>
+<pre><code data-quote="c32_set_ex_out">*******************************
+,./abcdefgimnopqrstuvxyz
+ceqrtvwxz++++++++++++++++++++++
+ceqrtvwxz</code></pre>
+  </div>
+  <h3 id="s32-6-4">32.6.4 Heaps</h3>
+  <p>A heap is a compact data structure that keeps the element with the highest value first. Think of a heap as a representation of a
+    binary tree. The heap algorithms allow a programmer to treat a random-access sequence as a heap:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 948</span><span class="name">heap operations</span></div>
+<pre><code data-quote="c32_heap_ops">make_heap(b,e)
+make_heap(b,e,f)
+push_heap(b,e)
+push_heap(b,e,f)
+pop_heap(b,e)
+pop_heap(b,e,f)
+sort_heap(b,e)
+sort_heap(b,e,f)
+is_heap(b,e)
+is_heap(b,e,f)
+p=is_heap_until(b,e)
+p=is_heap_until(b,e,f)</code></pre>
+  </div>
+  <p>Think of the end, <code>e</code>, of a heap <code>[b:e)</code> as a pointer, which it decremented by <code>pop_heap()</code> and incremented by
+    <code>push_heap()</code>. The largest element is extracted by reading through <code>b</code> (e.g., <code>x=*b</code>) and then doing a
+    <code>pop_heap()</code>. A new element is inserted by writing through <code>e</code> (e.g., <code>*e=x</code>) and then doing a
+    <code>push_heap()</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 949</span><span class="name">make_heap( ) — a full example</span></div>
+<pre><code data-quote="c32_heap_ex">string s = "herewego";
+make_heap(s.begin(),s.end());    // rogheeew
+pop_heap(s.begin(),s.end());     // rogheeew
+pop_heap(s.begin(),s.end()-1);   // ohgeeerw
+pop_heap(s.begin(),s.end()-2);   // hegeeorw
+
+*(s.end()-3)='f';
+push_heap(s.begin(),s.end()-2);  // hegeefrw
+*(s.end()-2)='x';
+push_heap(s.begin(),s.end()-1);  // xeheefge
+*(s.end()-1)='y';
+push_heap(s.begin(),s.end());    // yxheefge
+sort_heap(s.begin(),s.end());    // eeefghxy
+reverse(s.begin(),s.end());      // yxhgfeee</code></pre>
+  </div>
+  <p>The way to understand the changes to <code>s</code> is that a user reads only <code>s[0]</code> and writes only <code>s[x]</code> where <code>x</code> is
+    the index of the current end of the heap. The heap removes an element (always <code>s[0]</code>) by swapping it with <code>s[x]</code>.</p>
+  <p>The point of a heap is to provide fast addition of elements and fast access to the element with the highest value. The main
+    use of heaps is to implement priority queues.</p>
+
+  <h3 id="s32-6-5">32.6.5 lexicographical_compare()</h3>
+  <p>A lexicographical compare is the rule we use to order words in dictionaries.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 949</span><span class="name">lexicographical_compare()</span></div>
+<pre><code data-quote="c32_lex_family">lexicographical_compare(b,e,b2,e2)
+lexicographical_compare(b,e,b2,e2,f)</code></pre>
+  </div>
+  <p>We might implement <code>lexicographical_compare(b,e,b2,e2)</code> like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 949</span><span class="name">lexicographical_compare() — example implementation</span></div>
+<pre><code data-quote="c32_lex_impl">template&lt;class In, class In2&gt;
+bool lexicographical_compare(In first, In last, In2 first2, In2 last2)
+{
+    for (; first!=last &amp;&amp; first2!=last2; ++first,++last) {
+        if (*first&lt;*first2)
+            return true;                  // [first:last)&lt;[first2:last2)
+        if (*first2&lt;*first)
+            return false;                 // [first2:last2)&lt;[first:last)
+    }
+    return first==last &amp;&amp; first2!=last2;  // [first:last)&lt;[first2:last2) if [first:last) is
+                                          // shorter
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s example implementation has a typo: the for-loop uses <code>++first,++last</code> — <code>last</code> should advance when <code>first</code> advances; the correct step is <code>++first,++first2</code>. Kept verbatim above.</div>
+  <p>That is, a string compares as a sequence of characters. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 950</span><span class="name">lexicographical_compare() — example</span></div>
+<pre><code data-quote="c32_lex_ex">string n1 {"10000"};
+string n2 {"999"};
+
+bool b1 = lexicographical_compare(n1.begin(),n1.end(),n2.begin(),n2.end());  // b1 == true
+
+n1 = "Zebra";
+n2 = "Aardvark";
+bool b2 = lexicographical_compare(n1.begin(),n1.end(),n2.begin(),n2.end());  // b2 == false</code></pre>
+  </div>
+</section><section id="s32-7">
+  <h2><span class="num">32.7</span>Min and Max</h2>
+  <p class="pages">Book pages 950–951</p>
+  <p>Value comparisons are useful in many contexts:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 950</span><span class="name">the min/max family</span></div>
+<pre><code data-quote="c32_minmax_family">x=min(a,b)
+x=min(a,b,f)
+x=min({elem})
+x=min({elem},f)
+
+x=max(a,b)
+x=max(a,b,f)
+x=max({elem})
+x=max({elem},f)
+
+pair(x,y)=minmax(a,b)
+pair(x,y)=minmax(a,b,f)
+pair(x,y)=minmax({elem})
+pair(x,y)=minmax({elem},f)
+p=min_element(b,e)
+p=min_element(b,e,f)
+
+p=max_element(b,e)
+p=max_element(b,e,f)
+
+pair(x,y)=minmax_element(b,e)
+pair(x,y)=minmax_element(b,e,f)</code></pre>
+  </div>
+  <p>If we compare two lvalues, the result is a reference to the result; otherwise, an rvalue is returned.</p>
+  <p>Unfortunately, the versions that take lvalues take const lvalues, so you can never modify the result of one of these functions.
+    For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 950–951</span><span class="name">minmax() and its lvalue caveat</span></div>
+<pre><code data-quote="c32_minmax_ex">int x = 7;
+int y = 9;
+
+++min(x,y);    // the result of min(x,y) is a const int&amp;
+++min({x,y});  // error: the result of min({x,y}) is an rvalue (an initializer_list is
+               // immutable)</code></pre>
+  </div>
+  <p>The <code>_element</code> functions return iterators and the <code>minmax</code> function returns pairs, so we can write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 951</span><span class="name">minmax_element() — a case-insensitive demo</span></div>
+<pre><code data-quote="c32_minmax_element_ex">string s = "Large_Hadron_Collider";
+auto p = minmax_element(s.begin(),s.end(),
+                    [](char c1,char c2) { return toupper(c1)&lt;toupper(c2); });
+cout &lt;&lt; "min==" &lt;&lt; *(p.first) &lt;&lt; ' ' &lt;&lt; "max==" &lt;&lt; *(p.second) &lt;&lt; '\n';</code></pre>
+  </div>
+  <p>With the ASCII character set on my machine, this little test produces:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 951</span><span class="name">output of the minmax_element example</span></div>
+<pre><code data-quote="c32_minmax_element_out">min==a max==_</code></pre>
+  </div>
+</section><section id="s32-8">
+  <h2><span class="num">32.8</span>Advice</h2>
+  <p class="pages">Book page 952</p>
+  <ol class="advice">
+    <li>An STL algorithm operates on one or more sequences; §32.2.</li>
+    <li>An input sequence is half-open and defined by a pair of iterators; §32.2.</li>
+    <li>When searching, an algorithm usually returns the end of the input sequence to indicate “not found”; §32.2.</li>
+    <li>Prefer a carefully specified algorithm to “random code”; §32.2.</li>
+    <li>When writing a loop, consider whether it could be expressed as a general algorithm; §32.2.</li>
+    <li>Make sure that a pair of iterator arguments really do specify a sequence; §32.2.</li>
+    <li>When the pair-of-iterators style becomes tedious, introduce a container/range algorithm; §32.2.</li>
+    <li>Use predicates and other function objects to give standard algorithms a wider range of meanings; §32.3.</li>
+    <li>A predicate must not modify its argument; §32.3.</li>
+    <li>The default <code>==</code> and <code>&lt;</code> on pointers are rarely adequate for standard algorithms; §32.3.</li>
+    <li>Know the complexity of the algorithms you use, but remember that a complexity measure is only a rough guide to performance; §32.3.1.</li>
+    <li>Use <code>for_each()</code> and <code>transform()</code> only when there is no more-specific algorithm for a task; §32.4.1.</li>
+    <li>Algorithms do not directly add or subtract elements from their argument sequences; §32.5.2, §32.5.3.</li>
+    <li>If you have to deal with uninitialized objects, consider the uninitialized_* algorithms; §32.5.6.</li>
+    <li>An STL algorithm uses an equality comparison generated from its ordering comparison, rather than <code>==</code>; §32.6.</li>
+    <li>Note that sorting and searching C-style strings requires the user to supply a string comparison operation; §32.6.</li>
+  </ol>
+
+  <h3 id="s32-8-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you open
+    it; each compiles with g++ 12 in C++17 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c32find.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c32find.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c32find" data-std="c++17" data-file="c32find.cpp">#include &lt;algorithm&gt;
+#include &lt;cctype&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::string quote {"Why waste time learning, when ignorance is instantaneous?"};
+    auto in_quote = [&amp;](const std::string&amp; s) {
+        auto p = std::search(quote.begin(), quote.end(), s.begin(), s.end());
+        return p != quote.end();
+    };
+    std::cout &lt;&lt; "learning: " &lt;&lt; (in_quote("learning") ? "yes" : "no") &lt;&lt; '\n';
+    std::cout &lt;&lt; "lemming: " &lt;&lt; (in_quote("lemming") ? "yes" : "no") &lt;&lt; '\n';
+
+    // reuse the chapter's count/count_if idea on the quote
+    auto n_space = std::count(quote.begin(), quote.end(), ' ');
+    auto n_letters = std::count_if(quote.begin(), quote.end(), [](char c) { return std::isalpha(c); });
+    std::cout &lt;&lt; "spaces: " &lt;&lt; n_space &lt;&lt; "  letters: " &lt;&lt; n_letters &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c32find">learning: yes
+lemming: no
+spaces: 7  letters: 48</pre>
+  </div>
+  </details>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c32sort.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c32sort.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c32sort" data-std="c++17" data-file="c32sort.cpp">#include &lt;algorithm&gt;
+#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector&lt;int&gt; v;
+    std::srand(7);
+    for (int i = 0; i &lt; 30; ++i) v.push_back(std::rand() % 100);
+    std::cout &lt;&lt; "original: ";
+    for (int x : v) std::cout &lt;&lt; x &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    std::sort(v.begin(), v.end());  // complete sort
+    std::cout &lt;&lt; "sorted:   ";
+    for (int x : v) std::cout &lt;&lt; x &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    // top-5 via partial_sort_copy, like the book's bestsellers example
+    std::vector&lt;int&gt; best(5);
+    std::partial_sort_copy(v.begin(), v.end(), best.begin(), best.end(),
+                           [](int a, int b) { return a &gt; b; });
+    std::cout &lt;&lt; "top5:     ";
+    for (int x : best) std::cout &lt;&lt; x &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c32sort">original: 77 99 99 71 25 43 86 97 0 53 15 21 31 26 65 20 78 46 70 36 4 63 88 4 49 84 61 92 57 30
+sorted:   0 4 4 15 20 21 25 26 30 31 36 43 46 49 53 57 61 63 65 70 71 77 78 84 86 88 92 97 99 99
+top5:     99 99 97 92 88</pre>
+  </div>
+  </details>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c32set.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c32set.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c32set" data-std="c++17" data-file="c32set.cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;list&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::string s1 = "qwertyasdfgzxcvb";
+    std::string s2 = "poiuyasdfg/.,mnb";
+    std::sort(s1.begin(), s1.end());
+    std::sort(s2.begin(), s2.end());
+
+    std::string s3(s1.size() + s2.size(), '*');
+    auto up = std::set_union(s1.begin(), s1.end(), s2.begin(), s2.end(), s3.begin());
+    std::cout &lt;&lt; "union: ";
+    for (auto p = s3.begin(); p != up; ++p) std::cout &lt;&lt; *p;
+    std::cout &lt;&lt; '\n';
+
+    s3.assign(s1.size() + s2.size(), '+');
+    auto us = std::set_intersection(s1.begin(), s1.end(), s2.begin(), s2.end(), s3.begin());
+    std::cout &lt;&lt; "intersection: ";
+    for (auto p = s3.begin(); p != us; ++p) std::cout &lt;&lt; *p;
+    std::cout &lt;&lt; '\n';
+
+    // merge two sorted lists, like the book's v/lst example
+    std::list&lt;double&gt; lst {0.5, 1.5, 2, 2.5};
+    std::vector&lt;int&gt; v {3, 1, 4, 2};
+    std::sort(v.begin(), v.end());
+    std::vector&lt;double&gt; v2;
+    std::merge(v.begin(), v.end(), lst.begin(), lst.end(), std::back_inserter(v2));
+    std::cout &lt;&lt; "merge: ";
+    for (double x : v2) std::cout &lt;&lt; x &lt;&lt; ", ";
+    std::cout &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c32set">union: ,./abcdefgimnopqrstuvwxyz
+intersection: abdfgsy
+merge: 0.5, 1, 1.5, 2, 2, 2.5, 3, 4,</pre>
+  </div>
+  </details>
+  <p><strong>search() + count_if</strong> (§32.4.6): find a subsequence, then count words and letters — the find/count family of
+    nonmodifying algorithms in one program.</p>
+    <p><strong>sort() and partial_sort_copy()</strong> (§32.6): a sorted vector and the top-5 of its elements, using
+    <code>partial_sort_copy</code>.</p>
+    <p><strong>set algorithms + merge()</strong> (§32.6.2, §32.6.3): union and intersection of two sorted strings, and the merge of a
+    sorted vector with a sorted list — the chapter’s “set operations” and “merge” in one program.</p>
+</section>
+
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all thirty-one chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all thirty-two chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -49276,6 +50609,10 @@ size after insert: 5</pre>
     <li>C++17 <code>unordered_map</code> / <code>unordered_set</code> — expose <code>load_factor()</code> and the bucket interface; C++23 <code>unordered_set::get</code> returns <code>*T&amp;</code>.</li>
     <li>C++23 <code>deducing this</code> (§31.4.2) simplifies subclass iteration; C++20 <code>std::span</code> for view-of-contiguous-storage.</li>
     <li>Modern C++ has no explicit “resize with value” — <code>reserve()</code>+<code>emplace_back()</code> replaces it (§31.3.3).</li>
+    <li>C++17 <code>std::clamp</code> / <code>std::midpoint</code> are modern helpers for the <code>min</code>/<code>max</code> family; C++20 <code>std::ranges::</code> algorithms (e.g. <code>ranges::sort</code>) follow the same half-open-sequence model as the algorithms in §32.</li>
+    <li>C++20 <code>std::ranges</code> (C++20, revised in C++23) gives the chapter’s iterator pairs first-class range types; <code>std::ranges::stable_sort</code> and <code>std::ranges::nth_element</code> mirror §32.6.</li>
+    <li>C++23 <code>std::ranges::to</code> adaptor and <code>std::ranges::iter_swap</code> simplify the “modify in place” pattern of §32.5.</li>
+    <li>Modern C++ has no <code>random_shuffle</code> — <code>std::shuffle</code> (with <code>std::mt19937</code> / <code>std::default_random_engine</code>) replaced it (§32.5.4).</li>
     <li>C++11/14/17 <strong>error codes</strong> are subsumed by <code>std::system_error</code> plus the <code>error_category</code>/<code>error_code</code> framework;</li>
     <li>error conditions in user code should usually be <code>std::expected</code> (C++23) or C++20 <code>std::optional</code> rather than return codes.</li>
     <li><code>&lt;expected&gt;</code> (C++23) carries a value-or-error — a typed alternative to the exception-vs-error-code trade-off.</li>
@@ -49288,7 +50625,7 @@ size after insert: 5</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–31 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–32 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
