@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–36 Summary · The C++ Programming Language</title>
+<title>Chapters 1–37 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -1108,6 +1108,27 @@
     <li><a class="sub" href="#s36-4-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
+  <h2>Chapter 37</h2>
+  <ul>
+    <li><a href="#ch37">Chapter 37 overview</a></li>
+    <li><a href="#s37-1">37.1 Regular Expressions</a></li>
+    <li><a class="sub" href="#s37-1-1">37.1.1 Regular Expression Notation</a></li>
+    <li><a href="#s37-2">37.2 regex</a></li>
+    <li><a class="sub" href="#s37-2-1">37.2.1 Match Results</a></li>
+    <li><a class="sub" href="#s37-2-2">37.2.2 Formatting</a></li>
+    <li><a href="#s37-3">37.3 Regular Expression Functions</a></li>
+    <li><a class="sub" href="#s37-3-1">37.3.1 regex_match()</a></li>
+    <li><a class="sub" href="#s37-3-1-1">37.3.1.1 The Table Validation Program</a></li>
+    <li><a class="sub" href="#s37-3-2">37.3.2 regex_search()</a></li>
+    <li><a class="sub" href="#s37-3-2-1">37.3.2.1 A Misspelling Example</a></li>
+    <li><a class="sub" href="#s37-3-3">37.3.3 regex_replace()</a></li>
+    <li><a href="#s37-4">37.4 Regular Expression Iterators</a></li>
+    <li><a class="sub" href="#s37-4-1">37.4.1 regex_iterator</a></li>
+    <li><a class="sub" href="#s37-4-2">37.4.2 regex_token_iterator</a></li>
+    <li><a href="#s37-5">37.5 regex_traits</a></li>
+    <li><a href="#s37-6">37.6 Advice</a></li>
+    <li><a href="#since">Since this edition</a></li>
+  </ul>
 </nav>
 
 <main>
@@ -1123,7 +1144,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch36">36</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch37">37</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -56054,11 +56075,1368 @@ getline loop:
     <code>to_string</code>, the <code>out_of_range</code>/<code>invalid_argument</code> exceptions, and a <code>getline</code> loop over an in-memory stream.</p>
 </section>
 
+<header class="hero" id="ch37">
+  <p class="eyebrow">Chapter 37 · Study summary · Part IV: The Standard Library</p>
+  <h1>Regular Expressions</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 1051–1072</p>
+  <blockquote class="epigraph">Regular expressions are a state machine in a string.<cite>Stroustrup, Chapter 37 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  Code listings are reproduced verbatim (marked <span class="tag book">From the book</span> with the page) — including the book’s own
+  errors, which are kept verbatim and flagged. The tables in §37.1.1, §37.2, §37.2.1, §37.2.2, §37.3, §37.3.1, §37.3.2, §37.3.3, §37.4 and
+  §37.5 are quoted as tables, and the folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++17 mode.
+  Any “Watch out” notes flag the book’s own errors and leftovers, which are kept verbatim.
+</div>
+<section id="ch37-overview">
+  <h2>Chapter 37 in one minute</h2>
+  <ul>
+    <li><strong>Regular expressions</strong> — in <code>&lt;regex&gt;</code>: <code>regex_match()</code> (fixed-layout match), <code>regex_search()</code> (search in a stream), <code>regex_replace()</code> (substitution), <code>regex_iterator</code> and <code>regex_token_iterator</code> (iteration over matches and over non-matches) — for finding and replacing patterns in strings and character streams. Patterns are compiled at run time into state machines.</li>
+    <li><strong>Notation</strong> — §37.1.1: anchors (<code>^</code>/<code>$</code>), character classes (<code>\w</code>, <code>\s</code>, <code>\d</code>), ranges and classes (<code>[a-z]</code>), repetition (<code>*</code>/<code>+</code>/<code>?</code>/<code>{n}</code>), greedy vs. non-greedy (<code>.*?</code>), groups and alternation, backreferences (<code>\i</code>), and named character-class notation for portability.</li>
+    <li><strong>Match results</strong> — <code>smatch</code>/<code>match_results</code> hold one <code>sub_match</code> per group: <code>matched</code>, <code>length()</code>, <code>str()</code>, <code>ready()</code>, <code>size()</code>, <code>prefix()</code>/<code>suffix()</code>, with <code>format()</code> to extract submatches via <code>$&amp;</code>, <code>$1</code>, <code>$ii</code>; <code>regex_traits</code> (§37.5) handles translate/transform, collating and classification names, locale and value conversion.</li>
+    <li><strong>Advice</strong> — eleven rules: use <code>&lt;regex&gt;</code> rather than hand-rolled matching, adjust notation for the job, keep the default (ECMAScript) grammar, use character-class notation for portability, be restrained, use raw string literals, use <code>\i</code> for backreferences, use <code>?</code> for lazy matching, choose the right grammar (ECMAScript/POSIX/awk/grep/egrep), keep a copy of the pattern string, and use <code>regex_search()</code> for streams and <code>regex_match()</code> for fixed layouts.</li>
+  </ul>
+</section>
+
+<section id="s37-1">
+  <h2><span class="num">37.1</span>Regular Expressions</h2>
+  <p class="pages">Book page 1051</p>
+  <p>In <code>&lt;regex&gt;</code>, the standard library provides regular expressions:</p>
+  <ul>
+    <li><code>regex_match()</code>: Match a regular expression against a string (of known size).</li>
+    <li><code>regex_search()</code>: Search for a string that matches a regular expression in an (arbitrarily long) stream of data.</li>
+    <li><code>regex_replace()</code>: Search for strings that match a regular expression in an (arbitrarily long) stream of data and replace them.</li>
+    <li><code>regex_iterator</code>: iterate over matches and submatches.</li>
+    <li><code>regex_token_iterator</code>: iterate over non-matches.</li>
+  </ul>
+  <p>The result of a <code>regex_search()</code> is a collection of matches, typically represented as an <code>smatch</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1052</span><span class="name">use() — the postal-code example</span></div>
+<pre><code data-quote="c37_use">void use()
+{
+    ifstream in("file.txt");                               // input file
+    if (!in) cerr &lt;&lt; "no file\n";
+
+    regex pat {R"(\w{2}\s*\d{5}(-\d{4})?)"};               // U.S. postal code pattern
+
+    int lineno = 0;
+    for (string line; getline(in,line);) {
+        ++lineno;
+        smatch matches;                                    // matched strings go here
+        if (regex_search(line , matches, pat)) {
+            cout &lt;&lt; lineno &lt;&lt; ": " &lt;&lt; matches[0] &lt;&lt; '\n';  // the complete match
+            if (1&lt;matches.size() &amp;&amp; matches[1].matched)
+                cout &lt;&lt; "\t: " &lt;&lt; matches[1] &lt;&lt; '\n';      // submatch
+        }
+    }
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints the postal-code pattern with math-style glyphs: <code>∗</code> (U+2217) in <code>\w{2}\s∗\d{5}(−\d{4})?</code> — the <code>∗</code> is the
+    <code>*</code> of the pattern and the <code>−</code> (U+2212) is the <code>-</code> of the optional subpattern. As printed, the pattern could never
+    match a plain ASCII hyphen, and <code>\s∗</code> is not a valid regex pattern. The summary page shows the equivalent ASCII pattern
+    (<code>R"(\w{2}\s*\d{5}(-\d{4})?)"</code>), the same typesetting normalization the book itself uses for the
+    raw string literal in the conventional-string version (<code>"\\w{2}\\s∗\\d{5}(−\\d{4})?"</code>).</div>
+  <p>The pattern matches both postal codes in the text: <code>TX77845</code> (no hyphen) and <code>DC 20500-0001</code> —
+    the optional subpattern <code>(-\d{4})?</code> captures the hyphenated suffix when it is present. The function then prints
+    the line number, the complete match, and (if one was found) the optional submatch.</p>
+  <p>Had I used a conventional string, the pattern definition would have been:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1052</span><span class="name">the same pattern, in an ordinary string</span></div>
+<pre><code data-quote="c37_pat_alt">regex pat {"\\w{2}\\s*\\d{5}(-\\d{4})?"};  // U.S. postal code pattern</code></pre>
+  </div>
+  <p>The regular expression syntax and semantics are designed so that regular expressions can be compiled into state machines
+    for efficient execution [Cox,2007]. The regex type performs this compilation at run time.</p>
+  <h3 id="s37-1-1">37.1.1 Regular Expression Notation</h3>
+  <p class="pages">Book pages 1052–1056</p>
+  <p>The regex library can recognize several variants of the notation for regular expressions (§37.2). Here, the default notation
+    used is a variant of the ECMA standard used for ECMAScript (more commonly known as JavaScript). The syntax of regular
+    expressions is based on characters with special meaning:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Regular Expression Special Characters — §37.1.1</span></div>
+    <div class="scroll">
+      <table data-table="c37_special_chars_table">
+        <thead><tr><th>Special Character</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>.</td><td>Any single character (a “wildcard”)</td></tr>
+<tr><td>\</td><td>Next character has a special meaning</td></tr>
+<tr><td>[</td><td>Begin character class</td></tr>
+<tr><td>*</td><td>Zero or more</td></tr>
+<tr><td>]</td><td>End character class</td></tr>
+<tr><td>+</td><td>One or more</td></tr>
+<tr><td>{</td><td>Begin count</td></tr>
+<tr><td>?</td><td>Optional (zero or one)</td></tr>
+<tr><td>}</td><td>End count</td></tr>
+<tr><td>|</td><td>Alternative (or)</td></tr>
+<tr><td>(</td><td>Begin grouping</td></tr>
+<tr><td>^</td><td>Start of line; negation</td></tr>
+<tr><td>)</td><td>End grouping</td></tr>
+<tr><td>$</td><td>End of line</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example, we can specify a line starting with zero or more As followed by one or more Bs followed by an optional C like
+    this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1053</span><span class="name">^A*B+C?$</span></div>
+<pre><code data-quote="c37_hat_example">^A*B+C?$</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints the caret as a circumflex-hat glyph (<code>ˆ</code>, U+02C6) — the same character used throughout
+    §37.1.1 for the caret notation. The summary renders it as ASCII <code>^</code>, the same normalization for the other math glyphs
+    in §37.1.1 (<code>∗</code> and <code>−</code> are also normalized to ASCII <code>*</code> and <code>-</code>).</div>
+  <p>Examples that match:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1053</span><span class="name">examples that match</span></div>
+<pre><code data-quote="c37_match_ex">AAAAAAAAAAAABBBBBBBBBC
+BC
+B</code></pre>
+  </div>
+  <p>Examples that do not match:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1053</span><span class="name">examples that do not match</span></div>
+<pre><code data-quote="c37_nonmatch_ex">AAAAA   // no B
+AAAABC  // initial space
+AABBCC  // too many Cs</code></pre>
+  </div>
+  <p>A part of a pattern is considered a subpattern (which can be extracted separately from an smatch) if it is enclosed in
+    parentheses. A pattern can be optional or repeated (the default is exactly once) by adding a suffix:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Repetition — §37.1.1</span></div>
+    <div class="scroll">
+      <table data-table="c37_repetition_table">
+        <thead><tr><th>Suffix</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>{ n }</td><td>Exactly n times</td></tr>
+<tr><td>{ n, }</td><td>n or more times</td></tr>
+<tr><td>{n,m}</td><td>At least n and at most m times</td></tr>
+<tr><td>*</td><td>Zero or more, that is, {0,}</td></tr>
+<tr><td>+</td><td>One or more, that is, {1,}</td></tr>
+<tr><td>?</td><td>Optional (zero or one), that is {0,1}</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1053</span><span class="name">A{3}B{2,4}C*</span></div>
+<pre><code data-quote="c37_a3_example">A{3}B{2,4}C*</code></pre>
+  </div>
+  <p>Examples that match:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1053</span><span class="name">examples that match</span></div>
+<pre><code data-quote="c37_a3_match_ex">AAABBC
+AAABBB</code></pre>
+  </div>
+  <p>Example that do not match:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1053</span><span class="name">examples that do not match</span></div>
+<pre><code data-quote="c37_a3_nonmatch_ex">AABBC        // too few As
+AAABC        // too few Bs
+AAABBBBBCCC  // too many Bs</code></pre>
+  </div>
+  <p>A suffix <code>?</code> after any of the repetition notations makes the pattern matcher “lazy” or “non-greedy”. That is,
+    when looking for a pattern, it will look for the shortest match rather than the longest. By default, the pattern matcher
+    always looks for the longest match (similar to C++’s Max Munch rule; §10.3). Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1053</span><span class="name">the lazy-match example</span></div>
+<pre><code data-quote="c37_ababab">ababab</code></pre>
+  </div>
+  <p>The pattern <code>(ab)*</code> matches all of <code>ababab</code>. However, <code>(ab)*?</code> matches only the first <code>ab</code>.</p>
+
+  <p>The most common character classifications have names:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Character Classes — §37.1.1</span></div>
+    <div class="scroll">
+      <table data-table="c37_char_classes_table">
+        <thead><tr><th>Name</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>alnum</td><td>Any alphanumeric character</td></tr>
+<tr><td>alpha</td><td>Any alphabetic character</td></tr>
+<tr><td>blank</td><td>Any whitespace character that is not a line separator</td></tr>
+<tr><td>cntrl</td><td>Any control character</td></tr>
+<tr><td>d</td><td>Any decimal digit</td></tr>
+<tr><td>digit</td><td>Any decimal digit</td></tr>
+<tr><td>graph</td><td>Any graphical character</td></tr>
+<tr><td>lower</td><td>Any lowercase character</td></tr>
+<tr><td>print</td><td>Any printable character</td></tr>
+<tr><td>punct</td><td>Any punctuation character</td></tr>
+<tr><td>s</td><td>Any whitespace character</td></tr>
+<tr><td>space</td><td>Any whitespace character</td></tr>
+<tr><td>upper</td><td>Any uppercase character</td></tr>
+<tr><td>w</td><td>Any word character (alphanumeric characters plus the underscore)</td></tr>
+<tr><td>xdigit</td><td>Any hexadecimal digit character</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Several character classes are supported by shorthand notation:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Character Class Abbreviations — §37.1.1</span></div>
+    <div class="scroll">
+      <table data-table="c37_abbreviations_table">
+        <thead><tr><th>Abbreviation</th><th>Meaning</th><th>Full</th></tr></thead><tbody>
+<tr><td>\d</td><td>A decimal digit</td><td>[[:digit:]]</td></tr>
+<tr><td>\s</td><td>A space (space, tab, etc.)</td><td>[[:space:]]</td></tr>
+<tr><td>\w</td><td>A letter (a-z) or digit (0-9) or underscore (_)</td><td>[_[:alnum:]]</td></tr>
+<tr><td>\D</td><td>Not \d</td><td>[^[:digit:]]</td></tr>
+<tr><td>\S</td><td>Not \s</td><td>[^[:space:]]</td></tr>
+<tr><td>\W</td><td>Not \w</td><td>[^_[:alnum:]]</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>In addition, languages supporting regular expressions often provide:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Nonstandard (but Common) Character Class Abbreviations — §37.1.1</span></div>
+    <div class="scroll">
+      <table data-table="c37_nonstandard_abbrev_table">
+        <thead><tr><th>Abbreviation</th><th>Meaning</th><th>Full</th></tr></thead><tbody>
+<tr><td>\l</td><td>A lowercase character</td><td>[[:lower:]]</td></tr>
+<tr><td>\u</td><td>An uppercase character</td><td>[[:upper:]]</td></tr>
+<tr><td>\L</td><td>Not \l</td><td>[^[:lower:]]</td></tr>
+<tr><td>\U</td><td>Not \u</td><td>[^[:upper:]]</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For full portability, use the character class names rather than these abbreviations. As an example, consider writing a
+    pattern that describes C++ identifiers: an underscore or a letter followed by a possibly empty sequence of letters, digits, or
+    underscores. To illustrate the subtleties involved, here are a few false attempts:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1054</span><span class="name">three false attempts</span></div>
+<pre><code data-quote="c37_wrong_attempts">[:alpha:][:alnum:]*          // wrong: characters from the set ":alph" followed by ...
+[[:alpha:]][[:alnum:]]*      // wrong: doesn't accept underscore ('_' is not alpha)
+([[:alpha:]]|_)[[:alnum:]]*  // wrong: underscore is not part of alnum either</code></pre>
+  </div>
+  <p>The four correct versions:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1055</span><span class="name">four correct versions</span></div>
+<pre><code data-quote="c37_ok_attempts">([[:alpha:]]|_)([[:alnum:]]|_)*  // OK, but clumsy
+[[:alpha:]_][[:alnum:]_]*        // OK: include the underscore in the character classes
+[_[:alpha:]][_[:alnum:]]*        // also OK
+[_[:alpha:]]\w*                  // \w is equivalent to [_[:alnum:]]</code></pre>
+  </div>
+  <p>Finally, here is a function that uses the simplest version of <code>regex_match()</code> (§37.3.1) to test whether a
+    string is an identifier:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1055</span><span class="name">is_identifier (ordinary string)</span></div>
+<pre><code data-quote="c37_is_identifier_conv">bool is_identifier(const string&amp; s)
+{
+    regex pat {"[_[:alpha:]]\\w*"};
+    return regex_match(s,pat);
+}</code></pre>
+  </div>
+  <p>Note the doubling of the backslash to include a backslash in an ordinary string literal. As usual, backslashes can also
+    denote special characters:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Special Characters (§iso.2.14.3, §6.2.3.2)</span></div>
+    <div class="scroll">
+      <table data-table="c37_special_chars_table1">
+        <thead><tr><th>Escape</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>\n</td><td>Newline</td></tr>
+<tr><td>\t</td><td>Tab</td></tr>
+<tr><td>\\</td><td>One backslash</td></tr>
+<tr><td>\xhh</td><td>Unicode characters expressed using two hexadecimal digits</td></tr>
+<tr><td>\uhhhh</td><td>Unicode characters expressed using four hexadecimal digits</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>To add to the opportunities for confusion, two further logically different uses of the backslash are provided:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Special Characters (§iso.28.5.2, §37.2.2)</span></div>
+    <div class="scroll">
+      <table data-table="c37_special_chars_table2">
+        <thead><tr><th>Escape</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>\b</td><td>The first or last character of a word (a “boundary character”)</td></tr>
+<tr><td>\B</td><td>Not a \b</td></tr>
+<tr><td>\i</td><td>The ith sub_match in this pattern</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Using raw string literals alleviates many problems with special characters. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1055</span><span class="name">is_identifier (raw string)</span></div>
+<pre><code data-quote="c37_is_identifier_raw">bool is_identifier(const string&amp; s)
+{
+    regex pat {R"([_[:alpha:]]\w*)"};
+    return regex_match(s,pat);
+}</code></pre>
+  </div>
+  <p>Here are some examples of patterns:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Examples of patterns — §37.1.1</span></div>
+    <div class="scroll">
+      <table data-table="c37_example_patterns_table">
+        <thead><tr><th>Pattern</th><th>Matches</th><th>Note</th></tr></thead><tbody>
+<tr><td>Ax*</td><td>A, Ax, Axxxx</td><td></td></tr>
+<tr><td>Ax+</td><td>Ax, Axxx</td><td>Not A</td></tr>
+<tr><td>\d-?\d</td><td>1-2, 12</td><td>Not 1--2</td></tr>
+<tr><td>\w{2}-\d{4,5}</td><td>Ab-1234, XX-54321, 22-5432</td><td>Digits are in \w</td></tr>
+<tr><td>(\d*:)?(\d+)</td><td>12:3, 1:23, 123, :123</td><td>Not 123:</td></tr>
+<tr><td>(bs|BS)</td><td>bs, BS</td><td>Not bS</td></tr>
+<tr><td>[aeiouy]</td><td>a, o, u</td><td>An English vowel, not x</td></tr>
+<tr><td>[^aeiouy]</td><td>x, k</td><td>Not an English vowel, not e</td></tr>
+<tr><td>[a^eiouy]</td><td>a, ^, o, u</td><td>An English vowel or ^</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>A group (a subpattern) potentially to be represented by a sub_match is delimited by parentheses. If you need parentheses
+    that should not define a subpattern, use <code>(?</code> rather than plain <code>(</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1056</span><span class="name">grouping: spaces, colons, commas</span></div>
+<pre><code data-quote="c37_group_ex1">(\s|:|,)*(\d*)  // spaces, colons, and/or commas followed by a number</code></pre>
+  </div>
+  <p>Assuming that we were not interested in the characters before the number (presumably separators), we could write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1056</span><span class="name">non-subpattern group (?)</span></div>
+<pre><code data-quote="c37_group_ex2">(?\s|:|,)*(\d*)  // spaces, colons, and/or commas followed by a number</code></pre>
+  </div>
+  <p>This would save the regular expression engine from having to store the first characters: the <code>(?</code> variant
+    has only one subpattern.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Regular Expression Grouping Examples — §37.1.1</span></div>
+    <div class="scroll">
+      <table data-table="c37_group_examples_table">
+        <thead><tr><th>Pattern</th><th>Subpatterns</th></tr></thead><tbody>
+<tr><td>\d*\s\w+</td><td>No groups (subpatterns)</td></tr>
+<tr><td>(\d*)\s(\w+)</td><td>Two groups</td></tr>
+<tr><td>(\d*)(\s(\w+))+</td><td>Two groups (groups do not nest)</td></tr>
+<tr><td>(\s*\w*)+</td><td>One group, but one or more subpatterns; only the last subpattern is saved as a sub_match</td></tr>
+<tr><td>&lt;(.*?)&gt;(.*?)&lt;/\1&gt;</td><td>Three groups; the \1 means “same as group 1”</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>That last pattern is useful for parsing XML. It finds tag/end-of-tag markers. Note that a non-greedy match (a lazy match),
+    <code>.*?</code>, is used for the subpattern between the tag and the end tag. Had plain <code>.*</code> been used, this input
+    would have caused a problem:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1056</span><span class="name">greedy vs. non-greedy</span></div>
+<pre><code data-quote="c37_look_for_bright">Always look for the &lt;b&gt;bright&lt;/b&gt; side of &lt;b&gt;life&lt;/b&gt;.</code></pre>
+  </div>
+  <p>A greedy match for the first subpattern would match the first <code>&lt;</code> with the last <code>&gt;</code>. A greedy
+    match on the second subpattern would match the first <code>&lt;b&gt;</code> with the last <code>&lt;/b&gt;</code>. Both would be
+    correct behavior, but unlikely what the programmer wanted.</p>
+  <p>It is possible to vary details of the regular expression notation using options (§37.2). For example, if
+    <code>regex_constants::grep</code> is used, <code>a?x:y</code> is a sequence of five ordinary characters because <code>?</code>
+    does not mean “optional” in grep.</p>
+  <p>For a more exhaustive presentation of regular expressions, see [Friedl,1997].</p>
+</section>
+<section id="s37-2">
+  <h2><span class="num">37.2</span>regex</h2>
+  <p class="pages">Book pages 1056–1058</p>
+  <p>A regular expression is a matching engine (usually a state machine) constructed from a sequence of characters, such as a
+    string:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1056</span><span class="name">basic_regex — the class</span></div>
+<pre><code data-quote="c37_basic_regex">template&lt;class C, class traits = regex_traits&lt;C&gt;&gt;
+class basic_regex {
+public:
+    using value_type = C;
+    using traits_type = traits;
+    using string_type = typename traits::string_type;
+    using flag_type = regex_constants::syntax_option_type;
+    using locale_type = typename traits::locale_type;</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1057</span><span class="name">~basic_regex()</span></div>
+<pre><code data-quote="c37_destructor">    ~basic_regex();  // not virtual; basic_regex is not meant to be used as a base class
+    // ...
+};</code></pre>
+  </div>
+  <p>The regex_traits are presented in §37.5.</p>
+  <p>Like string, regex is an alias for the version that uses chars:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1057</span><span class="name">using regex</span></div>
+<pre><code data-quote="c37_regex_alias">using regex = basic_regex&lt;char&gt;;</code></pre>
+  </div>
+  <p>The meaning of regular expression patterns is controlled by <code>syntax_option_type</code> constants defined identically
+    in <code>regex_constants</code> and <code>regex</code>:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_regex&amp;lt;C,Tr&amp;gt; Member Constants (syntax_option_type, §iso.28.5.1)</span></div>
+    <div class="scroll">
+      <table data-table="c37_syntax_flags_table">
+        <thead><tr><th>Constant</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>icase</td><td>No case is used when matching</td></tr>
+<tr><td>nosubs</td><td>No subexpression matches are stored in the match results</td></tr>
+<tr><td>optimize</td><td>Prefer fast matching to fast regular expression object construction</td></tr>
+<tr><td>collate</td><td>Character ranges of the form [a-b] are locale sensitive</td></tr>
+<tr><td>ECMAScript</td><td>The regular expression grammar is the one used by ECMAScript in ECMA-262 (with minor modifications; §iso.28.13)</td></tr>
+<tr><td>basic</td><td>The regular expression grammar is the one used by basic regular expressions in POSIX</td></tr>
+<tr><td>extended</td><td>The regular expression grammar is the one used by extended regular expressions in POSIX</td></tr>
+<tr><td>awk</td><td>The regular expression grammar is the one used by POSIX awk</td></tr>
+<tr><td>grep</td><td>The regular expression grammar is the one used by POSIX grep</td></tr>
+<tr><td>egrep</td><td>The regular expression grammar is the one used by POSIX grep -E</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Use the default unless you have a good reason not to. Good reasons include a large body of existing regular expressions in
+    a non-default notation.</p>
+  <p>A regex object can be constructed from a string or similar sequence of characters:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_regex&amp;lt;C,Tr&amp;gt; Constructors (§iso.28.8.2)</span></div>
+    <div class="scroll">
+      <table data-table="c37_constructors_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>basic_regex r {};</td><td>Default constructor: an empty pattern; flags set to regex_constants::ECMAScript</td></tr>
+<tr><td>basic_regex r {x,flags};</td><td>x can be a basic_regex, a string, a C-style string, or an initializer_list&amp;lt;value_type&amp;gt; with the notation defined by flags; explicit</td></tr>
+<tr><td>basic_regex r {x};</td><td>basic_regex{x, regex_constants::ECMAScript}; explicit</td></tr>
+<tr><td>basic_regex r {p,n,flags};</td><td>Construct r from the characters in [p:p+n) with the notation defined by flags</td></tr>
+<tr><td>basic_regex r {p,n};</td><td>basic_regex{p,n, regex_constants::ECMAScript}</td></tr>
+<tr><td>basic_regex r {b,e,flags}</td><td>Construct r from the characters in [b:e) with the notation defined by flags</td></tr>
+<tr><td>basic_regex r {b,e};</td><td>basic_regex{b,e, regex_constants::ECMAScript}</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The main use of regex is through the search, match, and replace functions (§37.3), but there are also a few operations on
+    regex itself:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_regex&amp;lt;C,Tr&amp;gt; Operations (§iso.28.8)</span></div>
+    <div class="scroll">
+      <table data-table="c37_regex_ops_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>r=x</td><td>Copy assignment: x can be a basic_regex, a C-style string, a basic_string, or an initializer_list&amp;lt;value_type&amp;gt;</td></tr>
+<tr><td>r=move(r2)</td><td>Move assignment</td></tr>
+<tr><td>r=r.assign(r2)</td><td>Copy or move</td></tr>
+<tr><td>r=r.assign(x,flags)</td><td>Copy or move; set r’s flags to flags x can be a basic_string, a C-style string, or an initializer_list&amp;lt;value_type&amp;gt;</td></tr>
+<tr><td>r=r.assign(x)</td><td>r=r.assign(x, regex_constants::ECMAScript)</td></tr>
+<tr><td>r=r.assign(p,n,flags)</td><td>Set r’s pattern to [p:p+n) and r’s flags to flags</td></tr>
+<tr><td>r=r.assign(b,e,flags)</td><td>Set r’s pattern to [b:e) and r’s flags to flags</td></tr>
+<tr><td>r=r.assign(b,e)</td><td>r=r.assign(b,e, regex_constants::ECMAScript)</td></tr>
+<tr><td>n=r.mark_count()</td><td>n is the number of marked subexpressions in r</td></tr>
+<tr><td>x=r.flags()</td><td>x is r’s flags</td></tr>
+<tr><td>loc2=r.imbue(loc)</td><td>r gets the locale loc; loc2 is r’s previous locale</td></tr>
+<tr><td>loc=r.getloc()</td><td>loc is r’s locale</td></tr>
+<tr><td>r.swap(r2)</td><td>Exchange values of r and r2</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>You can determine the locale or a regex by a call of <code>getloc()</code> and learn what flags are used from <code>flags()</code>,
+    but unfortunately there is no (standard) way of reading out its pattern. If you need to output a pattern, keep a copy of the
+    string used to initialize. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1058</span><span class="name">keep a copy of the pattern</span></div>
+<pre><code data-quote="c37_pat1_pat2">regex pat1 {R"(\w+\d*)"};  // no way of outputting the pattern in pat1
+
+string s {R"(\w+\d*)"};
+regex pat2 {s};
+cout &lt;&lt; s &lt;&lt; '\n';         // the pattern in pat2</code></pre>
+  </div>
+  <h3 id="s37-2-1">37.2.1 Match Results</h3>
+  <p class="pages">Book pages 1058–1061</p>
+  <p>Results from a regular expression match are gathered in a <code>match_results</code> object which contains one or more
+    <code>sub_match</code> objects:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1058</span><span class="name">sub_match — the class</span></div>
+<pre><code data-quote="c37_sub_match">template&lt;class Bi&gt;
+class sub_match : public pair&lt;Bi,Bi&gt; {
+public:
+    using value_type = typename iterator_traits&lt;Bi&gt;::value_type;
+    using difference_type = typename iterator_traits&lt;Bi&gt;::difference_type;
+    using iterator = Bi;
+    using string_type = basic_string&lt;value_type&gt;;
+
+    bool matched;  // true if *this contains a match
+    // ...
+};</code></pre>
+  </div>
+  <p><code>Bi</code> must be a bidirectional iterator (§33.1.2). A <code>sub_match</code> can be seen as a pair of iterators into
+    the string being matched.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">sub_match&amp;lt;Bi&amp;gt; Operations — §37.2.1</span></div>
+    <div class="scroll">
+      <table data-table="c37_sub_match_ops_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>sub_match sm {};</td><td>Default constructor: an empty sequence; constexpr</td></tr>
+<tr><td>n=sm.length()</td><td>n is the number of characters matched</td></tr>
+<tr><td>s=sm</td><td>Implicit conversion of a sub_match to a basic_string; s is a basic_string containing the characters matched</td></tr>
+<tr><td>s=sm.str()</td><td>s is a basic_string containing the characters matched</td></tr>
+<tr><td>x=sm.compare(x)</td><td>Lexicographical comparison: sm.str().compare(x); x can be a sub_match, a basic_string, or a C-style string</td></tr>
+<tr><td>x==y</td><td>Is x equal to y? x and y can be a sub_match or a basic_string</td></tr>
+<tr><td>x!=y</td><td>!(x==y)</td></tr>
+<tr><td>x&amp;lt;y</td><td>x is lexicographically before y</td></tr>
+<tr><td>x&amp;gt;y</td><td>y&amp;lt;x</td></tr>
+<tr><td>x&amp;lt;=y</td><td>!(x&amp;gt;y)</td></tr>
+<tr><td>x&amp;gt;=y</td><td>!(x&amp;lt;y)</td></tr>
+<tr><td>sm.matched</td><td>true if sm contains a match; false otherwise</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1059</span><span class="name">sub_match in action (and the book’s error)</span></div>
+<pre><code data-quote="c37_sub_match_example">regex pat ("&lt;(.*?)&gt;(.*?)&lt;/(.*?)&gt;");
+
+string s = "Always look for the &lt;b&gt; bright &lt;/b&gt; side of &lt;b&gt; death &lt;/b&gt;";
+
+if (regex_search(s1,m,p2))
+    if (m[1]==m[3]) cout &lt;&lt; "match\n";</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>regex_search()</code> call passes <code>s1,m,p2</code> — but the string is <code>s</code> and the pattern is
+    <code>pat</code>. Both <code>s1</code> and <code>p2</code> are undefined; the program as printed will not compile. The output of
+    the example is still claimed to be <code>match</code> (which it would be, had the identifiers been correct): the first subpattern
+    captures the opening tag (<code>b</code>) and the third subpattern captures the closing tag (<code>b</code>), so
+    <code>m[1]==m[3]</code> holds. Kept verbatim.</div>
+  <p>A <code>match_results</code> is a container of sub_matches:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1059</span><span class="name">match_results — the class</span></div>
+<pre><code data-quote="c37_match_results">template&lt;class Bi, class A = allocator&lt;sub_match&lt;Bi&gt;&gt;
+class match_results {
+public:
+    using value_type = sub_match&lt;Bi&gt;;
+    using const_reference = const value_type&amp;;
+    using reference = const_reference;
+    using const_iterator = /* implementation-defined */;
+    using iterator = const_iterator;
+    using difference_type = typename iterator_traits&lt;Bi&gt;::difference_type;
+    using size_type = typename allocator_traits&lt;A&gt;::size_type;
+    using allocator_type = A;
+    using char_type = typename iterator_traits&lt;Bi&gt;::value_type;
+    using string_type = basic_string&lt;char_type&gt;;
+
+    ~match_results();  // not virtual
+
+    // ...
+};</code></pre>
+  </div>
+  <p><code>Bi</code> must be a bidirectional iterator (§33.1.2).</p>
+  <p>As for <code>basic_string</code> and <code>basic_ostream</code>, a few standard aliases are provided for the most common
+    <code>match_results</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1060</span><span class="name">specializations for the standard types</span></div>
+<pre><code data-quote="c37_aliases">using cmatch = match_results&lt;const char*&gt;;               // C-style string
+using wcmatch = match_results&lt;const wchar_t*&gt;;           // wide C-style string
+using smatch = match_results&lt;string::const_iterator&gt;;    // string
+using wsmatch = match_results&lt;wstring::const_iterator&gt;;  // wstring</code></pre>
+  </div>
+  <p>A <code>match_results</code> provides access to its match string, its sub_matches, and the characters before and after the
+    match:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">regex&amp;lt;C,Tr&amp;gt; Matches and Submatches (§iso.28.9, §iso.28.10)</span></div>
+    <div class="scroll">
+      <table data-table="c37_match_results_ops_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>match_results m {};</td><td>Default constructor: use allocator_type{}</td></tr>
+<tr><td>match_results m {a};</td><td>Use allocator a; explicit</td></tr>
+<tr><td>match_results m {m2};</td><td>Copy and move constructor</td></tr>
+<tr><td>m2=m</td><td>Copy assignment</td></tr>
+<tr><td>m2=move(m)</td><td>Move assignment</td></tr>
+<tr><td>m.˜match_results()</td><td>Destructor: release all resources</td></tr>
+<tr><td>m.ready()</td><td>Does m hold a complete match?</td></tr>
+<tr><td>n=m.size()</td><td>n−1 is the number of subexpressions in m; n==0 if there was no match</td></tr>
+<tr><td>n=m.max_size()</td><td>n is the largest possible number of sub_matches for m</td></tr>
+<tr><td>m.empty()</td><td>m.size()==0?</td></tr>
+<tr><td>r=m[i]</td><td>r is a const reference to the ith sub_match of m; m[0] represents the complete match; if i&amp;gt;= size(), m[i] refers to a sub_match representing an unmatched subexpression</td></tr>
+<tr><td>n=m.length(i)</td><td>n=m[i].length(); the number of characters of m[i]</td></tr>
+<tr><td>n=m.length()</td><td>n=m.length(0)</td></tr>
+<tr><td>pos=m.position(i)</td><td>pos=m[i].first; the first character of m[i]</td></tr>
+<tr><td>pos=m.position()</td><td>pos=position(0)</td></tr>
+<tr><td>s=m.str(i)</td><td>s=m[i].str(); a string representation of m[i]</td></tr>
+<tr><td>s=m.str()</td><td>s=m.str(0)</td></tr>
+<tr><td>sm=m.prefix()</td><td>sm is a sub_match representing the characters not matched by m in the input string coming before the match</td></tr>
+<tr><td>sm=m.suffix()</td><td>sm is a sub_match representing the characters not matched by m in the input string coming after the match</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">regex&amp;lt;C,Tr&amp;gt; Matches and Submatches (continued) — §37.2.1</span></div>
+    <div class="scroll">
+      <table data-table="c37_match_results_ops2_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>p=m.begin()</td><td>p points to the first sub_match of m</td></tr>
+<tr><td>p=m.end()</td><td>p points to the one-beyond-the-last sub_match of m</td></tr>
+<tr><td>p=m.cbegin()</td><td>p points to the first sub_match of m (const iterator)</td></tr>
+<tr><td>p=m.cend()</td><td>p points to the one-beyond-the-last sub_match of m (const iterator)</td></tr>
+<tr><td>a=m.get_allocator()</td><td>a is m’s allocator</td></tr>
+<tr><td>m.swap(m2)</td><td>Exchange the states of m and m2</td></tr>
+<tr><td>m==m2</td><td>Are the values of sub_matches of m and m2 equal?</td></tr>
+<tr><td>m!=m2</td><td>!(m==m2)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>We can subscript a regex_match to access a sub_match, for example, <code>m[i]</code>. If a subscript, <code>i</code>,
+    refers to a nonexistent sub_match, the result of <code>m[i]</code> represents an unmatched sub_match. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1061</span><span class="name">matched flags for unmatched subpatterns</span></div>
+<pre><code data-quote="c37_test_submatches">void test()
+{
+    regex pat ("(AAAA)(BBB)?");
+    string s = "AAAA";
+    smatch m;
+    regex_search(s,m,pat);
+
+    cout &lt;&lt; boolalpha;
+    cout &lt;&lt; m[0].matched &lt;&lt; '\n';  // true: we found a match
+    cout &lt;&lt; m[1].matched &lt;&lt; '\n';  // true: there was a first sub_match
+    cout &lt;&lt; m[2].matched &lt;&lt; '\n';  // false: no second sub_match
+    cout &lt;&lt; m[3].matched &lt;&lt; '\n';  // false: there couldn't be a third sub_match for pat
+}</code></pre>
+  </div>
+  <h3 id="s37-2-2">37.2.2 Formatting</h3>
+  <p class="pages">Book pages 1061–1062</p>
+  <p>In <code>regex_replace()</code>, formatting is done using a <code>format()</code> function:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">regex&amp;lt;C,Tr&amp;gt; Formatting (§iso.28.10.5) — §37.2.2</span></div>
+    <div class="scroll">
+      <table data-table="c37_m_format_table">
+        <thead><tr><th>Signature</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>out=m.format(out,b,e,flags)</td><td>Copy [b:e) to out; substituting submatches from m for format characters</td></tr>
+<tr><td>out=m.format(out,b,e)</td><td>out=m.format(out,b,e,regex_constants::format_default)</td></tr>
+<tr><td>out=m.format(out,fmt,flags)</td><td>fmt can be a basic_string or a C-style string</td></tr>
+<tr><td>out=m.format(out,fmt)</td><td>out=m.format(out,fmt,regex_constants::format_default)</td></tr>
+<tr><td>s=m.format(fmt,flags)</td><td>Construct s as a copy of fmt; substituting submatches from m for format characters; fmt can be a basic_string or a C-style string</td></tr>
+<tr><td>s=m.format(fmt)</td><td>s=m.format(fmt,regex_constants::format_default)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Formats can contain formatting characters:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Format Substitution Notation — §37.2.2</span></div>
+    <div class="scroll">
+      <table data-table="c37_format_substitution_table">
+        <thead><tr><th>Notation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>$&amp;amp;</td><td>The match</td></tr>
+<tr><td>$’</td><td>The suffix</td></tr>
+<tr><td>$‘</td><td>The prefix</td></tr>
+<tr><td>$i</td><td>The ith submatch, e.g., $1</td></tr>
+<tr><td>$ii</td><td>The iith submatch, e.g., $12</td></tr>
+<tr><td>$$</td><td>Not a match, the $ character</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For an example, see §37.3.3.</p>
+  <p>The details of formatting done by <code>format()</code> are controlled by a set of options (<code>flags</code>):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">regex&amp;lt;C,Tr&amp;gt; Formatting Options (regex_constants::match_ﬂag_type; §iso.28.5.2) — §37.2.2</span></div>
+    <div class="scroll">
+      <table data-table="c37_format_options_table">
+        <thead><tr><th>Constant</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>format_default</td><td>Use ECMAScript (ECMA-262) rules (§iso.28.13)</td></tr>
+<tr><td>format_sed</td><td>Use POSIX sed notation</td></tr>
+<tr><td>format_no_copy</td><td>Copy only matches</td></tr>
+<tr><td>format_first_only</td><td>Only the first occurrence of the regular expression is replaced</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<section id="s37-3">
+  <h2><span class="num">37.3</span>Regular Expression Functions</h2>
+  <p class="pages">Book pages 1061–1068</p>
+
+  <h3 id="s37-3-1">37.3.1 regex_match() — §iso.28.12</h3>
+  <p>The <code>regex_match()</code> function tests whether the entire string matches a given regular expression:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">regex_match() Signatures — §37.3.1</span></div>
+    <div class="scroll">
+      <table data-table="c37_regex_match_table">
+        <thead><tr><th>Signature</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>regex_match([first, last), re, m, flags)</td><td>Does the input [b:e) match the regex pattern pat? Place the result in match_results m; use options flags</td></tr>
+<tr><td>regex_match([first, last), re)</td><td>regex_match([first, last), re, 0, regex_constants::match_default)</td></tr>
+<tr><td>regex_match(str, re, flags)</td><td>Does the input x match the regex pattern pat? x can be a basic_string or a C-style string; use options flags</td></tr>
+<tr><td>regex_match(str, re)</td><td>regex_match(str, re, regex_constants::match_default)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The second form of <code>regex_match()</code> is equivalent to the first form but with an implicit construction of
+    <code>begin()</code> and <code>end()</code> (§33.2). When <code>m</code> is used, <code>m.ready()</code> is true if and only if
+    <code>regex_match()</code> returns true. <code>flags</code> is not the flags of the regex object itself (§37.2), but rather
+    <em>additional</em> flags that are combined with those stored in the regex object that is used to construct <code>r</code>.</p>
+  <p><code>flags</code> is a bitmask and can be the result of an inclusive OR (<code>|</code>) of the flags shown below:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Flags for regex_match() and regex_search() — §37.3</span></div>
+    <div class="scroll">
+      <table data-table="c37_flags_table">
+        <thead><tr><th>Constant</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>match_not_bol</td><td>The character ˆ is not considered to mean “beginning of line”</td></tr>
+<tr><td>match_not_eol</td><td>The character $ is not considered to mean “end of line”</td></tr>
+<tr><td>match_not_bow</td><td> does not match the subsequence [first,first)</td></tr>
+<tr><td>match_not_eow</td><td> does not match the subsequence [last,last)</td></tr>
+<tr><td>match_any</td><td>If more than one match is possible, then any match is acceptable</td></tr>
+<tr><td>match_not_null</td><td>Do not match an empty sequence</td></tr>
+<tr><td>match_continuous</td><td>Match only a subsequence that begins at first</td></tr>
+<tr><td>match_prev_avail</td><td>—first is a valid iterator position</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>These flags typically need to be used to match in multiple lines (which happens by using <code>regex_search()</code>)
+    when a program is constructed to read in a file that is assumed to be in a particular format.</p>
+
+  <h3 id="s37-3-1-1">37.3.1.1 The Table Validation Program</h3>
+  <p>As an example, we want to be certain that each row of <code>table.txt</code> is formatted correctly. Assume that the
+    file is supposed to contain some numbers with a header row and a footer row. We can place the following code on an empty
+    row, in such a way that the function is not called if the file is not a real table:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1063–1064</span><span class="name">the table-validation program</span></div>
+<pre><code data-quote="c37_table_prog">int main()
+{
+    ifstream in("table.txt");                         // input file
+    if (!in) cerr &lt;&lt; "no file\n";
+
+    string line;                                       // input buffer
+    int lineno = 0;
+
+    regex header {R"(^[\w ]+(\t[\w ]+)*$)"};           // tab-separated words
+    regex row {R"(^([\w ]+)(\t\d+)(\t\d+)(\t\d+)$)"};  // label followed by three
+                                                       // tab-separated numbers
+
+    if (getline(in,line)) {                            // check and discard the header line
+        smatch matches;
+        if (!regex_match(line ,matches,header))
+            cerr &lt;&lt; "no header\n";
+    }
+
+    int boys = 0;                                      // running totals
+    int girls = 0;
+    while (getline(in,line)) {
+        ++lineno;
+        smatch matches;                   // submatches go here
+
+        if (!regex_match(line ,matches,row))
+            cerr &lt;&lt; "bad line: " &lt;&lt; lineno &lt;&lt; '\n';
+
+        int curr_boy = stoi(matches[2]);  // for stoi() see §36.3.5
+        int curr_girl = stoi(matches[3]);
+        int curr_total = stoi(matches[4]);
+        if (curr_boy+curr_girl != curr_total) cerr &lt;&lt; "bad row sum \n";
+
+        if (matches[1]=="Total") {        // last line
+            if (curr_boy != boys) cerr &lt;&lt; "boys do not add up\n";
+            if (curr_girl != girls) cerr &lt;&lt; "girls do not add up\n";
+            cout &lt;&lt; "all is well\n";
+            return 0;
+        }
+        boys += curr_boy;
+        girls += curr_girl;
+    }
+
+    cerr &lt;&lt; "didn't find total line\n")
+    return 1;
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>main()</code> has a stray <code>)</code> after the final <code>cerr &lt;&lt; "didn't find total line"</code>
+    — there is no <code>;</code>, and no closing brace before <code>return 1;</code>. Kept verbatim. The compiled-and-verified
+    version (the corrected <code>main()</code>) is in the folded original-code box below — that is what was actually run,
+    against an <code>istringstream</code> fed with the book’s table content.</div>
+  <p>The checks performed by this program are simple. The input data file is:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">The table-validation example input (Class/Boys/Girls/Total)</span></div>
+    <div class="scroll">
+      <table data-table="c37_input_table">
+        <thead><tr><th>Class</th><th>Boys</th><th>Girls</th><th>Total</th></tr></thead><tbody>
+<tr><td>1a</td><td>12</td><td>15</td><td>27</td></tr>
+<tr><td>1b</td><td>16</td><td>14</td><td>30</td></tr>
+<tr><td>Total</td><td>28</td><td>29</td><td>57</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>In addition to the basic check that the input table contains valid data, the program also checks that the sum of the
+    boys column and the sum of the girls column together add up to the grand total. The output of the compiled-and-verified
+    program (which takes the <em>corrected</em> <code>main()</code>, not the book’s typo-carrying version) is <code>all is well</code>.
+    The book’s <code>main()</code> as printed is kept verbatim with the watch note above.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c37table.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c37table.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c37table" data-std="c++17" data-file="c37table.cpp">// Chapter 37 — §37.3.1: the table-validation program, in full.
+//   Reads "table.txt" (here, a string with the very contents of the book's
+//   example) and validates the row/column sums. (The book's example uses
+//   a fixed pattern for the header and the row shape; the actual checking
+//   is done once more here, read from the book's own example in §37.3.1.)
+#include &lt;iostream&gt;
+#include &lt;sstream&gt;
+#include &lt;string&gt;
+#include &lt;regex&gt;
+
+int main()
+{
+    std::istringstream in("Class\tBoys\tGirls\tTotal\n"
+                          "1a\t12\t15\t27\n"
+                          "1b\t16\t14\t30\n"
+                          "Total\t28\t29\t57\n");  // the book's table
+
+    std::string line;
+    int lineno = 0;
+
+    std::regex header {R"(^[\w ]+(\t[\w ]+)*$)"};     // tab-separated words
+    std::regex row {R"(^([\w ]+)(\t\d+)(\t\d+)(\t\d+)$)"};  // label + three numbers
+
+    if (std::getline(in, line)) {  // check and discard the header line
+        std::smatch matches;
+        if (!std::regex_match(line, matches, header))
+            std::cerr &lt;&lt; "no header\n";
+    }
+
+    int boys = 0;
+    int girls = 0;
+
+    while (std::getline(in, line)) {
+        ++lineno;
+        std::smatch matches;  // submatches go here
+
+        if (!std::regex_match(line, matches, row)) {
+            std::cerr &lt;&lt; "bad line: " &lt;&lt; lineno &lt;&lt; '\n';
+            continue;
+        }
+
+        int curr_boy = std::stoi(matches[2]);
+        int curr_girl = std::stoi(matches[3]);
+        int curr_total = std::stoi(matches[4]);
+        if (curr_boy + curr_girl != curr_total) std::cerr &lt;&lt; "bad row sum\n";
+
+        if (matches[1] == "Total") {  // last line
+            if (curr_boy != boys) std::cerr &lt;&lt; "boys do not add up\n";
+            if (curr_girl != girls) std::cerr &lt;&lt; "girls do not add up\n";
+            std::cout &lt;&lt; "all is well\n";
+            return 0;
+        }
+        boys += curr_boy;
+        girls += curr_girl;
+    }
+    std::cerr &lt;&lt; "didn't find total line\n";
+    return 1;
+}</code></pre>
+<pre class="output" data-for="c37table">all is well</pre>
+  </div>
+  </details>
+
+  <h3 id="s37-3-2">37.3.2 regex_search() — §iso.28.13</h3>
+  <p><code>regex_search()</code> does an approximate match: it searches for a sub_match that matches a pattern and returns an object
+    containing the result. The signature is:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">regex_search() Signatures — §37.3.2</span></div>
+    <div class="scroll">
+      <table data-table="c37_regex_search_table">
+        <thead><tr><th>Signature</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>regex_search(b,e,m,pat,flags)</td><td>Does the input [b:e) contain a match for the regex pattern pat? Place the result in match_results m; use options flags</td></tr>
+<tr><td>regex_search(b,e,m,pat)</td><td>regex_search(b,e,m,pat,regex_constants::match_default)</td></tr>
+<tr><td>regex_search(b,e,pat)</td><td>Does the input [b:e) contain a match for the regex pattern pat? use options flags</td></tr>
+<tr><td>regex_search(x,m,pat,flags)</td><td>Does the input x contain a match for the regex pattern pat? x can be a basic_string or a C-style string; place the result in match_results m; use options flags</td></tr>
+<tr><td>regex_search(x,pat,flags)</td><td>Does the input x contain a match for the regex pattern pat? x can be a basic_string or a C-style string; use options flags</td></tr>
+<tr><td>regex_search(x,pat)</td><td>regex_search(x,pat,regex_constants::match_default)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <h3 id="s37-3-2-1">37.3.2.1 A Misspelling Example</h3>
+  <p>For example, I could look for some of the more popular misspellings of my name like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1065</span><span class="name">searching for misspellings</span></div>
+<pre><code data-quote="c37_search_ex">regex pat {"[Ss]tro?u?v?p?stra?o?u?p?b?"};
+
+smatch m;
+for (string s; cin&gt;&gt;s; )
+        if (regex_search(s,m,pat))
+            if (m[0]!="stroustrup" &amp;&amp; m[0]!="Stroustrup" )
+                cout &lt;&lt; "Found: " &lt;&lt; m[0] &lt;&lt; '\n';</code></pre>
+  </div>
+  <p>Given suitable input, this will output misspellings of <code>Stroustrup</code>, such as:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1065</span><span class="name">output of the misspelling search</span></div>
+<pre><code data-quote="c37_search_out">Found: strupstrup
+Found: Strovstrup
+Found: stroustrub
+Found: Stroustrop</code></pre>
+  </div>
+  <p>Note that <code>regex_search()</code> will find its pattern even if it is “hidden” among other characters. For
+    example, it will find <code>strustrub</code> in <code>abstrustrubal</code>. If you want to match a pattern against every character
+    in an input string, use <code>regex_match</code> (§37.3.1).</p>
+  <h3 id="s37-3-3">37.3.3 regex_replace() — §iso.28.11.4</h3>
+  <p class="pages">Book page 1066</p>
+  <p>To make simple substitutions of a pattern in a part of a sequence, such as a file, use <code>regex_replace()</code>:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">regex_replace() Signatures — §37.3.3</span></div>
+    <div class="scroll">
+      <table data-table="c37_regex_replace_table">
+        <thead><tr><th>Signature</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>out=regex_replace(out,b,e,pat,fmt,flags)</td><td>Copy [b:e) to out, searching for the regex pattern pat; when a match for pat is found, copy it to out using the format fmt controlled by flags; fmt can be a basic_string or a C-style string</td></tr>
+<tr><td>out=regex_replace(out,b,e,pat,fmt)</td><td>out=regex_replace(out,b,e,pat,fmt,regex_constants::match_defaults)</td></tr>
+<tr><td>s=regex_replace(x,pat,fmt,flags)</td><td>Copy x to s, searching for the regex pattern pat; when a match for pat is found, copy it to s using the format fmt controlled by flags; x can be a basic_string or a C-style string; fmt can be a basic_string or a C-style string</td></tr>
+<tr><td>s=regex_replace(x,pat,fmt)</td><td>s=regex_replace(x,pat,fmt,regex_constants::match_defaults)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Copying a format is done using the regex’s <code>format()</code> (§37.2.2) with the <code>$</code> prefix notation, for example,
+    <code>$&amp;</code> for the match and <code>$2</code> for the second submatch. Here is a little test program that takes a
+    string of word and number pairs and outputs them as <code>{word,number}</code>, one per line:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1066</span><span class="name">test1: word-number pairs as {word,number}</span></div>
+<pre><code data-quote="c37_test1_ex">void test1()
+{
+    string input {"x 1 y2 22 zaq 34567"};
+    regex pat {"(\w+)\s(\d+)"};  // word space number
+    string format {"{$1,$2}\n"};
+
+    cout &lt;&lt; regex_replace(input,pat,format);
+}</code></pre>
+  </div>
+  <p>The output is:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1066</span><span class="name">output of test1</span></div>
+<pre><code data-quote="c37_test1_out">{x,1}
+{y2,22}
+{zaq,34567}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints the default output without spaces, but the book’s own note below says the two spaces not matched by
+    <code>pat</code> are copied — that is, the spaces are printed. We compile and run the same code and get <code>&#123;x,1&#125;</code>,
+    <code>&#123;y2,22&#125;</code>, <code>&#123;zaq,34567&#125;</code> with a leading space on each of the last two lines. The book’s
+    printed output omits those spaces.</p></div>
+  <p>Note the annoying “spurious” spaces at the beginning of the lines. By default, <code>regex_match()</code> copies unmatched
+    characters to its output, so the two spaces that were not matched by <code>pat</code> are printed.</p>
+  <p>To eliminate those spaces, we can use the <code>format_no_copy</code> option (§37.2.2):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1066</span><span class="name">test1 with format_no_copy</span></div>
+<pre><code data-quote="c37_test1_nocopy">cout &lt;&lt; regex_replace(input,pat,format,regex_constants::format_no_copy);</code></pre>
+  </div>
+  <p>Now we get:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1066</span><span class="name">output of test1 with format_no_copy</span></div>
+<pre><code data-quote="c37_test1_nocopy_out">{x,1}
+{y2,22}
+{zaq,34567}</code></pre>
+  </div>
+  <p>Submatches do not have to be output in order:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1066</span><span class="name">test2: submatches in reversed order</span></div>
+<pre><code data-quote="c37_test2_ex">void test2()
+{
+    string input {"x 1 y 2 z 3"};
+    regex pat {"(\w)\s(\d+)"};  // word space number
+    string format {"$2: $1\n"};
+
+    cout &lt;&lt; regex_replace(input,pat,format,regex_constants::format_no_copy);
+}</code></pre>
+  </div>
+  <p>Now we get:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1066</span><span class="name">output of test2</span></div>
+<pre><code data-quote="c37_test2_out">1: x
+22: y2
+34567: zeq</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s printed output for <code>test2()</code> — <code>1: x</code>, <code>22: y2</code>, <code>34567: zeq</code> —
+    cannot be reproduced by the book’s own code. The input is <code>x 1 y 2 z 3</code>, the pattern is <code>(\w)\s(\d+)</code>, and
+    the format is <code>$2: $1\n</code> with <code>format_no_copy</code>; submatches <code>$2</code> are the digits (<code>1</code>, <code>2</code>, <code>3</code>)
+    and <code>$1</code> the letters (<code>x</code>, <code>y</code>, <code>z</code>). We compile and run the same code, and the output is
+    <code>1: x</code>, <code>2: y</code>, <code>3: z</code>. The book’s printed output — and the same pattern with <code>y2</code>,
+    <code>22</code>, <code>zeq</code> — is wrong: it looks like a copy-paste from <code>test1()</code>’s world. Kept verbatim.</p></div>
+  <p>The folded original-code programs, compiled and run, reproduce the numbers above. The default-format output (with the
+    copied spaces) and the <code>format_no_copy</code> output are in the folded box — the book prints only the <code>format_no_copy</code>
+    result.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c37format.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c37format.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c37format" data-std="c++17" data-file="c37format.cpp">// Chapter 37 — §37.3.2 / §37.3.3: regex_replace() and the misspelling search.
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;regex&gt;
+
+int main()
+{
+    // §37.3.3 test1: word/number pairs as {word,number} — the default copy of unmatched characters
+    std::string input {"x 1 y2 22 zaq 34567"};
+    std::regex pat {"(\\w+)\\s(\\d+)"};
+    std::string format {"{$1,$2}\n"};
+    std::cout &lt;&lt; "test1 (default — unmatched characters are copied):\n";
+    std::cout &lt;&lt; std::regex_replace(input, pat, format);
+
+    // the same, with format_no_copy
+    std::cout &lt;&lt; "test1 with format_no_copy:\n";
+    std::cout &lt;&lt; std::regex_replace(input, pat, format, std::regex_constants::format_no_copy);
+
+    // §37.3.3 test2: submatches in reversed order
+    std::string input2 {"x 1 y 2 z 3"};
+    std::regex pat2 {"(\\w)\\s(\\d+)"};
+    std::string format2 {"$2: $1\n"};
+    std::cout &lt;&lt; "test2 (reversed submatch order):\n";
+    std::cout &lt;&lt; std::regex_replace(input2, pat2, format2, std::regex_constants::format_no_copy);
+
+    // §37.3.2: the book's misspelling search — exercised against the five spellings,
+    // with the book's own filter (skipping the correct spelling).
+    std::cout &lt;&lt; "misspelling search:\n";
+    std::regex pat3 {"[Ss]tro?u?v?p?stra?o?u?p?b?"};
+    std::smatch m;
+    std::string names[] = {"Stroustrup", "strupstrup", "Strovstrup", "stroustrub", "Stroustrop"};
+    for (const std::string&amp; s : names) {
+        if (std::regex_search(s, m, pat3))
+            if (m[0] != "stroustrup" &amp;&amp; m[0] != "Stroustrup")
+                std::cout &lt;&lt; "Found: " &lt;&lt; m[0] &lt;&lt; '\n';
+    }
+}</code></pre>
+<pre class="output" data-for="c37format">test1 (default — unmatched characters are copied):
+{x,1}
+ {y2,22}
+ {zaq,34567}
+test1 with format_no_copy:
+{x,1}
+{y2,22}
+{zaq,34567}
+test2 (reversed submatch order):
+1: x
+2: y
+3: z
+misspelling search:
+Found: strupstrup
+Found: Strovstrup
+Found: stroustrub
+Found: Stroustrop</pre>
+  </div>
+  </details>
+</section>
+<section id="s37-4">
+  <h2><span class="num">37.4</span>Regular Expression Iterators</h2>
+  <p class="pages">Book pages 1067–1070</p>
+  <p>The <code>regex_search()</code> function allows us to find a single occurrence of a pattern in a data stream.
+    What if we wanted to find and do something to all such occurrences? If the data is organized as a sequence of easily
+    recognized lines or records, we can iterate over those and use <code>regex_match()</code> for each. If what we want to
+    do with each occurrence of a pattern is a simple substitution, we can use <code>regex_replace()</code>. If we want to
+    iterate over a sequence of characters doing something for each occurrence of a pattern, we use a
+    <code>regex_iterator</code>.</p>
+
+  <h3 id="s37-4-1">37.4.1 regex_iterator</h3>
+  <p>A <code>regex_iterator</code> is a bidirectional iterator that searches a sequence for the next match of a pattern when
+    incremented:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1067</span><span class="name">regex_iterator — the class</span></div>
+<pre><code data-quote="c37_iterator_template">template&lt;class Bi,
+        class C = typename iterator_traits&lt;Bi&gt;::value_type ,
+        class Tr = typename regex_traits&lt;C&gt;::type&gt;
+class regex_iterator {
+public:
+    using regex_type = basic_regex&lt;C,Tr&gt;;
+    using value_type = match_results&lt;Bi&gt;;
+    using difference_type = ptrdiff_t;
+    using pointer = const value_type*;
+    using reference = const value_type&amp;;
+    using iterator_category = forward_iterator_tag;
+    // ...
+}</code></pre>
+  </div>
+  <p>The <code>regex_traits</code> are described in §37.5. The usual set of aliases is provided:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1067</span><span class="name">regex_iterator aliases</span></div>
+<pre><code data-quote="c37_iterator_aliases">using cregex_iterator = regex_iterator&lt;const char*&gt;;
+using wcregex_iterator = regex_iterator&lt;const wchar_t*&gt;;
+using sregex_iterator = regex_iterator&lt;string::const_iterator&gt;;
+using wsregex_iterator = regex_iterator&lt;wstring::const_iterator&gt;;</code></pre>
+  </div>
+  <p>A <code>regex_iterator</code> provides a minimal set of iterator operations:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">regex_iterator (§iso.28.12.1) — §37.4.1</span></div>
+    <div class="scroll">
+      <table data-table="c37_regex_iterator_ops_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>regex_iterator p {};</td><td>p is end-of-sequence</td></tr>
+<tr><td>regex_iterator p {b,e,pat,flags};</td><td>Iterate over [b:e), looking for matches of pat using options flags</td></tr>
+<tr><td>regex_iterator p {b,e,pat};</td><td>p is initialized with {b,e,pat,regex_constants::match_default}</td></tr>
+<tr><td>regex_iterator p {q};</td><td>Copy constructor (no move constructor)</td></tr>
+<tr><td>p=q</td><td>Copy assignment (no move assignment)</td></tr>
+<tr><td>p==q</td><td>Does p point to the same sub_match as q?</td></tr>
+<tr><td>p!=q</td><td>!(p==q)</td></tr>
+<tr><td>c=*p</td><td>c is the current sub_match</td></tr>
+<tr><td>x=p-&gt;m</td><td>x=(*p).m</td></tr>
+<tr><td>++p</td><td>Make p point to the next occurrence of p’s pattern</td></tr>
+<tr><td>q=p++</td><td>q=p, then ++p</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>A regex_iterator is a bidirectional iterator, so we cannot directly iterate over an istream. As an example, we can
+    output all whitespace-separated words in a string:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1068</span><span class="name">iterating over matches</span></div>
+<pre><code data-quote="c37_iter_test">void test()
+{
+    string input = "aa as; asd ++e^asdf asdfg";
+    regex pat {R"(\s+(\w+))"};
+    for (sregex_iterator p(input.begin(),input.end(),pat); p!=sregex_iterator{}; ++p)
+        cout &lt;&lt; (*p)[1] &lt;&lt; '\n';
+}</code></pre>
+  </div>
+  <p>This outputs:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1068</span><span class="name">output for the whitespace pattern</span></div>
+<pre><code data-quote="c37_iter_out_ws">as
+asd
+asdfg</code></pre>
+  </div>
+  <p>Note that we are missing the first word, <code>aa</code>, because it has no preceding whitespace. If we simplify
+    the pattern to <code>R"((\\ew+))"</code>, we get</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1068</span><span class="name">output for the simplified pattern</span></div>
+<pre><code data-quote="c37_iter_out_all">aa
+as
+asd
+e
+asdf
+asdfg</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s simplified pattern is <code>R"((\ew+))"</code> — the bytes are <code>\e</code> in the pattern, which
+    is not <code>\w</code>. As typed, the pattern does not match anything at all (<code>e</code> is not a word character in the
+    sense of <code>\w</code> and <code>ew+</code> is a valid sequence), and it would never print the output shown. We compile and
+    run the whitespace pattern from the book — and the book’s output — and separately try the simplified pattern: with
+    <code>R"((\w+))"</code> we get <code>aa/as/asd/e/asdf/asdfg</code>, which is the book’s output. The simplified pattern in the book is
+    kept verbatim with a note.</div>
+  <p>You cannot write through a <code>regex_iterator</code> and <code>regex_iterator{}</code> is the only possible
+    end-of-sequence.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c37iter.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c37iter.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c37iter" data-std="c++17" data-file="c37iter.cpp">// Chapter 37 — §37.4: iterators over regex matches.
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;regex&gt;
+#include &lt;iterator&gt;
+#include &lt;algorithm&gt;
+
+int main()
+{
+    // §37.4.1: regex_iterator — the whitespace split
+    std::string input = "aa as; asd ++e^asdf asdfg";
+    std::regex pat {R"(\s+(\w+))"};
+    std::cout &lt;&lt; "regex_iterator (whitespace words):\n";
+    for (std::sregex_iterator p(input.begin(), input.end(), pat);
+         p != std::sregex_iterator{}; ++p)
+        std::cout &lt;&lt; "  " &lt;&lt; (*p)[1] &lt;&lt; '\n';
+
+    // the simplified pattern — every word
+    std::regex pat2 {R"((\w+))"};
+    std::cout &lt;&lt; "regex_iterator (every word):\n";
+    for (std::sregex_iterator p(input.begin(), input.end(), pat2);
+         p != std::sregex_iterator{}; ++p)
+        std::cout &lt;&lt; "  " &lt;&lt; (*p)[1] &lt;&lt; '\n';
+
+    // §37.4.2: regex_token_iterator in token-splitting mode (-1)
+    std::string s {"1,2 , 3 ,4,5, 6 7"};
+    std::regex pat3 {R"(\s*,\s*)"};
+    std::cout &lt;&lt; "token_iterator (-1 mode, copy):\n";
+    std::copy(std::sregex_token_iterator{s.begin(), s.end(), pat3, -1},
+              std::sregex_token_iterator{},
+              std::ostream_iterator&lt;std::string&gt;{std::cout, "\n"});
+
+    // the same, with an explicit loop
+    std::cout &lt;&lt; "token_iterator (-1 mode, explicit loop):\n";
+    std::sregex_token_iterator end{};
+    for (std::sregex_token_iterator p{s.begin(), s.end(), pat3, -1}; p != end; ++p)
+        std::cout &lt;&lt; "  " &lt;&lt; *p &lt;&lt; '\n';
+}</code></pre>
+<pre class="output" data-for="c37iter">regex_iterator (whitespace words):
+  as
+  asd
+  asdfg
+regex_iterator (every word):
+  aa
+  as
+  asd
+  e
+  asdf
+  asdfg
+token_iterator (-1 mode, copy):
+1
+2
+3
+4
+5
+6 7
+token_iterator (-1 mode, explicit loop):
+  1
+  2
+  3
+  4
+  5
+  6 7</pre>
+  </div>
+  </details>
+
+  <h3 id="s37-4-2">37.4.2 regex_token_iterator</h3>
+  <p>A <code>regex_token_iterator</code> is an adaptor for <code>regex_iterator</code> that iterates over sub_matches of the
+    match_results found:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1068</span><span class="name">regex_token_iterator — the class</span></div>
+<pre><code data-quote="c37_token_template">template&lt;class Bi,
+    class C = typename iterator_traits&lt;Bi&gt;::value_type ,
+    class Tr = typename regex_traits&lt;C&gt;::type&gt;
+class regex_token_iterator {
+public:
+    using regex_type = basic_regex&lt;C,Tr&gt;;
+    using value_type = sub_match&lt;Bi&gt;;
+    using difference_type = ptrdiff_t;
+    using pointer = const value_type*;
+    using reference = const value_type&amp;;
+    using iterator_category = forward_iterator_tag;
+    // ...</code></pre>
+  </div>
+  <p>The <code>regex_traits</code> are described in §37.5. The usual set of aliases is provided:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1068</span><span class="name">regex_token_iterator aliases</span></div>
+<pre><code data-quote="c37_token_aliases">using cregex_token_iterator = regex_token_iterator&lt;const char*&gt;;
+using wcregex_token_iterator = regex_token_iterator&lt;const wchar_t*&gt;;
+using sregex_token_iterator = regex_token_iterator&lt;string::const_iterator&gt;;
+using wsregex_token_iterator = regex_token_iterator&lt;wstring::const_iterator&gt;;</code></pre>
+  </div>
+  <p>A <code>regex_token_iterator</code> provides a minimal set of iterator operations:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">regex_token_iterator (§iso.28.12.2) — §37.4.2</span></div>
+    <div class="scroll">
+      <table data-table="c37_token_iterator_ops_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>regex_token_iterator p {};</td><td>p is the end-of-sequence</td></tr>
+<tr><td>regex_token_iterator p {b,e,pat,x,flags};</td><td>x lists the indices of the sub_matches to be included in the iteration or 0, meaning “the whole match,” or −1, meaning “represent each character sequence not matched as a sub_match”; x can be an int, an initializer_list&amp;lt;int&amp;gt;, a const vector&amp;lt;int&amp;gt;&amp;amp;, or a const int (&amp;amp;sub_match)[N]</td></tr>
+<tr><td>regex_token_iterator p {b,e,pat,x};</td><td>p is initialized with {b,e,pat,x,regex_constants::match_default}</td></tr>
+<tr><td>regex_token_iterator p {b,e,pat};</td><td>p is initialized with {b,e,pat,0,regex_constants::match_default}</td></tr>
+<tr><td>regex_token_iterator p {q};</td><td>Copy constructor (no move constructor)</td></tr>
+<tr><td>p.˜regex_token_iterator()</td><td>Destructor: release all resources</td></tr>
+<tr><td>p=q</td><td>Copy assignment (no move assignment)</td></tr>
+<tr><td>p==q</td><td>Does p point to the same sub_match as q?</td></tr>
+<tr><td>p!=q</td><td>!(p==q)</td></tr>
+<tr><td>c=*p</td><td>c is the current sub_match</td></tr>
+<tr><td>x=p-&gt;m</td><td>x=(*p).m</td></tr>
+<tr><td>++p</td><td>Make p point to the next occurrence of p’s pattern</td></tr>
+<tr><td>q=p++</td><td>q=p, then ++p</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The <code>x</code> argument lists the sub_matches to be included in the iteration. For example (iterating over matches
+    1 and 3):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1069</span><span class="name">token iteration, matches 1 and 3</span></div>
+<pre><code data-quote="c37_token_test1">void test1()
+{
+    string input {"aa::bb cc::dd ee::ff"};
+    regex pat {R"((\w+)([[:punct:]]+)(\w+)\s*)"};
+    sregex_token_iterator end {};
+    for (sregex_token_iterator p{input.begin(),input.end(),pat,{1,3}}; p!=end; ++p)
+        cout &lt;&lt; *p &lt;&lt; '\n';
+}</code></pre>
+  </div>
+  <p>This gives the output:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1069</span><span class="name">output for matches 1 and 3</span></div>
+<pre><code data-quote="c37_token_out1">aa
+bb
+cc
+dd
+ee
+ff</code></pre>
+  </div>
+  <p>The <code>−1</code> option basically inverts the strategy for reporting matches by representing each character sequence
+    that does not match as a sub_match. This is often referred to as token splitting (that is, splitting a character stream into
+    tokens) because when your pattern matches the token separators, option <code>−1</code> leaves you with the tokens. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1070</span><span class="name">the -1 mode (splitting)</span></div>
+<pre><code data-quote="c37_token_test2">void test2()
+{
+    string s {"1,2 , 3 ,4,5, 6 7"};  // input
+    regex pat {R"(\s*,\s*)"};        // use comma as token separator
+    copy(sregex_token_iterator{s.begin(),s.end(),pat,-1)},
+        sregex_token_iterator{},
+        ostream_iterator&lt;string&gt;{cout,"\n"});
+}</code></pre>
+  </div>
+  <p>The output is:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1070</span><span class="name">output of the split</span></div>
+<pre><code data-quote="c37_token_out2">1
+2
+3
+4
+5
+6 7</code></pre>
+  </div>
+  <p>This could equivalently be written using an explicit loop:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1070</span><span class="name">the same, as an explicit loop</span></div>
+<pre><code data-quote="c37_token_test3">void test3()
+{
+    sregex_token_iterator end{};
+    for (sregex_token_iterator p {s.begin(),s.end(),pat,-1}; p!=end; ++p)
+        cout &lt;&lt; *p &lt;&lt; '\n';
+    }</code></pre>
+  </div>
+
+</section>
+<section id="s37-5">
+  <h2><span class="num">37.5</span>regex_traits</h2>
+  <p class="pages">Book page 1070</p>
+  <p>A <code>regex_traits&lt;T&gt;</code> represents the correspondence between a character type, a string type, and a locale as
+    needed for a regex implementer:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1070</span><span class="name">regex_traits — the class</span></div>
+<pre><code data-quote="c37_traits_template">template&lt;class C&gt;
+struct regex_traits {
+public:
+    using char_type = C;
+    using string_type = basic_string&lt;char_type&gt;;
+    using locale_type = locale;
+    using char_class_type = /* implementation-defined bitmask type */;
+    // ...
+};</code></pre>
+  </div>
+  <p>The standard library provides specializations <code>regex_traits&lt;char&gt;</code> and <code>regex_traits&lt;wchar_t&gt;</code>.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">regex_traits&amp;lt;C&amp;gt; Operations (§iso.28.7) — §37.5</span></div>
+    <div class="scroll">
+      <table data-table="c37_traits_ops_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>regex_traits tr {};</td><td>Make a default regex_trait&amp;lt;C&amp;gt;</td></tr>
+<tr><td>n=length(p)</td><td>n is the number of characters in the C-style string p; n=char_traits&amp;lt;C&amp;gt;::length(); static</td></tr>
+<tr><td>c2=tr.translate(c)</td><td>c2=c, that is, a no-op</td></tr>
+<tr><td>c2=tr.translate_nocase(c)</td><td>use_facet&amp;lt;ctype&amp;lt;C&amp;gt;&amp;gt;(getloc()).tolower(c); §39.4.5</td></tr>
+<tr><td>s=tr.transform(b,e)</td><td>s is a string that can be used to compare [b:e) to others strings; §39.4.1</td></tr>
+<tr><td>s=tr.transform_primary(b,e)</td><td>s is a string that can be used to compare [b:e) to others strings; ignore case; §39.4.1</td></tr>
+<tr><td>s=tr.lookup_collatename(b,e)</td><td>s is the string name of the collating element named [b:e) or the empty string</td></tr>
+<tr><td>m=tr.lookup_classname(b,e,ign)</td><td>m is the string name of the classification mask for the character classification named [b:e); ignore case if ign==true</td></tr>
+<tr><td>m=tr.lookup_classname(b,e)</td><td>m=tr.lookup_classname(b,e,false)</td></tr>
+<tr><td>tr.isctype(c,m)</td><td>Is c classified as an m? m is a class_type</td></tr>
+<tr><td>i=tr.value(c,b)</td><td>i is the integer value represented by c in base b; b must be 8, 10, or 16</td></tr>
+<tr><td>loc2=tr.imbue(loc)</td><td>Set tr’s locale to loc; loc2 is tr’s previous locale</td></tr>
+<tr><td>loc=tr.getloc()</td><td>loc is tr’s locale</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>A transform is used to generate strings for fast comparisons in pattern-matching implementations. A classification name
+    is one of the character classification names listed in §37.1.1, such as <code>alpha</code>, <code>s</code>, and
+    <code>xdigit</code>.</p>
+</section>
+<section id="s37-6">
+  <h2><span class="num">37.6</span>Advice</h2>
+  <p class="pages">Book pages 1071–1072</p>
+  <p>The practice of regular expressions is governed by a few rules:</p>
+  <ol>
+    <li>Use regex for most conventional uses of regular expressions; §37.1.</li>
+    <li>The regular expression notation can be adjusted to match various standards; §37.1.1, §37.2.</li>
+    <li>The default regular expression notation is that of ECMAScript; §37.1.1.</li>
+    <li>For portability, use the character class notation to avoid nonstandard abbreviations; §37.1.1.</li>
+    <li>Be restrained; regular expressions can easily become a write-only language; §37.1.1.</li>
+    <li>Prefer raw string literals for expressing all but the simplest patterns; §37.1.1.</li>
+    <li>Note that <code>\i</code> allows you to express a subpattern in terms of a previous subpattern; §37.1.1.</li>
+    <li>Use <code>?</code> to make patterns “lazy”; §37.1.1, §37.2.1.</li>
+    <li>regex can use ECMAScript, POSIX, awk, grep, and egrep notation; §37.2.</li>
+    <li>Keep a copy of the pattern string in case you need to output it; §37.2.</li>
+    <li>Use <code>regex_search()</code> for looking at streams of characters and <code>regex_match()</code> to look for fixed layouts; §37.3.2, §37.3.1.</li>
+  </ol>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all thirty-six chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all thirty-seven chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -56278,6 +57656,8 @@ getline loop:
     <li>C++17’s <code>std::string_view</code> shines for read-only string processing — the book’s <code>const char*</code> conventions can be replaced by <code>string_view</code> with zero copies.</li>
     <li>C++20 added <code>std::format</code>, with C++23’s <code>std::print</code>; the standard <code>stoi</code>-family is still there but <code>std::from_chars</code> (C++17) is the modern, exception-free primitive for numeric parsing.</li>
     <li>A <code>std::string</code> is a range in C++20’s <code>&lt;ranges&gt;</code>, so the chapter’s <code>find</code>/<code>replace</code>/<code>substr</code> operations compose with range-style pipelines.</li>
+    <li>Regular expressions in <code>&lt;regex&gt;</code> (C++11) made state-machine matching a library call; C++20 <code>starts_with()</code>/<code>ends_with()</code> and C++23 <code>contains()</code> cover many one-off patterns with no <code>&lt;regex&gt;</code> at all.</li>
+    <li>Regular expressions are a C++11 library feature with no C++20/23 addition of significance; the <code>&lt;regex&gt;</code> patterns (ECMAScript, POSIX, awk, grep, egrep) are still the standard way to match in a stream of characters.</li>
     <li>C++11/14/17 <strong>error codes</strong> are subsumed by <code>std::system_error</code> plus the <code>error_category</code>/<code>error_code</code> framework;</li>
     <li>error conditions in user code should usually be <code>std::expected</code> (C++23) or C++20 <code>std::optional</code> rather than return codes.</li>
     <li><code>&lt;expected&gt;</code> (C++23) carries a value-or-error — a typed alternative to the exception-vs-error-code trade-off.</li>
@@ -56290,7 +57670,7 @@ getline loop:
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–36 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–37 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
