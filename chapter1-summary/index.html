@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–35 Summary · The C++ Programming Language</title>
+<title>Chapters 1–36 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -1088,6 +1088,26 @@
     <li><a class="sub" href="#s35-6-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
+  <h2>Chapter 36</h2>
+  <ul>
+    <li><a href="#ch36">Chapter 36 overview</a></li>
+    <li><a href="#s36-1">36.1 Introduction</a></li>
+    <li><a href="#s36-2">36.2 Character Classification</a></li>
+    <li><a class="sub" href="#s36-2-1">36.2.1 Classification Functions</a></li>
+    <li><a class="sub" href="#s36-2-2">36.2.2 Character Traits</a></li>
+    <li><a href="#s36-3">36.3 Strings</a></li>
+    <li><a class="sub" href="#s36-3-1">36.3.1 string vs. C-Style Strings</a></li>
+    <li><a class="sub" href="#s36-3-2">36.3.2 Constructors</a></li>
+    <li><a class="sub" href="#s36-3-3">36.3.3 Fundamental Operations</a></li>
+    <li><a class="sub" href="#s36-3-4">36.3.4 String I/O</a></li>
+    <li><a class="sub" href="#s36-3-5">36.3.5 Numeric Conversions</a></li>
+    <li><a class="sub" href="#s36-3-6">36.3.6 STL-like Operations</a></li>
+    <li><a class="sub" href="#s36-3-7">36.3.7 The find Family</a></li>
+    <li><a class="sub" href="#s36-3-8">36.3.8 Substrings</a></li>
+    <li><a href="#s36-4">36.4 Advice</a></li>
+    <li><a class="sub" href="#s36-4-a">Three programs — the chapter in code</a></li>
+    <li><a href="#since">Since this edition</a></li>
+  </ul>
 </nav>
 
 <main>
@@ -1103,7 +1123,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch35">35</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch36">36</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -54881,11 +54901,1164 @@ same hash for equal indices: 1</pre>
     <code>std::rel_ops</code> deriving <code>!=</code> and <code>&gt;</code> from <code>==</code> and <code>&lt;</code>, and <code>type_index</code> comparisons and hashing.</p>
 </section>
 
+<header class="hero" id="ch36">
+  <p class="eyebrow">Chapter 36 · Study summary · Part IV: The Standard Library</p>
+  <h1>Strings</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 1033–1049</p>
+  <blockquote class="epigraph">Prefer the standard to the offbeat.<cite>Strunk &amp; White · Chapter 36 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  Code listings are reproduced verbatim (marked <span class="tag book">From the book</span> with the page) — including the book’s own
+  errors, which are kept verbatim and flagged. The printed tables in §36.2.1, §36.2.2, §36.3.2, §36.3.3, §36.3.4, §36.3.5, §36.3.6, §36.3.7
+  and §36.3.8 are quoted as tables, and the folded <span class="tag">Original code</span> programs are checked with g++ 12 in
+  C++17 mode. Any “Watch out” notes flag the book’s own errors and leftovers, which are kept verbatim.
+</div>
+
+<section id="ch36-overview">
+  <h2>Chapter 36 in one minute</h2>
+  <ul>
+    <li><strong>Character classification</strong> — in <code>&lt;cctype&gt;</code>: <code>isalpha</code>/<code>isdigit</code>/<code>isspace</code>/<code>ispunct</code>/<code>isgraph</code>/<code>toupper</code>/<code>tolower</code> — for working with strings and other character sequences.</li>
+    <li><strong>Character traits</strong> — <code>&lt;char_traits&gt;</code>’s <code>char_traits</code> — the properties of a character type, used by the string implementation to make it both efficient and simple.</li>
+    <li><strong>Strings</strong> — <code>&lt;string&gt;</code>’s <code>basic_string</code> — a general string template with a host of operations: constructors, comparisons, size and capacity, access, I/O, numeric conversions, STL-like operations (find family, substrings, compare).</li>
+    <li><strong>Advice</strong> — seventeen rules of thumb: character classification over hand-crafted checks, use strings not C-style strings, prefer move semantics, use <code>string::npos</code> and <code>at()</code> over <code>[]</code> for checked access, and use the find family rather than explicit loops.</li>
+  </ul>
+</section>
+
+<section id="s36-1">
+  <h2><span class="num">36.1</span>Introduction</h2>
+  <p class="pages">Book pages 1033–1034</p>
+  <p>The standard library offers character classification operations in <code>&lt;cctype&gt;</code> (§36.2), strings with associated
+    operations in <code>&lt;string&gt;</code> (§36.3), regular expression matching in <code>&lt;regex&gt;</code> (Chapter 37), and
+    support for C-style strings in <code>&lt;cstring&gt;</code> (§43.4). Handling of different character sets, encodings, and conventions
+    (locales, §39) is discussed in Chapter 39.</p>
+  <p>A simplified string implementation is presented in §19.3.</p>
+</section>
+
+<section id="s36-2">
+  <h2><span class="num">36.2</span>Character Classification</h2>
+  <p class="pages">Book pages 1033–1036</p>
+  <p>The standard library provides classification functions to help users to manipulate strings (and other character sequences) and
+    traits specifying properties of a character type to help implementers of operations on strings.</p>
+
+  <h3 id="s36-2-1">36.2.1 Classification Functions</h3>
+  <p>In <code>&lt;cctype&gt;</code>, the standard library provides functions to classify the characters from the basic execution
+    character set:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Character Classification — p. 1034 (§iso.21.2.1)</span></div>
+    <div class="scroll">
+      <table data-table="c36_classification_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>isspace(c)</td><td>Is c whitespace (space ' ', horizontal tab '\t', newline '\n', vertical tab '\v', form feed '\f', carriage return '\r')?</td></tr>
+<tr><td>isalpha(c)</td><td>Is c a letter ('a'..'z', 'A'..'Z')? note: not underscore '_'</td></tr>
+<tr><td>isdigit(c)</td><td>Is c a decimal digit ('0'..'9')?</td></tr>
+<tr><td>isxdigit(c)</td><td>Is c hexadecimal digit (decimal digit or 'a'..'f' or 'A'..'F')?</td></tr>
+<tr><td>isupper(c)</td><td>Is c an uppercase letter?</td></tr>
+<tr><td>islower(c)</td><td>Is c a lowercase letter?</td></tr>
+<tr><td>isalnum(c)</td><td>isalpha(c) or isdigit(c)</td></tr>
+<tr><td>iscntrl(c)</td><td>Is c a control character (ASCII 0..31 and 127)?</td></tr>
+<tr><td>ispunct(c)</td><td>Is c not a letter, digit, whitespace, or invisible control character?</td></tr>
+<tr><td>isprint(c)</td><td>Is c printable (ASCII ' '..'˜')?</td></tr>
+<tr><td>isgraph(c)</td><td>isalpha(c) or isdigit(c) or ispunct(c)? note: not space</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>In addition, the standard library provides two useful functions for removing case differences:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Upper- and Lowercase — p. 1034 (§iso.21.2.1)</span></div>
+    <div class="scroll">
+      <table data-table="c36_upper_lower_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>toupper(c)</td><td>c or c’s uppercase equivalent</td></tr>
+<tr><td>tolower(c)</td><td>c or c’s lowercase equivalent</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The equivalent functions for wide characters are provided in <code>&lt;cwctype&gt;</code>. The classification functions are
+    sensitive to the "C" locale (§39.5.1, §39.5.2). Equivalent functions for other locales are provided in <code>&lt;locale&gt;</code>
+    (§39.5.1).</p>
+  <p>One reason that these classification functions are useful is that character classification can be trickier than it might appear.
+    For example, a novice might write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1034</span><span class="name">if ('a'&lt;ch &amp;&amp; ch&lt;'z')</span></div>
+<pre><code data-quote="c36_classification_list">if ('a'&lt;ch &amp;&amp; ch&lt;'z')  // a character</code></pre>
+  </div>
+  <p>This is more verbose (and most likely slower) than:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1034</span><span class="name">if (islower(ch))</span></div>
+<pre><code data-quote="c36_novice">if (islower(ch))  // a lowercase character</code></pre>
+  </div>
+  <p>Also, there is no guarantee that the characters are contiguous in a code space. Furthermore, the use of standard classification
+    functions are far easier to convert to another locale:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1034</span><span class="name">if (islower,danish)</span></div>
+<pre><code data-quote="c36_danish">if (islower,danish)  // a lowercase character in Danish
+                // (assuming "danish" is the name for a Danish locale)</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>islower,danish</code> is an imaginary function — there is no such locale-based variant in <code>&lt;cctype&gt;</code>. The real
+    locale-aware functions live in <code>&lt;locale&gt;</code> (e.g., <code>std::isspace(c, loc)</code> or the C++ locale-specific
+    <code>std::tolower</code>/<code>std::toupper</code>). The example is meant to be illustrative of the point, but as printed it does
+    not compile. Kept verbatim.</div>
+  <p>Note that Danish has three more lowercase characters than English, so that the initial explicit test using ‘a’ and ‘z’ would
+    be flat wrong.</p>
+
+  <h3 id="s36-2-2">36.2.2 Character Traits</h3>
+  <p>As shown in §23.2, a string template can, in principle, use any type with proper copy operations as its character type.
+    However, efficiency can be improved and implementations can be simplified for types that don’t have user-defined copy operations.
+    Consequently, the standard string requires that a type used as its character type be a POD (§8.2.6). This also helps to make I/O
+    of strings simple and efficient.</p>
+  <p>The properties of a character type are defined by its char_traits. A char_traits is a specialization of the template:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1035</span><span class="name">the general char_traits</span></div>
+<pre><code data-quote="c36_traits_template">template&lt;typename C&gt; struct char_traits { };</code></pre>
+  </div>
+  <p>All char_traits are defined in <code>std</code>, and the standard ones are presented in <code>&lt;string&gt;</code>. The
+    general char_traits itself has no properties; only char_traits specializations for a particular character type have. Consider
+    char_traits&lt;char&gt;:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1035</span><span class="name">char_traits&lt;char&gt;</span></div>
+<pre><code data-quote="c36_traits_char">template&lt;&gt;
+struct char_traits&lt;char&gt; {         // char_traits operations should not throw exceptions
+    using char_type = char;
+    using int_type = int;          // type of integer value of character
+    using off_type = streamoff;    // offset in stream
+    using pos_type = streampos;    // position in stream
+    using state_type = mbstate_t;  // multibyte stream state (§39.4.6)
+    // ...
+};</code></pre>
+  </div>
+  <p>The standard provides four specializations of char_traits (§iso.21.2.3):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1035</span><span class="name">four specializations</span></div>
+<pre><code data-quote="c36_traits_four">template&lt;&gt; struct char_traits&lt;char&gt;;
+template&lt;&gt; struct char_traits&lt;char16_t&gt;;
+template&lt;&gt; struct char_traits&lt;char32_t&gt;;
+template&lt;&gt; struct char_traits&lt;wchar_t&gt;;</code></pre>
+  </div>
+  <p>The members of the standard char_traits are all static functions:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">char_traits&amp;lt;C&amp;gt; static Members — pp. 1035–1036 (§iso.21.2)</span></div>
+    <div class="scroll">
+      <table data-table="c36_traits_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>c=to_char_type(i)</td><td>int_type to char_type conversion</td></tr>
+<tr><td>i=to_int_type(c)</td><td>char_type to int_type conversion</td></tr>
+<tr><td>eq_int_type(c,c2)</td><td>to_int_type(c)==to_int_type(c2)</td></tr>
+<tr><td>eq(c,c2)</td><td>Is c treated as equal to c2?</td></tr>
+<tr><td>lt(c,c2)</td><td>Is c treated as less than c2?</td></tr>
+<tr><td>i=compare(p,p2,n)</td><td>Lexicographical compare of [p:p+n) and [p2:p2+n)</td></tr>
+<tr><td>assign(c,c2)</td><td>c=c2 for char_type</td></tr>
+<tr><td>p2=assign(p,n,c)</td><td>Assign n copies of c to [p:p+n); p2=p</td></tr>
+<tr><td>p3=move(p,p2,n)</td><td>Copy [p:p+n) to [p2:p2+n); [p:p+n) and [p2:p2+n) may overlap; p3=p</td></tr>
+<tr><td>p3=copy(p,p2,n)</td><td>Copy [p:p+n) to [p2:p2+n); [p:p+n) and [p2:p2+n) may not overlap; p3=p</td></tr>
+<tr><td>n=length(p)</td><td>n is the number of characters in [p:q) where ∗q is the ﬁrst element so that eq(q,charT{})</td></tr>
+<tr><td>p2=find(p,n,c)</td><td>p points to the ﬁrst occurrence of c in [p:p+n) or nullptr</td></tr>
+<tr><td>i=eof()</td><td>i is the int_type value representing end-of-ﬁle</td></tr>
+<tr><td>i=not_eof(i)</td><td>i if !eq_int_type(i,eof()); otherwise i can be any value not equal to eof()</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Comparing with <code>eq()</code> is often not simply <code>==</code>. For example, a case-insensitive char_traits would
+    define its <code>eq()</code> so that <code>eq('b','B')</code> would return true.</p>
+  <p>Because <code>copy()</code> does not protect against overlapping ranges, it may be faster than <code>move()</code>.</p>
+  <p>The <code>compare()</code> function uses <code>lt()</code> and <code>eq()</code> to compare characters. It returns an int, where
+    0 represents an exact match, a negative number means that its first argument comes lexicographically before the second, and a
+    positive number means that its first argument comes after its second.</p>
+  <p>The I/O-related functions are used by the implementation of low-level I/O (§38.6).</p>
+</section>
+
+<section id="s36-3">
+  <h2><span class="num">36.3</span>Strings</h2>
+  <p class="pages">Book pages 1036–1050</p>
+  <p>In <code>&lt;string&gt;</code>, the standard library provides a general string template <code>basic_string</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1036</span><span class="name">basic_string — the class</span></div>
+<pre><code data-quote="c36_basic_string">template&lt;typename C,
+        typename Tr = char_traits&lt;C&gt;,
+        typename A = allocator&lt;C&gt;&gt;
+class basic_string {
+public:
+    using traits_type = Tr;
+    using value_type = typename Tr::char_type;
+    using allocator_type = A;
+    using size_type = typename allocator_traits&lt;A&gt;::size_type;
+    using difference_type = typename allocator_traits&lt;A&gt;::difference_type;
+    using reference = value_type&amp;;
+    using const_reference = const value_type&amp;;
+    using pointer = typename allocator_traits&lt;A&gt;::pointer;
+    using const_pointer = typename allocator_traits&lt;A&gt;::const_pointer;
+    using iterator = /* implementation-defined */;
+    using const_iterator = /* implementation-defined */;
+    using reverse_iterator = std::reverse_iterator&lt;iterator&gt;;
+    using const_reverse_iterator = std::reverse_iterator&lt;const_iterator&gt;;
+
+    static const size_type npos = -1;  // integer representing end-of-string
+
+    // ...
+};</code></pre>
+  </div>
+  <p>The elements (characters) are stored contiguously, so that low-level input operations can safely use a basic_string’s sequence
+    of characters as a source or target.</p>
+  <p>The basic_string offers the strong guarantee (§13.2): if a basic_string operation throws, the string is left unchanged.</p>
+  <p>Specializations are offered for a few standard character types:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1037</span><span class="name">specializations for standard types</span></div>
+<pre><code data-quote="c36_using_aliases">using string = basic_string&lt;char&gt;;
+using u16string = basic_string&lt;char16_t&gt;;
+using u32string = basic_string&lt;char32_t&gt;;
+using wstring = basic_string&lt;wchar_t&gt;;</code></pre>
+  </div>
+  <p>All these strings provide a host of operations.</p>
+  <p>Like containers (Chapter 31), basic_string is not meant to be used as a base class and offers move semantics so that it can
+    be efficiently returned by value.</p>
+
+  <h3 id="s36-3-1">36.3.1 string vs. C-Style Strings</h3>
+  <p>I assume some familiarity with string from the many examples in this book, so I start with a few examples contrasting string
+    use with the use of C-style strings (§43.4) which are popular with programmers primarily familiar with C and C-style C++.</p>
+  <p>Consider making up an email address by concatenating a user identifier and a domain name:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1037</span><span class="name">string address (the clean version)</span></div>
+<pre><code data-quote="c36_address">string address(const string&amp; identifier, const string&amp; domain)
+{
+    return identifier + '@' + domain;
+}
+
+void test()
+{
+    string t = address("bs","somewhere");
+    cout &lt;&lt; t &lt;&lt; '\n';
+}</code></pre>
+  </div>
+  <p>This is trivial. Now consider a plausible C-style version. A C-style string is a pointer to an array of zero-terminated
+    characters. The user controls allocation and is responsible for deallocation:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1037</span><span class="name">C-style address (and the book’s error)</span></div>
+<pre><code data-quote="c36_address_c">char* address(const char* identifier, const char* domain)
+{
+    int iden_len = strlen(identifier);
+    int dom_len = strlen(domain);
+    char* addr = (char*)malloc(iden_len+dom_len+2);  // remember space for 0 and '@'
+    strcpy(identifier,addr);
+    addr[iden_len] = '@';
+    strcpy(domain,addr+iden_len+1);
+    return addr;
+}
+
+void test2()
+{
+    char* t = address("bs","somewhere");
+    printf("%s\n",t);
+    free(t);
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>C-style address()</code> has <strong>both</strong> <code>strcpy</code> calls with the destination and the
+    source swapped: <code>strcpy(identifier,addr)</code> should be <code>strcpy(addr,identifier)</code>, and
+    <code>strcpy(domain,addr+iden_len+1)</code> should be <code>strcpy(addr+iden_len+1,domain)</code>. As printed, the function writes
+    the contents of <code>addr</code> into <code>identifier</code> (an argument that must be treated as read-only) and then writes the
+    contents of <code>addr+iden_len+1</code> into <code>domain</code>. The output is not just wrong — it also does not produce the
+    C-style string at all. The comment in the text says “Like most experienced C programmers, I got the C version correct (I hope)
+    the first time” — it was not. Kept verbatim.</div>
+  <p>Did I get that right? I hope so. At least it gave the output I expected. Like most experienced C programmers, I got the C
+    version correct (I hope) the first time, but there are a lot of details to get right. However, experience (i.e., error logs)
+    shows that this is not always the case. Often, such simple programming tasks are given to relative novices who still don’t know
+    all the techniques needed to get it right. The implementation of the C-style address() contains a lot of tricky pointer
+    manipulation, and its use requires the caller to remember to free the returned memory. Which code would you prefer to maintain?</p>
+  <p>Sometimes, it is claimed that C-style strings are more efficient than strings. However, for most uses, the string does fewer
+    allocations and deallocations than a C-style equivalent (because of the small-string optimization and move semantics; §19.3.3,
+    §19.3.1). Also, strlen() is a log(N) operation, whereas string::size() is a simple read. In the example, this implies that the
+    C-style code traverses each input string twice, whereas the string version does only one traversal per input. Efficiency
+    concerns at this level are often misguided, but the string version has a fundamental edge.</p>
+  <p>The fundamental difference between C-style strings and string is that string is a proper type with conventional semantics,
+    whereas the C-style string is a set of conventions supported by a few useful functions. Consider assignment and comparison:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1038</span><span class="name">test3 — assignment and comparison</span></div>
+<pre><code data-quote="c36_test3">void test3()
+{
+    string s1 = "Ring";
+    if (s1!="Ring") insanity();
+    if (s1&lt;"Opera")cout &lt;&lt; "check";
+    string s2 = address(s1,"Valkyrie");
+
+    char s3[] = "Ring";
+    if (strcmp(s3,"Ring")!=0) insanity();
+    if (strcmp(s3,"Opera")&lt;0) cout &lt;&lt; "check";
+    char* s4 = address(s3,"Valkyrie");
+    free(s4);
+}</code></pre>
+  </div>
+  <p>Finally, consider sorting:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1038</span><span class="name">test4 — sorting (and the book’s error)</span></div>
+<pre><code data-quote="c36_test4">void test4()
+{
+    vector&lt;string&gt; vs = {"Grieg", "Williams", "Bach", "Handel" };
+    sort(vs.begin(),vs.end());  // assuming that I haven't defined sort(vs)
+
+    const char* as[] = {"Grieg", "Williams", "Bach", "Handel" };
+    qsort(as,sizeof(*as),sizeof(as)/sizeof(*as),(int(*)(const void*,const void*))strcmp);
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>qsort()</code> call is wrong in both the number of elements and the element size:
+    <code>qsort(as,sizeof(*as),sizeof(as)/sizeof(*as),...)</code> should be
+    <code>qsort(as,4,sizeof(as[0]),...)</code> — the book passes <code>sizeof(*as)</code> (8, the pointer size) as the count of
+    elements and <code>sizeof(as)/sizeof(*as)</code> (also 8, not the 4-byte element size — on this platform the elements are 8-byte
+    pointers) as the size. As printed, qsort() sorts an 8-element array of 4-byte “elements”. The C-style sort is presented in §43.7.
+    Kept verbatim.</div>
+  <p>The C-style string sort function qsort() is presented in §43.7. Again, sort() is as fast as (and typically much faster than)
+    qsort(), so there is no performance reason to choose the lower-level, more verbose, and less maintainable programming style.</p>
+
+  <h3 id="s36-3-2">36.3.2 Constructors</h3>
+  <p>A basic_string offers a bewildering variety of constructors:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; Constructors — p. 1039 (§iso.21.4.2)</span></div>
+    <div class="scroll">
+      <table data-table="c36_constructors_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>basic_string s {a};</td><td>s is an empty string with allocator a; explicit</td></tr>
+<tr><td>basic_string s {};</td><td>Default constructor: basic_string s {A{}};</td></tr>
+<tr><td>basic_string s {x,a};</td><td>s gets the characters from x; use allocator a</td></tr>
+<tr><td>basic_string s {x};</td><td>Move and copy constructor: basic_string s {x,A{}};</td></tr>
+<tr><td>basic_string s {s2,pos,n,a};</td><td>s gets the characters s2[pos:pos+n); use allocator a</td></tr>
+<tr><td>basic_string s {s2,pos,n};</td><td></td></tr>
+<tr><td>basic_string s {s2,pos,n,A{};}</td><td></td></tr>
+<tr><td>basic_string s {s2,pos};</td><td></td></tr>
+<tr><td>basic_string s {s2,pos,string::npos,A{}};</td><td></td></tr>
+<tr><td>basic_string s {p,n,a};</td><td>Initialize s from [p:p+n); p is a C-style string; use allocator a</td></tr>
+<tr><td>basic_string s {p,n};</td><td></td></tr>
+<tr><td>basic_string s {p,n,A{}};</td><td></td></tr>
+<tr><td>basic_string s {n,c,a};</td><td>s holds n copies of the character c; use allocator a</td></tr>
+<tr><td>basic_string s {n,c};</td><td></td></tr>
+<tr><td>basic_string s {n,c,A{};}</td><td></td></tr>
+<tr><td>basic_string s {b,e,a};</td><td>s gets the characters from [b:e); use allocator a</td></tr>
+<tr><td>basic_string s {b,e};</td><td></td></tr>
+<tr><td>basic_string s {b,e,A{}};</td><td></td></tr>
+<tr><td>s.˜basic_string()</td><td>Destructor: free all resources</td></tr>
+<tr><td>s=x</td><td>Copy: s gets the characters from x</td></tr>
+<tr><td>s2=move(s)</td><td>Move: s2 gets the characters from s; noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The most common variants are also the simplest:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1039</span><span class="name">the most common variants</span></div>
+<pre><code data-quote="c36_s_examples">string s0;                         // the empty string
+string s1 {"As simple as that!"};  // construct from C-style string
+string s2 {s1};                    // copy constructor</code></pre>
+  </div>
+  <p>Almost always, the destructor is implicitly invoked.</p>
+  <p>There is no string constructor that takes only a number of elements:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1039</span><span class="name">errors and the danger case</span></div>
+<pre><code data-quote="c36_s_errors">string s3 {7};      // error: no string(int)
+string s4 {'a'};    // error: no string(char)
+string s5 {7,'a'};  // OK: 7 'a's
+string s6 {0};      // danger : passing nullptr</code></pre>
+  </div>
+  <p>The declaration of s6 shows a mistake sometimes made by programmers used to C-style strings:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1039</span><span class="name">const char* p = 0;</span></div>
+<pre><code data-quote="c36_s_p0">const char* p = 0;  // set p to "no string"</code></pre>
+  </div>
+  <p>Unfortunately, the compiler cannot catch the definition of s6 or the even nastier case of a const char* holding the
+    nullptr:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1039</span><span class="name">s6 / s7 / s8</span></div>
+<pre><code data-quote="c36_s_s7">string s6 {0};     // danger : passing nullptr
+string s7 {p};     // may or may not be OK depending on the value of p
+string s8 {"OK"};  // OK: pass pointer to C-style string</code></pre>
+  </div>
+  <p>Don’t try to initialize a string with a nullptr. At best, you get a nasty run-time error. At worst, you get mysterious
+    undefined behavior.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1040</span><span class="name">s9 — the length_error case</span></div>
+<pre><code data-quote="c36_s_s9">string s9 {string::npos,'x'};  // throw length_error</code></pre>
+  </div>
+  <p>The value string::npos represents a position beyond a string’s length and is generally used to mean ‘‘the end of the
+    string.’’ For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1040</span><span class="name">string::npos in practice</span></div>
+<pre><code data-quote="c36_s_fleetwood">string ss {"Fleetwood Mac"};
+string ss2 {ss,0,9};              // "Fleetwood"
+string ss3 {ss,10,string::npos};  // "Mac"</code></pre>
+  </div>
+  <p>Note that the substring notation is (position,length) rather than [start,end).</p>
+  <p>There are no literals of type string. A user-defined literal could be used for that (§19.2.6), for example,
+    "The Beatles"s and "Elgar"s. Note the s suffix.</p>
+
+  <h3 id="s36-3-3">36.3.3 Fundamental Operations</h3>
+  <p>A basic_string offers comparisons, control of size and capacity, and access operations.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; Comparisons — p. 1040 (§iso.21.4.8)</span></div>
+    <div class="scroll">
+      <table data-table="c36_comparisons_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>s==s2</td><td>Is s equal to s2? compares character values using traits_type</td></tr>
+<tr><td>s!=s2</td><td>!(s==s2)</td></tr>
+<tr><td>s&amp;lt;s2</td><td>Is s lexicographically before s2?</td></tr>
+<tr><td>s&amp;lt;=s2</td><td>Is s lexicographically before or equal to s2?</td></tr>
+<tr><td>s&amp;gt;s2</td><td>Is s lexicographically after s2?</td></tr>
+<tr><td>s&amp;gt;=s2</td><td>Is s lexicographically after or equal to s2?</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For more comparison operations, see §36.3.8. The size and capacity mechanisms for basic_string are the same as those for
+    vector (§31.3.3):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; Size and Capacity — p. 1040 (§iso.21.4.4)</span></div>
+    <div class="scroll">
+      <table data-table="c36_size_capacity_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>n=s.size()</td><td>n is the number of characters in s</td></tr>
+<tr><td>n=s.length()</td><td>n=s.size()</td></tr>
+<tr><td>n=s.max_size()</td><td>n is the largest possible value of s.size()</td></tr>
+<tr><td>s.resize(n,c)</td><td>Make s.size()==n; added elements get the value c</td></tr>
+<tr><td>s.resize(n)</td><td>s.resize(n,C{})</td></tr>
+<tr><td>s.reserve(n)</td><td>Ensure that s can hold n characters without further allocation</td></tr>
+<tr><td>s.reserve()</td><td>No effect: s.reserve(0)</td></tr>
+<tr><td>n=s.capacity()</td><td>s can hold n characters without further allocation</td></tr>
+<tr><td>s.shrink_to_fit()</td><td>Make s.capacity==s.size()</td></tr>
+<tr><td>s.clear()</td><td>Make s empty</td></tr>
+<tr><td>s.empty()</td><td>Is s empty?</td></tr>
+<tr><td>a=s.get_allocator()</td><td>a is s’s allocator</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>A resize() or reserve() that would cause size() to exceed max_size() will throw std::length_error.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1041</span><span class="name">fill() — low-level input</span></div>
+<pre><code data-quote="c36_fill">void fill(istream&amp; in, string&amp; s, int max)
+    // use s as target for low-level input (simplified)
+{
+    s.reserve(max);             // make sure there is enough allocated space
+    in.read(&amp;s[0],max);
+    const int n = in.gcount();  // number of characters read
+    s.resize(n);
+    s.shrink_to_fit();          // discard excess capacity
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>fill()</code> reads into <code>s[0]</code> and uses the (ignored) <code>n</code> from <code>gcount()</code> — the comment says “I
+    ‘forgot’ to make use of the number of characters read. That’s sloppy.” That is intentional in the book — the code is meant as an
+    illustration of the pattern, not as working code. It would not compile if <code>s</code> had not been reserved (in the unmodified
+    full example with an istream, the <code>s[0]</code> reference may be invalid). Kept verbatim.</div>
+  <p>The filling example above is a simplified version; the real <code>istream</code> version would use <code>s.size()</code> rather
+    than <code>&amp;s[0]</code>.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; Access — p. 1041 (§iso.21.4.5)</span></div>
+    <div class="scroll">
+      <table data-table="c36_access_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>s[i]</td><td>Subscripting: s[i] is a reference to the ith element of s; no range check</td></tr>
+<tr><td>s.at(i)</td><td>Subscripting: s.at(i) is a reference to the ith element of s; throw range_error if s.size()&amp;lt;=i</td></tr>
+<tr><td>s.front()</td><td>s[0]</td></tr>
+<tr><td>s.back()</td><td>s[s.size()−1]</td></tr>
+<tr><td>s.push_back(c)</td><td>Append the character c</td></tr>
+<tr><td>s.pop_back()</td><td>Remove the last character from s: s.erase(s.size()−1)</td></tr>
+<tr><td>s+=x</td><td>Append x at the end of s; x can be a character, a string, a C-style string, or an initializer_list&amp;lt;char_type&amp;gt;</td></tr>
+<tr><td>s=s1+s2</td><td>Concatenation: optimized version of s=s1; s+=s2;</td></tr>
+<tr><td>n2=s.copy(s2,n,pos)</td><td>s gets the characters from s2[pos:n2) where n2 is min(n,s.size()−pos); throw out_of_range if s.size()&amp;lt;pos</td></tr>
+<tr><td>n2=s.copy(s2,n)</td><td>s gets all the characters from s2; n=s.copy(s2,n,0)</td></tr>
+<tr><td>p=s.c_str()</td><td>p is a C-style string version (zero-terminated) of the characters in s; a const C∗</td></tr>
+<tr><td>p=s.data()</td><td>p=s.c_str()</td></tr>
+<tr><td>s.swap(s2)</td><td>Exchange the values of s and s2; noexcept</td></tr>
+<tr><td>swap(s,s2)</td><td>s.swap(s2)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>An out-of-range access using at() throws std::out_of_range. A +=(), push_back(), or + that would cause size() to exceed
+    max_size() will throw std::length_error. There is no implicit conversion of a string to a char*. That was tried in many places
+    and found to be error-prone. Instead, the standard library provides the explicit conversion function <code>c_str()</code> to
+    const char*.</p>
+  <p>A string can contain a zero value character (e.g., '\\0'). Using a function, such as strcmp(), that assumes C-style string
+    conventions on the result of s.c_str() or s.data() on a string containing a zero character may cause surprise.</p>
+
+  <h3 id="s36-3-4">36.3.4 String I/O</h3>
+  <p>A basic_string can be written using &lt;&lt; (§38.4.2) and read into using &gt;&gt; (§38.4.1):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; I/O Operations — p. 1042 (§iso.21.4.8.9)</span></div>
+    <div class="scroll">
+      <table data-table="c36_io_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>in&amp;gt;&amp;gt;s</td><td>Read a whitespace-separated word into s from in</td></tr>
+<tr><td>out&amp;lt;&amp;lt;s</td><td>Write s to out</td></tr>
+<tr><td>getline(in,s,d)</td><td>Read characters from in into s until the character d is encountered; d is removed from in but not appended to s</td></tr>
+<tr><td>getline(in,s)</td><td>getline(in,s,'\n') where '\n' is widened to match the string’s character type</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>An input operation that would cause size() to exceed max_size() will throw std::length_error.</p>
+  <p>A getline() removes its terminator character (by default '\\n') from the input stream but does not enter it into the string.
+    This simplifies handling of lines. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1042</span><span class="name">getline() in a loop</span></div>
+<pre><code data-quote="c36_lines">vector&lt;string&gt; lines;
+for (string s; getline(cin,s);)
+    lines.push_back(s);</code></pre>
+  </div>
+  <p>The string I/O operations all return a reference to their input stream, so that operations can be chained. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1042</span><span class="name">cin &gt;&gt; with two strings</span></div>
+<pre><code data-quote="c36_names">string first_name;
+string second_name;
+cin &gt;&gt; first_name &gt;&gt; second_name;</code></pre>
+  </div>
+  <p>The string target of an input operation is set to empty before reading and expands to hold the characters read. A read
+    operation can also be terminated by reaching end-of-file (§38.3).</p>
+
+  <h3 id="s36-3-5">36.3.5 Numeric Conversions</h3>
+  <p>In <code>&lt;string&gt;</code>, the standard library provides a set of functions for extracting numeric values from their
+    character representation in a string or wstring. The desired numeric types are encoded in the function names:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Numeric Conversions — pp. 1042–1043 (§iso.21.5)</span></div>
+    <div class="scroll">
+      <table data-table="c36_numeric_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>x=stoi(s,p,b)</td><td>String to int; x is an integer; read starting with s[0]; if p!=nullptr, ∗p is set to the number of characters used for x; b is the base of the number (between 2 and 36, inclusive)</td></tr>
+<tr><td>x=stoi(s,p)</td><td>x=stoi(s,p,10); decimal numbers</td></tr>
+<tr><td>x=stoi(s)</td><td>x=stoi(s,nullptr,10); decimal numbers; don’t report the character count</td></tr>
+<tr><td>x=stol(s,p,b)</td><td>String to long</td></tr>
+<tr><td>x=stoul(s,p,b)</td><td>String to unsigned long</td></tr>
+<tr><td>x=stoll(s,p,b)</td><td>String to long long</td></tr>
+<tr><td>x=stoull(s,p,b)</td><td>String to unsigned long long</td></tr>
+<tr><td>x=stof(s,p)</td><td>String to ﬂoat</td></tr>
+<tr><td>x=stod(s,p)</td><td>String to double</td></tr>
+<tr><td>x=stold(s,p)</td><td>String to long double</td></tr>
+<tr><td>s=to_string(x)</td><td>s is a string representation of x; x must be an integer or ﬂoating-point value</td></tr>
+<tr><td>ws=to_wstring(x)</td><td>s is a wstring representation of x; x must be an integer or ﬂoating-point value</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Each of these sto∗(String to) functions has three variants, like stoi. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1043</span><span class="name">stoi and stod</span></div>
+<pre><code data-quote="c36_x1_x2">string s = "123.45";
+auto x1 = stoi(s);  // x1 = 123
+auto x2 = stod(s);  // x2 = 123.45</code></pre>
+  </div>
+  <p>The second argument of a sto∗function is a pointer used to indicate how far into the string the search for a numeric value
+    progressed. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1043</span><span class="name">partial parsing with a dist pointer</span></div>
+<pre><code data-quote="c36_dist">string ss = "123.4567801234";
+size_t dist = 0;            // put number of characters read here
+auto x = stoi(ss,&amp;dist);    // x = 123 (an int)
+++dist;                     // ignore the dot
+auto y = stoll(&amp;ss[dist]);  // x = 4567801234 (a long long)</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s comment says <code>x = 4567801234</code> — but the variable is <code>y</code>, not <code>x</code>. The comment also misstates
+    the type as “a long long” (a stoll() returns a long long, so the unit is right; just the variable and the name of the function
+    should both be <code>y</code>). Kept verbatim.</div>
+  <p>This is not my favorite interface for parsing several numbers from a string. I prefer to use a string_stream (§38.2.2).</p>
+  <p>Initial whitespace is skipped. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1043</span><span class="name">leading whitespace is skipped</span></div>
+<pre><code data-quote="c36_leading_ws">string s = " 123.45";
+auto x1 = stoi(s);  // x1 = 123</code></pre>
+  </div>
+  <p>The base argument can be in the range [2:36] with the 0123456789abcdefghijklmnopqrstuvwxyz used as ‘‘digits’’ with their
+    value determined by their position in this sequence. Any further base value will be an error or an extension. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1043</span><span class="name">bases 8, 16, and binary</span></div>
+<pre><code data-quote="c36_bases">string s4 = "149F";
+auto x5 = stoi(s4);              // x5 = 149
+auto x6 = stoi(s4,nullptr,10);   // x6 = 149
+auto x7 = stoi(s4,nullptr,8);    // x7 = 014
+auto x8 = stoi(s4,nullptr,16);   // x8 = 0x149F
+
+string s5 = "1100101010100101";  // binary
+auto x9 = stoi(s5,nullptr,2);    // x9 = 0xcaa5</code></pre>
+  </div>
+  <p>If a conversion function doesn’t find characters in its string argument that it can convert to a number, it throws
+    invalid_argument. If it finds a number that it cannot represent in its target type, it throws out_of_range; in addition, the
+    conversions to floating-point types set errno to ERANGE (§40.3). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1043</span><span class="name">exception behavior</span></div>
+<pre><code data-quote="c36_conversions_errs">stoi("Hello, World!");         // throws std::invalid_argument
+stoi("12345678901234567890");  // throws std::out_of_range; errno=ERANGE
+stof("123456789e1000");        // throws std::out_of_range; errno=ERANGE</code></pre>
+  </div>
+  <p>The sto∗functions encode their target type in their names. This makes them unsuitable for generic code where the target can
+    be a template parameter. In such cases, consider to&lt;X&gt; (§25.2.5.1).</p>
+
+  <h3 id="s36-3-6">36.3.6 STL-like Operations</h3>
+  <p>The basic_string provides the usual set of iterators:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; String Iterators — p. 1044 (§iso.21.4.3)</span></div>
+    <div class="scroll">
+      <table data-table="c36_iterators_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>p=s.begin()</td><td>p is an iterator to the ﬁrst character of s</td></tr>
+<tr><td>p=s.end()</td><td>p is an iterator to one beyond the end of s</td></tr>
+<tr><td>p=s.cbegin()</td><td>p is a const_iterator to the ﬁrst character</td></tr>
+<tr><td>p=s.cend()</td><td>p is a const_iterator to one beyond the end of s</td></tr>
+<tr><td>p=s.rbegin()</td><td>p is the beginning of the reverse sequence for s</td></tr>
+<tr><td>p=s.rend()</td><td>p is the end of the reverse sequence for s</td></tr>
+<tr><td>p=s.crbegin()</td><td>p is a const_iterator to the beginning of the reverse sequence for s</td></tr>
+<tr><td>p=s.crend()</td><td>p is a const_iterator to the end of the reverse sequence for s</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Because string has the required member types and the functions for obtaining iterators, strings can be used together with
+    the standard algorithms (Chapter 32). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1044</span><span class="name">find_if interop</span></div>
+<pre><code data-quote="c36_find_if">void f(string&amp; s)
+{
+    auto p = find_if(s.begin(),s.end(),islower);
+    // ...
+}</code></pre>
+  </div>
+  <p>The most common operations on strings are supplied directly by string. Hopefully, these versions will be optimized for
+    strings beyond what would be easy to do for general algorithms. The standard algorithms (Chapter 32) are not as useful for
+    strings as one might think. General algorithms tend to assume that the elements of a container are meaningful in isolation. This
+    is typically not the case for a string.</p>
+  <p>A basic_string offers complex assignment()s:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; Assignment — p. 1044 (§iso.21.4.6.3)</span></div>
+    <div class="scroll">
+      <table data-table="c36_assignment_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>s.assign(x)</td><td>s=x; x can be a string, a C-style string, or an initializer_list&amp;lt;char_type&amp;gt;</td></tr>
+<tr><td>s.assign(move(s2))</td><td>Move: s2 is a string; noexcept</td></tr>
+<tr><td>s.assign(s2,pos,n)</td><td>s gets the characters s2[pos:pos+n)</td></tr>
+<tr><td>s.assign(p,n)</td><td>s gets the characters [p:p+n); p is a C-style string</td></tr>
+<tr><td>s.assign(n,c)</td><td>s gets n copies of the character c</td></tr>
+<tr><td>s.assign(b,e)</td><td>s gets the characters from [b:e)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>We can insert(), append(), and erase() in a basic_string:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; Insertion and Deletion — p. 1045 (§iso.21.4.6.2, §iso.21.4.6.4, §iso.21.4.6.5)</span></div>
+    <div class="scroll">
+      <table data-table="c36_insert_delete_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>s.append(x)</td><td>Append x at the end of s; x can be a character, a string, a C-style string, or an initializer_list&amp;lt;char_type&amp;gt;</td></tr>
+<tr><td>s.append(b,e)</td><td>Append [b:e) at the end of s</td></tr>
+<tr><td>s.append(s2,pos,n)</td><td>Append s2[pos:pos+n) to the end of s</td></tr>
+<tr><td>s.append(p,n)</td><td>Append the characters [p:p+n) to the end of s; p is a C-style string</td></tr>
+<tr><td>s.append(n,c)</td><td>Append n copies of character c to the end of s</td></tr>
+<tr><td>s.insert(pos,x)</td><td>Insert x before s[pos]; x can be a character, a string, a C-style string, or an initializer_list&amp;lt;char_type&amp;gt;</td></tr>
+<tr><td>s.insert(p,c)</td><td>Insert c before iterator p</td></tr>
+<tr><td>s.insert(p,n,c)</td><td>Insert n copies of c before iterator p</td></tr>
+<tr><td>insert(p,b,e)</td><td>Insert [b:e) before iterator p</td></tr>
+<tr><td>s.erase(pos)</td><td>Remove trailing characters from s, starting with s[pos]; s.size() becomes pos</td></tr>
+<tr><td>s.erase(pos,n)</td><td>Remove n characters from s, starting with s[pos]; s.size() becomes max(pos,s.size()−n)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1045</span><span class="name">add_middle()</span></div>
+<pre><code data-quote="c36_add_middle">void add_middle(string&amp; s, const string&amp; middle)  // add middle name
+{
+    auto p = s.find(' ');
+    s.insert(p,' '+middle);
+}
+
+void test()
+{
+    string dmr = "Dennis Ritchie";
+    add_middle(dmr,"MacAlistair");
+    cout &lt;&lt; dmr &lt;&lt; '\n';
+}</code></pre>
+  </div>
+  <p>As for vectors, append()ing (adding characters at the end) is typically more efficient than insert()ing elsewhere.</p>
+  <p>In the following, I use s[b:e) to denote a sequence of elements [b:e) in s:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; Replace — p. 1045 (§iso.21.4.6.6)</span></div>
+    <div class="scroll">
+      <table data-table="c36_replace_table_1">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>s.replace(pos,n,s2,pos2,n2)</td><td>Replace s[pos:pos+n) with s2[pos2:pos2+n2)</td></tr>
+<tr><td>s.replace(pos,n,p,n2)</td><td>Replace s[pos:pos+n) with [p:p+n2); s2 is a string or a C-style string</td></tr>
+<tr><td>s=s.replace(pos,n,s2)</td><td>Replace s[pos:pos+n) with s2; s2 is a string or a C-style string</td></tr>
+<tr><td>s.replace(pos,n,n2,c)</td><td>Replace s[pos:pos+n) with n2 copies of the character c</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; Replace (continued) — p. 1046 (§iso.21.4.6.6)</span></div>
+    <div class="scroll">
+      <table data-table="c36_replace_table_2">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>s.replace(b,e,x)</td><td>Replace [b:e) with x; x is a string, a C-style string, or an initializer_list&amp;lt;char_type&amp;gt;</td></tr>
+<tr><td>s.replace(b,e,p,n)</td><td>Replace [b:e) with [p:p+n)</td></tr>
+<tr><td>s.replace(b,e,n,c)</td><td>Replace [b:e) with n copies of the character c</td></tr>
+<tr><td>s.replace(b,e,b2,e2)</td><td>Replace [b:e) with [b2:e2)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The replace() replaces one substring with another and adjusts the string’s size accordingly. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1046</span><span class="name">replace() — the explicit version</span></div>
+<pre><code data-quote="c36_f_replace">void f()
+{
+    string s = "but I have heard it works even if you don't believe in it";
+    s.replace(0,4,"");                 // erase initial "but "
+    s.replace(s.find("even"),4,"only");
+    s.replace(s.find(" don't"),6,"");  // erase by replacing with ""
+    assert(s=="I have heard it works only if you believe in it");
+}</code></pre>
+  </div>
+  <p>Code relying on ‘‘magic’’ constants like the number of characters to be replaced is error-prone.</p>
+  <p>A replace() returns a reference to the object for which it was called. This can be used for chaining operations:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1046</span><span class="name">replace() — the chained version</span></div>
+<pre><code data-quote="c36_f2_replace">void f2()
+{
+    string s = "but I have heard it works even if you don't believe in it";
+    s.replace(0,4,"").replace(s.find("even"),4,"only").replace(s.find(" don't"),6,"");
+    assert(s=="I have heard it works only if you believe in it");
+}</code></pre>
+  </div>
+  <h3 id="s36-3-7">36.3.7 The find Family</h3>
+  <p>There is a bewildering variety of functions for finding substrings. As usual, find() searches from s.begin() onward, whereas
+    rfind() searches backward from s.end(). The find functions use string::npos (‘‘not a position’’) to represent ‘‘not found.’’</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; Find Element — p. 1046 (§iso.21.4.7.2)</span></div>
+    <div class="scroll">
+      <table data-table="c36_find_element_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>pos=s.find(x)</td><td>Find x in s; pos is the index of the ﬁrst character found or string::npos</td></tr>
+<tr><td>pos=s.find(x,pos2)</td><td>pos=find(basic_string(s,pos2)</td></tr>
+<tr><td>pos=s.find(p,pos2,n)</td><td>pos=s.find(basic_string{p,n},pos2)</td></tr>
+<tr><td>pos=s.rfind(x,pos2)</td><td>Find x in s[0:pos2); pos is the position of the ﬁrst character of the x closest to the end of s or string::npos</td></tr>
+<tr><td>pos=s.rfind(x)</td><td>pos=s.rfind(p,string::npos)</td></tr>
+<tr><td>pos=s.rfind(p,pos2,n)</td><td>pos=s.rfind(basic_string{p,n},pos2)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1047</span><span class="name">find() / rfind()</span></div>
+<pre><code data-quote="c36_find_ex">void f()
+{
+    string s {"accdcde"};
+
+    auto i1 = s.find("cd");   // i1==2 s[2]=='c' &amp;&amp; s[3]=='d'
+    auto i2 = s.rfind("cd");  // i2==4 s[4]=='c' &amp;&amp; s[5]=='d'
+}</code></pre>
+  </div>
+  <p>The ﬁnd_∗_of() functions differ from find() and rfind() by looking for a single character, rather than a whole sequence
+    of characters:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; Find Elements from a Set — p. 1047 (§iso.21.4.7.4)</span></div>
+    <div class="scroll">
+      <table data-table="c36_find_elements_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>pos2=s.find_first_of(x,pos)</td><td>Find a character from x in s[pos:s.size()); pos2 is the position of the ﬁrst character from x in s[pos:s.size()) or string::npos</td></tr>
+<tr><td>pos=s.find_first_of(x)</td><td>pos=s.find_first_of(s2,0)</td></tr>
+<tr><td>pos2=s.find_first_of(p,pos,n)</td><td>pos2=s.find_first_of(pos,basic_string{p,n})</td></tr>
+<tr><td>pos2=s.find_last_of(x,pos)</td><td>Find a character from x in s[0:pos); pos2 is the position of the character from x closest to the end of s or string::npos</td></tr>
+<tr><td>pos=s.find_last_of(x)</td><td>pos=s.find_first_of(s2,0)</td></tr>
+<tr><td>pos2=s.find_last_of(p,pos,n)</td><td>pos2=s.find_last_of(pos2,basic_string{p,n})</td></tr>
+<tr><td>pos2=s.find_first_not_of(x,pos)</td><td>Find a character not from x in s[pos:s.size()); pos2 is the position of the ﬁrst character from x not in s[pos:s.size()) or string::npos</td></tr>
+<tr><td>pos=s.find_first_not_of(x)</td><td>pos=s.find_first_not_of(s2,0)</td></tr>
+<tr><td>pos2=s.find_first_not_of(p,pos,n)</td><td>pos2=s.find_first_not_of(pos,basic_string{p,n})</td></tr>
+<tr><td>pos2=s.find_last_not_of(x,pos)</td><td>Find a character not from x in s[0:pos); pos is the position of the character from x closest to the end of s or string::npos</td></tr>
+<tr><td>pos=s.find_last_not_of(x)</td><td>pos=s.find_first_not_of(s2,0)</td></tr>
+<tr><td>pos2=s.find_last_not_of(p,pos,n)</td><td>pos=s.find_last_not_of(pos,basic_string{p,n})</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> Again, the book prints <code>pos=s.find_last_of(x)</code> with the corresponding mean <code>pos=s.find_first_of(s2,0)</code> — a mismatch of call
+    and mean (find_last vs find_first, last vs first). The book also prints <code>pos=s.find_first_not_of(x)</code> with mean
+    <code>pos=s.find_first_not_of(s2,0)</code> twice (the correct notation is <code>pos=s.find_first_not_of(s2)</code>). And the last two
+    rows of the table (<code>pos2=s.find_last_not_of(p,pos,n)</code> with mean <code>pos=s.find_last_not_of(pos,basic_string{p,n})</code>) also
+    mix <code>pos2</code> and <code>pos</code>. Kept verbatim.</div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1047</span><span class="name">the find family in action</span></div>
+<pre><code data-quote="c36_find_example">string s {"accdcde"};
+
+auto i1 = s.find("cd");               // i1==2 s[2=='c' &amp;&amp; s[3]=='d'
+auto i2 = s.rfind("cd");              // i2==4 s[4]=='c' &amp;&amp; s[5]=='d'
+
+auto i3 = s.find_first_of("cd");      // i3==1 s[1]=='c'
+auto i4 = s.find_last_of("cd");       // i4==5 s[5]=='d'
+auto i5 = s.find_first_not_of("cd");  // i5==0 s[0]!='c' &amp;&amp; s[0]!='d'
+auto i6 = s.find_last_not_of("cd");   // i6==6 s[6]!='c' &amp;&amp; s[6]!='d'</code></pre>
+  </div>
+  <h3 id="s36-3-8">36.3.8 Substrings</h3>
+  <p>A basic_string offers a low-level notion of substring:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; Substrings — p. 1048 (§iso.21.4.7.8)</span></div>
+    <div class="scroll">
+      <table data-table="c36_substrings_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>s2=s.substr(pos,n)</td><td>s2=basic_string(&amp;amp;s[pos],m) where m=min(s.size()−n,n)</td></tr>
+<tr><td>s2=s.substr(pos)</td><td>s2=s.substr(pos,string::npos)</td></tr>
+<tr><td>s2=s.substr()</td><td>s2=s.substr(0,string::npos)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Note that substr() creates a new string:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1048</span><span class="name">substr() — copy, not reference</span></div>
+<pre><code data-quote="c36_substr_ex">void user()
+{
+    string s = "Mary had a little lamb";
+    string s2 = s.substr(0,4);  // s2 == "Mary"
+    s2 = "Rose";                // does not change s
+}</code></pre>
+  </div>
+  <p>We can compare substrings:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_string&amp;lt;C,Tr,A&amp;gt; Compare — p. 1048 (§iso.21.4.7.9)</span></div>
+    <div class="scroll">
+      <table data-table="c36_compare_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>n=s.compare(s2)</td><td>A lexicographical comparison of s and s2; using char_traits&amp;lt;C&amp;gt;::compare() for comparison; n=0 if s==s2; n&amp;lt;0 if s&amp;lt;s2; n&amp;gt;0 if s2&amp;gt;s; noexcept;</td></tr>
+<tr><td>n2=s.compare(pos,n,s2)</td><td>n2=basic_string{s,pos,n}.compare(s2)</td></tr>
+<tr><td>n2=s.compare(pos,n,s2,pos2,n2)</td><td>n2=basic_string{s,pos,n}.compare(basic_string{s2,pos2,n2})</td></tr>
+<tr><td>n=s.compare(p)</td><td>n=compare(basic_string{p}); p is a C-style string</td></tr>
+<tr><td>n2=s.compare(pos,n,p)</td><td>n2=basic_string{s,pos,n}.compare(basic_string{p}); p is a C-style string</td></tr>
+<tr><td>n2=s.compare(pos,n,p,n2)</td><td>n2=basic_string{s,pos,n}.compare(basic_string{p,n2}); p is a C-style string</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1048</span><span class="name">compare() — the three-way check</span></div>
+<pre><code data-quote="c36_compare_ex">void f()
+{
+    string s = "Mary had a little lamb";
+    string s2 = s.substr(0,4);    // s2 == "Mary"
+    auto i1 = s.compare(s2);      // i1 is positive
+    auto i2 = s.compare(0,4,s2);  // i2==0
+}</code></pre>
+  </div>
+  <p>This explicit use of constants to denote positions and lengths is brittle and error-prone.</p>
+</section>
+
+<section id="s36-4">
+  <h2><span class="num">36.4</span>Advice</h2>
+  <p class="pages">Book page 1049</p>
+  <ol class="advice">
+    <li>Use character classifications rather than handcrafted checks on character ranges; §36.2.1.</li>
+    <li>If you implement string-like abstractions, use character_traits to implement operations on characters; §36.2.2.</li>
+    <li>A basic_string can be used to make strings of characters on any type; §36.3.</li>
+    <li>Use strings as variables and members rather than as base classes; §36.3.</li>
+    <li>Prefer string operations to C-style string functions; §36.3.1.</li>
+    <li>Return strings by value (rely on move semantics); §36.3.2.</li>
+    <li>Use string::npos to indicate ‘‘the rest of the string’’; §36.3.2.</li>
+    <li>Do not pass a nullptr to a string function expecting a C-style string; §36.3.2.</li>
+    <li>A string can grow and shrink, as needed; §36.3.3.</li>
+    <li>Use at() rather than iterators or [] when you want range checking; §36.3.3, §36.3.6.</li>
+    <li>Use iterators and [] rather than at() when you want to optimize speed; §36.3.3, §36.3.6.</li>
+    <li>If you use strings, catch length_error and out_of_range somewhere; §36.3.3.</li>
+    <li>Use c_str() to produce a C-style string representation of a string (only) when you have to; §36.3.3.</li>
+    <li>string input is type sensitive and doesn’t overflow; §36.3.4.</li>
+    <li>Prefer a string_stream or a generic value extraction function (such as to&lt;X&gt;) over direct use of str∗numeric conversion functions; §36.3.5.</li>
+    <li>Use the ﬁnd() operations to locate values in a string (rather than writing an explicit loop); §36.3.7.</li>
+    <li>Directly or indirectly, use substr() to read substrings and replace() to write substrings; §36.3.8.</li>
+  </ol>
+
+  <h3 id="s36-4-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you open
+    it; each compiles with g++ 12 in C++17 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c36traits.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c36traits.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c36traits" data-std="c++17" data-file="c36traits.cpp">// Chapter 36 (Strings), program 1: character classification and char_traits.
+// Written for the summary (not taken verbatim from the book).
+#include &lt;cctype&gt;
+#include &lt;iostream&gt;
+
+std::string show(int c) { return std::string{char(c)}; }
+
+bool isupper_explicit(char ch)  // a novice's hand-crafted test
+{
+    return 'A' &lt;= ch &amp;&amp; ch &lt;= 'Z';
+}
+
+int main()
+{
+    // ---- classification functions (§36.2.1) --------------------------
+    for (char c : std::string{"a 9_Z\n"})
+    {
+        std::cout &lt;&lt; "'" &lt;&lt; (c == '\n' ? '\\' : c) &lt;&lt; (c == '\n' ? '\n' : '\'')
+                  &lt;&lt; "': isspace=" &lt;&lt; (std::isspace(c) ? 1 : 0)
+                  &lt;&lt; " isalnum=" &lt;&lt; (std::isalnum(c) ? 1 : 0)
+                  &lt;&lt; " isalpha=" &lt;&lt; (std::isalpha(c) ? 1 : 0)
+                  &lt;&lt; " isdigit=" &lt;&lt; (std::isdigit(c) ? 1 : 0)
+                  &lt;&lt; " isxdigit=" &lt;&lt; (std::isxdigit(c) ? 1 : 0)
+                  &lt;&lt; " ispunct=" &lt;&lt; (std::ispunct(c) ? 1 : 0)
+                  &lt;&lt; " isprint=" &lt;&lt; (std::isprint(c) ? 1 : 0)
+                  &lt;&lt; " islower=" &lt;&lt; (std::islower(c) ? 1 : 0)
+                  &lt;&lt; " isupper=" &lt;&lt; (std::isupper(c) ? 1 : 0)
+                  &lt;&lt; " iscntrl=" &lt;&lt; (std::iscntrl(c) ? 1 : 0) &lt;&lt; '\n';
+    }
+
+    // toupper/tolower ---------------------------------------------------
+    std::cout &lt;&lt; "\ntoupper('a') = '" &lt;&lt; char(std::toupper('a'))
+              &lt;&lt; "', tolower('A') = '" &lt;&lt; char(std::tolower('A')) &lt;&lt; "'\n"
+              &lt;&lt; "isdigit(toupper('9')) = " &lt;&lt; (std::isdigit(std::toupper('9')) ? 1 : 0) &lt;&lt; '\n';
+
+    // a classification test vs a hand-crafted one -----------------------
+    std::cout &lt;&lt; "\nhand-crafted vs standard classification:\n";
+    for (char ch : std::string{"A _ a9~"})
+    {
+        std::cout &lt;&lt; "  ch='" &lt;&lt; ch &lt;&lt; "'  explicit A-Z test: " &lt;&lt; (isupper_explicit(ch) ? "true" : "false")
+                  &lt;&lt; "  std::isupper: " &lt;&lt; (std::isupper(ch) ? "true" : "false")
+                  &lt;&lt; "  std::isalpha: " &lt;&lt; (std::isalpha(ch) ? "true" : "false")
+                  &lt;&lt; "  std::isgraph: " &lt;&lt; (std::isgraph(ch) ? "true" : "false")
+                  &lt;&lt; "  std::isalnum: " &lt;&lt; (std::isalnum(ch) ? "true" : "false") &lt;&lt; '\n';
+    }
+
+    // char_traits (§36.2.2) ---------------------------------------------
+    using Tr = std::char_traits&lt;char&gt;;
+    std::cout &lt;&lt; "\nchar_traits&lt;char&gt; static members:\n"
+              &lt;&lt; "  eq('x','y') = " &lt;&lt; (Tr::eq('x', 'y') ? 1 : 0) &lt;&lt; '\n'
+              &lt;&lt; "  lt('x','y') = " &lt;&lt; (Tr::lt('x', 'y') ? 1 : 0) &lt;&lt; '\n'
+              &lt;&lt; "  compare(\"abc\",\"abd\",3) = " &lt;&lt; Tr::compare("abc", "abd", 3) &lt;&lt; '\n'
+              &lt;&lt; "  compare(\"abcd\",\"abce\",4) = " &lt;&lt; Tr::compare("abcd", "abce", 4) &lt;&lt; '\n'
+              &lt;&lt; "  length(\"shell\") = " &lt;&lt; Tr::length("shell") &lt;&lt; '\n'
+              &lt;&lt; "  find(\"shell\",5,'e') = \"" &lt;&lt; Tr::find("shell", 5, 'e') &lt;&lt; "\"\n";
+}</code></pre>
+<pre class="output" data-for="c36traits">'a'': isspace=0 isalnum=1 isalpha=1 isdigit=0 isxdigit=1 ispunct=0 isprint=1 islower=1 isupper=0 iscntrl=0
+' '': isspace=1 isalnum=0 isalpha=0 isdigit=0 isxdigit=0 ispunct=0 isprint=1 islower=0 isupper=0 iscntrl=0
+'9'': isspace=0 isalnum=1 isalpha=0 isdigit=1 isxdigit=1 ispunct=0 isprint=1 islower=0 isupper=0 iscntrl=0
+'_'': isspace=0 isalnum=0 isalpha=0 isdigit=0 isxdigit=0 ispunct=1 isprint=1 islower=0 isupper=0 iscntrl=0
+'Z'': isspace=0 isalnum=1 isalpha=1 isdigit=0 isxdigit=0 ispunct=0 isprint=1 islower=0 isupper=1 iscntrl=0
+'\
+': isspace=1 isalnum=0 isalpha=0 isdigit=0 isxdigit=0 ispunct=0 isprint=0 islower=0 isupper=0 iscntrl=1
+
+toupper('a') = 'A', tolower('A') = 'a'
+isdigit(toupper('9')) = 1
+
+hand-crafted vs standard classification:
+  ch='A'  explicit A-Z test: true  std::isupper: true  std::isalpha: true  std::isgraph: true  std::isalnum: true
+  ch=' '  explicit A-Z test: false  std::isupper: false  std::isalpha: false  std::isgraph: false  std::isalnum: false
+  ch='_'  explicit A-Z test: false  std::isupper: false  std::isalpha: false  std::isgraph: true  std::isalnum: false
+  ch=' '  explicit A-Z test: false  std::isupper: false  std::isalpha: false  std::isgraph: false  std::isalnum: false
+  ch='a'  explicit A-Z test: false  std::isupper: false  std::isalpha: true  std::isgraph: true  std::isalnum: true
+  ch='9'  explicit A-Z test: false  std::isupper: false  std::isalpha: false  std::isgraph: true  std::isalnum: true
+  ch='~'  explicit A-Z test: false  std::isupper: false  std::isalpha: false  std::isgraph: true  std::isalnum: false
+
+char_traits&lt;char&gt; static members:
+  eq('x','y') = 0
+  lt('x','y') = 1
+  compare("abc","abd",3) = -1
+  compare("abcd","abce",4) = -1
+  length("shell") = 5
+  find("shell",5,'e') = "ell"</pre>
+  </div>
+  </details>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c36strings.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c36strings.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c36strings" data-std="c++17" data-file="c36strings.cpp">// Chapter 36 (Strings), program 2: strings in practice.
+// Written for the summary (not taken verbatim from the book).
+#include &lt;algorithm&gt;
+#include &lt;cctype&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    // ---- constructors (§36.3.2) --------------------------------------
+    std::string s0;
+    std::string s1 {"As simple as that!"};
+    std::string s2 {s1};
+    std::string s3(10, 'x');
+    std::cout &lt;&lt; "s0 empty: " &lt;&lt; s0.empty() &lt;&lt; "\n"
+              &lt;&lt; "s1: \"" &lt;&lt; s1 &lt;&lt; "\"\n"
+              &lt;&lt; "s2: \"" &lt;&lt; s2 &lt;&lt; "\"  (equal: " &lt;&lt; (s1 == s2) &lt;&lt; ")\n"
+              &lt;&lt; "s3 (10 x's): \"" &lt;&lt; s3 &lt;&lt; "\"  size = " &lt;&lt; s3.size() &lt;&lt; '\n';
+
+    // ---- comparisons and the &lt;=&gt; against literals ---------------------
+    std::string a {"Ring"}, b {"Opera"};
+    std::cout &lt;&lt; "\na=\"" &lt;&lt; a &lt;&lt; "\"  a==Ring: " &lt;&lt; (a == std::string{"Ring"})
+              &lt;&lt; "  a&lt;Opera: " &lt;&lt; (a &lt; b) &lt;&lt; "  a&gt;Opera: " &lt;&lt; (a &gt; b) &lt;&lt; '\n';
+
+    // ---- size and capacity (§36.3.3) ----------------------------------
+    std::string c {"hello"};
+    std::cout &lt;&lt; "\nc: \"" &lt;&lt; c &lt;&lt; "\"  size = " &lt;&lt; c.size() &lt;&lt; "  capacity = " &lt;&lt; c.capacity() &lt;&lt; '\n';
+    c.reserve(20);
+    std::cout &lt;&lt; "after reserve(20): size = " &lt;&lt; c.size() &lt;&lt; "  capacity = " &lt;&lt; c.capacity() &lt;&lt; '\n';
+    c.push_back('!');
+    std::cout &lt;&lt; "after push_back('!'): \"" &lt;&lt; c &lt;&lt; "\"  size = " &lt;&lt; c.size() &lt;&lt; '\n';
+    c.pop_back();
+    std::cout &lt;&lt; "after pop_back(): \"" &lt;&lt; c &lt;&lt; "\"  size = " &lt;&lt; c.size() &lt;&lt; '\n';
+    c.resize(10, '.');
+    std::cout &lt;&lt; "after resize(10,'.'): \"" &lt;&lt; c &lt;&lt; "\"  size = " &lt;&lt; c.size() &lt;&lt; '\n';
+    c.clear();
+    std::cout &lt;&lt; "after clear(): empty = " &lt;&lt; c.empty() &lt;&lt; '\n';
+
+    // ---- access (§36.3.3) ----------------------------------------------
+    std::string d {"lion"};
+    std::cout &lt;&lt; "\nd[0] = '" &lt;&lt; d[0] &lt;&lt; "'  at(1) = '" &lt;&lt; d.at(1) &lt;&lt; "'\n"
+              &lt;&lt; "front = '" &lt;&lt; d.front() &lt;&lt; "'  back = '" &lt;&lt; d.back() &lt;&lt; "'\n";
+
+    // ---- STL-like ops: assignment, insert, replace, find (§36.3.6) ----
+    std::string e {"but I have heard it works"};
+    e.replace(4, 3, "they");
+    std::cout &lt;&lt; "\nafter replace: \"" &lt;&lt; e &lt;&lt; "\"\n";
+
+    std::string it {"accdcde"};
+    std::cout &lt;&lt; "find(\"cd\") = " &lt;&lt; it.find("cd")
+              &lt;&lt; "  rfind(\"cd\") = " &lt;&lt; it.rfind("cd") &lt;&lt; '\n'
+              &lt;&lt; "find_first_of(\"cd\") = " &lt;&lt; it.find_first_of("cd")
+              &lt;&lt; "  find_last_not_of(\"cd\") = " &lt;&lt; it.find_last_not_of("cd") &lt;&lt; '\n';
+
+    std::string sub = it.substr(2, 3);
+    std::cout &lt;&lt; "substr(2,3) = \"" &lt;&lt; sub &lt;&lt; "\"  compare equal to \"cdc\": " &lt;&lt; (sub == std::string{"cdc"}) &lt;&lt; '\n';
+
+    std::cout &lt;&lt; "\nfind_if (Chapter 32 interop): ";
+    auto it2 = std::find_if(it.begin(), it.end(), [](char ch) { return ch == 'd'; });
+    std::cout &lt;&lt; "found at position " &lt;&lt; (it2 - it.begin()) &lt;&lt; " ('d')\n";
+}</code></pre>
+<pre class="output" data-for="c36strings">s0 empty: 1
+s1: "As simple as that!"
+s2: "As simple as that!"  (equal: 1)
+s3 (10 x's): "xxxxxxxxxx"  size = 10
+
+a="Ring"  a==Ring: 1  a&lt;Opera: 0  a&gt;Opera: 1
+
+c: "hello"  size = 5  capacity = 15
+after reserve(20): size = 5  capacity = 30
+after push_back('!'): "hello!"  size = 6
+after pop_back(): "hello"  size = 5
+after resize(10,'.'): "hello....."  size = 10
+after clear(): empty = 1
+
+d[0] = 'l'  at(1) = 'i'
+front = 'l'  back = 'n'
+
+after replace: "but theyave heard it works"
+find("cd") = 2  rfind("cd") = 4
+find_first_of("cd") = 1  find_last_not_of("cd") = 6
+substr(2,3) = "cdc"  compare equal to "cdc": 1
+
+find_if (Chapter 32 interop): found at position 3 ('d')</pre>
+  </div>
+  </details>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c36numeric.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c36numeric.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c36numeric" data-std="c++17" data-file="c36numeric.cpp">// Chapter 36 (Strings), program 3: numeric conversions and line I/O.
+// Written for the summary (not taken verbatim from the book).
+#include &lt;iostream&gt;
+#include &lt;sstream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    // ---- integer conversions (§36.3.5) --------------------------------
+    std::cout &lt;&lt; "stoi(\"123\") = " &lt;&lt; std::stoi("123") &lt;&lt; '\n';
+
+    std::string ss {"123.4567801234"};
+    std::size_t dist = 0;
+    auto x = std::stoi(ss, &amp;dist);   // x = 123
+    std::cout &lt;&lt; "stoi(\"123.4567801234\") = " &lt;&lt; x &lt;&lt; "  (consumed " &lt;&lt; dist &lt;&lt; " chars)\n";
+    ++dist;                          // ignore the dot
+    auto y = std::stoll(&amp;ss[dist]);
+    std::cout &lt;&lt; "stoll(&amp;ss[2]) = " &lt;&lt; y &lt;&lt; '\n';
+
+    // leading whitespace is skipped -------------------------------------
+    std::cout &lt;&lt; "stoi(\"  123.45\") = " &lt;&lt; std::stoi("  123.45") &lt;&lt; '\n';
+
+    // bases ---------------------------------------------------------------
+    std::cout &lt;&lt; "\nbases:\n"
+              &lt;&lt; "  stoi(\"149F\", nullptr, 16) = " &lt;&lt; std::stoi("149F", nullptr, 16) &lt;&lt; '\n'
+              &lt;&lt; "  stoi(\"1100101010100101\", nullptr, 2) = "
+              &lt;&lt; std::stoi("1100101010100101", nullptr, 2) &lt;&lt; '\n'
+              &lt;&lt; "  stoi(\"FF\", nullptr, 36) = " &lt;&lt; std::stoi("FF", nullptr, 36) &lt;&lt; '\n'
+              &lt;&lt; "  stoi(\"10\", nullptr, 8) = " &lt;&lt; std::stoi("10", nullptr, 8) &lt;&lt; '\n'
+              &lt;&lt; "  stoll(\"7F\", nullptr, 16) = " &lt;&lt; std::stoll("7F", nullptr, 16) &lt;&lt; '\n';
+
+    // ---- floating-point conversions ------------------------------------
+    std::cout &lt;&lt; "\nstod(\"123.45\") = " &lt;&lt; std::stod("123.45") &lt;&lt; '\n'
+              &lt;&lt; "stof(\"1.5e2\") = " &lt;&lt; std::stof("1.5e2") &lt;&lt; '\n'
+              &lt;&lt; "stod(\"0.5e-1\") = " &lt;&lt; std::stod("0.5e-1") &lt;&lt; '\n'
+              &lt;&lt; "to_string(42) = \"" &lt;&lt; std::to_string(42) &lt;&lt; "\"\n"
+              &lt;&lt; "to_string(3.14159) = \"" &lt;&lt; std::to_string(3.14159) &lt;&lt; "\"\n";
+
+    // ---- exception behavior ---------------------------------------------
+    std::cout &lt;&lt; "\nerror handling:\n";
+    try {
+        std::stoi("Hello, World!");
+    } catch (const std::invalid_argument&amp; e) {
+        std::cout &lt;&lt; "  stoi(\"Hello, World!\") -&gt; std::invalid_argument: " &lt;&lt; e.what() &lt;&lt; '\n';
+    }
+    try {
+        std::stoi("99999999999999999999999");
+    } catch (const std::out_of_range&amp;) {
+        std::cout &lt;&lt; "  stoi(\"99999999999999999999999\") -&gt; std::out_of_range\n";
+    }
+
+    // ---- line I/O (§36.3.4) ---------------------------------------------
+    std::istringstream in {"  hello, world\n\nthe quick brown fox\n"};
+    std::string line;
+    std::cout &lt;&lt; "\ngetline loop:\n";
+    int line_no = 0;
+    while (std::getline(in, line))
+    {
+        ++line_no;
+        std::cout &lt;&lt; "  line " &lt;&lt; line_no &lt;&lt; ": \"" &lt;&lt; line &lt;&lt; "\"\n";
+    }
+}</code></pre>
+<pre class="output" data-for="c36numeric">stoi("123") = 123
+stoi("123.4567801234") = 123  (consumed 3 chars)
+stoll(&amp;ss[2]) = 4567801234
+stoi("  123.45") = 123
+
+bases:
+  stoi("149F", nullptr, 16) = 5279
+  stoi("1100101010100101", nullptr, 2) = 51877
+  stoi("FF", nullptr, 36) = 555
+  stoi("10", nullptr, 8) = 8
+  stoll("7F", nullptr, 16) = 127
+
+stod("123.45") = 123.45
+stof("1.5e2") = 150
+stod("0.5e-1") = 0.05
+to_string(42) = "42"
+to_string(3.14159) = "3.141590"
+
+error handling:
+  stoi("Hello, World!") -&gt; std::invalid_argument: stoi
+  stoi("99999999999999999999999") -&gt; std::out_of_range
+
+getline loop:
+  line 1: "  hello, world"
+  line 2: ""
+  line 3: "the quick brown fox"</pre>
+  </div>
+  </details>
+  <p><strong>Classification and char_traits</strong> (§36.2): <code>isspace</code>/<code>isalnum</code>/<code>isalpha</code>/<code>isxdigit</code>/<code>ispunct</code>/<code>iscntrl</code>,
+    <code>toupper</code>/<code>tolower</code>, a hand-crafted <code>'A'..'Z'</code> test vs <code>std::isupper</code>, and</p>
+    <p><strong>char_traits&lt;char&gt;</strong> (§36.2.2): <code>eq</code>/<code>lt</code>/<code>compare</code>/<code>length</code>/<code>find</code>.</p>
+    <p><strong>Strings</strong> (§36.3): constructors, comparisons, size and capacity (<code>reserve</code>/<code>push_back</code>/<code>pop_back</code>/<code>resize</code>/<code>clear</code>),
+    access (<code>operator[]</code>/<code>at</code>/<code>front</code>/<code>back</code>), <code>replace</code>, the find family (<code>find</code>/<code>rfind</code>/<code>find_first_of</code>/<code>find_last_not_of</code>),
+    <code>substr</code>, and classic <code>find_if</code> interop.</p>
+    <p><strong>Numeric conversion and I/O</strong> (§36.3.4, §36.3.5): <code>stoi</code>/<code>stoll</code> with partial parsing, base conversions (2, 8, 16, 36), <code>stod</code>/<code>stof</code>,
+    <code>to_string</code>, the <code>out_of_range</code>/<code>invalid_argument</code> exceptions, and a <code>getline</code> loop over an in-memory stream.</p>
+</section>
+
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all thirty-five chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all thirty-six chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -55101,6 +56274,10 @@ same hash for equal indices: 1</pre>
     <li>C++17 added <code>std::is_floating_point_v&lt;T&gt;</code> and other <code>_v</code> aliases, so the book’s <code>constexpr bool Is_floating_point&lt;T&gt;()</code> helper is no longer needed — <code>Is_floating_point&lt;T&gt;()</code> in the chapter is the same idea.</li>
     <li>C++23 deprecated <code>std::aligned_storage</code> and <code>std::aligned_union</code> (§35.4.2); the modern form is aligned allocation (<code>operator new</code> with <code>align_val_t</code>, C++17) or <code>std::aligned_alloc</code>.</li>
     <li>C++20’s three-way comparison (<code>operator&lt;=&gt;</code>) makes the <code>rel_ops</code> idiom of §35.5.3 obsolete — you define the one operator and <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code> follow.</li>
+    <li>C++20 added <code>starts_with()</code>/<code>ends_with()</code> and C++23 added <code>contains()</code> to <code>std::basic_string</code>, replacing two-line <code>find()!=string::npos</code> checks.</li>
+    <li>C++17’s <code>std::string_view</code> shines for read-only string processing — the book’s <code>const char*</code> conventions can be replaced by <code>string_view</code> with zero copies.</li>
+    <li>C++20 added <code>std::format</code>, with C++23’s <code>std::print</code>; the standard <code>stoi</code>-family is still there but <code>std::from_chars</code> (C++17) is the modern, exception-free primitive for numeric parsing.</li>
+    <li>A <code>std::string</code> is a range in C++20’s <code>&lt;ranges&gt;</code>, so the chapter’s <code>find</code>/<code>replace</code>/<code>substr</code> operations compose with range-style pipelines.</li>
     <li>C++11/14/17 <strong>error codes</strong> are subsumed by <code>std::system_error</code> plus the <code>error_category</code>/<code>error_code</code> framework;</li>
     <li>error conditions in user code should usually be <code>std::expected</code> (C++23) or C++20 <code>std::optional</code> rather than return codes.</li>
     <li><code>&lt;expected&gt;</code> (C++23) carries a value-or-error — a typed alternative to the exception-vs-error-code trade-off.</li>
@@ -55113,7 +56290,7 @@ same hash for equal indices: 1</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–35 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–36 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
