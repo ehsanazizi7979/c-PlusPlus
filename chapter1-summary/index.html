@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–38 Summary · The C++ Programming Language</title>
+<title>Chapters 1–39 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -1157,6 +1157,44 @@
     <li><a href="#s38-7">38.7 Advice</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
+  <h2>Chapter 39</h2>
+  <ul>
+    <li><a href="#ch39">Chapter 39 overview</a></li>
+    <li><a href="#s39-1">39.1 Handling Cultural Differences</a></li>
+    <li><a href="#s39-2">39.2 Class locale</a></li>
+    <li><a class="sub" href="#s39-2-1">39.2.1 Named locales</a></li>
+    <li><a class="sub" href="#s39-2-1-1">39.2.1.1 Constructing new locales</a></li>
+    <li><a class="sub" href="#s39-2-2">39.2.2 Comparing strings</a></li>
+    <li><a href="#s39-3">39.3 Class facet</a></li>
+    <li><a class="sub" href="#s39-3-1">39.3.1 Accessing facets in a locale</a></li>
+    <li><a class="sub" href="#s39-3-2">39.3.2 A Simple User-defined facet</a></li>
+    <li><a class="sub" href="#s39-3-3">39.3.3 Uses of locales and facets</a></li>
+    <li><a href="#s39-4">39.4 Standard facets</a></li>
+    <li><a class="sub" href="#s39-4-1">39.4.1 string Comparison</a></li>
+    <li><a class="sub" href="#s39-4-1-1">39.4.1.1 Named collate</a></li>
+    <li><a class="sub" href="#s39-4-2">39.4.2 Numeric Formatting</a></li>
+    <li><a class="sub" href="#s39-4-2-1">39.4.2.1 Numeric Punctuation</a></li>
+    <li><a class="sub" href="#s39-4-2-2">39.4.2.2 Numeric Output</a></li>
+    <li><a class="sub" href="#s39-4-2-3">39.4.2.3 Numeric Input</a></li>
+    <li><a class="sub" href="#s39-4-3">39.4.3 Money Formatting</a></li>
+    <li><a class="sub" href="#s39-4-3-1">39.4.3.1 Money Punctuation</a></li>
+    <li><a class="sub" href="#s39-4-3-2">39.4.3.2 Money Output</a></li>
+    <li><a class="sub" href="#s39-4-3-3">39.4.3.3 Money Input</a></li>
+    <li><a class="sub" href="#s39-4-4">39.4.4 Date and Time Formatting</a></li>
+    <li><a class="sub" href="#s39-4-4-1">39.4.4.1 time_put</a></li>
+    <li><a class="sub" href="#s39-4-4-2">39.4.4.2 time_get</a></li>
+    <li><a class="sub" href="#s39-4-5">39.4.5 Character Classification</a></li>
+    <li><a class="sub" href="#s39-4-6">39.4.6 Character Code Conversion</a></li>
+    <li><a class="sub" href="#s39-4-7">39.4.7 Messages</a></li>
+    <li><a class="sub" href="#s39-4-7-1">39.4.7.1 Using Messages from Other facets</a></li>
+    <li><a href="#s39-5">39.5 Convenience Interfaces</a></li>
+    <li><a class="sub" href="#s39-5-1">39.5.1 Character Classification</a></li>
+    <li><a class="sub" href="#s39-5-2">39.5.2 Character Conversions</a></li>
+    <li><a class="sub" href="#s39-5-3">39.5.3 String Conversions</a></li>
+    <li><a class="sub" href="#s39-5-4">39.5.4 Buffer Conversions</a></li>
+    <li><a href="#s39-6">39.6 Advice</a></li>
+    <li><a href="#since">Since this edition</a></li>
+  </ul>
 </nav>
 
 <main>
@@ -1172,7 +1210,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch38">38</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch39">39</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -59565,11 +59603,2292 @@ p.failed()</code></pre>
     <li>You can achieve the effect (and efficiency) of a ternary operator by defining a simple function object; §38.4.5.3.</li>
   </ol>
 </section>
+<header class="hero" id="ch39">
+  <p class="eyebrow">Chapter 39 · Study summary · Part IV: The Standard Library</p>
+  <h1>Locales</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 1110–1157</p>
+  <blockquote class="epigraph">When in Rome, do as the Romans do.<cite>Pro verb, Chapter 39 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  Code listings are reproduced verbatim (marked <span class="tag book">From the book</span> with the page) — including the book’s own
+  errors, which are kept verbatim and flagged. The tables of §39.1, §39.2, §39.2.1, §39.3.1, §39.4.2.2 and §39.4.6 are quoted as tables,
+  and the folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++17 mode. Any “Watch out” notes flag the
+  book’s own errors and leftovers, which are kept verbatim.
+</div>
+<section id="ch39-overview">
+  <h2>Chapter 39 in one minute</h2>
+  <ul>
+    <li><strong>Locale</strong> — a <code>locale</code> is an object representing cultural preferences: how strings compare, how numbers appear, how characters are stored. It is a handle to a map of <code>id → facet</code> (an efficient variant) and is a copyable value type; streams carry their own locale, set by <code>imbue()</code> (§38.4.5.1).</li>
+    <li><strong>Facets</strong> — the standard-library facets (<code>collate</code>, <code>num_put</code>/<code>num_get</code>/<code>numpunct</code>, <code>money_put</code>/<code>money_get</code>/<code>moneypunct</code>, <code>time_put</code>/<code>time_get</code>, <code>ctype</code>, <code>codecvt</code>, <code>messages</code>) are grouped into categories; a locale can be a copy of another locale with some facets replaced (<code>locale{loc2,loc3,cat}</code>), and any user can define new facets as derived classes of <code>locale::facet</code> (§39.3).</li>
+    <li><strong>Constructing locales</strong> — locales from the execution environment are named (e.g. <code>locale{"en_US.UTF-8"}</code>); the classic C locale is <code>locale::classic()</code>; the user’s preferred locale is <code>locale{""}</code>; new locales are made by combining an existing locale with facet(s).</li>
+    <li><strong>Convenience interfaces</strong> — <code>isspace</code>/<code>isalpha</code>/…, <code>toupper</code>/<code>tolower</code>, <code>wstring_convert</code>, <code>wbuffer_convert</code>, <code>to_string</code> — simplify locale-sensitive I/O.</li>
+    <li><strong>Advice</strong> — 18 rules: expect locales in every nontrivial program, don’t assume a common character set, prefer locales over ad hoc culture-sensitive I/O, think of a locale as a container of facets, avoid embedding locale names in program text, keep locale changes to a few places, minimize global format information, prefer locale-sensitive comparisons and sorts, make facets immutable, let locale handle facet lifetime, handle exceptions from user-supplied overriding functions, use <code>num_put</code> when you need separators in numbers, use a simple Money type, use simple user-defined types for locale-sensitive I/O, and prefer classification functions with explicit locale arguments.</li>
+  </ul>
+</section>
+<section id="s39-1">
+  <h2><span class="num">39.1</span>Handling Cultural Differences</h2>
+  <p class="pages">Book pages 1110–1112</p>
+  <p>A locale is an object that represents a set of cultural preferences, such as how strings are compared,
+  the way numbers appear as human-readable output, and the way characters are represented in external storage.
+  The notion of a locale is extensible so that a programmer can add new facets to a locale representing
+  locale-specific entities not directly supported by the standard library, such as postal codes (zip codes) and
+  phone numbers. The primary use of locales in the standard library is to control the appearance of information
+  written to an <code>ostream</code> and the format of data read by an <code>istream</code>.</p>
+  <p>Cultural differences in dates and numbers mean that the same data can be presented in different ways.
+  For example, a Date object can be printed in different national conventions (§39.4.4):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1110</span><span class="name">print_date — the book’s (ugly) example</span></div>
+<pre><code data-quote="c39_print_date">void print_date(const Date&amp; d)  // print in the appropriate format
+{
+    switch(where_am_I) {        // user-defined style indicator
+    case DK:                    // e.g., 7. marts 1999
+        cout &lt;&lt; d.day() &lt;&lt; ". " &lt;&lt; dk_month[d.month()] &lt;&lt; " " &lt;&lt; d.year();
+        break;
+    case ISO:                   // e.g., 1999-3-7
+        cout &lt;&lt; d.year() &lt;&lt; " - " &lt;&lt; d.month() &lt;&lt; " / " &lt;&lt; d.day();
+        break;
+    case US:                    // e.g., 3/7/1999
+        cout &lt;&lt; d.month() &lt;&lt; "/" &lt;&lt; d.day() &lt;&lt; "/" &lt;&lt; d.year();
+        break;
+    // ...
+    }
+}</code></pre>
+  </div>
+<p>and streams can read and write differently formatted representations of the same data. A stream’s locale
+  controls the I/O of its elements, so two streams copying the same data can be made to agree by imbuing each with the
+  appropriate locale:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1110</span><span class="name">cpy — a copy loop</span></div>
+<pre><code data-quote="c39_cpy">void cpy(istream&amp; is, ostream&amp; os)  // copy (Date,double) stream
+{
+    Date d;
+    double volume;
+
+    while (is &gt;&gt; d &gt;&gt; volume)
+        os &lt;&lt; d &lt;&lt; ' '&lt;&lt; volume &lt;&lt; '\n';
+}</code></pre>
+  </div>
+<p>f() converts between two conventions by imbuing the input and output streams with different locales:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1111</span><span class="name">f — conversion between conventions</span></div>
+<pre><code data-quote="c39_f_fin_fout">void f(istream&amp; fin, ostream&amp; fout, istream&amp; fin2, ostream&amp; fout2)
+{
+    fin.imbue(locale{"en_US.UTF-8"});    // American English
+    fout.imbue(locale{"fr_FR.UTF-8"});   // French
+    cpy(fin,fout);                       // read American English, write French
+    // ...
+
+    fin2.imbue(locale{"fr_FR.UTF-8"});   // French
+    fout2.imbue(locale{"en_US.UTF-8"});  // American English
+    cpy(fin2,fout2);                     // read French, write American English
+    // ...
+}</code></pre>
+  </div>
+<p>With the American English input convention and the French output convention, the input stream reads:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1111</span><span class="name">the input streams (French)</span></div>
+<pre><code data-quote="c39_streams_out">Apr 12, 1999 1000.3
+Apr 13, 1999 345.45
+Apr 14, 1999 9688.321
+...
+3 juillet 1950 10,3
+3 juillet 1951 134,45
+3 juillet 1952 67,9
+...</code></pre>
+  </div>
+<p>and the output stream writes:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1111</span><span class="name">the output (American)</span></div>
+<pre><code data-quote="c39_f_out">12 avril 1999 1000,3
+13 avril 1999 345,45
+14 avril 1999 9688,321
+...
+July 3, 1950 10.3
+July 3, 1951 134.45
+July 3, 1952 67.9
+...</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>cpy()</code> example is printed without an opening brace in the book text (the listing is reproduced verbatim). The <code>cpy()</code> loop as shown reads <code>(Date,double)</code> elements from an input stream and writes them to an output stream.</div>
+</section>
+<section id="s39-2">
+  <h2><span class="num">39.2</span>Class <code>locale</code></h2>
+  <p class="pages">Book pages 1112–1118</p>
+  <p>The <code>locale</code> class and its associated facilities are presented in <code>&lt;locale&gt;</code>.
+  If a locale of a given name or a facet referred to doesn’t exist, the locale operation naming it throws a
+  <code>runtime_error</code>. The locale members (§iso.22.3.1):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1112</span><span class="name">locale — the members</span></div>
+<pre><code data-quote="c39_locale_members">locale loc {};
+locale loc {loc2};
+
+locale loc {s};
+
+locale loc {loc2,s,cat};
+
+locale loc {loc2,pf};
+
+locale loc {loc2,loc3,cat};
+
+loc.~locale()
+loc2=loc
+loc3=loc.combine&lt;F&gt;(loc2)
+
+s=loc.name()
+loc==loc2
+loc!=loc2 !(loc==loc2)
+loc()(s,s2)
+loc2=global(loc)
+loc=classic()</code></pre>
+  </div>
+<p>Naming of locales is a bit curious. When you make a new locale from another plus a facet and the resulting locale has a name, that name is implementation-defined — often including the name of the locale that supplied most of the facets. For a locale without a name, <code>name()</code> returns <code>"*"</code>.</p>
+<p>A locale can be thought of as an interface to a <code>map&lt;id,facet*&gt;</code>, that is, something that allows us to use a
+<code>locale::id</code> to find a corresponding object of a class derived from <code>locale::facet</code>. A real implementation of <code>locale</code> is an
+efficient variant of this idea. The layout will be something like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1113</span><span class="name">locale as a map of facets</span></div>
+<pre><code data-quote="c39_locale_diagram">compare()
+hash()
+
+decimal_point()
+truename()</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> This is a schematic layout — a facet is not literally a map entry; the diagram shows the facets <code>collate&lt;char&gt;</code> and <code>numpunct&lt;char&gt;</code> with their operations. All facets are derived from <code>locale::facet</code>.</div>
+<p>A locale is meant to be copied freely and cheaply. Consequently, a locale is almost certainly implemented as a handle to the specialized
+<code>map&lt;id,facet*&gt;</code> that constitutes the main part of its implementation. The facets must be quickly accessible in a locale. Consequently, the specialized map
+will be optimized to provide array-like fast access. The standard library provides a rich set of facets. To help the programmer
+manipulate facets in logical groups, the standard facets are grouped into categories (§39.4):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1113</span><span class="name">the facet categories</span></div>
+<pre><code data-quote="c39_locale_categories">collate
+ctype
+numeric
+monetary
+time
+messages
+all collate | ctype | monetary | numeric | time | messages
+none</code></pre>
+  </div>
+<p>A programmer can replace facets from existing categories (§39.2.1.1). However, there is no way for a programmer to define a new
+category. The notion of ‘‘category’’ applies to standard-library facets only, and it is not extensible. Thus a facet need not belong to any category, and many user-defined facets do not.</p>
+<p>If a locale <code>x</code> does not have a name string, it is undefined whether <code>locale::global(x)</code> affects the C global locale. This
+implies that a C++ program cannot reliably and portably set the C locale to a locale that wasn’t retrieved from the execution environment.
+There is no standard way for a C program to set the C++ global locale (except by calling a C++ function to do so). In a mixed C and C++ program,
+having the C global locale differ from global() is error prone.</p>
+<p>By far the dominant use of locales is implicitly, in stream I/O. Each <code>istream</code> and <code>ostream</code> has its own locale — by default the global locale at the time of the stream’s creation. The locale of a stream can be set by the <code>imbue()</code> operation, and we can extract a copy of a stream’s locale using <code>getloc()</code> (§38.4.5.1). Setting the global locale does not affect existing I/O streams; those still use the locales that they were imbued with before the global locale was reset.</p>
+
+  <h3 id="s39-2-1">39.2.1 Named locales</h3>
+  <p class="pages">Book pages 1118–1120</p>
+  <p>A locale is constructed from another locale and from facets. The simplest way of making a locale is to copy an existing one:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1114</span><span class="name">locale constructions — the simplest ways of making a locale</span></div>
+<pre><code data-quote="c39_named_locales_intro">locale loc1;                          // copy of the current global locale
+locale loc2 {""};                     // copy of "the user's preferred locale"
+
+locale loc3 {"C"};                    // copy of the "C" locale
+locale loc4 {locale::classic()};      // copy of the "C" locale
+
+locale loc5 {"POSIX"};                // copy of the locale named "POSIX"
+locale loc6 {"Danish_Denmark.1252"};  // copy of the locale named "Danish_Denmark.1252"
+locale loc7 {"en_US.UTF-8"};          // copy of the locale named "en_US.UTF-8"</code></pre>
+  </div>
+<p>The meaning of <code>locale{"C"}</code> is defined by the standard to be the ‘‘classic’’ C locale — the locale that has been used throughout this book. Other locale names are implementation-defined.</p>
+<p>The <code>locale{""}</code> is deemed to be ‘‘the user’s preferred locale.’’ This locale is set by extralinguistic means in a program’s execution environment. So to see your current ‘‘preferred locale,’’ write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1114</span><span class="name">locale("") — the user’s preferred locale</span></div>
+<pre><code data-quote="c39_locale_preferred">locale loc("");
+cout &lt;&lt; loc.name() &lt;&lt; '\n';
+
+English_United States.1252
+
+en_US.UTF-8</code></pre>
+  </div>
+<p>The names of locales are not standardized for C++. Instead, a variety of organizations, such as POSIX and Microsoft, maintain their own (differing) standards across different programming languages. For example, POSIX recommends a format of a lowercase language name, optionally followed by an uppercase country name, optionally followed by an encoding specifier (for example, <code>sv_FI@euro</code>):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">GNU locale name examples (based on POSIX)</span></div>
+    <div class="scroll">
+      <table data-table="c39_gnu_locale_names">
+        <thead><tr><th>Name</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>ja_JP</td><td>Japanese for Japan</td></tr>
+<tr><td>da_DK</td><td>Danish for Denmark</td></tr>
+<tr><td>en_DK</td><td>English for Denmark</td></tr>
+<tr><td>de_CH</td><td>German for Switzerland</td></tr>
+<tr><td>de_DE</td><td>German for Germany</td></tr>
+<tr><td>en_GB</td><td>English for Great Britain</td></tr>
+<tr><td>en_US</td><td>English for the U.S.A.</td></tr>
+<tr><td>fr_CA</td><td>French for Canada</td></tr>
+<tr><td>de_DE</td><td>German for Germany</td></tr>
+<tr><td>de_DE@euro</td><td>German for Germany with the euro symbol €</td></tr>
+<tr><td>de_DE.utf8</td><td>German for Germany using UTF-8</td></tr>
+<tr><td>de_DE.utf8@euro</td><td>German for Germany using UTF-8 with the euro symbol €</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>Microsoft uses a language name followed by a country name, optionally followed by a code page number (a named or numbered character encoding):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Microsoft locale name examples</span></div>
+    <div class="scroll">
+      <table data-table="c39_ms_locale_names">
+        <thead><tr><th>Name</th></tr></thead><tbody>
+<tr><td>Arabic_Qatar.1256</td></tr>
+<tr><td>Basque.Spain.1252</td></tr>
+<tr><td>Chinese_Singapore.936</td></tr>
+<tr><td>English_United Kingdom.1252</td></tr>
+<tr><td>English_United States.1252</td></tr>
+<tr><td>French_Canada.1252</td></tr>
+<tr><td>Greek_Greece.1253</td></tr>
+<tr><td>Hebrew_Israel.1255</td></tr>
+<tr><td>Hindi_India.1252</td></tr>
+<tr><td>Russian_Russia.1251</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>Most operating systems have ways of setting a default locale for a program. Typically, that is done through environment variables with names such as <code>LC_ALL</code>, <code>LC_COLLATE</code>, and <code>LANG</code>. Often, a locale suitable to the person using a system is chosen when that person first encounters a system.</p>
+<p>It is generally a good idea to avoid embedding locale name strings in the program text. Mentioning a file name or a system constant in the program text limits the portability of a program and often forces a programmer who wants to adapt a program to a new environment to find and change such values. Mentioning a locale name string has similar unpleasant consequences. Instead, locales can be picked up from the program’s execution environment (for example, using <code>locale("")</code> or reading a file). Alternatively, a program can request a user to specify alternative locales by entering a string:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1116</span><span class="name">user_set_locale — asking the user</span></div>
+<pre><code data-quote="c39_user_set_locale">void user_set_locale(const string&amp; question)
+{
+    cout &lt;&lt; question;           // e.g., "If you want to use a different locale, please
+                                // enter its name"
+    string s;
+    cin &gt;&gt; s;
+    locale::global(locale{s});  // set global locale as specified by user
+}</code></pre>
+  </div>
+<p>It is usually better to let a non-expert user pick from a list of alternatives. A function implementing this would need to know where and how a system keeps its locales. For example, many Linux systems keep their locales in the directory <code>/usr/share/locale</code>.</p>
+<p>If the string argument doesn’t refer to a defined locale, the constructor throws the <code>runtime_error</code> exception (§30.4.1.1):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1116</span><span class="name">set_loc — a locale constructor that can throw</span></div>
+<pre><code data-quote="c39_set_loc">void set_loc(locale&amp; loc, const char* name)
+try
+{
+    loc = locale{name};
+}
+catch (runtime_error&amp;) {
+    cerr &lt;&lt; "locale
+    // ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>set_loc</code> example is incomplete — the catch clause prints <code>"locale"</code> and then continues with <code>// ...</code>. This is not a complete program; the listing is kept verbatim.</div>
+<p>If a locale has a name string, <code>name()</code> will return it. If not, <code>name()</code> will return <code>string("*")</code>. A name string is primarily a way to refer to a locale stored in the execution environment. Secondarily, a name string can be used as a debugging aid:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1116</span><span class="name">print_locale_names</span></div>
+<pre><code data-quote="c39_print_locale_names">void print_locale_names(const locale&amp; my_loc)
+{
+    cout &lt;&lt; "name of current global locale: " &lt;&lt; locale().name() &lt;&lt; "\n";
+    cout &lt;&lt; "name of classic C locale: " &lt;&lt; locale::classic().name() &lt;&lt; "\n";
+    cout &lt;&lt; "name of "user's preferred locale'': " &lt;&lt; locale("").name() &lt;&lt; "\n";
+    cout &lt;&lt; "name of my locale: " &lt;&lt; my_loc.name() &lt;&lt; "\n";
+}</code></pre>
+  </div>
+
+  <h3 id="s39-2-1-1">39.2.1.1 Constructing new locales</h3>
+  <p class="pages">Book pages 1120–1122</p>
+  <p>A new locale is made by taking an existing locale and adding or replacing facets. Typically, a new locale is a minor variation on an existing one. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1116</span><span class="name">f — construct new locales</span></div>
+<pre><code data-quote="c39_f_loc_mio">void f(const locale&amp; loc, const My_money_io* mio)       // My_money_io defined in §39.4.3.1
+{
+    locale loc1(locale{"POSIX"},loc,locale::monetary);  // use monetary facets from loc
+    locale loc2 = locale(locale::classic(), mio);       // classic plus mio
+    // ...
+}</code></pre>
+  </div>
+<p>Here, loc1 is a copy of the POSIX locale modified to use loc’s monetary facets (§39.4.3). Similarly, loc2 is a copy of the C locale modified to use a <code>My_money_io</code> (§39.4.3.1). The resulting locales can be represented like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1117</span><span class="name">constructing a new locale (diagram)</span></div>
+<pre><code data-quote="c39_construct_diagram">compare()
+hash()
+
+decimal_point()
+curr_symbol()
+
+decimal_point()
+curr_symbol()</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s layout diagram is a schematic — the facets <code>collate&lt;char&gt;</code> and <code>numpunct&lt;char&gt;</code> with their <code>decimal_point()</code> and <code>curr_symbol()</code> operations, plus the <code>My_money_io</code> facet.</div>
+<p>If a Facet* argument (here, <code>My_money_io</code>) is <code>nullptr</code>, the resulting locale is simply a copy of the locale argument.</p>
+<p>In a construction <code>locale{loc,f}</code>, the <code>f</code> argument must identify a specific facet type. A plain <code>facet*</code> is not sufficient. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1117</span><span class="name">g — a known facet type</span></div>
+<pre><code data-quote="c39_g_mio">void g(const locale::facet* mio1, const money_put&lt;char&gt;* mio2)
+{
+    locale loc3 = locale(locale::classic(), mio1);  // error: type of facet not known
+    locale loc4 = locale(locale::classic(), mio2);  // OK: type of facet known
+                                                    // (moneyput&lt;char&gt;)
+    // ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> <code>locale loc3 = locale(locale::classic(), mio1);</code> is an error: the type of the facet is unknown. <code>locale loc4 = locale(locale::classic(), mio2);</code> is OK: the type of the facet is known (<code>money_put&lt;char&gt;</code>).</div>
+<p>The locale uses the type of the Facet* argument to determine the type of the facet at compile time. Specifically, the implementation of locale uses a facet’s identifying type, <code>facet::id</code> (§39.3), to find that facet in the locale (§39.3.1). The constructor</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1117</span><span class="name">template&lt;class Facet&gt; locale(const locale&amp; x, Facet* f)</span></div>
+<pre><code data-quote="c39_template_facet">template&lt;class Facet&gt; locale(const locale&amp; x, Facet* f);</code></pre>
+  </div>
+<p>is the only mechanism offered within the language for the programmer to supply a facet to be used through a locale. Other locales are supplied by implementers as named locales (§39.2.1). Named locales can be retrieved from the program’s execution environment.</p>
+<p>The set of constructors for <code>locale</code> is designed so that the type of every facet is known either from type deduction (of the <code>Facet</code> template parameter) or because it came from another locale (that knew its type). Specifying a category argument specifies the type of facets indirectly, because the locale knows the type of the facets in the categories.</p>
+<p>The <code>locale::id</code> member type is used by locale to identify facet types (§39.3). There is no way of modifying a locale. Instead, the locale operations provide ways of making new locales from existing ones. The fact that a locale is immutable after it has been created is essential for run-time efficiency. This allows someone using a locale to call virtual functions of a facet and to cache the values returned — for example, an istream can know what character is used to represent the decimal point and how true is represented without calling <code>decimal_point()</code> each time it reads a number and <code>truename()</code> each time it reads to a bool.</p>
+
+  <h3 id="s39-2-2">39.2.2 Comparing strings</h3>
+  <p class="pages">Book pages 1128–1129</p>
+  <p>Comparing two strings according to a locale is possibly the most common use of a locale outside I/O. Consequently, this operation is provided directly by locale so that users don’t have to build their own comparison function from the collate facet (§39.4.1). This string comparison function is defined as locale’s <code>operator()</code>(). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1118</span><span class="name">user — locale comparison</span></div>
+<pre><code data-quote="c39_user_compare">void user(const string s1, const string s2, const locale&amp; my_locale)
+{
+    if (my_locale(s,s2)) {  // is s&lt;s2 according to my_locale?
+        // ...
+    }
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s example passes <code>my_locale</code> as a <code>const locale&amp;</code> parameter but calls <code>my_locale(s,s2)</code> with names <code>s</code> and <code>s2</code> — the listing is kept verbatim.</div>
+<p>Having the comparison function as the <code>()</code> operator makes it directly useful as a predicate:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1118</span><span class="name">f — sort with a locale predicate</span></div>
+<pre><code data-quote="c39_f_sort">void f(vector&lt;string&gt;&amp; v, const locale&amp; my_locale)
+{
+    sort(v.begin(),v.end());            // sor t using &lt; to compare elements
+    // ...
+    sort(v.begin(),v.end(),my_locale);  // sor t according to the rules of my_locale
+    // ...
+}</code></pre>
+  </div>
+<p>By default, the standard-library <code>sort()</code> uses <code>&lt;</code> for the numerical value of the implementation character set to determine collation order (§32.6, §31.2.2.1).</p>
+</section>
+<section id="s39-3">
+  <h2><span class="num">39.3</span>Class <code>facet</code></h2>
+  <p class="pages">Book pages 1119–1120</p>
+  <p>A locale is a collection of facets. A facet represents one specific cultural aspect, such as how a number is represented on output (<code>num_put</code>), how a date is read from input (<code>time_get</code>), and how characters are stored in a file (<code>codecvt</code>). The standard-library facets are listed in §39.4. A user can define new facets, such as a facet determining how the names of the seasons are printed (§39.3.2).</p>
+  <p>A facet is represented in a program as an object of a class derived from <code>std::locale::facet</code>. Like all other locale facilities, <code>facet</code> is found in <code>&lt;locale&gt;</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1119</span><span class="name">class locale::facet</span></div>
+<pre><code data-quote="c39_facet_class">class locale::facet {
+protected:
+    explicit facet(size_t refs = 0);
+    virtual ~facet();
+    facet(const facet&amp;) = delete;
+    void operator=(const facet&amp;) = delete;
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The <code>facet</code> class is designed to be a base class and has no public functions. Its constructor is protected to prevent the creation of ‘‘plain facet’’ objects, and its destructor is virtual to ensure proper destruction of derived-class objects.</div>
+<p>A facet is intended to be managed through pointers stored in locales. A 0 argument to the facet constructor means that locale should delete the facet when the last reference to it goes away. Conversely, a nonzero constructor argument ensures that locale never deletes the facet. A nonzero argument is meant for the rare case in which the lifetime of a facet is controlled directly by the programmer rather than indirectly through a locale.</p>
+<p>Each kind of facet interface must have a separate <code>id</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1119</span><span class="name">class locale::id</span></div>
+<pre><code data-quote="c39_id_class">class locale::id {
+public:
+    id();
+    void operator=(const id&amp;) = delete;
+    id(const id&amp;) = delete;
+};</code></pre>
+  </div>
+<p>The intended use of <code>id</code> is for the user to define a static member of type <code>id</code> of each class supplying a new facet interface (for example, see §39.4.1). The locale mechanisms use ids to identify facets (§39.2, §39.3.1). In the obvious implementation of a locale, an id is used as an index into a vector of pointers to facets, thereby implementing an efficient <code>map&lt;id,facet*&gt;</code>.</p>
+<p>Data used to define a (derived) facet is defined in the derived class. This implies that the programmer defining a facet has full control over the data and that arbitrary amounts of data can be used to implement the concept represented by a facet.</p>
+<p>A facet is intended to be immutable, so all member functions of a user-defined facet should be defined <code>const</code>.</p>
+
+  <h3 id="s39-3-1">39.3.1 Accessing facets in a locale</h3>
+  <p class="pages">Book page 1120</p>
+  <p>The facets of a locale are accessed using two template functions:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1119</span><span class="name">non-member functions: use_facet / has_facet</span></div>
+<pre><code data-quote="c39_use_facet">f=use_facet&lt;F&gt;(loc)
+has_facet&lt;F&gt;(loc)</code></pre>
+  </div>
+<p>Think of these functions as doing a lookup in their locale argument for their template parameter F. Alternatively, think of <code>use_facet</code> as a kind of explicit type conversion (cast) of a locale to a specific facet. This is feasible because a locale can have only one facet of a given type. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1120</span><span class="name">f — standard and user-defined facets</span></div>
+<pre><code data-quote="c39_f_my_locale">void f(const locale&amp; my_locale)
+{
+    char c = use_facet&lt;numpunct&lt;char&gt;&gt;(my_locale).decimal_point()  // use standard facet
+    // ...
+
+    if (has_facet&lt;Encrypt&gt;(my_locale)) {                           // does my_locale contain
+                                                                   // an Encrypt facet?
+        const Encrypt&amp; f = use_facet&lt;Encrypt&gt;(my_locale);          // retrieve Encr ypt
+                                                                   // facet
+        const Crypto c = f.g et_crypto();                          // use Encrypt facet
+        // ...
+    }
+    // ...
+}</code></pre>
+  </div>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — standard and user-defined facets: <code>facet_use.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">facet_use.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c39facet" data-std="c++17" data-file="facet_use.cpp">#include &lt;iostream&gt;
+#include &lt;locale&gt;
+#include &lt;string&gt;
+using namespace std;
+
+// Example user-defined facet interface (§39.3.1)
+class Encrypt : public locale::facet {
+public:
+    explicit Encrypt(size_t r = 0) : locale::facet(r) { }
+    const string&amp; get_crypto() const { static const string s = "secret-key"; return s; }
+    static locale::id id;
+};
+locale::id Encrypt::id;   // define the identifier object
+
+void f(const locale&amp; loc)
+{
+    char c = use_facet&lt;numpunct&lt;char&gt;&gt;(loc).decimal_point();   // std facet
+    cout &lt;&lt; "decimal_point: " &lt;&lt; c &lt;&lt; '\n';
+
+    if (has_facet&lt;Encrypt&gt;(loc)) {
+        const Encrypt&amp; e = use_facet&lt;Encrypt&gt;(loc);   // retrieve facet
+        cout &lt;&lt; "crypto: " &lt;&lt; e.get_crypto() &lt;&lt; '\n';
+    } else {
+        cout &lt;&lt; "no Encrypt facet\n";
+    }
+}
+
+int main()
+{
+    locale with_encrypt(locale(), new Encrypt{});
+    cout &lt;&lt; "--- default locale ---\n";
+    f(locale());
+    cout &lt;&lt; "--- locale with Encrypt facet ---\n";
+    f(with_encrypt);
+}</code></pre>
+<pre class="output" data-for="c39facet">--- default locale ---
+decimal_point: .
+no Encrypt facet
+--- locale with Encrypt facet ---
+decimal_point: .
+crypto: secret-key</pre>
+  </div>
+  </details>
+<p>The standard facets are guaranteed to be available for all locales (§39.4), so we don’t need to use <code>has_facet</code> for standard facets. One way of looking at the <code>facet::id</code> mechanism is as an optimized implementation of a form of compile-time polymorphism. A <code>dynamic_cast</code> can be used to get very similar results to what <code>use_facet</code> produces. However, the specialized <code>use_facet</code> can be implemented more efficiently than the general <code>dynamic_cast</code>.</p>
+<p>An <code>id</code> identifies an interface and a behavior rather than a class. That is, if two facet classes have exactly the same interface and implement the same semantics (as far as a locale is concerned), they should be identified by the same id. For example, <code>collate&lt;char&gt;</code> and <code>collate_byname&lt;char&gt;</code> are interchangeable in a locale, so both are identified by <code>collate&lt;char&gt;::id</code> (§39.4.1). If we define a facet with a new interface — such as <code>Encrypt</code> in <code>f()</code> — we must define a corresponding id to identify it (§39.3.2, §39.4.1).</p>
+
+  <h3 id="s39-3-2">39.3.2 A Simple User-defined facet</h3>
+  <p class="pages">Book pages 1120–1123</p>
+  <p>The standard library provides standard facets for the most critical areas of cultural differences, such as character sets and I/O of numbers. To examine the facet mechanism in isolation from the complexities of widely used types and the efficiency concerns that accompany them, let me first present a facet for a trivial user-defined type:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1120</span><span class="name">enum Season</span></div>
+<pre><code data-quote="c39_enum_season">enum Season { spring, summer, fall, winter };  // very simple user-defined type</code></pre>
+  </div>
+<p>The style of I/O outlined here can be used with little variation for most simple user-defined types. The <code>Season_io</code> class provides a general and abstract interface for all <code>Season_io</code> facets:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1120</span><span class="name">class Season_io</span></div>
+<pre><code data-quote="c39_season_io">class Season_io : public locale::facet {
+public:
+    Season_io(int i = 0) : locale::facet{i} { }
+    ~Season_io() { }                                              // to make it possible to
+                                                                  // destroy Season_io
+                                                                  // objects (§39.3)
+
+    virtual const string&amp; to_str(Season x) const = 0;             // string representation
+                                                                  // of x
+    virtual bool from_str(const string&amp; s, Season&amp; x) const = 0;  // place Season for s in x
+
+    static locale::id id;                                         // facet identifier object
+                                                                  // (§39.2, §39.3, §39.3.1)
+};
+
+locale::id Season_io::id;                                         // define the identifier
+                                                                  // object</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>Season_io(int i = 0)</code> constructor takes an <code>int</code> argument, but <code>locale::facet</code>’s constructor takes a <code>size_t</code> — the listing is kept verbatim. (The runnable program uses <code>size_t</code> for consistency.)</div>
+<p>For simplicity, this facet is limited to strings of chars. To define the I/O representation of a <code>Season</code> for a particular locale, we derive a class from <code>Season_io</code>, defining <code>to_str()</code> and <code>from_str()</code> appropriately.</p>
+<p>Output of a <code>Season</code> is easy. If the stream has a <code>Season_io</code> facet, we can use that to convert the value into a string. If not, we can output the int value of the <code>Season</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1121</span><span class="name">operator&lt;&lt; for Season</span></div>
+<pre><code data-quote="c39_op_less_season">ostream&amp; operator&lt;&lt;(ostream&amp; os, Season x)
+{
+    locale loc {os.getloc()};                              // extract the stream's locale
+                                                           // (§38.4.4)
+
+    if (has_facet&lt;Season_io&gt;(loc))
+        return os &lt;&lt; use_facet&lt;Season_io&gt;(loc).to_str(x);  // string representation
+    return os &lt;&lt; static_cast&lt;int&gt;(x);                      // integer representation
+}</code></pre>
+  </div>
+<p>For maximum efficiency and flexibility, standard facets tend to operate directly on stream buffers (§39.4.2.2, §39.4.2.3). However, for a simple user-defined type, such as <code>Season</code>, there is no need to drop to the streambuf level of abstraction.</p>
+<p>As is typical, input is a bit more complicated than output:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1121</span><span class="name">operator&gt;&gt; for Season</span></div>
+<pre><code data-quote="c39_op_more_season">istream&amp; operator&gt;&gt;(istream&amp; is, Season&amp; x)
+{
+    const locale&amp; loc {is.getloc()};                     // extract the stream's locale
+                                                         // (§38.4.4)
+
+    if (has_facet&lt;Season_io&gt;(loc)) {
+        const Season_io&amp; f {use_facet&lt;Season_io&gt;(loc)};  // get hold of the locale's
+                                                         // Season_io facet
+
+        stringbuf;
+        if (!(is&gt;&gt;buf &amp;&amp; f.from_str(buf,x)))             // read alphabetic representation
+            is.setstate(ios_base::failbit);
+        return is;
+    }
+
+    int i;
+    is &gt;&gt; i;                                             // read numer ic representation
+    x = static_cast&lt;Season&gt;(i);
+    return is;
+}</code></pre>
+  </div>
+<p>The error handling is simple and follows the error-handling style for built-in types. That is, if the input string didn’t represent a <code>Season</code> in the chosen locale, the stream is put into the fail state. If exceptions are enabled, this implies that an <code>ios_base::failure</code> exception is thrown (§38.3).</p>
+<p>Here is a trivial test program:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1121–1122</span><span class="name">int main() — a trivial test</span></div>
+<pre><code data-quote="c39_main_trivial">int main()
+    // a trivial test
+{
+    Season x;
+
+    // use the default locale (no Season_io facet) implies integer I/O:
+    cin &gt;&gt; x;
+    cout &lt;&lt; x &lt;&lt; endl;
+
+    locale loc(locale(),new US_season_io{});
+    cout.imbue(loc);  // use locale with Season_io facet
+    cin.imbue(loc);   // use locale with Season_io facet
+
+    cin &gt;&gt; x;
+    cout &lt;&lt; x &lt;&lt; endl;
+}</code></pre>
+  </div>
+<p>Given the input <code>2</code> and <code>summer</code>, this program responds with <code>2</code> and <code>summer</code>:</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>season_io.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">season_io.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c39season" data-std="c++17" data-file="season_io.cpp">#include &lt;iostream&gt;
+#include &lt;locale&gt;
+#include &lt;string&gt;
+#include &lt;sstream&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+enum Season { spring, summer, fall, winter };  // very simple user-defined type
+
+class Season_io : public locale::facet {
+public:
+    Season_io(size_t i = 0) : locale::facet{i} { }
+    ~Season_io() { }   // to make it possible to destroy Season_io objects (§39.3)
+
+    virtual const string&amp; to_str(Season x) const = 0;             // string representation of x
+    virtual bool from_str(const string&amp; s, Season&amp; x) const = 0;  // place Season corresponding to s in x
+
+    static locale::id id;  // facet identifier object (§39.2, §39.3, §39.3.1)
+};
+
+locale::id Season_io::id;  // define the identifier object
+
+ostream&amp; operator&lt;&lt;(ostream&amp; os, Season x)
+{
+    locale loc {os.getloc()};   // extract the stream's locale (§38.4.4)
+
+    if (has_facet&lt;Season_io&gt;(loc))
+        return os &lt;&lt; use_facet&lt;Season_io&gt;(loc).to_str(x);  // string representation
+    return os &lt;&lt; static_cast&lt;int&gt;(x);                      // integer representation
+}
+
+istream&amp; operator&gt;&gt;(istream&amp; is, Season&amp; x)
+{
+    const locale&amp; loc {is.getloc()};   // extract the stream's locale (§38.4.4)
+
+    if (has_facet&lt;Season_io&gt;(loc)) {
+        const Season_io&amp; f {use_facet&lt;Season_io&gt;(loc)};   // get hold of the locale's Season_io facet
+        string buf;
+        if (!(is &gt;&gt; buf &amp;&amp; f.from_str(buf,x)))  // read alphabetic representation
+            is.setstate(ios_base::failbit);
+        return is;
+    }
+    int i;
+    is &gt;&gt; i;   // read numeric representation
+    x = static_cast&lt;Season&gt;(i);
+    return is;
+}
+
+class US_season_io : public Season_io {
+    static const string seasons[];
+public:
+    const string&amp; to_str(Season) const;
+    bool from_str(const string&amp;, Season&amp;) const;
+
+    // note: no US_season_io::id
+};
+
+const string US_season_io::seasons[] = {
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+};
+
+const string&amp; US_season_io::to_str(Season x) const
+{
+    if (x&lt;spring || winter&lt;x) {
+        static const string ss = "no-such-season";
+        return ss;
+    }
+    return seasons[x];
+}
+
+bool US_season_io::from_str(const string&amp; s, Season&amp; x) const
+{
+    const string* p = find(begin(seasons),end(seasons),s);
+    if (p==end(seasons))
+        return false;
+
+    x = Season(p-begin(seasons));
+    return true;
+}
+
+int main()   // a trivial test
+{
+    Season x;
+
+    // use the default locale (no Season_io facet) implies integer I/O:
+    cin &gt;&gt; x;
+    cout &lt;&lt; x &lt;&lt; endl;
+
+    locale loc(locale(),new US_season_io{});
+    cout.imbue(loc);   // use locale with Season_io facet
+    cin.imbue(loc);    // use locale with Season_io facet
+
+    cin &gt;&gt; x;
+    cout &lt;&lt; x &lt;&lt; endl;
+}</code></pre>
+<pre class="output" data-for="c39season">2
+summer</pre>
+  </div>
+  </details>
+<p>To get this, we must derive a class <code>US_season_io</code> from <code>Season_io</code>, and define an appropriate string representation of the seasons:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1122</span><span class="name">class US_season_io</span></div>
+<pre><code data-quote="c39_us_season_io">class US_season_io : public Season_io {
+    static const string seasons[];
+public:
+    const string&amp; to_str(Season) const;
+    bool from_str(const string&amp;, Season&amp;) const;
+
+    // note: no US_season_io::id
+};
+
+const string US_season_io::seasons[] = {
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book does not define <code>US_season_io::id</code> — it is intentional: if we want <code>US_season_io</code> to be used as a <code>Season_io</code>, we must not give <code>US_season_io</code> its own id. Operations on locales, such as <code>has_facet</code> (§39.3.1), rely on facets implementing the same concepts being identified by the same id.</div>
+<p>Then, we override the <code>Season_io</code> functions that convert between the string representation and the enumerators:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1122</span><span class="name">US_season_io::to_str</span></div>
+<pre><code data-quote="c39_to_str">const string&amp; US_season_io::to_str(Season x) const
+{
+    if (x&lt;spring || winter&lt;x) {
+        static const string ss = "no-such-season";
+        return ss;
+    }
+    return seasons[x];
+}</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1123</span><span class="name">US_season_io::from_str — the book’s (non-compiling) example</span></div>
+<pre><code data-quote="c39_from_str">bool US_season_io::from_str(const string&amp; s, Season&amp; x) const
+{
+    const string* p = find(begin(seasons),end(seasons),s);
+    if (p==end)
+        return false;
+
+    x = Season(p-begin(seasons));
+    return true;
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>from_str</code> uses a bare <code>end</code> (<code>if (p==end)</code>) — this is non-compiling as printed. The runnable program uses <code>end(seasons)</code>; the book text is kept verbatim.</div>
+<p>Note that because <code>US_season_io</code> is simply an implementation of the <code>Season_io</code> interface, the book does not define an id for <code>US_season_io</code>. In fact, if we want <code>US_season_io</code> to be used as a <code>Season_io</code>, we must not give <code>US_season_io</code> its own id. The only interesting implementation question is what to do if asked to output an invalid <code>Season</code>. Naturally, that shouldn’t happen. However, it is not uncommon to find an invalid value for a simple user-defined type, so it is realistic to take that possibility into account. The book could have thrown an exception, but when dealing with simple output intended for humans to read, it is often helpful to produce an ‘‘out-of-range’’ representation for an out-of-range value. Note that for input, the error-handling policy is left to the <code>&gt;&gt;</code> operator, whereas for output, the facet function <code>to_str()</code> implements an error-handling policy. In a ‘‘production design,’’ the facet functions would either implement error handling for both input and output or just report errors for <code>&gt;&gt;</code> and <code>&lt;&lt;</code> to handle.</p>
+<p>This <code>Season_io</code> design relies on derived classes to supply the locale-specific strings. An alternative design would have <code>Season_io</code> itself retrieve those strings from a locale-specific repository (§39.4.7). The possibility of having a single <code>Season_io</code> class to which the season strings are passed as constructor arguments is left as an exercise.</p>
+
+  <h3 id="s39-3-3">39.3.3 Uses of locales and facets</h3>
+  <p class="pages">Book pages 1123–1124</p>
+  <p>The primary use of locales within the standard library is in I/O streams. However, the locale mechanism is a general and extensible mechanism for representing culture-sensitive information. The <code>messages</code> facet (§39.4.7) is an example of a facet that has nothing to do with I/O streams. Extensions to the iostream library and even I/O facilities that are not based on streams might take advantage of locales. Also, a user may use locales as a convenient way of organizing arbitrary culture-sensitive information.</p>
+  <p>Because of the generality of the locale/facet mechanism, the possibilities for user-defined facets are unlimited. Plausible candidates for representation as facets are dates, time zones, phone numbers, social security numbers, product codes, temperatures, general (unit,value) pairs, postal codes (zip codes), clothing sizes, and ISBN numbers.</p>
+  <p>As with every other powerful mechanism, facets should be used with care. That something can be represented as a facet doesn’t mean that it is best represented that way. The key issues to consider when selecting a representation for cultural dependencies are — as ever — how the various decisions affect the difficulty of writing code, the ease of reading the resulting code, the maintainability of the resulting program, and the efficiency in time and space of the resulting I/O operations.</p>
+</section>
+<section id="s39-4">
+  <h2><span class="num">39.4</span>Standard facets</h2>
+  <p class="pages">Book pages 1124–1126</p>
+  <p>In <code>&lt;locale&gt;</code>, the standard library provides these facets:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Standard facets (§iso.22.3.1.1.1)</span></div>
+    <div class="scroll">
+      <table data-table="c39_facets_table_b">
+        <thead><tr><th>Category</th><th>Meaning</th><th>Facets</th></tr></thead><tbody>
+<tr><td>collate</td><td>String comparison</td><td>collate&amp;lt;C&amp;gt;</td></tr>
+<tr><td>numeric</td><td>Numeric formatting</td><td>numpunct&amp;lt;C&amp;gt;&lt;br&gt;num_get&amp;lt;C,In&amp;gt;&lt;br&gt;num_put&amp;lt;C,Out&amp;gt;</td></tr>
+<tr><td>monetary</td><td>Money formatting</td><td>moneypunct&amp;lt;C&amp;gt;&lt;br&gt;moneypunct&amp;lt;C,International&amp;gt;&lt;br&gt;money_get&amp;lt;C,In&amp;gt;&lt;br&gt;money_put&amp;lt;C,Out&amp;gt;</td></tr>
+<tr><td>time</td><td>Date and time formatting</td><td>time_put&amp;lt;C,Out&amp;gt;&lt;br&gt;time_put_byname&amp;lt;C,Out&amp;gt;&lt;br&gt;time_get&amp;lt;C,In&amp;gt;</td></tr>
+<tr><td>ctype</td><td>Character classification</td><td>ctype&amp;lt;C&amp;gt;&lt;br&gt;codecvt&amp;lt;In,Ex,SS&amp;gt;&lt;br&gt;codecvt_byname&amp;lt;In,Ex,SS&amp;gt;</td></tr>
+<tr><td>messages</td><td></td><td>messages&amp;lt;C&amp;gt;</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The details are explained in the referenced subsections. When instantiating a facet from this table, C must be a character type (§36.1). These facets are guaranteed to be defined for <code>char</code> or <code>wchar_t</code>. In addition, <code>ctype&lt;C&gt;</code> is guaranteed to support <code>char16_t</code> and <code>char32_t</code>. A user who needs standard I/O to deal with another character type X must rely on implementation-specific facet specializations or provide suitable versions of facets for X.</p>
+<p>International can be true or false; true means that a three-character (plus zero terminator) ‘‘international’’ representation of a currency symbol is used (§39.4.3.1), such as <code>USD</code> and <code>BRL</code>. A shift-state parameter, SS, is used to represent the shift states of a multibyte character representation (§39.4.6). <code>mbstate_t</code> from <code>&lt;cwchar&gt;</code> is defined to represent any of the conversion states that can occur in an implementation-defined set of supported multibyte character encoding rules.</p>
+<p>In and Out are input iterators and output iterators, respectively (§33.1.2, §33.1.4). Providing the <code>_put</code> and <code>_get</code> facets with these template arguments allows a programmer to provide facets that access nonstandard buffers (§39.4.2.2). Buffers associated with iostreams are stream buffers, so the iterators provided for those are <code>ostreambuf_iterator</code>s (§38.6.3, §39.4.2.2). Consequently, the function <code>failed()</code> is available for error handling (§38.6.3).</p>
+<p>Each standard facet has a <code>_byname</code> version. An <code>F_byname</code> facet is derived from the facet F. <code>F_byname</code> provides the identical interface to F, except that it adds a constructor taking a string argument naming a locale (e.g., see §39.4.1). The <code>F_byname(name)</code> provides the appropriate semantics for F defined in <code>locale(name)</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1125</span><span class="name">collate_byname — byname facet use</span></div>
+<pre><code data-quote="c39_collate_byname_sort">sort(v.begin(),v.end(),collate_byname{"da_DK"});  // sor t using character comparison from
+                                                  // "da_DK"</code></pre>
+  </div>
+<p>The idea is to pick a version of a standard facet from a named locale (§39.2.1) in the program’s execution environment. This implies that <code>_byname</code> constructors are very slow compared to constructors that do not need to consult the environment. It is almost always faster to construct a locale and then to access its facets than it is to use <code>_byname</code> facets in many places in a program. Thus, reading a facet from the environment once and then using the copy in main memory repeatedly is usually a good idea. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1125</span><span class="name">dk — reading a locale once</span></div>
+<pre><code data-quote="c39_dk_locale">locale dk {"da_DK"};         // read the Danish locale (including all of its facets) once
+                // then use the dk locale and its facets as needed
+
+void f(vector&lt;string&gt;&amp; v, const locale&amp; loc)
+{
+    const collate&lt;char&gt;&amp; col {use_facet&lt;collate&lt;char&gt;&gt;(dk)};
+    const ctype&lt;char&gt;&amp; ctyp {use_facet&lt;ctype&lt;char&gt;&gt;(dk)};
+
+    locale dk1 {loc,&amp;col};   // use Danish string comparison
+    locale dk2 {dk1,&amp;ctyp};  // use Danish character classification and string comparison
+
+    sort(v.begin(),v.end(),dk2);
+    // ...
+}</code></pre>
+  </div>
+<p>This <code>dk2</code> locale will use Danish-style strings but will retain the default conventions for numbers.</p>
+<p>The notion of categories gives a simpler way of manipulating standard facets in locales (§39.2). For example, given the <code>dk</code> locale, we can construct a locale that reads and compares strings according to the rules of Danish (which has three more vowels than English) but that retains the syntax of numbers used in C++:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1125</span><span class="name">dk_us — mixing categories</span></div>
+<pre><code data-quote="c39_dk_us">locale dk_us(locale::classic(),dk,collate|ctype);  // Danish letters, Amer ican numbers</code></pre>
+  </div>
+<p>The presentations of individual standard facets contain more examples of facet use. In particular, the discussion of collate (§39.4.1) brings out many of the common structural aspects of facets.</p>
+<p>Standard facets often depend on each other. For example, <code>num_put</code> depends on <code>numpunct</code>. Only if you have a detailed knowledge of individual facets can you successfully mix and match facets or add new versions of the standard facets. In other words, beyond the simple operations (such as <code>imbue()</code> for iostreams and using <code>collate</code> for <code>sort()</code>), the locale mechanisms are not meant to be directly used by novices.</p>
+<p>The design of an individual facet is often messy. The reason is partially that facets have to reflect messy cultural conventions outside the control of the library designer, and partially that the C++ standard library facilities have to remain largely compatible with what is offered by the C standard library and various platform-specific standards.</p>
+<p>On the other hand, the framework provided by locales and facets is general and flexible. A facet can be designed to hold any data, and the facet’s operations can provide any desired operation based on that data. If the behavior of a new facet isn’t overconstrained by convention, its design can be simple and clean (§39.3.2).</p>
+
+  <h3 id="s39-4-1">39.4.1 string Comparison</h3>
+  <p class="pages">Book pages 1126–1128</p>
+  <p>The standard collate facet provides ways of comparing arrays of characters:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1126</span><span class="name">template&lt;class C&gt; class collate</span></div>
+<pre><code data-quote="c39_collate_class">template&lt;class C&gt;
+class collate : public locale::facet {
+public:
+    using char_type = C;
+    using string_type = basic_string&lt;C&gt;;
+
+    explicit collate(size_t = 0);
+
+    int compare(const C* b, const C* e, const C* b2, const C* e2) const
+        { return do_compare(b,e,b2,e2); }
+
+    long hash(const C* b, const C* e) const
+        { return do_hash(b,e); }
+    string_type transform(const C* b, const C* e) const
+        { return do_transform(b,e); }
+
+    static locale::id id;  // facet identifier object (§39.2, §39.3, §39.3.1)
+
+protected:
+    ~collate();            // note: protected destructor
+
+    virtual int do_compare(const C* b, const C* e, const C* b2, const C* e2) const;
+    virtual string_type do_transform(const C* b, const C* e) const;
+    virtual long do_hash(const C* b, const C* e) const;
+};</code></pre>
+  </div>
+<p>This defines two interfaces: the public interface for users of the facet, and the protected interface for implementers of derived facets. The constructor argument specifies whether a locale or a user is responsible for deleting the facet. The default (0) means ‘‘let the locale manage’’ (§39.3).</p>
+<p>All standard-library facets share a common structure, so the salient facts about a facet can be summarized by the key functions:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1126</span><span class="name">collate — the three key functions</span></div>
+<pre><code data-quote="c39_collate_funcs">int compare(const C* b, const C* e, const C* b2, const C* e2) const;
+long hash(const C* b, const C* e) const;
+string_type transform(const C* b, const C* e) const;</code></pre>
+  </div>
+<p>To define a facet use collate as the pattern. To derive from a standard pattern, simply define the <code>do_*</code> versions of the key functions providing the facet’s functionality. The full declarations of functions are listed (rather than use patterns) to give sufficient information to write an overriding <code>do_*</code> function.</p>
+<p>The <code>hash()</code> function calculates a hash value for its input string. Obviously, this can be useful for building hash tables.</p>
+<p>The <code>transform()</code> function produces a string that, when compared to another transform()ed string, gives the same result as comparing the strings:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1127</span><span class="name">transform — compare via transform</span></div>
+<pre><code data-quote="c39_transform_test">cf.compare(cf.transform(s),cf.transform(s2)) == cf.compare(s,s2)</code></pre>
+  </div>
+<p>The purpose of <code>transform()</code> is to allow optimization of code in which a string is compared to many others. This is useful when implementing a search among a set of strings.</p>
+<p>The <code>compare()</code> function does the basic string comparison according to the rules defined for a particular collate. It returns:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">compare() return values</span></div>
+    <div class="scroll">
+      <table data-table="c39_compare_return_values">
+        <thead><tr><th>Return</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>1</td><td>if the first string is lexicographically greater than the second</td></tr>
+<tr><td>0</td><td>if the strings are identical</td></tr>
+<tr><td>−1</td><td>if the second string is greater than the first</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1127</span><span class="name">f — comparison function</span></div>
+<pre><code data-quote="c39_compare_function">void f(const string&amp; s1, const string&amp; s2, const collate&lt;char&gt;&amp; cmp)
+{
+    const char* cs1 {s1.data()};  // because compare() operates on char[]s
+    const char* cs2 {s2.data()};
+
+    switch (cmp.compare(cs1,cs1+s1.size(),cs2,cs2+s2.size()) {
+    case 0:                       // identical strings according to cmp
+        // ...
+        break;
+    case -1:                      // s1 &lt; s2
+        // ...
+        break;
+    case 1:                       // s1 &gt; s2
+        // ...
+        break;
+    }
+}</code></pre>
+  </div>
+<p>The <code>collate</code> member functions take <code>[b:e)</code> ranges of <code>C</code> rather than <code>basic_string</code>s or zero-terminated C-style strings. In particular, a <code>C</code> with the numeric value 0 is treated as an ordinary character rather than as a terminator.</p>
+<p>The standard-library string is not locale sensitive. That is, it compares strings according to the rules of the implementation’s character set (§6.2.3). Furthermore, the standard string does not provide a direct way of specifying comparison criteria (Chapter 36). To do a locale-sensitive comparison, we can use a collate’s <code>compare()</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1127–1128</span><span class="name">f — comparing in different locales</span></div>
+<pre><code data-quote="c39_compare_locales">void f(const string&amp; s1, const string&amp; s2, const string&amp; name)
+{
+    bool b {s1==s2};                       // compare using implementation's character set
+                                           // values
+
+    const char* s1b {s1.data()};           // get start of data
+    const char* s1e {s1.data()+s1.size()}  // get end of data
+    const char* s2b {s2.data()};
+    const char* s2e {s2.data()+s2.size()}
+
+    using Col = collate&lt;char&gt;;
+
+    const Col&amp; global {use_facet&lt;Col&gt;(locale{})};      // from the current global locale
+    int i0 {global.compare(s1b,s1e,s2b,s2e)};
+
+    const Col&amp; my_coll {use_facet&lt;Col&gt;(locale{""})};   // from my preferred locale
+    int i1 {my_coll.compare(s1b,s1e ,s2b,s2e)};
+
+    const Col&amp; n_coll {use_facet&lt;Col&gt;(locale{name})};  // from a named locale
+    int i2 {n_coll.compare(s1b,s1e,s2b,s2e)};
+}</code></pre>
+  </div>
+<p>The result of these three comparisons can be written as the <code>int i0/i1/i2</code> values computed by the three <code>use_facet</code> lines — see the runnable program below. Notationally, it can be more convenient to use collate’s <code>compare()</code> indirectly through a locale’s operator() (§39.2.2). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1128</span><span class="name">f — locale::operator()</span></div>
+<pre><code data-quote="c39_compare_locales_op">void f(const string&amp; s1, const string&amp; s2, const string&amp; name)
+{
+    int i0 = locale{}(s1,s2);      // compare using the current global locale
+    int i1 = locale{""}(s1,s2);    // compare using my preferred locale
+    int i2 = locale{name}(s1,s2);  // compare using the named locale
+    // ...
+}</code></pre>
+  </div>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>locale_cmp.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">locale_cmp.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c39localecmp" data-std="c++17" data-file="locale_cmp.cpp">#include &lt;iostream&gt;
+#include &lt;locale&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int main()
+{
+    vector&lt;string&gt; v {"Dialekt","Diät","dich","dichten","Dichtung"};
+
+    sort(v.begin(), v.end());   // default: character-set comparison (§32.6)
+    cout &lt;&lt; "default sort: ";
+    for (const string&amp; s : v) cout &lt;&lt; s &lt;&lt; ' ';
+    cout &lt;&lt; '\n';
+
+    sort(v.begin(), v.end(), locale{});   // sort using the global locale's collate facet
+    cout &lt;&lt; "global locale sort: ";
+    for (const string&amp; s : v) cout &lt;&lt; s &lt;&lt; ' ';
+    cout &lt;&lt; '\n';
+
+    cout &lt;&lt; "global locale (Dialekt, Diät): " &lt;&lt; boolalpha &lt;&lt; locale{}(string("Dialekt"),string("Diät")) &lt;&lt; '\n';
+    cout &lt;&lt; "preferred locale (Dialekt, Diät): " &lt;&lt; boolalpha &lt;&lt; locale{""}(string("Dialekt"),string("Diät")) &lt;&lt; '\n';
+    cout &lt;&lt; "C locale (Dialekt, Diät): " &lt;&lt; boolalpha &lt;&lt; locale{"C"}(string("Dialekt"),string("Diät")) &lt;&lt; '\n';
+}</code></pre>
+<pre class="output" data-for="c39localecmp">default sort: Dialekt Dichtung Diät dich dichten
+global locale sort: Dialekt Dichtung Diät dich dichten
+global locale (Dialekt, Diät): true
+preferred locale (Dialekt, Diät): true
+C locale (Dialekt, Diät): true</pre>
+  </div>
+  </details>
+<p>It is not difficult to imagine cases in which i0, i1, and i2 differ. Consider this sequence of words from a German dictionary:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1128</span><span class="name">the book’s German sequence</span></div>
+<pre><code data-quote="c39_german_sort_default">Dialekt, Di¨at, dich, dichten, Dichtung</code></pre>
+  </div>
+<p>According to convention, nouns (only) are capitalized, but the ordering is not case sensitive. A case-sensitive German sort would place all words starting with <code>D</code> before <code>d</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1128</span><span class="name">case-sensitive German sort</span></div>
+<pre><code data-quote="c39_german_sort_case">Dialekt, Di¨at, Dichtung, dich, dichten</code></pre>
+  </div>
+<p>The <code>ä</code> (umlaut a) is treated as ‘‘a kind of a,’’ so it comes before <code>c</code>. However, in most common character sets, the numeric value of <code>ä</code> is larger than the numeric value of <code>c</code>. Consequently, <code>int('c')&lt;int('ä')</code>, and the simple default sort based on numeric values gives:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1128</span><span class="name">default sort — numeric values</span></div>
+<pre><code data-quote="c39_german_sort_numval">Dialekt, Dichtung, Di¨at, dich, dichten</code></pre>
+  </div>
+<p>Writing a compare function that orders this sequence correctly according to the dictionary is an interesting exercise.</p>
+
+  <h3 id="s39-4-1-1">39.4.1.1 Named collate</h3>
+  <p class="pages">Book page 1129</p>
+  <p>A <code>collate_byname</code> is a version of <code>collate</code> for a locale named by a constructor string argument:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1128–1129</span><span class="name">template&lt;class C&gt; class collate_byname</span></div>
+<pre><code data-quote="c39_collate_byname_class">template&lt;class C&gt;
+class collate_byname : public collate&lt;C&gt; {               // note: no id and no new functions
+public:
+    typedef basic_string&lt;C&gt; string_type;
+
+    explicit collate_byname(const char*, size_t r = 0);  // construct from named locale
+    explicit collate_byname(const string&amp;, size_t r = 0);
+
+protected:
+    ~collate_byname();  // note: protected destructor
+
+    int do_compare(const C* b, const C* e, const C* b2, const C* e2) const override;
+    string_type do_transform(const C* b, const C* e) const override;
+    long do_hash(const C* b, const C* e) const override;
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> A <code>collate_byname</code> has no <code>id</code> and no new functions — the books states: "note: no id and no new functions".</div>
+<p>Thus, a <code>collate_byname</code> can be used to pick out a collate from a locale named in the program’s execution environment (§39.4). One obvious way of storing facets in an execution environment would be as data in a file. A less flexible alternative would be to represent a facet as program text and data in a <code>_byname</code> facet.</p>
+
+  <h3 id="s39-4-2">39.4.2 Numeric Formatting</h3>
+  <p class="pages">Book pages 1129–1131</p>
+  <p>Numeric output is done by a <code>num_put</code> facet writing into a stream buffer (§38.6). Conversely, numeric input is done by a <code>num_get</code> facet reading from a stream buffer. The format used by <code>num_put</code> and <code>num_get</code> is defined by a ‘‘numerical punctuation’’ facet called <code>numpunct</code>.</p>
+
+  <h4 id="s39-4-2-1">39.4.2.1 Numeric Punctuation</h4>
+  <p class="pages">Book pages 1129–1130</p>
+  <p>The <code>numpunct</code> facet defines the I/O format of built-in types, such as bool, int, and double:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1129</span><span class="name">numpunct&lt;C&gt; facet</span></div>
+<pre><code data-quote="c39_numpunct_class">C decimal_point() const;
+C thousands_sep() const;
+string grouping() const;
+string_type truename() const;
+string_type falsename() const;</code></pre>
+  </div>
+<p>The characters of the string returned by <code>grouping()</code> are read as a sequence of small integer values. Each number specifies a number of digits for a group. Character 0 specifies the rightmost group (the least significant digits), character 1 the group to the left of that, etc. Thus, <code>"\004\002\003"</code> describes a number such as 123-45-6789 (provided you use <code>'-'</code> as the separation character). If necessary, the last number in a grouping pattern is used repeatedly, so <code>"\003"</code> is equivalent to <code>"\003\003\003"</code>. The most common use of grouping is to make large numbers more readable.</p>
+<p>We can define a new punctuation style by deriving from <code>numpunct</code>. For example, the book could define a facet <code>My_punct</code> to write integer values using spaces to group the digits in sets of three and floating-point values using a European-style comma as the ‘‘decimal point’’:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1129–1130</span><span class="name">class My_punct</span></div>
+<pre><code data-quote="c39_my_punct">class My_punct : public numpunct&lt;char&gt; {
+public:
+    explicit My_punct(size_t r = 0) :numpunct&lt;char&gt;(r) { }
+protected:
+    char do_decimal_point() const override { return ','; }  // comma
+
+    char do_thousands_sep() const override { return '_'; }  // underscore
+    string do_grouping() const override { return "\003"; }  // 3-digit groups
+};
+
+void f()
+{
+    cout &lt;&lt; "style A: " &lt;&lt; 12345678
+        &lt;&lt; " *** " &lt;&lt; 1234567.8
+        &lt;&lt; " *** " &lt;&lt; fixed &lt;&lt; 1234567.8 &lt;&lt; '\n';
+    cout &lt;&lt; defaultfloat;                                   // reset floating format
+    locale loc(locale(),new My_punct);
+    cout.imbue(loc);
+    cout &lt;&lt; "style B: " &lt;&lt; 12345678
+        &lt;&lt; " *** " &lt;&lt; 1234567.8
+        &lt;&lt; " *** " &lt;&lt; fixed &lt;&lt; 1234567.8 &lt;&lt; '\n';
+}</code></pre>
+  </div>
+<p>This produces:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1130</span><span class="name">style A / style B output</span></div>
+<pre><code data-quote="c39_punct_output">style A: 12345678 *** 1.23457e+06 *** 1234567.800000
+style B: 12_345_678 *** 1_234_567,800000 *** 1_234_567,800000</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s printed output shows style B with a fixed-style value for the scientific-looking line (<code>1_234_567,800000</code>). With g++ 12 (C++17), the actual output for the defaultfloat line is <code>1,23457e+06</code> — i.e. the book’s printed output appears to assume a different default formatting. The listing is kept verbatim; the runnable program below shows the actual output with g++ 12.</div>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>my_punct.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">my_punct.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c39mypunct" data-std="c++17" data-file="my_punct.cpp">#include &lt;iostream&gt;
+#include &lt;locale&gt;
+#include &lt;iomanip&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class My_punct : public numpunct&lt;char&gt; {
+public:
+    explicit My_punct(size_t r = 0) :numpunct&lt;char&gt;(r) { }
+protected:
+    char do_decimal_point() const override { return ','; }  // comma
+    char do_thousands_sep() const override { return '_'; }  // underscore
+    string do_grouping() const override { return "\003"; }  // 3-digit groups
+};
+
+void f()
+{
+    cout &lt;&lt; "style A: " &lt;&lt; 12345678
+        &lt;&lt; " *** " &lt;&lt; 1234567.8
+        &lt;&lt; " *** " &lt;&lt; fixed &lt;&lt; 1234567.8 &lt;&lt; '\n';
+    cout &lt;&lt; defaultfloat;                                   // reset floating format
+    locale loc(locale(),new My_punct);
+    cout.imbue(loc);
+    cout &lt;&lt; "style B: " &lt;&lt; 12345678
+        &lt;&lt; " *** " &lt;&lt; 1234567.8
+        &lt;&lt; " *** " &lt;&lt; fixed &lt;&lt; 1234567.8 &lt;&lt; '\n';
+}
+
+int main()
+{
+    f();
+}</code></pre>
+<pre class="output" data-for="c39mypunct">style A: 12345678 *** 1.23457e+06 *** 1234567.800000
+style B: 12_345_678 *** 1,23457e+06 *** 1_234_567,800000</pre>
+  </div>
+  </details>
+<p>Note that <code>imbue()</code> stores a copy of its argument in its stream. Consequently, a stream can rely on an imbued locale even after the original copy of that locale has been destroyed. If an iostream has its <code>boolalpha</code> flag set (§38.4.5.1), the strings returned by <code>truename()</code> and <code>falsename()</code> are used to represent <code>true</code> and <code>false</code>, respectively; otherwise, 1 and 0 are used.</p>
+<p>A <code>_byname</code> version (§39.4, §39.4.1) of <code>numpunct</code> is provided:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1130</span><span class="name">class numpunct_byname</span></div>
+<pre><code data-quote="c39_numpunct_byname">template&lt;class C&gt;
+class numpunct_byname : public numpunct&lt;C&gt; {
+    // ...
+};</code></pre>
+  </div>
+  <h4 id="s39-4-2-2">39.4.2.2 Numeric Output</h4>
+  <p class="pages">Book pages 1130–1132</p>
+  <p>When writing to a stream buffer (§38.6), an <code>ostream</code> relies on the <code>num_put</code> facet:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1130</span><span class="name">num_put&lt;C,Out&gt; facet</span></div>
+<pre><code data-quote="c39_numput_funcs">Out put(Out b, ios_base&amp; s, C fill, bool v) const;
+Out put(Out b, ios_base&amp; s, C fill, long v) const;
+Out put(Out b, ios_base&amp; s, C fill, long long v) const;
+Out put(Out b, ios_base&amp; s, C fill, unsigned long v) const;
+Out put(Out b, ios_base&amp; s, C fill, unsigned long long v) const;
+Out put(Out b, ios_base&amp; s, C fill, double v) const;
+Out put(Out b, ios_base&amp; s, C fill, long double v) const;
+Out put(Out b, ios_base&amp; s, C fill, const void* v) const;</code></pre>
+  </div>
+<p>The value of <code>put()</code> is that iterator positioned one past the last character position written.</p>
+<p>The default specialization of <code>num_put</code> (the one where the iterator used to access characters is of type <code>ostreambuf_iterator&lt;C&gt;</code>) is part of the standard locales (§39.4). To write elsewhere using a <code>num_put</code>, we must define an appropriate specialization. For example, here is a very simple <code>num_put</code> for writing into a string:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1131</span><span class="name">class String_numput</span></div>
+<pre><code data-quote="c39_string_numput">template&lt;class C&gt;
+class String_numput : public num_put&lt;C,typename basic_string&lt;C&gt;::iterator&gt; {
+public:
+    String_numput() :num_put&lt;C,typename basic_string&lt;C&gt;::iterator&gt;{1} { }
+};</code></pre>
+  </div>
+<p>The intended use is something like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1131</span><span class="name">f — formatting into a string</span></div>
+<pre><code data-quote="c39_f_format_into_string">void f(int i, string&amp; s, int pos)     // format i into s starting at pos
+{
+    String_numput&lt;char&gt; f;
+    f.put(s.begin()+pos,cout,' ',i);  // format i into s; use cout's formatting rules
+}</code></pre>
+  </div>
+<p>The <code>ios_base</code> argument (here, <code>cout</code>) provides information about formatting state and locale. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1131</span><span class="name">test — reading a stream’s facets</span></div>
+<pre><code data-quote="c39_test_io">void test(iostream&amp; io)
+{
+    locale loc = io.getloc();
+
+    wchar_t wc = use_facet&lt;ctype&lt;char&gt;&gt;(loc).widen(c);               // char to C conversion
+    string s = use_facet&lt;numpunct&lt;char&gt;&gt;(loc).decimal_point();       // default: '.'
+    string false_name = use_facet&lt;numpunct&lt;char&gt;&gt;(loc).falsename();  // default: "false"
+}</code></pre>
+  </div>
+<p>A standard facet, such as <code>num_put&lt;char&gt;</code>, is typically used implicitly through a standard I/O stream function. Consequently, most programmers need not know about it. However, the use of such facets by standard-library functions is interesting because they show how I/O streams work and how facets can be used. As ever, the standard library provides examples of interesting programming techniques.</p>
+<p>Using <code>num_put</code>, the implementer of <code>ostream</code> might write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1131–1132</span><span class="name">basic_ostream&lt;&lt; for double</span></div>
+<pre><code data-quote="c39_op_less_double">template&lt;class C, class Tr&gt;
+basic_ostream&lt;C,Tr&gt;&amp; basic_ostream&lt;C,Tr&gt;::operator&lt;&lt;(double d)
+{
+    sentry guard(*this);  // see §38.4.1
+    if (!guard) return *this;
+
+    try {
+        if (use_facet&lt;num_put&lt;C,Tr&gt;&gt;(getloc()).put(*this,*this,this-&gt;fill(),d).failed())
+            setstate(badbit);
+    }
+
+    catch (...) {
+        handle_ioexception(*this);
+    }
+    return *this;
+}</code></pre>
+  </div>
+<p>A lot is going on here. The sentry ensures that all prefix and suffix operations are performed (§38.4.1). We get the ostream’s locale by calling its member function <code>getloc()</code> (§38.4.5.1). We extract <code>num_put</code> from that locale using <code>use_facet</code> (§39.3.1). That done, we call the appropriate <code>put()</code> function to do the real work. An <code>ostreambuf_iterator</code> can be constructed from an <code>ostream</code> (§38.6.3), and an <code>ostream</code> can be implicitly converted to its base class <code>ios_base</code> (§38.4.4), so the first two arguments to <code>put()</code> are easily supplied.</p>
+<p>A call of <code>put()</code> returns its output iterator argument. This output iterator is obtained from a <code>basic_ostream</code>, so it is an <code>ostreambuf_iterator</code>. Consequently, <code>failed()</code> (§38.6.3) is available to test for failure and to allow us to set the stream state appropriately.</p>
+<p>The book did not use <code>has_facet</code>, because the standard facets (§39.4) are guaranteed to be present in every locale. If that guarantee is violated, <code>bad_cast</code> is thrown (§39.3.1).</p>
+<p>The <code>put()</code> function calls the virtual <code>do_put()</code>. Consequently, user-defined code may be executed, and <code>operator&lt;&lt;()</code> must be prepared to handle an exception thrown by the overriding <code>do_put()</code>. Also, <code>num_put</code> may not exist for some character types, so <code>use_facet()</code> might throw <code>bad_cast</code> (§39.3.1).</p>
+<p>The behavior of a <code>&lt;&lt;</code> for a built-in type, such as double, is defined by the C++ standard. Consequently, the question is not what <code>handle_ioexception()</code> should do but rather how it should do what the standard prescribes. If <code>badbit</code> is set in this ostream’s exception state (§38.3), the exception is simply re-thrown. Otherwise, an exception is handled by setting the stream state and continuing. In either case, <code>badbit</code> must be set in the stream state (§38.4.5.1):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1132</span><span class="name">handle_ioexception</span></div>
+<pre><code data-quote="c39_handle_ioexception">template&lt;class C, class Tr&gt;
+void handle_ioexception(basic_ostream&lt;C,Tr&gt;&amp; s)  // called from catch-clause
+{
+    if (s.exceptions()&amp;ios_base::badbit) {
+        try {
+            s.setstate(ios_base::badbit);        // might throw basic_ios::failure
+        }
+        catch(...) {
+            // ... do nothing ...
+        }
+        throw;                                   // re-throw
+    }
+    s.setstate(ios_base::badbit);
+}</code></pre>
+  </div>
+<p>The try-block is needed because <code>setstate()</code> might throw <code>basic_ios::failure</code> (§38.3, §38.4.5.1). However, if <code>badbit</code> is set in the exception state, <code>operator&lt;&lt;()</code> must re-throw the exception that caused <code>handle_ioexception()</code> to be called (rather than simply throwing <code>basic_ios::failure</code>).</p>
+<p>The <code>&lt;&lt;</code> for a built-in type, such as double, must be implemented by writing directly to a stream buffer. When writing a <code>&lt;&lt;</code> for a user-defined type, we can often avoid the resulting complexity by expressing the output of the user-defined type in terms of output of existing types (§39.3.2).</p>
+
+  <h4 id="s39-4-2-3">39.4.2.3 Numeric Input</h4>
+  <p class="pages">Book pages 1132–1134</p>
+  <p>When reading from a stream buffer (§38.6), an <code>istream</code> relies on the <code>num_get</code> facet:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1133</span><span class="name">num_get&lt;In&gt; facet</span></div>
+<pre><code data-quote="c39_numget_funcs">In get(In b, In e, ios_base&amp; s, ios_base::iostate&amp; r, bool&amp; v) const;
+In get(In b, In e, ios_base&amp; s, ios_base::iostate&amp; r, long&amp; v) const;
+In get(In b, In e, ios_base&amp; s, ios_base::iostate&amp; r, long long&amp; v) const;
+In get(In b, In e, ios_base&amp; s, ios_base::iostate&amp; r, unsigned short&amp; v) const;
+In get(In b, In e, ios_base&amp; s, ios_base::iostate&amp; r, unsigned int&amp; v) const;
+In get(In b, In e, ios_base&amp; s, ios_base::iostate&amp; r, unsigned long&amp; v) const;
+In get(In b, In e, ios_base&amp; s, ios_base::iostate&amp; r, unsigned long long&amp; v) const;
+In get(In b, In e, ios_base&amp; s, ios_base::iostate&amp; r, float&amp; v) const;
+In get(In b, In e, ios_base&amp; s, ios_base::iostate&amp; r, double&amp; v) const;
+In get(In b, In e, ios_base&amp; s, ios_base::iostate&amp; r, long double&amp; v) const;
+In get(In b, In e, ios_base&amp; s, ios_base::iostate&amp; r, void*&amp; v) const;</code></pre>
+  </div>
+<p>Basically, <code>num_get</code> is organized like <code>num_put</code> (§39.4.2.2). Since it reads rather than writes, <code>get()</code> needs a pair of input iterators, and the argument designating the target of the read is a reference. The <code>iostate</code> variable <code>r</code> is set to reflect the state of the stream. If a value of the desired type could not be read, <code>failbit</code> is set in <code>r</code>; if the end-of-input was reached, <code>eofbit</code> is set in <code>r</code>. An input operator will use <code>r</code> to determine how to set the state of its stream. If no error was encountered, the value read is assigned through <code>v</code>; otherwise, <code>v</code> is left unchanged.</p>
+<p>A sentry is used to ensure that the stream’s prefix and suffix operations are performed (§38.4.1). In particular, the sentry is used to ensure that we try to read only if the stream is in a good state to start with. For example, an implementer of <code>istream</code> might write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1133</span><span class="name">basic_istream&gt;&gt; for double</span></div>
+<pre><code data-quote="c39_op_more_double">template&lt;class C, class Tr&gt;
+basic_istream&lt;C,Tr&gt;&amp; basic_istream&lt;C,Tr&gt;::operator&gt;&gt;(double&amp; d)
+{
+    sentry guard(*this);                        // see §38.4.1
+    if (!guard) return *this;
+
+    iostate state = 0;                          // good
+    istreambuf_iterator&lt;C,Tr&gt; eos;
+    try {
+        double dd;
+        use_facet&lt;num_g et&lt;C,Tr&gt;&gt;(getloc()).get(*this,eos,*this,state,dd);
+        if (state==0 || state==eofbit) d = dd;  // set value only if get() succeeded
+        setstate(state);
+    }
+    catch (...) {
+        handle_ioexception(*this);              // see §39.4.2.2
+    }
+    return *this;
+}</code></pre>
+  </div>
+<p>I took care not to modify the target of the <code>&gt;&gt;</code> unless the read operation succeeded. Unfortunately, that cannot be guaranteed for all input operations. Exceptions enabled for the <code>istream</code> will be thrown by <code>setstate()</code> in case of error (§38.3).</p>
+<p>By defining a <code>numpunct</code>, such as <code>My_punct</code> from §39.4.2.1, we can read using nonstandard punctuation. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1134</span><span class="name">f — reading with nonstandard punctuation</span></div>
+<pre><code data-quote="c39_f_numeric_in">void f()
+{
+    cout &lt;&lt; "style A: "
+    int i1;
+    double d1;
+    cin &gt;&gt; i1 &gt;&gt; d1;  // read using standard "12345678" format
+
+    locale loc(locale::classic(),new My_punct);
+    cin.imbue(loc);
+    cout &lt;&lt; "style B: "
+    int i2;
+    double d2;
+    cin &gt;&gt; i1 &gt;&gt; d2;  // read using the "12_345_678" format
+}</code></pre>
+  </div>
+<p>If we want to read really unusual numeric formats, we have to override <code>do_get()</code>. For example, we might define a <code>num_get</code> that reads Roman numerals, such as <code>XXI</code> and <code>MM</code>.</p>
+
+  <h3 id="s39-4-3">39.4.3 Money Formatting</h3>
+  <p class="pages">Book pages 1133–1135</p>
+  <p>The formatting of monetary amounts is technically similar to the formatting of ‘‘plain’’ numbers (§39.4.2). However, the presentation of monetary amounts is even more sensitive to cultural differences. For example, a negative amount (a loss, a debit), such as −1.25, should in some contexts be presented as a (positive) number in parentheses: (1.25). Similarly, color is in some contexts used to ease the recognition of negative amounts.</p>
+  <p>There is no standard ‘‘money type.’’ Instead, the money facets are meant to be used explicitly for numeric values that the programmer knows to represent monetary amounts. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1134</span><span class="name">struct Money</span></div>
+<pre><code data-quote="c39_money_struct">struct Money {                // simple type to hold a monetary amount
+    using Value = long long;  // for currencies that have suffered inflation
+    Value amount;
+};
+
+// ...
+
+void f(long int i)
+{
+    cout &lt;&lt; "value= " &lt;&lt; i &lt;&lt; " amount= " &lt;&lt; Money{i} &lt;&lt; '\n';
+}</code></pre>
+  </div>
+<p>The task of the monetary facets is to make it reasonably easy to write an output operator for <code>Money</code> so that the amount is printed according to local convention (see §39.4.3.2). The output would vary depending on cout’s locale. Possible outputs are:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1135</span><span class="name">possible Money outputs</span></div>
+<pre><code data-quote="c39_money_output">value= 1234567 amount= $12345.67
+value= 1234567 amount= 12345,67 DKK
+value= 1234567 amount= CAD 12345,67
+value= -1234567 amount= $-12345.67
+value= -1234567 amount= -€12345.67
+value= -1234567 amount= (CHF12345,67)</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> Possible Money outputs (§39.4.3): the same value — <code>value= 1234567</code> — can appear as <code>$12345.67</code>, <code>12345,67 DKK</code>, or <code>CAD 12345,67</code>. The negative value appears as <code>$−12345.67</code>, <code>−€12345.67</code>, or <code>(CHF12345,67)</code>.</div>
+<p>For money, accuracy to the smallest currency unit is usually considered essential. Consequently, the book adopted the common convention of having the integer value represent the number of cents (pence, øre, fils, cents, etc.) rather than the number of dollars (pounds, kroner, dinar, euro, etc.). This convention is supported by moneypunct’s <code>frac_digits()</code> function (§39.4.3.1). Similarly, the appearance of the ‘‘decimal point’’ is defined by <code>decimal_point()</code>.</p>
+<p>The facets <code>money_get</code> and <code>money_put</code> provide functions that perform I/O based on the format defined by the <code>money_base</code> facet.</p>
+<p>A simple Money type can be used to control I/O formats or to hold monetary values. In the former case, we cast values of (other) types used to hold monetary amounts to <code>Money</code> before writing, and we read into <code>Money</code> variables before converting them to other types. It is less error-prone to consistently hold monetary amounts in a <code>Money</code> type; that way, we cannot forget to cast a value to <code>Money</code> before writing it, and we don’t get input errors by trying to read monetary values in locale-insensitive ways. However, it may be infeasible to introduce a <code>Money</code> type into a system that wasn’t designed for that. In such cases, applying <code>Money</code> conversions (casts) to read and write operations is necessary.</p>
+
+  <h4 id="s39-4-3-1">39.4.3.1 Money Punctuation</h4>
+  <p class="pages">Book pages 1135–1137</p>
+  <p>The facet controlling the presentation of monetary amounts, <code>moneypunct</code>, naturally resembles the facet for controlling plain numbers, <code>numpunct</code> (§39.4.2.1):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1135</span><span class="name">class money_base</span></div>
+<pre><code data-quote="c39_money_base">class money_base {
+public:
+    enum part {       // par ts of value layout
+        none, space , symbol, sign, value
+    };
+
+    struct pattern {  // layout specification
+        char field[4];
+    };
+};
+
+template&lt;class C, bool International = false&gt;
+class moneypunct : public locale::facet, public money_base {
+public:
+    using char_type = C;
+    using string_type = basic_string&lt;C&gt;;
+    // ...
+};</code></pre>
+  </div>
+<p>The <code>moneypunct</code> member functions define the layout of money input and output:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1136</span><span class="name">moneypunct&lt;C,International&gt; facet</span></div>
+<pre><code data-quote="c39_moneypunct_funcs">C decimal_point() const;
+C thousands_sep() const;
+string grouping() const;
+string_type curr_symbol() const;
+string_type positive_sign() const;
+string_type negative_sign() const;
+int frac_digits() const;
+pattern pos_format() const;
+pattern neg_format() const;
+static const bool intl = International;</code></pre>
+  </div>
+<p>The facilities offered by <code>moneypunct</code> are intended primarily for use by implementers of <code>money_put</code> and <code>money_get</code> facets (§39.4.3.2, §39.4.3.3).</p>
+<p>A <code>_byname</code> version (§39.4, §39.4.1) of <code>moneypunct</code> is provided:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1136</span><span class="name">class moneypunct_byname</span></div>
+<pre><code data-quote="c39_moneypunct_byname">template&lt;class C, bool Intl = false&gt;
+class moneypunct_byname : public moneypunct&lt;C, Intl&gt; {
+    // ...
+};</code></pre>
+  </div>
+<p>The decimal_point(), thousands_sep(), and grouping() members behave as in numpunct. The curr_symbol(), positive_sign(), and negative_sign() members return the string to be used to represent the currency symbol (for example, $, ¥, INR, DKK), the plus sign, and the minus sign, respectively. If the International template argument is true, the intl member will also be true, and ‘‘international’’ representations of the currency symbols will be used — a four-character C-style string, such as:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1136</span><span class="name">three-letter currency symbols</span></div>
+<pre><code data-quote="c39_currency_names">"USD"
+"DKK"
+"EUR"</code></pre>
+  </div>
+<p>The last (invisible) character is a terminating zero. The three-letter currency identifier is defined by the ISO-4217 standard. When International is false, a ‘‘local’’ currency symbol, such as $, £, and ¥, can be used.</p>
+<p>A pattern returned by pos_format() or neg_format() is four parts defining the sequence in which the numeric value, the currency symbol, the sign symbol, and whitespace occur. Most common formats are trivially represented using this simple notion of a pattern:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1136</span><span class="name">money patterns — positive</span></div>
+<pre><code data-quote="c39_money_patterns">+$ 123.45    // { sign, symbol, space, value } where positive_sign() returns "+"
+$+123.45     // { symbol, sign, value, none } where positive_sign() returns "+"
+$123.45      // { symbol, sign, value, none } where positive_sign() returns ""
+$123.45-     // { symbol, value, sign, none }
+-123.45 DKK  // { sign, value, space, symbol }
+($123.45)    // { sign, symbol, value, none } where negative_sign() returns "()"
+(123.45DKK)  // { sign, value, symbol, none } where negative_sign() returns "()"</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1137</span><span class="name">money patterns — negative</span></div>
+<pre><code data-quote="c39_money_patterns_ext">-$123.45        // { sign, symbol, value, none } where negative_sign() returns "-"
+*$123.45 silly  // { sign, symbol, value, none } where negative_sign() returns "* silly"</code></pre>
+  </div>
+<p>Representing a negative number using parentheses is achieved by having negative_sign() return a string containing the two characters (). The first character of a sign string is placed where sign is found in the pattern, and the rest of the sign string is placed after all other parts of the pattern. The most common use of this facility is to represent the financial community’s convention of using parentheses for negative amounts, but other uses are possible. For example:</p>
+  <div class="watch"><b>Watch out:</b> The book lists the negative-pattern examples (<code>-$123.45</code> and <code>*$123.45 silly</code>) as <code>// { sign, symbol, value, none } where negative_sign() returns "-"</code> and <code>"* silly"</code> respectively; the example assumes the book’s sign string returns everything after the first character.</div>
+<p>Each of the values sign, value, and symbol must appear exactly once in a pattern. The remaining value can be either space or none. Where space appears, at least one and possibly more whitespace characters may appear in the representation. Where none appears, except at the end of a pattern, zero or more whitespace characters may appear in the representation.</p>
+<p>Note that these strict rules ban some apparently reasonable patterns:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1137</span><span class="name">money pattern error example</span></div>
+<pre><code data-quote="c39_money_pattern_error">pattern pat = { sign, value , none , none };  // error: no symbol</code></pre>
+  </div>
+<p>The frac_digits() function indicates where the decimal_point() is placed. Often, monetary amounts are represented in the smallest currency unit (§39.4.3). This unit is typically one-hundredth of the major unit (for example, a ¢ is one-hundredth of a $), so frac_digits() is often 2.</p>
+<p>Here is a simple format defined as a facet:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1137</span><span class="name">class My_money_io</span></div>
+<pre><code data-quote="c39_my_money_io">class My_money_io : public moneypunct&lt;char,true&gt; {
+public:
+    explicit My_money_io(size_t r = 0) :moneypunct&lt;char,true&gt;(r) { }
+
+    char_type do_decimal_point() const { return '.'; }
+    char_type do_thousands_sep() const { return ','; }
+    string do_grouping() const { return "\003\003\003"; }
+
+    string_type do_curr_symbol() const { return "USD "; }
+    string_type do_positive_sign() const { return ""; }
+    string_type do_negative_sign() const { return "()"; }
+
+    int do_frac_digits() const { return 2; }  // two digits after decimal point
+
+    pattern do_pos_format() const { return pat; }
+    pattern do_neg_format() const { return pat; }
+private:
+    static const pattern pat;
+};
+
+const pattern My_money_io::pat { sign, symbol, value , none };</code></pre>
+  </div>
+  <h4 id="s39-4-3-2">39.4.3.2 Money Output</h4>
+  <p class="pages">Book pages 1137–1138</p>
+  <p>The <code>money_put</code> facet writes monetary amounts according to the format specified by moneypunct. Specifically, money_put provides put() functions that place a suitably formatted character representation into the stream buffer of a stream:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1138</span><span class="name">money_put facet</span></div>
+<pre><code data-quote="c39_moneyput_funcs">Out put(Out b, bool intl, ios_base&amp; s, C fill, long double v) const;
+Out put(Out b, bool intl, ios_base&amp; s, C fill, const string_type&amp; v) const;</code></pre>
+  </div>
+<p>The intl argument indicates whether a standard four-character ‘‘international’’ currency symbol or a ‘‘local’’ symbol is used (§39.4.3.1).</p>
+<p>Given <code>money_put</code>, we can define an output operator for Money (§39.4.3):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1138</span><span class="name">operator&lt;&lt; for Money</span></div>
+<pre><code data-quote="c39_op_less_money">ostream&amp; operator&lt;&lt;(ostream&amp; s, Money m)
+{
+    ostream::sentry guard(s);                // see §38.4.1
+    if (!guard) return s;
+
+    try {
+        const money_put&lt;char&gt;&amp; f = use_facet&lt;money_put&lt;char&gt;&gt;(s.getloc());
+        if (m==static_cast&lt;long long&gt;(m)) {  // m can be represented as a long long
+            if (f.put(s,true ,s,s.fill(),m).failed())
+                s.setstate(ios_base::badbit);
+        }
+        else {
+            ostringstream v;
+            v &lt;&lt; m;                          // convert to string representation
+            if (f.put(s,true ,s,s.fill(),v.str()).failed())
+                s.setstate(ios_base::badbit);
+        }
+    }
+    catch (...) {
+        handle_ioexception(s);               // see §39.4.2.2
+    }
+    return s;
+}</code></pre>
+  </div>
+<p>If a long long doesn’t have sufficient precision to represent the monetary value exactly, the book converts the value to its string representation and outputs that using the put() that takes a string.</p>
+
+  <h4 id="s39-4-3-3">39.4.3.3 Money Input</h4>
+  <p class="pages">Book pages 1138–1139</p>
+  <p>The <code>money_get</code> facet reads monetary amounts according to the format specified by moneypunct. Specifically, money_get provides get() functions that extract a suitably formatted character representation from the stream buffer of a stream:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1138</span><span class="name">money_get facet</span></div>
+<pre><code data-quote="c39_moneyget_funcs">In get(In b, In e, bool intl, ios_base&amp; s, ios_base::iostate&amp; r, long double&amp; v) const;
+In get(In b, In e, bool intl, ios_base&amp; s, ios_base::iostate&amp; r, string_type&amp; v) const;</code></pre>
+  </div>
+<p>A well-defined pair of money_get and money_put facets will provide output in a form that can be read back in without errors or loss of information. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1139</span><span class="name">int main() — money I/O test</span></div>
+<pre><code data-quote="c39_money_main">int main()
+{
+    Money m;
+    while (cin&gt;&gt;m)
+        cout &lt;&lt; m &lt;&lt; "\n";
+}</code></pre>
+  </div>
+<p>The output of this simple program should be acceptable as its input. Furthermore, the output produced by a second run given the output from a first run should be identical to its input.</p>
+<p>A plausible input operator for Money would be:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1139</span><span class="name">operator&gt;&gt; for Money</span></div>
+<pre><code data-quote="c39_op_more_money">istream&amp; operator&gt;&gt;(istream&amp; s, Money&amp; m)
+{
+    istream::sentry guard(s);                       // see _io.sentr y_
+    if (guard) try {
+        ios_base::iostate state = 0;                // good
+        istreambuf_iterator&lt;char&gt; eos;
+        string str;
+
+        use_facet&lt;money_g et&lt;char&gt;&gt;(s.getloc()).get(s,eos,true,state,str);
+
+        if (state==0 || state==ios_base::eofbit) {  // set value only if get() succeeded
+            long long i = stoll(str);               // §36.3.5
+            if (errno==ERANGE) {
+                state |= ios_base::failbit;
+            }
+            else {
+                m = i;                              // set value only if conversion to long
+                                                    // long succeeded
+            }
+            s.setstate(state);
+        }
+    }
+    catch (...) {
+        handle_ioexception(s);                      // see §39.4.2.2
+    }
+    return s;
+}</code></pre>
+  </div>
+<p>The book uses the get() that reads into a string because reading into a double and then converting to a long long could lead to loss of precision. The largest value that can be exactly represented by a long double may be smaller than the largest value that can be represented by a long long.</p>
+
+  <h3 id="s39-4-4">39.4.4 Date and Time Formatting</h3>
+  <p class="pages">Book pages 1139–1142</p>
+  <p>Date and time formats are controlled by <code>time_get&lt;C,In&gt;</code> and <code>time_put&lt;C,Out&gt;</code>. The representation of dates and times used is <code>tm</code> (§43.6).</p>
+
+  <h4 id="s39-4-4-1">39.4.4.1 time_put</h4>
+  <p class="pages">Book page 1140</p>
+  <p>A <code>time_put</code> facet takes a point in time presented as a tm and produces a sequence of characters representing it using <code>strftime()</code> (§43.6) or an equivalent:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1140</span><span class="name">time_put facet</span></div>
+<pre><code data-quote="c39_timeput_funcs">Out put(Out s, ios_base&amp; f, C fill, const tm* pt, const C* b, const C* e) const;
+Out put(Out s, ios_base&amp; f, C fill, const tm* pt, char format, char mod = 0) const;
+Out do_put(Out s, ios_base&amp; ib, const tm* pt, char format, char mod) const;</code></pre>
+  </div>
+<p>A call <code>s=put(s,ib,fill,pt,b,e)</code> copies <code>[b:e)</code> onto the output stream <code>s</code>. For each <code>strftime()</code> format character x, with optional modifier mod, it calls <code>do_put(s,ib,pt,x,mod)</code>. The possible modifier values are 0 (the default meaning ‘‘none’’), E, or O. An overriding <code>p=do_put(s,ib,pt,x,mod)</code> is supposed to format the appropriate parts of <code>*pt</code> into <code>s</code> and return a value pointing to the position in <code>s</code> after the last character written.</p>
+<p>A <code>_byname</code> version (§39.4, §39.4.1) of messages is provided:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1140</span><span class="name">class time_put_byname</span></div>
+<pre><code data-quote="c39_timeput_byname">template&lt;class C, class Out = ostreambuf_iterator&lt;C&gt;&gt;
+class time_put_byname : public time_put&lt;C,Out&gt;
+{
+    // ...
+};</code></pre>
+  </div>
+  <h4 id="s39-4-4-2">39.4.4.2 time_get</h4>
+  <p class="pages">Book pages 1140–1142</p>
+  <p>The basic idea is that a <code>get_time</code> can read what is produced by a <code>put_time</code> using the same <code>strftime()</code> format (§43.6):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1140</span><span class="name">class time_base + time_get class</span></div>
+<pre><code data-quote="c39_time_base">class time_base {
+public:
+    enum dateorder {
+        no_order,  // meaning mdy
+        dmy,       // meaning "%d%m%y"
+        mdy,       // meaning "%m%d%y"
+        ymd,       // meaning "%y%m%d"
+        ydm        // meaning "%y%d%m"
+    };
+};
+
+template&lt;class C, class In = istreambuf_iterator&lt;C&gt;&gt;
+class time_get : public locale::facet, public time_base {
+public:
+    using char_type = C;
+    using iter_type = In;
+    // ...
+}</code></pre>
+  </div>
+<p>In addition to reading according to a format, there are operations for examining the dateorder and for reading specific parts of date and time representations, such as weekday and monthname:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1141</span><span class="name">time_get facet</span></div>
+<pre><code data-quote="c39_timeget_funcs">dateorder do_date_order() const;
+In get_time(In b, In e, ios_base&amp; ib, ios_base::iostate&amp; err, tm* pt) const;
+In get_date(In b, In e, ios_base&amp; ib, ios_base::iostate&amp; err, tm* pt) const;
+In get_weekday(In b, In e, ios_base&amp; ib, ios_base::iostate&amp; err, tm* pt) const;
+In get_monthname(In b, In e, ios_base&amp; ib, ios_base::iostate&amp; err, tm* pt) const;
+In get_year(In b, In e, ios_base&amp; ib, ios_base::iostate&amp; err, tm* pt) const;
+In get(In b, In e, ios_base&amp; ib, ios_base::iostate&amp; err, tm* pt, char format, char mod) const;
+In get(In b, In e, ios_base&amp; ib, ios_base::iostate&amp; err, tm* pt, char format) const;
+In get(In b, In e, ios_base&amp; ib, ios_base::iostate&amp; err, tm* pt, C* fmtb, C* fmte) const;</code></pre>
+  </div>
+<p>A get_*() function reads from [b:e) into *pt, getting its locale from b and setting err in case of error. It returns an iterator pointing to the first unread character in [b:e).</p>
+<p>A call p=get(b,e,ib,err,pt,format,mod) reads as indicated by the format character format and modifier character mod, as specified by strftime(). If mod is not specified, mod==0 is used.</p>
+<p>A call of get(b,e,ib,err,pt,fmtb,fmtte) uses a strftime() format presented as a string [fmtb:fmtte). This overload, together with the one with the defaulted modifier, does not have do_get() interfaces. Instead, they are implemented by calls to the do_get() for the first get().</p>
+<p>The obvious use of the time and date facets is to provide locale-sensitive I/O for a Date class. Consider a variant of the Date from §16.3:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1141</span><span class="name">class Date</span></div>
+<pre><code data-quote="c39_date_class">class Date {
+public:
+    explicit Date(int d ={}, Month m ={}, int year ={});
+    // ...
+    string to_string(const locale&amp; = locale()) const;
+};
+
+istream&amp; operator&gt;&gt;(istream&amp; is, Date&amp; d);
+ostream&amp; operator&lt;&lt;(ostream&amp; os, Date d);</code></pre>
+  </div>
+<p><code>Date::to_string()</code> produces a locale()-specific string using a <code>stringstream</code> (§38.2.2):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1141</span><span class="name">Date::to_string</span></div>
+<pre><code data-quote="c39_date_to_string">string Date::to_string(const locale&amp; loc) const
+{
+    ostringstream os;
+    os.imbue(loc);
+    return os &lt;&lt; *this;
+}</code></pre>
+  </div>
+<p>Given to_string(), the output operator is trivial:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1141</span><span class="name">operator&lt;&lt; for Date</span></div>
+<pre><code data-quote="c39_op_less_date">ostream&amp; operator&lt;&lt;(ostream&amp; os, Date d)
+{
+    return os&lt;&lt;to_string(d,os.getloc());
+}</code></pre>
+  </div>
+<p>The input operator needs to be careful about state:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1142</span><span class="name">operator&gt;&gt; for Date</span></div>
+<pre><code data-quote="c39_op_more_date">istream&amp; operator&gt;&gt;(istream&amp; is, Date&amp; d)
+{
+    if (istream::sentry guard{is}) {
+        ios_base::iostate err = goodbit;
+        struct tm t;
+        use_facet&lt;time_get&lt;char&gt;&gt;(is.getloc()).get_date(is,0,is,err,&amp;t);  // read into t
+        if (!err) {
+            Month m = static_cast&lt;Month&gt;(t.tm_mon+1);
+            d = Date(t.tm_day,m,t.tm_year+1900);
+        }
+        is.setstate(err);
+    }
+    return is;
+}</code></pre>
+  </div>
+<p>The +1900 is needed because year 1900 is year zero for <code>tm</code> (§43.6).</p>
+<p>A <code>_byname</code> version (§39.4, §39.4.1) of messages is provided:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1142</span><span class="name">class time_get_byname</span></div>
+<pre><code data-quote="c39_timeget_byname">template&lt;class C, class In = istreambuf_iterator&lt;C&gt;&gt;
+class time_get_byname : public time_get&lt;C, In&gt; {
+    // ...
+};</code></pre>
+  </div>
+
+  <h3 id="s39-4-5">39.4.5 Character Classification</h3>
+  <p class="pages">Book pages 1142–1145</p>
+  <p>When reading characters from input, it is often necessary to classify them to make sense of what is being read. For example, to read a number, an input routine needs to know which letters are digits. Naturally, classification of characters depends on the alphabet used. Consequently, a facet <code>ctype</code> is provided to represent character classification in a locale.</p>
+  <p>The character classes are described by an enumeration called mask:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1142</span><span class="name">class ctype_base — the mask enum</span></div>
+<pre><code data-quote="c39_ctype_base">class ctype_base {
+public:
+    enum mask {             // the actual values are implementation-defined
+        space = 1,          // whitespace (in "C" locale: ' ', '\n', '\t', ...)
+        print = 1&lt;&lt;1,       // printing characters
+        cntrl = 1&lt;&lt;2,       // control characters
+        upper = 1&lt;&lt;3,       // uppercase characters
+        lower = 1&lt;&lt;4,       // lowercase characters
+        alpha = 1&lt;&lt;5,       // alphabetic characters
+        digit = 1&lt;&lt;6,       // decimal digits
+        punct = 1&lt;&lt;7,       // punctuation characters
+        xdigit = 1&lt;&lt;8,      // hexadecimal digits
+        blank = 1 &lt;&lt; 9;     // space and horizontal tab
+        alnum=alpha|digit,  // alphanumer ic characters
+        graph=alnum|punct
+    };
+};</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1143</span><span class="name">class ctype</span></div>
+<pre><code data-quote="c39_ctype_class">template&lt;class C&gt;
+class ctype : public locale::facet, public ctype_base {
+public:
+    using char_type = C;
+    // ...
+};</code></pre>
+  </div>
+<p>This mask doesn’t depend on a particular character type. Consequently, this enumeration is placed in a (non-template) base class.</p>
+<p>Clearly, mask reflects the traditional C and C++ classification (§36.2.1). However, for different character sets, different character values fall into different classes. For example, for the ASCII character set, the integer value 125 represents the character <code>}</code>, which is a punctuation character (<code>punct</code>). However, in the Danish national character set, 125 represents the vowel <code>å</code>, which in a Danish locale must be classified as an alpha.</p>
+<p>The classification is called a ‘‘mask’’ because the traditional efficient implementation of character classification for small character sets is a table in which each entry holds bits representing the classification. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1143</span><span class="name">the ctype table — example</span></div>
+<pre><code data-quote="c39_ctype_table">table['P'] == upper|alpha
+table['a'] == lower|alpha|xdigit
+table['1'] == digit|xdigit
+table[' '] == space|blank</code></pre>
+  </div>
+<p>Given that implementation, <code>table[c]&amp;m</code> is nonzero if the character c is an m and 0 otherwise.</p>
+<p>The <code>ctype</code> facet is defined like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1143</span><span class="name">ctype&lt;C&gt; facet</span></div>
+<pre><code data-quote="c39_ctype_funcs">bool is(mask m, C c) const;
+const C* is(const C* b, const C* e, mask* v) const;
+const C* scan_is(mask m, const C* b, const C* e) const;
+const C* scan_not(mask m, const C* b, const C* e) const;
+C toupper(C c) const;
+const C* toupper(C* b, const C* e) const;
+C tolower(C c) const;
+const C* tolower(C* b, const C* e) const;
+C widen(C c) const;
+const char* widen(const char* b, const char* e, C* b2) const;
+char narrow(C c, char def) const;
+const C* narrow(const C* b, const C* e, char def, char* b2) const;</code></pre>
+  </div>
+<p>The <code>ctype</code> member functions take <code>[b:e)</code> ranges of <code>C</code> rather than <code>basic_string</code>s.</p>
+<p>A call is(m,c) tests whether the character c belongs to the classification m. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1143–1144</span><span class="name">count_spaces</span></div>
+<pre><code data-quote="c39_count_spaces">int count_spaces(const string&amp; s, const locale&amp; loc)
+{
+    const ctype&lt;char&gt;&amp; ct = use_facet&lt;ctype&lt;char&gt;&gt;(loc);
+    int i = 0;
+
+    for(auto p = s.begin(); p!=s.end(); ++p)
+        if (ct.is(ctype_base::space,*p))  // whitespace as defined by ct
+            ++i;
+    return i;
+}</code></pre>
+  </div>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>count_spaces.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">count_spaces.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c39spaces" data-std="c++17" data-file="count_spaces.cpp">#include &lt;iostream&gt;
+#include &lt;locale&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int count_spaces(const string&amp; s, const locale&amp; loc)
+{
+    const ctype&lt;char&gt;&amp; ct = use_facet&lt;ctype&lt;char&gt;&gt;(loc);
+    int i = 0;
+    for (auto p = s.begin(); p != s.end(); ++p)
+        if (ct.is(ctype_base::space, *p))  // whitespace as defined by ct
+            ++i;
+    return i;
+}
+
+int main()
+{
+    string s = "The C++ Programming Language\n";
+    cout &lt;&lt; "spaces in \"" &lt;&lt; s &lt;&lt; "\": " &lt;&lt; count_spaces(s, locale()) &lt;&lt; '\n';
+}</code></pre>
+<pre class="output" data-for="c39spaces">spaces in "The C++ Programming Language
+": 4</pre>
+  </div>
+  </details>
+<p>Note that it is also possible to use <code>is()</code> to check whether a character belongs to one of a number of classifications. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1144</span><span class="name">is(m1|m2, c)</span></div>
+<pre><code data-quote="c39_space_punct">ct.is(ctype_base::space|ctype_base::punct,c);  // is c whitespace or punctuation in ct?</code></pre>
+  </div>
+<p>A call is(b,e,v) determines the classification of each character in [b:e) and places it in the corresponding position in the array v.</p>
+<p>A call scan_is(m,b,e) returns a pointer to the first character in [b:e) that is an m. If no character is classified as an m, e is returned. As ever for standard facets, the public member function is implemented by a call to its do_ virtual function. A simple implementation might be:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1144</span><span class="name">ctype::do_scan_is</span></div>
+<pre><code data-quote="c39_do_scan_is">template&lt;class C&gt;
+const C* ctype&lt;C&gt;::do_scan_is(mask m, const C* b, const C* e) const
+{
+    while (b!=e &amp;&amp; !is(m,*b))
+        ++b;
+    return b;
+}</code></pre>
+  </div>
+<p>A call scan_not(m,b,e) returns a pointer to the first character in [b:e) that is not an m. If all characters are classified as m, e is returned.</p>
+<p>A call toupper(c) returns the uppercase version of c if such a version exists in the character set used and c itself otherwise. A call toupper(b,e) converts each character in the range [b:e) to uppercase and returns e. A simple implementation might be:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1144</span><span class="name">ctype::to_upper</span></div>
+<pre><code data-quote="c39_to_upper">template&lt;class C&gt;
+const C* ctype&lt;C&gt;::to_upper(C* b, const C* e)
+{
+    for (; b!=e; ++b)
+        *b = toupper(*b);
+    return e;
+}</code></pre>
+  </div>
+<p>The <code>tolower()</code> functions are similar to <code>toupper()</code> except that they convert to lowercase.</p>
+<p>A call widen(c) transforms the character c into its corresponding C value. If C’s character set provides several characters corresponding to c, the standard specifies that ‘‘the simplest reasonable transformation’’ be used. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1144</span><span class="name">widen — wcout example</span></div>
+<pre><code data-quote="c39_widen_example">wcout &lt;&lt; use_facet&lt;ctype&lt;wchar_t&gt;&gt;(wcout.getloc()).widen('e');</code></pre>
+  </div>
+<p>Translation between unrelated character representations, such as ASCII and EBCDIC, can also be done by using widen(). For example, assume that an ebcdic locale exists:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1145</span><span class="name">widen — EBCDIC example</span></div>
+<pre><code data-quote="c39_widen_ebcdic">char EBCDIC_e = use_facet&lt;ctype&lt;char&gt;&gt;(ebcdic).widen('e');</code></pre>
+  </div>
+<p>A call widen(b,e,v) takes each character in the range [b:e) and places a widened version in the corresponding position in the array v.</p>
+<p>A call narrow(ch,def) produces a char value corresponding to the character ch from the C type. Again, ‘‘the simplest reasonable transformation’’ is to be used. If no such corresponding char exists, def is returned.</p>
+<p>A call narrow(b,e,def,v) takes each character in the range [b:e) and places a narrowed version in the corresponding position in the array v.</p>
+<p>The general idea is that narrow() converts from a larger character set to a smaller one and that widen() performs the inverse operation. For a character c from the smaller character set, we expect:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1145</span><span class="name">narrow(widen(c),0)</span></div>
+<pre><code data-quote="c39_widen_narrow_eq">c == narrow(widen(c),0)  // not guaranteed</code></pre>
+  </div>
+<p>This is true provided that the character represented by c has only one representation in ‘‘the smaller character set.’’ However, that is not guaranteed. If the characters represented by a char are not a subset of those represented by the larger character set (C), we should expect anomalies and potential problems with code treating characters generically.</p>
+<p>Similarly, for a character ch from the larger character set, we might expect:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1145</span><span class="name">widen(narrow(ch,def)) specification</span></div>
+<pre><code data-quote="c39_widen_narrow_spec">widen(narrow(ch,def)) == ch || widen(narrow(ch,def)) == widen(def)  // not guaranteed</code></pre>
+  </div>
+<p>However, even though this is often the case, it cannot be guaranteed for a character that is represented by several values in the larger character set but only once in the smaller character set. For example, a digit, such as 7, often has several separate representations in a large character set.</p>
+<p>For every character in the basic source character set (§6.1.2), it is guaranteed that:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1145</span><span class="name">widen(narrow(ch_lit,0))</span></div>
+<pre><code data-quote="c39_widen_narrow_lit">widen(narrow(ch_lit,0)) == ch_lit</code></pre>
+  </div>
+<p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1145</span><span class="name">widen(narrow('x',0))</span></div>
+<pre><code data-quote="c39_widen_narrow_x">widen(narrow('x',0)) == 'x'</code></pre>
+  </div>
+<p>The narrow() and widen() functions respect character classifications wherever possible. For example, if is(alpha,c), then is(alpha,narrow(c,'a')) and is(alpha,widen(c)) wherever alpha is a valid mask for the locale used.</p>
+<p>A major reason for using a ctype facet in general and for using narrow() and widen() functions in particular is to be able to write code that does I/O and string manipulation for any character set, that is, to make such code generic with respect to character sets. This implies that iostream implementations depend critically on these facilities. By relying on &lt;iostream&gt; and &lt;string&gt;, a user can avoid most direct uses of the ctype facet.</p>
+<p>A <code>_byname</code> version (§39.4, §39.4.1) of ctype is provided:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1145</span><span class="name">class ctype_byname</span></div>
+<pre><code data-quote="c39_ctype_byname">template&lt;class C&gt;
+class ctype_byname : public ctype&lt;C&gt; {
+    // ...
+};</code></pre>
+  </div>
+
+  <h3 id="s39-4-6">39.4.6 Character Code Conversion</h3>
+  <p class="pages">Book pages 1146–1149</p>
+  <p>Sometimes, the representation of characters stored in a file differs from the desired representation of those same characters in main memory. For example, Japanese characters are often stored in files in which indicators (‘‘shifts’’) indicate to which of the four common character sets (kanji, katakana, hiragana, and romaji) a given sequence of characters belongs. This is a bit unwieldy because the meaning of each byte depends on its ‘‘shift state,’’ but it can save memory because only a kanji requires more than 1 byte for its representation. In main memory, these characters are easier to manipulate when represented in a multibyte character set where every character has the same size. Such characters (for example, Unicode characters) are typically placed in wide characters (wchar_t; §6.2.3). Consequently, the <code>codecvt</code> facet provides a mechanism for converting characters from one representation to another as they are read or written. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1146</span><span class="name">class codecvt_base + codecvt class</span></div>
+<pre><code data-quote="c39_codecvt_base">class codecvt_base {
+public:
+    enum result {  // result indicators
+        ok, partial, error, noconv
+    };
+};
+
+template&lt;class In, class Ex, class SS&gt;
+class codecvt : public locale::facet, public codecvt_base {
+public:
+    using intern_type = In;
+    using extern_type = Ex;
+    using state_type = SS;
+    // ...
+};</code></pre>
+  </div>
+<p>The <code>codecvt</code> facet provides conversion between different character sets when a character is moved between a stream buffer and external storage:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1147</span><span class="name">codecvt&lt;In,Ex,SS&gt; facet</span></div>
+<pre><code data-quote="c39_codecvt_funcs">            using CI = const In; using CE = const Ex;
+
+result in(SS&amp; st, CE* b, CE* e, CE*&amp; next, In* b2, In* e2, In*&amp; next2) const;
+result out(SS&amp; st, CI* b, CI* e, CI*&amp; next, Ex* b2, Ex* e2, Ex*&amp; next2) const;
+result unshift(SS&amp; st, Ex* b, Ex* e, Ex*&amp; next) const;
+int encoding() const noexcept;
+bool always_noconv() const noexcept;
+int length(SS&amp; st, CE* b, CE* e, size_t max) const;
+int max_length() const noexcept;</code></pre>
+  </div>
+<p>A codecvt facet is used by basic_filebuf (§38.2.1) to read or write characters. A basic_filebuf obtains this facet from the stream’s locale (§38.1).</p>
+<p>The State template argument is the type used to hold the shift state of the stream being converted. State can also be used to identify different conversions by specifying a specialization. The latter is useful because characters of a variety of character encodings (character sets) can be stored in objects of the same type. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1147</span><span class="name">JISstate + codecvt instances</span></div>
+<pre><code data-quote="c39_jis_state">class JISstate { /* .. */ };
+
+p = new codecvt&lt;wchar_t,char,mbstate_t&gt;;  // standard char to wide char
+q = new codecvt&lt;wchar_t,char,JISstate&gt;;   // JIS to wide char</code></pre>
+  </div>
+<p>Without the different State arguments, there would be no way for the facet to know which encoding to assume for the stream of chars. The <code>mbstate_t</code> type from <code>&lt;cwchar&gt;</code> or <code>&lt;wchar.h&gt;</code> identifies the system’s standard conversion between char and wchar_t.</p>
+<p>A new codecvt can also be created as a derived class and identified by name. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1147</span><span class="name">class JIScvt</span></div>
+<pre><code data-quote="c39_jis_cvt">class JIScvt : public codecvt&lt;wchar_t,char,mbstate_t&gt; {
+    // ...
+};</code></pre>
+  </div>
+<p>A call in(st,b,e,next,b2,e2,next2) reads each character in the range [b:e) and tries to convert it. If a character is converted, in() writes its converted form to the corresponding position in the [b2:e2) range; if not, in() stops at that point. Upon return, in() stores the position one beyond the last character read in next (the next character to be read) and the position one beyond the last character written in next2 (the next character to be written). The result value returned by in() indicates how much work was done:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1147</span><span class="name">codecvt result values</span></div>
+<pre><code data-quote="c39_codecvt_result">ok
+partial
+error
+noconv</code></pre>
+  </div>
+<p>Note that a partial conversion is not necessarily an error. Possibly more characters have to be read before a multibyte character is complete and can be written, or maybe the output buffer has to be emptied to make room for more characters.</p>
+<p>The state_type argument st indicates the state of the input character sequence at the start of the call of in(). This is significant when the external character representation uses shift states. Note that st is a (non-const) reference argument: at the end of the call, st holds the shift state of the input sequence. This allows a programmer to deal with partial conversions and to convert a long sequence using several calls to in().</p>
+<p>A call out(st,b,e,next,b2,e2,next2) converts [b:e) from the internal to the external representation in the same way the in() converts from the external to the internal representation.</p>
+<p>A character stream must start and end in a ‘‘neutral’’ (unshifted) state. Typically, that state is state_type{}.</p>
+<p>A call unshift(ss,b,e,next) looks at st and places characters in [b:e) as needed to bring a sequence of characters back to that unshifted state. The result of unshift() and the use of next are done just like out().</p>
+<p>A call length(st,b,e,max) returns the number of characters that in() could convert from [b:e). Return values from encoding() mean:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">encoding() return values</span></div>
+    <div class="scroll">
+      <table data-table="c39_encoding_values">
+        <thead><tr><th>Encoding</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>−1</td><td>The encoding of the external character set uses state (for example, uses shift and unshift character sequences).</td></tr>
+<tr><td>0</td><td>The encoding uses varying number of bytes to represent individual characters.</td></tr>
+<tr><td>n</td><td>Every character of the external character representation is n bytes.</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>A call always_noconv() returns true if no conversion is required between the internal and the external character sets and false otherwise. Clearly, always_noconv()==true opens the possibility for the implementation to provide the maximally efficient implementation that simply doesn’t invoke the conversion functions.</p>
+<p>A call cvt.max_length() returns the maximum value that cvt.length(ss,p,q,n) can return for a valid set of arguments.</p>
+<p>The simplest code conversion that the book can think of is one that converts input to uppercase. Thus, this is about as simple as a codecvt can be and still perform a service:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1148–1149</span><span class="name">class Cvt_to_upper — the book’s (incomplete) example</span></div>
+<pre><code data-quote="c39_cvt_to_upper">class Cvt_to_upper : public codecvt&lt;char,char,mbstate_t&gt; {  // convert to uppercase
+public:
+    explicit Cvt_to_upper(size_t r = 0) : codecvt(r) { }
+
+protected:
+    // read external representation, write internal representation:
+    result do_in(State&amp; s,
+                const char* from, const char* from_end, const char*&amp; from_next,
+                char* to, char* to_end, char*&amp; to_next
+            ) const override;
+
+    // read internal representation, write external representation:
+    result do_out(State&amp; s,
+                const char* from, const char* from_end, const char*&amp; from_next,
+                char* to, char* to_end, char*&amp; to_next
+            ) const override;
+
+    result do_unshift(State&amp;, E* to, E* to_end, E*&amp; to_next) const override { return ok; }
+
+    int do_encoding() const noexcept override { return 1; }
+    bool do_always_noconv() const noexcept override { return false; }
+
+    int do_length(const State&amp;, const E* from, const E* from_end, size_t max) const override;
+    int do_max_length() const noexcept override;  // maximum possible length()
+};
+
+codecvt&lt;char,char,mbstate_t&gt;::result
+Cvt_to_upper::do_out(State&amp; s,
+                const char* from, const char* from_end, const char*&amp; from_next,
+                char* to, char* to_end, char*&amp; to_next) const
+{
+    return codecvt&lt;char,char,mbstate_t&gt;::do_out(s,from,from_end,from_next,to,to_end,to_next);
+}
+
+codecvt&lt;char,char,mbstate_t&gt;::result
+Cvt_to_upper::do_in(State&amp; s,
+                const char* from, const char* from_end, const char*&amp; from_next,
+                char* to, char* to_end, char*&amp; to_next) const
+{
+    // ...
+}
+
+int main()                                        // trivial test
+{
+    locale ulocale(locale(), new Cvt_to_upper);
+
+    cin.imbue(ulocale);
+
+    for (char ch; cin&gt;&gt;ch; )
+        cout &lt;&lt; ch;
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>Cvt_to_upper</code> example is left incomplete — <code>do_in</code> is <code>// ...</code> and <code>do_length</code>/<code>do_max_length</code> have no definitions shown. The listing is kept verbatim.</div>
+<p>The <code>main()</code> in the example is a trivial test:</p>
+  <div class="watch"><b>Watch out:</b> The book’s trivial <code>main()</code> reads <code>ch</code> in a loop and writes it back out — with the locale imbued with <code>Cvt_to_upper</code>, the output should be the uppercase form of the input.</div>
+<p>A <code>_byname</code> version (§39.4, §39.4.1) of codecvt is provided:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1149</span><span class="name">class codecvt_byname</span></div>
+<pre><code data-quote="c39_codecvt_byname">template&lt;class I, class E, class State&gt;
+class codecvt_byname : public codecvt&lt;I,E,State&gt; {
+    // ...
+};</code></pre>
+  </div>
+  <h3 id="s39-4-7">39.4.7 Messages</h3>
+  <p class="pages">Book pages 1149–1153</p>
+  <p>Naturally, most end users prefer to use their native language to interact with a program. However, we cannot provide a standard mechanism for expressing locale-specific general interactions. Instead, the library provides a simple mechanism for keeping a locale-specific set of strings from which a programmer can compose simple messages. In essence, messages implements a trivial read-only database:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1150</span><span class="name">class messages_base + messages class</span></div>
+<pre><code data-quote="c39_messages_base">class messages_base {
+public:
+    using catalog = /* implementation-defined integer type */;  // catalog identifier type
+};
+
+template&lt;class C&gt;
+class messages : public locale::facet, public messages_base {
+public:
+    using char_type = C;
+    using string_type = basic_string&lt;C&gt;;
+    // ...
+};</code></pre>
+  </div>
+<p>The messages interface is comparatively simple:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1150</span><span class="name">messages&lt;C&gt; facet</span></div>
+<pre><code data-quote="c39_messages_funcs">catalog open(const string&amp; s, const locale&amp; loc) const;
+string_type get(catalog cat, int set, int id, const basic_string&lt;C&gt;&amp; def) const;
+void close(catalog cat) const;</code></pre>
+  </div>
+<p>A call open(s,loc) opens a ‘‘catalog’’ of messages called s for the locale loc. A catalog is a set of strings organized in an implementation-specific way and accessed through the messages::get() function. A negative value is returned if no catalog named s can be opened. A catalog must be opened before the first use of get().</p>
+<p>A call close(cat) closes the catalog identified by cat and frees all resources associated with that catalog.</p>
+<p>A call get(cat,set,id,"foo") looks for a message identified by (set,id) in the catalog cat. If a string is found, get() returns that string; otherwise, get() returns the default string (here, string("foo")).</p>
+<p>Here is an example of a messages facet for an implementation in which a message catalog is a vector of sets of ‘‘messages’’ and a ‘‘message’’ is a string:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1150–1151</span><span class="name">struct Set + Cat + class My_messages</span></div>
+<pre><code data-quote="c39_my_messages">struct Set {
+    vector&lt;string&gt; msgs;
+};
+
+struct Cat {
+    vector&lt;Set&gt; sets;
+};
+
+class My_messages : public messages&lt;char&gt; {
+    vector&lt;Cat&gt;&amp; catalogs;
+public:
+    explicit My_messages(size_t = 0) :catalogs{*new vector&lt;Cat&gt;} { }
+
+    catalog do_open(const string&amp; s, const locale&amp; loc) const;      // open catalog s
+    string do_get(catalog cat, int s, int m, const string&amp;) const;  // get message (s,m) in
+                                                                    // cat
+
+    void do_close(catalog cat) const
+    {
+        if (catalogs.size()&lt;=cat)
+            catalogs.erase(catalogs.begin()+cat);
+    }
+
+    ~My_messages() { delete &amp;catalogs; }
+};</code></pre>
+  </div>
+<p>All messages’ member functions are const, so the catalog data structure (the vector&lt;Set&gt;) is stored outside the facet.</p>
+<p>A message is selected by specifying a catalog, a set within that catalog, and a message string within that set. A string is supplied as an argument, to be used as a default result in case no message is found in the catalog:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1151</span><span class="name">My_messages::do_get</span></div>
+<pre><code data-quote="c39_my_get">string My_messages::do_get(catalog cat, int set, int id, const string&amp; def) const
+{
+    if (catalogs.size()&lt;=cat)
+        return def;
+    Cat&amp; c = catalogs[cat];
+    if (c.sets.size()&lt;=set)
+        return def;
+    Set&amp; s = c.sets[set];
+    if (s.msgs.size()&lt;=msg)
+        return def;
+    return s.msgs[id];
+}</code></pre>
+  </div>
+<p>Opening a catalog involves reading a textual representation from disk into a Cat structure. Here, the book chose a representation that is trivial to read. A set is delimited by <code>&lt;&lt;&lt;</code> and <code>&gt;&gt;&gt;</code>, and each message is a line of text:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1151</span><span class="name">My_messages::do_open</span></div>
+<pre><code data-quote="c39_my_open">messages&lt;char&gt;::catalog My_messages::do_open(const string&amp; n, const locale&amp; loc) const
+{
+    string nn = n + locale().name();
+    ifstream f(nn.c_str());
+    if (!f) return -1;
+
+    catalogs.push_back(Cat{});              // make in-core catalog
+    Cat&amp; c = catalogs.back();
+
+    for(string s; f&gt;&gt;s &amp;&amp; s=="&lt;&lt;&lt;"; ) {     // read Set
+        c.sets.push_back(Set{});
+        Set&amp; ss = c.sets.back();
+        while (getline(f,s) &amp;&amp; s != "&gt;&gt;&gt;")  // read message
+            ss.msgs.push_back(s);
+    }
+    return catalogs.size()-1;
+}</code></pre>
+  </div>
+<p>A trivial use of the facet:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1152</span><span class="name">int main() — the messages test</span></div>
+<pre><code data-quote="c39_messages_main">int main()
+    // a trivial test
+{
+    if (!has_facet&lt;My_messages&gt;(locale())) {
+        cerr &lt;&lt; "no messages facet found in" &lt;&lt; locale().name() &lt;&lt; '\n';
+        exit(1);
+    }
+
+    const messages&lt;char&gt;&amp; m = use_facet&lt;My_messages&gt;(locale());
+    extern string message_director y;  // where I keep my messages
+
+    auto cat = m.open(message_director y,locale());
+    if (cat&lt;0) {
+        cerr &lt;&lt; "no catalog found\n";
+        exit(1);
+    }
+
+    cout &lt;&lt; m.get(cat,0,0,"Missed again!") &lt;&lt; endl;
+    cout &lt;&lt; m.get(cat,1,2,"Missed again!") &lt;&lt; endl;
+    cout &lt;&lt; m.get(cat,1,3,"Missed again!") &lt;&lt; endl;
+    cout &lt;&lt; m.get(cat,3,0,"Missed again!") &lt;&lt; endl;
+}</code></pre>
+  </div>
+<p>If the catalog is:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1152</span><span class="name">the messages catalog</span></div>
+<pre><code data-quote="c39_catalog_example">&lt;&lt;&lt;
+hello
+goodbye
+&gt;&gt;&gt;
+&lt;&lt;&lt;
+yes
+no
+maybe
+&gt;&gt;&gt;</code></pre>
+  </div>
+<p>this program prints:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1152</span><span class="name">the messages test output</span></div>
+<pre><code data-quote="c39_catalog_output">hello
+maybe
+Missed again!
+Missed again!</code></pre>
+  </div>
+  <h3 id="s39-4-7-1">39.4.7.1 Using Messages from Other facets</h3>
+  <p class="pages">Book page 1153</p>
+  <p>In addition to being a repository for locale-dependent strings used to communicate with users, messages can be used to hold strings for other facets. For example, the Season_io facet (§39.3.2) could have been written like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1153</span><span class="name">Season_io via messages (§39.4.7.1)</span></div>
+<pre><code data-quote="c39_season_io_messages">class Season_io : public locale::facet {
+    const messages&lt;char&gt;&amp; m;                          // message directory
+    messages_base::catalog cat;                       // message catalog
+public:
+    class Missing_messages { };
+
+    Season_io(size_t i = 0)
+        : locale::facet(i),
+        m(use_facet&lt;Season_messages&gt;(locale())),
+        cat(m.open(message_director y,locale()))
+    {
+        if (cat&lt;0)
+            throw Missing_messages();
+    }
+
+    ~Season_io() { }                                  // to make it possible to destroy
+                                                      // Season_io objects (§39.3)
+
+    const string&amp; to_str(Season x) const;             // string representation of x
+
+    bool from_str(const string&amp; s, Season&amp; x) const;  // place Season corresponding to s in
+                                                      // x
+
+    static locale::id id;                             // facet identifier object (§39.2,
+                                                      // §39.3, §39.3.1)
+};
+
+locale::id Season_io::id;                             // define the identifier object
+
+string Season_io::to_str(Season x) const
+{
+    return m-&gt;get(cat,0,x,"no-such-season");
+}
+
+bool Season_io::from_str(const string&amp; s, Season&amp; x) const
+{
+    for (int i = Season::spring; i&lt;=Season::winter; i++)
+        if (m-&gt;get(cat,0,i,"no-such-season") == s) {
+            x = Season(i);
+            return true;
+        }
+    return false;
+}</code></pre>
+  </div>
+<p>This messages-based solution differs from the original solution (§39.3.2) in that the implementer of a set of Season strings for a new locale needs to be able to add them to a messages directory. This is easy for someone adding a new locale to an execution environment. However, since messages provides only a read-only interface, adding a new set of season names may be beyond the scope of an application programmer.</p>
+<p>A <code>_byname</code> version (§39.4, §39.4.1) of messages is provided:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1154</span><span class="name">class messages_byname</span></div>
+<pre><code data-quote="c39_messages_byname">template&lt;class C&gt;
+class messages_byname : public messages&lt;C&gt; {
+    // ...
+};</code></pre>
+  </div>
+</section>
+<section id="s39-5">
+  <h2><span class="num">39.5</span>Convenience Interfaces</h2>
+  <p class="pages">Book pages 1154–1157</p>
+  <p>Beyond simply imbuing an iostream, the locale facilities can be complicated to use. Consequently, convenience interfaces are provided to simplify notation and minimize mistakes.</p>
+
+  <h3 id="s39-5-1">39.5.1 Character Classification</h3>
+  <p class="pages">Book page 1154</p>
+  <p>The most common use of the ctype facet is to inquire whether a character belongs to a given classification. Consequently, a set of functions is provided for that:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1154</span><span class="name">convenience classification functions</span></div>
+<pre><code data-quote="c39_convenience_funcs">isspace(c,loc)
+isblank(c,loc)
+isprint(c,loc)
+iscntrl(c,loc)
+isupper(c,loc)
+islower(c,loc)
+isalpha(c,loc)
+isdigit(c,loc)
+ispunct(c,loc)
+isxdigit(c,loc)
+isalnum(c,loc)
+isgraph(c,loc)</code></pre>
+  </div>
+<p>These functions are trivially implemented using use_facet. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1154</span><span class="name">isspace — implementation</span></div>
+<pre><code data-quote="c39_isspace_impl">template&lt;class C&gt;
+inline bool isspace(C c, const locale&amp; loc)
+{
+    return use_facet&lt;ctype&lt;C&gt;&gt;(loc).is(space,c);
+}</code></pre>
+  </div>
+<p>The one-argument versions of these functions (§36.2.1) use the current C global locale. Except for the rare cases in which the C global locale and the C++ global locale differ (§39.2.1), we can think of a one-argument version as the two-argument version applied to locale(). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1154</span><span class="name">isspace(int) — the one-argument version</span></div>
+<pre><code data-quote="c39_isspace_int">inline int isspace(int i)
+{
+    return isspace(i,locale());  // almost
+}</code></pre>
+  </div>
+  <h3 id="s39-5-2">39.5.2 Character Conversions</h3>
+  <p class="pages">Book page 1155</p>
+  <p>Case conversions can be locale sensitive:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1155</span><span class="name">character conversions</span></div>
+<pre><code data-quote="c39_char_conv">c2= toupper(c,loc) use_facet&lt;ctype&lt;C&gt;&gt;(loc).toupper(c)
+c2= tolower(c,loc) use_facet&lt;ctype&lt;C&gt;&gt;(loc).tolower(c)</code></pre>
+  </div>
+  <h3 id="s39-5-3">39.5.3 String Conversions</h3>
+  <p class="pages">Book pages 1155–1156</p>
+  <p>Character code conversions can be locale sensitive. Class template <code>wstring_convert</code> performs conversions between a wide string and a byte string. It lets you specify a code conversion facet (such as codecvt) to perform the conversions, without affecting any streams or locales. For example, you might use a code conversion facet called <code>codecvt_utf8</code> directly to output a UTF-8 multibyte sequence to cout without altering cout’s locale:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1155</span><span class="name">wstring_convert — example</span></div>
+<pre><code data-quote="c39_wstring_conv_example">wstring_conver t&lt;codecvt_utf8&lt;wchar_t&gt;&gt; myconv;
+string s = myconv.to_bytes(L"Hello\n");
+cout &lt;&lt; s;</code></pre>
+  </div>
+<p>The definition of <code>wstring_convert</code> is fairly conventional:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1155</span><span class="name">class wstring_convert</span></div>
+<pre><code data-quote="c39_wstring_conv_class">template&lt;class Codecvt,
+        class Wc = wchar_t,
+        class Wa = std::allocator&lt;Wc&gt;,   // wide-character allocator
+        class Ba = std::allocator&lt;char&gt;  // byte allocator
+    &gt;
+class wstring_conver t {
+public:
+    using byte_string = basic_string&lt;char, char_traits&lt;char&gt;, Ba&gt;;
+    using wide_string = basic_string&lt;Wc, char_traits&lt;Wc&gt;, Wa&gt;;
+    using state_type = typename Codecvt::state_type;
+    using int_type = typename wide_string::traits_type::int_type;
+    // ...
+};</code></pre>
+  </div>
+<p>The <code>wstring_convert</code> constructors allow us to specify a character conversion facet, an initial conversion state, and values to be used in case of errors:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1155</span><span class="name">wstring_convert constructors</span></div>
+<pre><code data-quote="c39_wstring_conv_constructors">wstring_conver t cvt {}; wstring_conver t cvt {new Codecvt};
+wstring_conver t cvt {pcvt,state}
+wstring_conver t cvt {pcvt}; wstring_conver t cvt {pcvt,state_type{}};
+wstring_conver t cvt {b_err,w_err};
+wstring_conver t cvt {b_err};
+cvt.~wstring_conver t();</code></pre>
+  </div>
+<p>The <code>wstring_convert</code> operations:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1156</span><span class="name">wstring_convert operations</span></div>
+<pre><code data-quote="c39_wstring_conv_ops">ws=cvt.from_bytes(c)
+ws=cvt.from_bytes(s)
+
+ws=cvt.from_bytes(b,e)
+s=cvt.to_bytes(wc)
+s=cvt.to_bytes(ws)
+
+s=cvt.to_bytes(b,e)
+n=cvt.conver ted()
+st=cvt.state()</code></pre>
+  </div>
+<p>If a conversion to a <code>wide_string</code> fails, functions on a cvt constructed with a non-default <code>w_err</code> string return that string (as an error message); otherwise, they throw <code>range_error</code>. If a conversion to a <code>byte_string</code> fails, functions on a cvt constructed with a non-default <code>b_err</code> string return that string (as an error message); otherwise, they throw <code>range_error</code>.</p>
+<p>An example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1156</span><span class="name">wstring_convert — the test example</span></div>
+<pre><code data-quote="c39_wstring_conv_test">void test()
+{
+    wstring_conver t&lt;codecvt_utf8_utf16&lt;wchar_t&gt;&gt; conver ter;
+
+    string s8 = u8"This is a UTF-8 string";
+    wstring s16 = conver ter.from_bytes(s8);
+    string s88 = conver ter.to_bytes(s16);
+
+    if (s8!=s88)
+        cerr &lt;"Insane!\n";
+}</code></pre>
+  </div>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>wstring_convert.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">wstring_convert.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c39wc" data-std="c++17" data-file="wstring_convert.cpp">#include &lt;iostream&gt;
+#include &lt;locale&gt;
+#include &lt;string&gt;
+#include &lt;codecvt&gt;
+using namespace std;
+
+int main()
+{
+    wstring_convert&lt;codecvt_utf8_utf16&lt;wchar_t&gt;&gt; converter;
+
+    string s8 = u8"This is a UTF-8 string";
+    wstring s16 = converter.from_bytes(s8);
+    string s88 = converter.to_bytes(s16);
+
+    cout &lt;&lt; "utf8 roundtrip ok: " &lt;&lt; (s8 == s88) &lt;&lt; '\n';
+}</code></pre>
+<pre class="output" data-for="c39wc">utf8 roundtrip ok: 1</pre>
+  </div>
+  </details>
+  <h3 id="s39-5-4">39.5.4 Buffer Conversions</h3>
+  <p class="pages">Book pages 1156–1157</p>
+  <p>We can use a code conversion facet (§39.4.6) to write directly into or to read directly from a stream buffer (§38.6):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1156</span><span class="name">class wbuffer_convert</span></div>
+<pre><code data-quote="c39_wbuffer_conv_class">template&lt;class Codecvt,
+        class C = wchar_t,
+        class Tr = std::char_traits&lt;C&gt;
+    &gt;
+class wbuffer_conver t
+    : public std::basic_streambuf&lt;C,Tr&gt; {
+public:
+    using state_type = typename Codecvt::state_type;
+    // ...
+};</code></pre>
+  </div>
+<p>The <code>wbuffer_convert</code> operations:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1157</span><span class="name">wbuffer_convert operations</span></div>
+<pre><code data-quote="c39_wbuffer_conv_ops">wbuffer_conver t wb {psb,pcvt,state};
+
+wbuffer_conver t wb {psb,pcvt}; wbuffer_conver t wb {psb,pcvt,state_type{}};
+wbuffer_conver t wb {psb}; wbuffer_conver t wb {psb,new Codecvt{}};
+wbuffer_conver t wb {}; wbuffer_conver t wb {nullptr};
+psb=wb.rdbuf()
+psb2=wb.rdbuf(psb)
+
+t=wb.state()</code></pre>
+  </div>
+</section>
+<section id="s39-6">
+  <h2><span class="num">39.6</span>Advice</h2>
+  <p class="pages">Book pages 1156–1157</p>
+  <ol>
+    <li>Expect that every nontrivial program or system that interacts directly with people will be used in several different countries; §39.1.</li>
+    <li>Don’t assume that everyone uses the same character set as you do; §39.1, §39.4.1.</li>
+    <li>Prefer using locales to writing ad hoc code for culture-sensitive I/O; §39.1.</li>
+    <li>Use locales to meet external (non-C++) standards; §39.1.</li>
+    <li>Think of a locale as a container of facets; §39.2.</li>
+    <li>Avoid embedding locale name strings in program text; §39.2.1.</li>
+    <li>Keep changes of locale to a few places in a program; §39.2.1.</li>
+    <li>Minimize the use of global format information; §39.2.1.</li>
+    <li>Prefer locale-sensitive string comparisons and sorts; §39.2.2, §39.4.1.</li>
+    <li>Make facets immutable; §39.3.</li>
+    <li>Let locale handle the lifetime of facets; §39.3.</li>
+    <li>You can make your own facets; §39.3.2.</li>
+    <li>When writing locale-sensitive I/O functions, remember to handle exceptions from user-supplied (overriding) functions; §39.4.2.2.</li>
+    <li>Use num_put if you need separators in numbers; §39.4.2.1.</li>
+    <li>Use a simple Money type to hold monetary values; §39.4.3.</li>
+    <li>Use simple user-defined types to hold values that require locale-sensitive I/O (rather than casting to and from values of built-in types); §39.4.3.</li>
+    <li>The time_put facet can be used for both &lt;chrono&gt;- and &lt;ctime&gt;-style time; §39.4.4.</li>
+    <li>Prefer the character classification functions in which the locale is explicit; §39.4.5, §39.5.</li>
+  </ol>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all thirty-eight chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all thirty-nine chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -59793,6 +62112,8 @@ p.failed()</code></pre>
     <li>Regular expressions are a C++11 library feature with no C++20/23 addition of significance; the <code>&lt;regex&gt;</code> patterns (ECMAScript, POSIX, awk, grep, egrep) are still the standard way to match in a stream of characters.</li>
     <li>C++17 added <code>&lt;filesystem&gt;</code> with <code>std::filesystem::path</code> and <code>directory_iterator</code>, a higher-level, portable alternative to the manual <code>fstream</code> patterns of §38.2.1 — the book’s streams remain the standard way for binary and unformatted I/O.</li>
     <li>The iostream API is essentially frozen at C++11: there is no C++20 or C++23 stream-programming addition of significance. Formatted output without <code>&lt;iostream&gt;</code> is now <code>std::format</code> (C++20) / <code>std::print</code> (C++23), while binary, unformatted and low-level I/O still uses streams.</li>
+    <li>C++11 gave the <code>&lt;locale&gt;</code> facilities their modern form: <code>locale</code>, <code>collate</code>, <code>num_put</code>/<code>num_get</code>, <code>money_put</code>/<code>money_get</code>, <code>time_put</code>/<code>time_get</code>, <code>ctype</code>, <code>codecvt</code> and <code>messages</code> are all stable. The <code>_byname</code> variants are rarely useful in practice — the named locale can be held in a <code>locale</code> and used directly.</li>
+    <li>For convenience interfaces (§39.5), C++17 <code>std::isspace</code> (<code>&lt;locale&gt;</code>) takes a locale explicitly and is the recommended modern spelling for character classification.</li>
     <li>C++11/14/17 <strong>error codes</strong> are subsumed by <code>std::system_error</code> plus the <code>error_category</code>/<code>error_code</code> framework;</li>
     <li>error conditions in user code should usually be <code>std::expected</code> (C++23) or C++20 <code>std::optional</code> rather than return codes.</li>
     <li><code>&lt;expected&gt;</code> (C++23) carries a value-or-error — a typed alternative to the exception-vs-error-code trade-off.</li>
@@ -59805,7 +62126,7 @@ p.failed()</code></pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–38 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–39 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
