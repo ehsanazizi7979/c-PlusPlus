@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–41 Summary · The C++ Programming Language</title>
+<title>Chapters 1–42 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -1241,6 +1241,40 @@
     <li><a href="#s41-5">41.5 Advice</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
+  <h2>Chapter 42</h2>
+  <ul>
+    <li><a href="#ch42">Chapter 42 overview</a></li>
+    <li><a href="#s42-1">42.1 Introduction</a></li>
+    <li><a href="#s42-2">42.2 Threads</a></li>
+    <li><a class="sub" href="#s42-2-1">42.2.1 Identity</a></li>
+    <li><a class="sub" href="#s42-2-2">42.2.2 Construction</a></li>
+    <li><a class="sub" href="#s42-2-3">42.2.3 Destruction</a></li>
+    <li><a class="sub" href="#s42-2-4">42.2.4 join()</a></li>
+    <li><a class="sub" href="#s42-2-5">42.2.5 detach()</a></li>
+    <li><a class="sub" href="#s42-2-6">42.2.6 this_thread</a></li>
+    <li><a class="sub" href="#s42-2-7">42.2.7 Killing a thread</a></li>
+    <li><a class="sub" href="#s42-2-8">42.2.8 thread_local Data</a></li>
+    <li><a href="#s42-3">42.3 Avoiding Data Races</a></li>
+    <li><a class="sub" href="#s42-3-1">42.3.1 Mutexes</a></li>
+    <li><a class="sub" href="#s42-3-1-1">42.3.1.1 mutex and recursive_mutex</a></li>
+    <li><a class="sub" href="#s42-3-1-2">42.3.1.2 mutex Errors</a></li>
+    <li><a class="sub" href="#s42-3-1-3">42.3.1.3 timed_mutex and recursive_timed_mutex</a></li>
+    <li><a class="sub" href="#s42-3-1-4">42.3.1.4 lock_guard and unique_lock</a></li>
+    <li><a class="sub" href="#s42-3-2">42.3.2 Multiple Locks</a></li>
+    <li><a class="sub" href="#s42-3-3">42.3.3 call_once()</a></li>
+    <li><a class="sub" href="#s42-3-4">42.3.4 Condition Variables</a></li>
+    <li><a class="sub" href="#s42-3-4-1">42.3.4.1 condition_variable_any</a></li>
+    <li><a href="#s42-4">42.4 Task-Based Concurrency</a></li>
+    <li><a class="sub" href="#s42-4-1">42.4.1 future and promise</a></li>
+    <li><a class="sub" href="#s42-4-2">42.4.2 promise</a></li>
+    <li><a class="sub" href="#s42-4-3">42.4.3 packaged_task</a></li>
+    <li><a class="sub" href="#s42-4-4">42.4.4 future</a></li>
+    <li><a class="sub" href="#s42-4-5">42.4.5 shared_future</a></li>
+    <li><a class="sub" href="#s42-4-6">42.4.6 async()</a></li>
+    <li><a class="sub" href="#s42-4-7">42.4.7 A Parallel find() Example</a></li>
+    <li><a href="#s42-5">42.5 Advice</a></li>
+    <li><a href="#since">Since this edition</a></li>
+  </ul>
 </nav>
 
 <main>
@@ -1256,7 +1290,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch41">41</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch42">42</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -64198,17 +64232,1848 @@ two reads, both volatile: the compiler is not allowed to assume t1 == t2</pre>
     <li>A C++ <code>volatile</code> is not a synchronization mechanism; §41.4.</li>
   </ol>
 </section>
+<header class="hero" id="ch42">
+  <p class="eyebrow">Chapter 42 · Study summary · Part IV: The Standard Library</p>
+  <h1>Threads and Tasks</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 1210–1251</p>
+  <blockquote class="epigraph">Keep Calm and Carry On.<cite>English slogan, Chapter 42 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  Code listings are reproduced verbatim (marked <span class="tag book">From the book</span> with the page) — including the book’s own
+  errors, which are kept verbatim and flagged. The tables of §42.2 through §42.4.5 are quoted as tables, and the folded
+  <span class="tag">Original code</span> programs are checked with g++ in C++17 mode with <code>-pthread</code>. Any “Watch out” notes flag the book’s own
+  errors, leftovers, and typos, which are kept verbatim.
+</div>
+<section id="ch42-overview">
+  <h2>Chapter 42 in one minute</h2>
+  <ul>
+    <li><strong>Threads</strong> — the system-level representation of a task. A thread is the handle; a system thread is the resource. Threads are not copied, only moved.</li>
+    <li><strong>join()</strong> waits for a thread to complete; <strong>detach()</strong> lets it outlive its handle (and is usually not a good idea). <code>guarded_thread</code> provides RAII for <code>join()</code>.</li>
+    <li><strong>this_thread</strong> — get the identity of the current thread, sleep, yield.</li>
+    <li><strong>Mutexes</strong> — represent the right to use a shared resource. Use <code>lock_guard</code> or <code>unique_lock</code> for RAII. <code>try_lock()</code> avoids waiting; <code>timed_mutex</code> limits the wait.</li>
+    <li><strong>Multiple locks</strong> — <code>lock(lck1,lck2)</code> acquires several locks without deadlock; the order in which two threads try to acquire the same two locks is a classic deadlock source.</li>
+    <li><strong>call_once()</strong> — initialize once, even under races.</li>
+    <li><strong>Condition variables</strong> — wait on an event produced by another thread. Always test a predicate (never wait unconditionally).</li>
+    <li><strong>Tasks</strong> — <code>packaged_task</code>, <code>future</code>, <code>promise</code>, <code>shared_future</code>, <code>async()</code>: task-based concurrency. A task does one thing given arguments and produces one result.</li>
+    <li><strong>Advice</strong> — think in terms of tasks, not threads; pick a good granularity; measure; hide concurrency behind a parallel algorithm.</li>
+  </ul>
+</section>
+<section id="s42-1">
+  <h2><span class="num">42.1</span>Introduction</h2>
+  <p class="pages">Book page 1210</p>
+  <p>Concurrency — the execution of several tasks simultaneously — is widely used to improve throughput (by using several processors for a single computation) or to improve responsiveness (by allowing one part of a program to progress while another is waiting for a response).</p>
+  <p>The C++ standard support for concurrency is introduced in a tutorial manner in §5.3. This chapter and the previous one provide a more detailed and systematic view.</p>
+  <p>We call an activity potentially executed concurrently with other activities a <strong>task</strong>. A thread is the system-level representation of a computer’s facilities for executing a task. A thread can execute a task. A thread may share an address space with other threads. That is, all threads in a single address space can access the same memory locations. One of the central challenges of the programmer of a concurrent system is to make sure that threads access memory in a sensible manner.</p>
+</section>
+<section id="s42-2">
+  <h2><span class="num">42.2</span>Threads</h2>
+  <p class="pages">Book pages 1210–1219</p>
+  <p>A thread is an abstraction of the computer hardware’s notion of a computation. The C++ standard-library threads are intended to map one-to-one with the operating system’s threads. We use threads when several tasks in a program need to progress concurrently. On a system with several processing units (‘‘cores’’), threads allows us to use those units. All threads work in the same address space. If you want hardware protection against data races, use some notion of a process. Stacks are not shared between threads, so local variables are not subject to data races, that is, unless you incautiously pass a pointer to a local variable to another thread. In particular, be aware of by-reference context bindings in lambdas (§11.4.3). Deliberate and careful sharing of stack memory is useful and common, for example, we might pass sections of a local array to a parallel sort.</p>
+  <p>If a thread cannot proceed (e.g., because it has encountered a mutex owned by another thread), it is said to be <em>blocked</em> or <em>asleep</em>.</p>
+  <p>A thread represents a system resource, a system thread, possibly even with dedicated hardware:</p>
+  <p class="pe">thread → system thread → hardware</p>
+  <p>Consequently, a thread can be moved but not copied. After being the source of a move, a thread no longer represents a thread of computation. In particular, it cannot be <code>join()</code>ed.</p>
+  <p>The <code>thread::hardware_concurrency()</code> operation reports the number of tasks that can simultaneously proceed with hardware support. The exact meaning of that is architecture-dependent, but it is usually less than the number of threads offered by the operating system (e.g., through time multiplexing or time slicing) and sometimes higher than the number of processors or ‘‘cores.’’ For example, my little two-core laptop reports four hardware threads (it is using what is sometimes called hyper-threading).</p>
+<h3 id="s42-2-1">42.2.1 Identity</h3>
+  <p class="pages">Book page 1211</p>
+  <p>Each thread of execution has a unique identifier represented as a value of type <code>thread::id</code>. If a thread does not represent a thread of execution, its id is the default <code>id{}</code>. The id of a thread <code>t</code> can be obtained by a call of <code>t.get_id()</code>. The id of the current thread can be obtained by <code>this_thread::get_id()</code> (§42.2.6).</p>
+  <p>A thread can have its id be <code>id{}</code> if:</p>
+  <ul>
+    <li>it has not had a task assigned,</li>
+    <li>it has terminated,</li>
+    <li>it has been moved from, or</li>
+    <li>it has been <code>detach()</code>ed.</li>
+  </ul>
+  <p>Every thread has an id, but a system thread may still be running even though it does not have an id (i.e., after a <code>detach()</code>).</p>
+  <p>A <code>thread::id</code> can be copied, and ids can be compared with the usual comparison operators (==, &lt;, etc.), output using &lt;&lt;, and hashed with a specialization <code>hash&lt;thread::id&gt;</code> (§31.4.3.4). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1211</span><span class="name">void print_id(thread&amp; t)</span></div>
+<pre><code data-quote="c42_print_id">void print_id(thread&amp; t)
+{
+    if (t.get_id()==id{})
+        cout &lt;&lt; "t not joinable\n";
+    else
+        cout &lt;&lt; "t's id is " &lt;&lt; t.get_id() &lt;&lt; '\n';
+}</code></pre>
+  </div>
+<p>Note that <code>cout</code> is a global shared object so that those output statements are not guaranteed to produce output characters in a recognizable sequence unless you make sure that no two threads are writing to <code>cout</code> at the same time (§iso.27.4.1).</p>
+<p>The thread API (from the book) is:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_thread_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>id</td><td>The type of a thread identifier</td></tr>
+<tr><td>native_handle_type</td><td>The type of a system’s thread handle; implementation-defined (§iso.30.2.3)</td></tr>
+<tr><td>thread t {};</td><td>Default constructor: create a thread that does not (yet) have a task; noexcept</td></tr>
+<tr><td>thread t {t2};</td><td>Move constructor; noexcept</td></tr>
+<tr><td>thread t {f,args};</td><td>Constructor: execute f(args) on a new thread; explicit</td></tr>
+<tr><td>t.~thread();</td><td>Destructor: if t.joinable(), then terminate(); otherwise no effect</td></tr>
+<tr><td>t=move(t2)</td><td>Move assignment: if t.joinable(), then terminate(); noexcept</td></tr>
+<tr><td>t.swap(t2)</td><td>Exchange the values of t and t2; noexcept</td></tr>
+<tr><td>t.joinable()</td><td>Is there a thread of execution associated with t? (t.get_id()!=id{}); noexcept</td></tr>
+<tr><td>t.join()</td><td>Join t with the current thread; that is, block the current thread until t completes; throw system_error if a deadlock is detected (e.g., t.get_id()==this_thread::get_id()); throw system_error if t.id==id{}</td></tr>
+<tr><td>t.detach()</td><td>Ensure that no system thread is represented by t; throw system_error if t.id!=id{}</td></tr>
+<tr><td>x=t.get_id()</td><td>x is the id of t; noexcept</td></tr>
+<tr><td>x=t.native_handle()</td><td>x is the native handle for t (of native_handle_type)</td></tr>
+<tr><td>n=hardware_concurrency()</td><td>n is the number of hardware processing units (0 means “don’t know”); noexcept</td></tr>
+<tr><td>swap(t,t2)</td><td>t.swap(t2); noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<h3 id="s42-2-2">42.2.2 Construction</h3>
+  <p class="pages">Book pages 1212–1213</p>
+  <p>A thread constructor takes a task to be executed and the arguments required by that task. The number and types of arguments must match what the task requires. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1212</span><span class="name">thread t1 {f0} / t2 {f0,1} / t3 {f1} …</span></div>
+<pre><code data-quote="c42_construction_args">void f0();                         // no arguments
+void f1(int);                      // one int argument
+
+thread t1 {f0};
+thread t2 {f0,1};                  // error: too many arguments
+thread t3 {f1};                    // error: too few arguments
+thread t4 {f1,1};
+thread t5 {f1,1,2};                // error: too many arguments
+thread t3 {f1,"I'm being silly"};  // error: wrong type of argument</code></pre>
+  </div>
+<p>After construction, a thread starts executing its task as soon as the run-time system can acquire resources for it to run. Think of that as ‘‘immediately.’’ There is no separate ‘‘start the thread’’ operation.</p>
+<p>If you want to build a set of tasks and link them together (e.g., to communicate through message queues), you first build the tasks as function objects and then — when they are all ready to run — start threads. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1212</span><span class="name">template&lt;typename T&gt; class Sync_queue — Consumer / Producer / threads</span></div>
+<pre><code data-quote="c42_wired_tasks">template&lt;typename T&gt;
+class Sync_queue&lt;T&gt; {   // a queue providing put() and get() without data races (§42.3.4)
+    // ...
+};
+
+struct Consumer {
+    Sync_queue&lt;Message&gt;&amp; head;
+    Consumer(Sync_queue&lt;Message&gt;&amp; q) :head(q) {}
+    void operator()();  // get messages from head
+};
+
+struct Producer {
+    Sync_queue&lt;Message&gt;&amp; tail;
+    Consumer(Sync_queue&lt;Message&gt;&amp; q) :tail(q) {}
+    void operator()();  // put messages on tail
+};
+
+Sync_queue&lt;Message&gt; mq;
+Consumer c {mq};        // make tasks and "wire them together"
+Producer p {mq};
+
+thread pro {p};         // finally: start threads
+thread con {c};
+
+// ...</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>Producer</code> struct uses a constructor named <code>Consumer</code> for the producer (<code>Consumer(Sync_queue&lt;Message&gt;&amp; q) :tail(q) {}</code>) — the constructor name should be <code>Producer</code>. The listing is kept verbatim.</div>
+<p>The thread constructors are variadic templates (§28.6). This implies that to pass a reference to a thread constructor, we must use a reference wrapper (§33.5.1). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1213</span><span class="name">thread my_thread1 / 2 / 3 — pass-by-reference</span></div>
+<pre><code data-quote="c42_ref_wrapper">void my_task(vector&lt;double&gt;&amp; arg);
+
+void test(vector&lt;double&gt;&amp; v)
+{
+    thread my_thread1 {my_task,v};            // oops: pass a copy of v
+    thread my_thread2 {my_task,ref(v)};       // OK: pass v by reference
+    thread my_thread3 {[&amp;v]{ my_task(v); }};  // OK: dodge the ref() problem
+    // ...
+}</code></pre>
+  </div>
+<p>The problem is that the variadic template uses <code>bind()</code> or some equivalent mechanism, so that a reference is by default dereferenced and the result copied. So, if <code>v</code> was <code>{1,2,3}</code> and <code>my_task</code> increments elements, thread1 would never have any effect on <code>v</code>. Note that all three threads have a data race on <code>v</code>; this is an example of calling conventions, not of good concurrent programming style.</p>
+<p>A default-constructed thread is primarily useful as the target for a move. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1213</span><span class="name">vector&lt;thread&gt; worker(1000)</span></div>
+<pre><code data-quote="c42_worker_vector">vector&lt;thread&gt; worker(1000);  // 1000 default threads
+
+for (int i=0; i!=worker.size(); ++i) {
+    // ... compute argument for worker[i] and create worker thread tmp ...
+    worker[i] = move(tmp);
+}</code></pre>
+  </div>
+<p>Moving a task from one thread to another does not affect its execution. A thread move simply changes what the threads refer to.</p>
+<h3 id="s42-2-3">42.2.3 Destruction</h3>
+  <p class="pages">Book page 1213</p>
+  <p>Obviously, the thread destructor destroys the thread object. To prevent a system thread from accidentally outliving its thread, the thread destructor calls <code>terminate()</code> to terminate the program if the thread is <code>joinable()</code> (that is, if <code>get_id()!=id{}</code>). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1213</span><span class="name">void heartbeat() — and what happens at the end of run()</span></div>
+<pre><code data-quote="c42_heartbeat">void heartbeat()
+{
+    while(true) {
+        output(steady_clock::now());
+        this_thread::sleep_for(second{1});  // §42.2.6
+    }
+}
+
+void run()
+{
+    thread t {heartbeat};
+}                                           // terminate because heartbeat() is still
+                                            // running at the end of t's scope</code></pre>
+  </div>
+<p>If you really need to have a system thread proceed beyond the lifetime of its thread, see §42.2.5.</p>
+<h3 id="s42-2-4">42.2.4 join()</h3>
+  <p class="pages">Book pages 1214–1215</p>
+  <p>A <code>t.join()</code> tells the current thread not to proceed until <code>t</code> completes. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1214</span><span class="name">void tick(int n) — and main() with join()</span></div>
+<pre><code data-quote="c42_tick_join">void tick(int n)
+{
+    for (int i=0; i!=n; ++i) {
+        this_thread::sleep_for(second{1});  // §42.2.6
+        output("Alive!");
+    }
+}
+
+int main()
+{
+    thread timer {tick,10};
+    timer.join();
+}</code></pre>
+  </div>
+<p>This will output <code>Alive!</code> ten times at about 1-second intervals. Had the <code>timer.join()</code> been missing, the program would have terminated before <code>tick()</code> could have printed anything. The <code>join()</code> made the main program wait for the timer to complete.</p>
+<p>As mentioned in §42.2.3, trying to have a thread execute past the end of its scope (or more generally, after its destructor is run) without calling <code>detach()</code> is considered a fatal (for the program) error. However, we can forget to <code>join()</code> a thread. When we view a thread as a resource, we see that we should consider RAII (§5.2, §13.3). Consider a simple test example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1214</span><span class="name">void run(int i, int n) — warning: really poor code</span></div>
+<pre><code data-quote="c42_poor_run">void run(int i, int n)  // warning: really poor code
+{
+    thread t1 {f};
+    thread t2;
+    vector&lt;Foo&gt; v;
+    // ...
+    if (i&lt;n) {
+        thread t3 {g};
+        // ...
+        t2 = move(t3);  // move t3 to outer scope
+    }
+    v[i] = Foo{};       // might throw
+    // ...
+    t1.join();
+    t2.join();
+}</code></pre>
+  </div>
+<p>Here, I have made several bad mistakes. In particular:</p>
+<ul>
+  <li>We may never reach the two <code>join()</code>s at the end. In that case, the destructor for <code>t1</code> will terminate the program.</li>
+  <li>We may reach the two <code>join()</code>s at the end without the move <code>t2=move(t3)</code> having executed. In that case, <code>t2.join()</code> will terminate the program.</li>
+</ul>
+<p>For this kind of thread use, we need a destructor that implicitly <code>join()</code>s. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1215</span><span class="name">struct guarded_thread : thread</span></div>
+<pre><code data-quote="c42_guarded_thread">struct guarded_thread : thread {
+    using thread::thread;  // §20.3.5.1
+    ~guarded_thread() { if (t.joinable()) t.join(); }
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>~guarded_thread() { if (t.joinable()) t.join(); }</code> — but <code>guarded_thread</code> has no member <code>t</code>; there is no <code>thread</code> member, only a <code>thread</code> <em>base</em>. The intended code is <code>if (joinable()) join();</code>. The listing is kept verbatim.</div>
+<p>Unfortunately, <code>guarded_thread</code> is not a standard-library class, but in the best RAII tradition <code>guarded_thread</code> makes our code shorter and less error-prone. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1215</span><span class="name">void run2(int i, int n) — simple use of a guard</span></div>
+<pre><code data-quote="c42_run2_guard">void run2(int i, int n)  // simple use of a guard
+{
+    guarded_thread t1 {f};
+    guarded_thread t2;
+    vector&lt;Foo&gt; v;
+    // ...
+    if (i&lt;n) {
+        thread t3 {g};
+        // ...
+        t2 = move(t3);   // move t3 to outer scope
+    }
+    v[i] = Foo{};        // might throw
+    // ...
+}</code></pre>
+  </div>
+<p>But why doesn’t the thread’s destructor just <code>join()</code>? There is a long-standing tradition of using system threads that “live forever” or decide for themselves when to <code>terminate</code>. Had it worked, the timer executing <code>tick()</code> would have been an example of such a thread. Threads monitoring data structures provide many more examples. Such threads (and processes) are often called <em>daemons</em>. Another use for detached threads is to simply initiate a thread to complete a task and forget about it. Doing so leaves the “housekeeping” to the run-time system.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — four workers, plain std::thread, sequential join: <code>threads42.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">threads42.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c42threads" data-std="c++17" data-file="threads42.cpp">#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+
+// Workers fill their own slice; results are printed after joins (deterministic).
+int main() {
+    const int N = 4;
+    const int S = 100000;
+    std::vector&lt;long long&gt; partial(N, 0);
+
+    std::vector&lt;std::thread&gt; workers;
+    for (int i = 0; i &lt; N; ++i) {
+        workers.emplace_back([&amp;, i] {
+            for (int j = 0; j &lt; S; ++j) partial[i] += (i + j) % 3;
+        });
+    }
+    for (auto&amp; t : workers) t.join();
+
+    long long total = 0;
+    for (int i = 0; i &lt; N; ++i) {
+        total += partial[i];
+        std::cout &lt;&lt; "worker " &lt;&lt; i &lt;&lt; " partial = " &lt;&lt; partial[i] &lt;&lt; "\n";
+    }
+    std::cout &lt;&lt; "total = " &lt;&lt; total &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c42threads">worker 0 partial = 99999
+worker 1 partial = 100000
+worker 2 partial = 100001
+worker 3 partial = 99999
+total = 399999</pre>
+  </div>
+  </details>
+<h3 id="s42-2-5">42.2.5 detach()</h3>
+  <p class="pages">Book pages 1215–1217</p>
+  <p>Accidentally letting a thread try to execute beyond its destructor is considered a very bad error. If you really want a system thread to outlive its thread (handle), use <code>detach()</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1215</span><span class="name">void run2() — detach() a thread</span></div>
+<pre><code data-quote="c42_detach">void run2()
+{
+    thread t {heartbeat};
+    t.detach();  // let heartbeat run independently
+}</code></pre>
+  </div>
+<p>I have a philosophical problem with detached threads. Given a choice, I would prefer to:</p>
+<ul>
+  <li>know exactly which threads are running,</li>
+  <li>be able to determine if threads are making progress as expected,</li>
+  <li>be able to check if threads that are supposed to delete themselves really do so,</li>
+  <li>be able to know whether it is safe to use the results of a thread,</li>
+  <li>be sure that all resources associated with a thread are properly released, and</li>
+  <li>be sure that a thread does not try to access objects from the scope in which it was created after that scope has been destroyed.</li>
+</ul>
+<p>Unless I go beyond the standard library (e.g., using <code>get_native_handle()</code> and “native” system facilities), I cannot do so for detached threads. Also, how do I debug a system where the behavior of detached threads cannot be directly observed? What happens if a detached thread holds a pointer to something in the scope in which it was created? That could lead to corrupted data, a system crash, or a security violation. Yes, obviously detached threads can be useful and debugged. After all, people have been doing it for decades. But people have been doing self-destructive things for centuries and deemed them useful. Given a choice, I prefer not to <code>detach()</code> threads.</p>
+<p>Note that <code>thread</code> provides a move assignment and a move constructor. This allows threads to migrate out of the scope in which they were constructed and often provides an alternative to <code>detach()</code>.</p>
+<p>We can migrate threads to a “main module” of a program, access them through <code>unique_ptr</code>s or <code>shared_ptr</code>s, or place them in a container (e.g., <code>vector&lt;thread&gt;</code>) to avoid losing track of them. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1216</span><span class="name">vector&lt;thread&gt; my_threads + monitor()</span></div>
+<pre><code data-quote="c42_my_threads">vector&lt;thread&gt; my_threads;  // keep otherwise detached threads here
+
+void run()
+{
+    thread t {heartbeat};
+    my_threads.push_back(move(t));
+    // ...
+    my_threads.emplace_back(tick,1000);
+}
+
+void monitor()
+{
+    for (thread&amp; t : my_threads)
+        cout &lt;&lt; "thread " &lt;&lt; t.get_id() &lt;&lt; '\n';
+}</code></pre>
+  </div>
+<p>For a more realistic example, I would associate some information with each thread in <code>my_threads</code>. Maybe I’d even launch <code>monitor</code> as a task.</p>
+<p>If you must use a detached thread, do make sure that it does not refer to variables in its scope. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1216</span><span class="name">void home() — don’t do this</span></div>
+<pre><code data-quote="c42_home_disaster">void home()  // don't do this
+{
+    int var;
+    thread disaster{[&amp;]{ this_thread::sleep_for(second{7.3});++var; }}
+    disaster.detach();
+}</code></pre>
+  </div>
+<p>Apart from the warning comment and the evocative name, this code looks quite innocent. It is not: the system thread invoked by <code>disaster()</code> will “forever” keep writing to the address where <code>home()</code>’s <code>var</code> was allocated, corrupting any data that may later be allocated there. This kind of error is extremely hard to find because it is only loosely connected to the code in which it manifests itself, and repeated runs of the program will have different results — many runs may exhibit no symptoms. Such bugs have been called <em>Heisenbugs</em> in honor of the discoverer of the uncertainty principle.</p>
+<p>Note that the root problem in that example is a violation of the simple and well known rule “Don’t pass a pointer to a local object out of its scope” (§12.1.4). However, with a lambda, it is easy (and almost invisible) to create a pointer to a local variable: <code>[&amp;]</code>. Fortunately, we have to say <code>detach()</code> to allow a thread to exit its scope; don’t do that without a very good reason, and then only after carefully considering what its task might do.</p>
+<h3 id="s42-2-6">42.2.6 Namespace this_thread</h3>
+  <p class="pages">Book pages 1217–1218</p>
+  <p>Operations for the current thread are found in namespace <code>this_thread</code>:</p>
+  <ul>
+    <li><code>x=get_id()</code> — x is the id of the current thread; noexcept</li>
+    <li><code>yield()</code> — Give the scheduler the opportunity to run another thread; noexcept</li>
+    <li><code>sleep_until(tp)</code> — Put the current thread to sleep until time_point tp</li>
+    <li><code>sleep_for(d)</code> — Put the current thread to sleep for duration d</li>
+  </ul>
+  <p>To get the identity of the current thread, call <code>this_thread::get_id()</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1217</span><span class="name">void helper(thread&amp; t)</span></div>
+<pre><code data-quote="c42_helper">void helper(thread&amp; t)
+{
+    thread::id me {this_thread::get_id()};
+    // ...
+    if (t.get_id()!=me) t.join();
+    // ...
+}</code></pre>
+  </div>
+<p>Similarly, we can use <code>this_thread::sleep_until(tp)</code> and <code>this_thread::sleep_for(d)</code> to put the current thread to sleep.</p>
+<p>The <code>this_thread::yield()</code> is used to give another thread a chance to proceed. The current thread is not blocked, so it will eventually be run again without any other thread having to do anything specific to wake it. Thus, <code>yield()</code> is primarily useful for waiting for an atomic to change state and for cooperative multi-threading. Usually, it is better to use <code>sleep_for(n)</code> than to just <code>yield()</code>. The argument to <code>sleep_for()</code> gives the scheduler a better chance to make rational choices about which threads to run when. Consider <code>yield()</code> a feature for optimization in very rare and specialized cases.</p>
+<p>On all major implementations threads are preemptable; that is, the implementation can switch from one task to another to ensure that all threads progress at a reasonable rate. However, for historical and language technical reasons, preemption is only encouraged rather than required by the standard (§iso.1.10).</p>
+<p>Usually, programmers should not mess with system clocks. But if a clock is reset (say, because it has drifted from the true time), a <code>wait_until()</code> would be affected, but not a <code>wait_for()</code>. The same applies to <code>wait_until()</code> and <code>wait_for()</code> for a timed_mutex (§42.3.1.3).</p>
+<h3 id="s42-2-7">42.2.7 Killing a thread</h3>
+  <p class="pages">Book pages 1218–1219</p>
+  <p>I find one important operation missing from <code>thread</code>. There is no simple standard way of telling a running thread that I have lost interest in its task, so would it please stop running and release all its resources. For example, if I start a parallel find() (§42.4.7), I would often like to ask remaining tasks to stop once I have an answer. There are various historical and technical reasons for the lack of this operation (called <code>kill</code>, <code>cancel</code>, and <code>interrupt</code> in various languages and systems).</p>
+  <p>If needed, application programmers can write their own versions of this idea. For example, many tasks involve a request loop. In that case, a “kindly commit suicide” message would allow the receiving thread to release all resources and then terminate. If there is no request loop, a task could periodically examine a “needed” variable to see if results are still wanted.</p>
+  <p>So, a general cancel operation may be difficult to design and to implement on all systems, but I have never seen an application where a specific cancellation mechanism wasn’t relatively easy to implement.</p>
+<h3 id="s42-2-8">42.2.8 thread_local Data</h3>
+  <p class="pages">Book pages 1219–1220</p>
+  <p>As indicated by its name, a <code>thread_local</code> variable is an object owned by a thread and not accessible from other threads unless its owner (incautiously) gives them a pointer to it. In that, a <code>thread_local</code> resembles a local variable, but a local variable has its lifetime and access limited by its scope within a function, whereas a <code>thread_local</code> is shared among all functions of a thread and “lives” for as long as the thread. A <code>thread_local</code> object can be <code>extern</code>.</p>
+  <p>For most uses, having objects local (on the stack) is preferable to having them shared; <code>thread_local</code> storage shares the logical problems of global variables. As usual, namespaces can be used to limit the problems with nonlocal data. However, on many systems, the amount of stack storage for a thread is rather limited, so <code>thread_local</code> storage becomes important for tasks that require large amounts of nonshared data.</p>
+  <p>A <code>thread_local</code> is said to have thread storage duration (§iso.3.7.2). Each thread has its own copy of its <code>thread_local</code> variables. A <code>thread_local</code> is initialized before its first use (§iso.3.2). If constructed, it will be destroyed on thread exit.</p>
+  <p>An important use of <code>thread_local</code> storage is for a thread to explicitly keep a cache of data for exclusive access. That can complicate the program logic, but on machines with shared caches it can sometimes deliver very significant performance advantages. Also, it can simplify and/or lower the cost of locking by transferring data only in larger batches.</p>
+  <p>In general, nonlocal memory is a problem for concurrent programming because it is often non-trivial to determine if it is shared and thus a possible source of data races. In particular, static class members can be a major problem because they are often hidden from the users of a class, so that potential data races are easily missed. Consider a Map design with a per-type default value:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1218</span><span class="name">template&lt;typename K, typename V&gt; class Map</span></div>
+<pre><code data-quote="c42_map">template&lt;typename K, typename V&gt;
+class Map {
+public:
+    Map();
+    // ...
+    static void set_default(const K&amp;,V&amp;);  // set default for all Maps of type Map&lt;K,V&gt;
+private:
+    static pair&lt;const K,V&gt; default_value;
+};</code></pre>
+  </div>
+<p>Why would a user suspect a data race on two different <code>Map</code> objects? Obviously, a user who spotted <code>set_default()</code> among the members might suspect, but <code>set_default()</code> is an easily overlooked minor feature (§16.2.12).</p>
+<p>One-per-class (static) values used to be popular. They include default values, use counters, caches, free lists, answers to frequently asked questions, and many obscure uses. When used in a concurrent system, we have a classic problem:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1219</span><span class="name">// somewhere in thread 1: Map&lt;string,int&gt;::set_default("Heraclides",1)</span></div>
+<pre><code data-quote="c42_map_race">// somewhere in thread 1:
+    Map&lt;string,int&gt;::set_default("Heraclides",1);
+
+// somewhere in thread 2:
+    Map&lt;string,int&gt;::set_default("Zeno",1);</code></pre>
+  </div>
+<p>This is a potential data race: which thread gets to first execute <code>set_default()</code>?</p>
+<p>Adding <code>thread_local</code> helps:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1219</span><span class="name">static thread_local pair&lt;const K,V&gt; default_value</span></div>
+<pre><code data-quote="c42_map_thread_local">template&lt;typename K, typename V&gt;
+class Map {
+    // ...
+private:
+    static thread_local pair&lt;const K,V&gt; default_value;
+};</code></pre>
+  </div>
+<p>Now, there is no longer a potential data race. However, there is no longer a single <code>default_value</code> shared among all users either. In the example, thread 1 will never see the effect of a <code>set_default()</code> in thread 2. As often as not, that was not what was intended in the original code, so by adding <code>thread_local</code>, we simply exchanged one error for another. Consider static data members suspect (always, because you don’t know if your code might someday be executed as part of a concurrent system), and do not consider <code>thread_local</code> a panacea.</p>
+<p>A namespace variable, a local static, and a class static member can be declared <code>thread_local</code>. As for local static variables, the construction of a <code>thread_local</code> local variable is protected by a first-time switch (§42.3.3). The order of construction of <code>thread_local</code>s is undefined, so keep the construction of different <code>thread_local</code>s independent of their order and use compile-time or link-time initialization whenever possible. Like static variables, <code>thread_local</code>s are by default initialized to zero (§6.3.5.1).</p>
+</section>
+<section id="s42-3">
+  <h2><span class="num">42.3</span>Avoiding Data Races</h2>
+  <p class="pages">Book page 1220</p>
+  <p>The best way to avoid data races is not to share data. Keep interesting data in local variables, in free store not shared with other threads, or in <code>thread_local</code> memory (§42.2.8). Do not pass pointers to such data to other threads. When such data needs to be processed by another thread (e.g., by a parallel sort), pass pointers to a specific section of the data and make sure not to touch that section of the data passed until after the termination of the task.</p>
+  <p>These simple rules are based on the idea of avoiding attempts to simultaneously access data, so they don’t require locking and lead to maximally efficient programs. Where they cannot be used, for example, because lots of data needs to be shared, use some form of locking:</p>
+  <ul>
+    <li><strong>Mutexes:</strong> A mutex (a mutual exclusion variable) is an object used to represent the exclusive right to access some resource. To access the resource, acquire the mutex, access, and then release the mutex (§5.3.4, §42.3.1).</li>
+    <li><strong>Condition variables:</strong> A condition variable is a variable used by a thread to wait for an event generated by another thread or a timer (§5.3.4.1, §42.3.4).</li>
+  </ul>
+  <p>Strictly speaking, condition variables do not prevent data races. Rather, they save us from having to introduce shared data that might become a source of data races.</p>
+</section>
+<section id="s42-3-1">
+  <h3 id="s42-3-1">42.3.1 Mutexes</h3>
+  <p class="pages">Book pages 1220–1221</p>
+  <p>A mutex is an object used to represent exclusive access to some resource. Thus, it can be used to protect against data races and to synchronize access to data shared between multiple threads.</p>
+  <p>Mutex classes (§iso.30.4):</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_mutex_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>mutex m {};</td><td>Default constructor: m is not owned by any thread; constexpr; noexcept</td></tr>
+<tr><td>m.~mutex()</td><td>Destructor: undefined behavior if owned</td></tr>
+<tr><td>m.lock()</td><td>Acquire m; block until ownership is acquired</td></tr>
+<tr><td>m.try_lock()</td><td>Try to acquire m; did acquisition succeed?</td></tr>
+<tr><td>m.unlock()</td><td>Release m</td></tr>
+<tr><td>native_handle_type</td><td>An implementation-defined system mutex type</td></tr>
+<tr><td>nh=m.native_handle()</td><td>nh is the system handle for the mutex m</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The ‘‘plain’’ mutex is the simplest, smallest, and fastest mutex. In exchange for added functionality, recursive and timed mutexes carry a small cost, which may or may not be significant for a given application on a given machine.</p>
+<p>Only one thread can own a mutex at any one time:</p>
+<ul>
+  <li>To acquire a mutex means to gain exclusive ownership of it; an acquire operation may block the thread executing it.</li>
+  <li>To release a mutex means relinquishing exclusive ownership; a release operation will allow another thread to eventually acquire the mutex. That is, a release operation will unblock waiting threads.</li>
+</ul>
+<p>If several threads are blocked on a mutex, the system scheduler could in principle select the thread to be unblocked in such a way that some unfortunate thread would never get to run. This is called <em>starvation</em>, and a scheduling algorithm that avoids starvation by giving each thread an equal chance to make progress is said to be <em>fair</em>. For example, a scheduler might always choose the thread with the highest <code>thread::id</code> to run next, thereby starving a thread with a low id. The standard does not guarantee fairness, but in reality schedulers are ‘‘reasonably fair.’’ That is, they make it extremely unlikely that a thread starves forever. For example, a scheduler may pick the next thread to run randomly among those blocked.</p>
+<p>By itself, a mutex doesn’t do anything. Instead, we use a mutex to represent something else. We use ownership of a mutex to represent the right to manipulate a resource, such as an object, some data, or an I/O device. For example, we could define a <code>cout_mutex</code> to represent the right to use <code>cout</code> from a thread:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1220–1221</span><span class="name">mutex cout_mutex — write(Arg1 a1, Arg2 a2 = {}, Arg3 a3 = {})</span></div>
+<pre><code data-quote="c42_cout_mutex">mutex cout_mutex;  // represent the right to use cout
+
+template&lt;typename Arg1, typename Arg2, typename Arg3&gt;
+void write(Arg1 a1, Arg2 a2 = {}, Arg3 a3 = {})
+{
+    thread::id name = this_thread::get_id();
+
+    cout_mutex.lock();
+    cout &lt;&lt; "From thread " &lt;&lt; name &lt;&lt; " : " &lt;&lt; a1 &lt;&lt; a2 &lt;&lt; a3;
+    cout_mutex.unlock();
+}</code></pre>
+  </div>
+<p>If all threads use <code>write()</code>, we should get output from different threads properly separated. The snag is that every thread has to use a mutex as intended. The correspondence between a mutex and its resource is implicit.</p>
+<p>In the <code>cout_mutex</code> example, a thread using <code>cout</code> directly (bypassing <code>cout_mutex</code>) can corrupt output. The standard guarantees that the <code>cout</code> variable is protected against corruption, but there is no protection against output from different threads becoming intermixed.</p>
+<p>Note that I locked the mutex only for the one statement that required the lock. To minimize contention and the chances of a thread becoming blocked, we try to minimize the time a lock is held by locking only where it is essential to do so. A section of code protected by a lock is called a <strong>critical section</strong>. To keep code fast and free of problems related to locking, we minimize the size of critical sections.</p>
+<p>The standard-library mutexes provide exclusive ownership semantics. That is, a single thread (at a time) has exclusive access to the resource. There are other kinds of mutexes. For example, multiple-reader-single-writer mutexes are popular, but the standard library does not (yet) offer one. If you need a different kind of mutex, use one offered by a specific system or write it yourself.</p>
+
+  <h4 id="s42-3-1-1">42.3.1.1 mutex and recursive_mutex</h4>
+  <p class="pages">Book pages 1221–1223</p>
+  <p>Class <code>mutex</code> offers a simple set of operations (the table above gives them for you). A mutex cannot be copied or moved. Think of a mutex as a resource, rather than a handle of a resource. In fact, a mutex is typically implemented as a handle to a system resource, but since that system resource cannot be shared, leaked, copied, or moved, it is usually a spurious complication to think of them as separate.</p>
+  <p>The basic uses of a mutex are very simple. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1221–1222</span><span class="name">void hello() — void world() — int main()</span></div>
+<pre><code data-quote="c42_hello_world">mutex cout_mutex;  // initialized to "not owned by any thread"
+
+void hello()
+{
+    cout_mutex.lock();
+    cout &lt;&lt; "Hello, ";
+    cout_mutex.unlock();
+}
+
+void world()
+{
+    cout_mutex.lock();
+    cout &lt;&lt; "World!";
+    cout_mutex.unlock();
+}
+
+int main()
+{
+    thread t1 {hello};
+    thread t2 {world};
+
+    t1.join();
+    t2.join();
+}</code></pre>
+  </div>
+<p>Given that, we will get the output <code>Hello, World!</code> or <code>World! Hello,</code> — we will not get <code>cout</code> corrupted or some mixed-up output characters.</p>
+<p>The <code>try_lock()</code> operation is used when we have some other work we might usefully do if some other thread is using a resource. As an example, consider a work generator that composes work requests for other tasks and places them on a work queue:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1222</span><span class="name">void composer() — work request queue</span></div>
+<pre><code data-quote="c42_composer">extern mutex wqm;
+extern list&lt;Work&gt; wq;
+
+void composer()
+{
+    list&lt;Work&gt; requests;
+
+    while (true) {
+        for (int i=0; i!=10; ++i) {
+            Work w;
+            // ... compose work request ...
+            requests.push_back(w);
+        }
+        if (wqm.try_lock()) {
+            wq.splice(requests);  // splice() requests into the list (§31.4.2)
+            wqm.unlock();
+        }
+    }
+}</code></pre>
+  </div>
+<p>When some server thread is examining <code>wq</code>, the <code>composer()</code> simply makes some more work instead of waiting.</p>
+<p>When using locks, we have to be aware of deadlock. That is, we must not wait for a lock that can never be released. The simplest form of deadlock requires only one lock and one thread. Consider a variant of the thread-safe output operation:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1223</span><span class="name">template&lt;typename Arg, typename... Args&gt; void write(Arg a, Args tail…) — recursive deadlock &amp; the recursive_mutex fix</span></div>
+<pre><code data-quote="c42_recursive_write">template&lt;typename Arg, typename... Args&gt;
+void write(Arg a, Args tail...)
+{
+    cout_mutex.lock();
+    cout &lt;&lt; a;
+    write(tail...);
+    cout_mutex.unlock();
+}
+
+recursive_mutex cout_mutex;  // changed to recursive_mutex to avoid deadlock
+
+template&lt;typename Arg, typename... Args&gt;
+void write(Arg a, Args tail...)
+{
+    cout_mutex.lock();
+    cout &lt;&lt; a;
+    write(tail...);
+    cout_mutex.unlock();
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>void write(Arg a, Args tail...)</code> and composes a recursive call <code>write(tail...)</code> before the <code>unlock()</code> — a thread calling <code>write("Hello,","World!")</code> will deadlock with itself when it tries the recursive call. The fix is to change <code>cout_mutex</code> to a <code>recursive_mutex</code>; the listing is kept verbatim.</div>
+<p>Recursive and mutually recursive calls are common enough for the standard to provide a solution. A <code>recursive_mutex</code> is just like a plain mutex, except that a single thread can acquire it repeatedly. For example:</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — a lock_guard-guarded global counter: <code>mutex42.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">mutex42.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c42mutex" data-std="c++17" data-file="mutex42.cpp">#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+
+static std::mutex m;
+static int total = 0;
+
+void worker() {
+    for (int i = 0; i &lt; 10000; ++i) {
+        std::lock_guard&lt;std::mutex&gt; lck(m);
+        ++total;
+    }
+}
+
+int main() {
+    std::vector&lt;std::thread&gt; ts;
+    for (int i = 0; i &lt; 4; ++i) ts.emplace_back(worker);
+    for (auto&amp; t : ts) t.join();
+    std::cout &lt;&lt; "total = " &lt;&lt; total &lt;&lt; " (expected 40000)\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c42mutex">total = 40000 (expected 40000)</pre>
+  </div>
+  </details>
+
+  <h4 id="s42-3-1-2">42.3.1.2 mutex Errors</h4>
+  <p class="pages">Book pages 1222–1224</p>
+  <p>Trying to manipulate a mutex can fail. If so, the mutex operation throws a <code>system_error</code>. Some of the possible errors reflect conditions in the underlying system:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_mutex_errors">
+        <thead><tr><th>Error condition</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>resource_deadlock_would_occur</td><td>A deadlock would occur</td></tr>
+<tr><td>resource_unavailable_try_again</td><td>Some native handle is not available</td></tr>
+<tr><td>operation_not_permitted</td><td>The thread is not allowed to perform the operation</td></tr>
+<tr><td>device_or_resource_busy</td><td>Some native handle is already locked</td></tr>
+<tr><td>invalid_argument</td><td>A constructor native handle argument is bad</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1224</span><span class="name">mutex mtx — try to lock a second time — catch system_error</span></div>
+<pre><code data-quote="c42_mtx_errors">mutex mtx;
+try {
+    mtx.lock();
+    mtx.lock();  // try to lock a second time
+}
+catch (system_error&amp; e) {
+    mtx.unlock();
+    cout &lt;&lt; e.what() &lt;&lt; '\n';
+    cout &lt;&lt; e.code() &lt;&lt; '\n';
+}
+
+device or resource busy
+generic: 16</code></pre>
+  </div>
+<p>I got the output <code>device or resource busy</code> and <code>generic: 16</code>. This looks like a good argument for using a <code>lock_guard</code> or a <code>unique_lock</code> (§42.3.1.4).</p>
+
+  <h4 id="s42-3-1-3">42.3.1.3 timed_mutex and recursive_timed_mutex</h4>
+  <p class="pages">Book pages 1224–1225</p>
+  <p>A simple <code>mtx.lock()</code> is unconditional. If we don’t want to block, we can use <code>mtx.try_lock()</code>, but when we fail to acquire <code>mtx</code>, we often want to wait for a while before trying again. The <code>timed_mutex</code> and <code>recursive_timed_mutex</code> offer support for that:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_timed_mutex_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>timed_mutex m {};</td><td>Default constructor; m is not owned; constexpr; noexcept</td></tr>
+<tr><td>m.~timed_mutex()</td><td>Destructor: undefined behavior if owned</td></tr>
+<tr><td>m.lock()</td><td>Acquire m; block until ownership is acquired</td></tr>
+<tr><td>m.try_lock()</td><td>Try to acquire m; did the acquisition succeed?</td></tr>
+<tr><td>m.try_lock_for(d)</td><td>Try to acquire m for a maximum duration of d; did the acquisition succeed?</td></tr>
+<tr><td>m.try_lock_until(tp)</td><td>Try to acquire m until time_point tp at the latest; did the acquisition succeed?</td></tr>
+<tr><td>m.unlock()</td><td>Release m</td></tr>
+<tr><td>native_handle_type</td><td>Implementation-defined system mutex type</td></tr>
+<tr><td>nh=m.native_handle()</td><td>nh is the system handle for the mutex</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The <code>recursive_timed_mutex</code> interface is identical to the <code>timed_mutex</code> interface (just as the <code>recursive_mutex</code> interface is identical to the <code>mutex</code> interface).</p>
+<p>For <code>this_thread</code>, we can <code>sleep_until(tp)</code> a time_point and <code>sleep_for(d)</code> a duration (§42.2.6). More generally, we can <code>m.try_lock_until(tp)</code> or <code>m.try_lock_for(d)</code> for a timed_mutex <code>m</code>. If <code>tp</code> is before the current point in time or <code>d</code> is less than or equal to zero, the operation is equivalent to a ‘‘plain’’ <code>try_lock()</code>.</p>
+<p>As an example, consider updating an output buffer with a new image (e.g., in a video game or a visualization):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1225</span><span class="name">void next() — image buffer with try_lock(100ms)</span></div>
+<pre><code data-quote="c42_next_image">void next()
+{
+    while (true) {
+        Image next_image;
+        // ... compute ...
+
+        if (imtx.try_lock(milliseconds{100})) {
+            buf = next_image;
+            imtx.unlock();
+        }
+    }
+}</code></pre>
+  </div>
+<p>The assumption here is that if the image cannot be updated reasonably fast (here, in 100 milliseconds), the user would prefer a newer version of the image. Further, it is assumed that missing an image in a sequence of updated images will rarely be noticed, so that a more complicated solution is not needed.</p>
+
+  <h4 id="s42-3-1-4">42.3.1.4 lock_guard and unique_lock</h4>
+  <p class="pages">Book pages 1225–1228</p>
+  <p>A lock is a resource, so we must not forget to release it. That is, each <code>m.lock()</code> operation must be matched by an <code>m.unlock()</code> operation. The usual opportunities for mistakes exist; for example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1225</span><span class="name">void use(mutex&amp; mtx, Vector&lt;string&gt;&amp; vs, int i) — the early return that leaks the lock</span></div>
+<pre><code data-quote="c42_use_unsafe">void use(mutex&amp; mtx, Vector&lt;string&gt;&amp; vs, int i)
+{
+    mtx.lock();
+    if (i&lt;0) return;
+    string s = vs[i];
+    // ...
+    mtx.unlock();
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>Vector&lt;string&gt;&amp; vs</code> with a capital <code>V</code> — the standard type is <code>vector&lt;string&gt;</code>. The listing is kept verbatim.</div>
+<p>The <code>mtx.unlock()</code> is there, but if <code>i&lt;0</code> or if <code>i</code> is out of <code>vs</code>’s range and <code>vs</code> is range checked, the thread of execution never gets to the <code>mtx.unlock()</code> and <code>mtx</code> may be locked forever.</p>
+<p>The standard library provides two RAII classes, <code>lock_guard</code> and <code>unique_lock</code>, to handle such problems.</p>
+<p>The ‘‘plain’’ <code>lock_guard</code> is the simplest, smallest, and fastest guard. In exchange for added functionality, <code>unique_lock</code> carries a small cost, which may or may not be significant for a given application on a given machine.</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_lock_guard_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>m is a lockable object</td><td>—</td></tr>
+<tr><td>lock_guard lck {m};</td><td>lck acquires m; explicit</td></tr>
+<tr><td>lock_guard lck {m,adopt_lock_t};</td><td>lck holds m; assume that the current thread has already acquired m; noexcept</td></tr>
+<tr><td>lck.~lock_guard()</td><td>Destructor: calls unlock() for the mutex held</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1226</span><span class="name">void use(mutex&amp; mtx, vector&lt;string&gt;&amp; vs, int i) — lock_guard</span></div>
+<pre><code data-quote="c42_lock_guard_use">void use(mutex&amp; mtx, vector&lt;string&gt;&amp; vs, int i)
+{
+    lock_guard&lt;mutex&gt; g {mtx};
+    if (i&lt;0) return;
+    string s = vs[i];
+    // ...
+}</code></pre>
+  </div>
+<p>The <code>lock_guard</code>’s destructor does the necessary <code>unlock()</code> on its argument.</p>
+<p>As usual, we should only hold a lock for the minimal amount of time, so a <code>lock_guard</code> should not become an excuse for holding a lock until the end of a large scope if we only need the lock for a small section of the scope. Obviously, the checking of <code>i</code> does not require locking, so we could do that before acquiring the lock:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1226</span><span class="name">void use(mutex&amp; mtx, vector&lt;string&gt;&amp; vs, int i) — check before the lock</span></div>
+<pre><code data-quote="c42_lock_guard_narrow">void use(mutex&amp; mtx, vector&lt;string&gt;&amp; vs, int i)
+{
+    if (i&lt;0) return;
+    lock_guard&lt;mutex&gt; g {mtx};
+    string s = vs[i];
+    // ...
+}</code></pre>
+  </div>
+<p>Furthermore, imagine that we only needed the lock for the read of <code>v[i]</code>. Then, we could put the <code>lock_guard</code> in a small scope:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1226</span><span class="name">void use(mutex&amp; mtx, vector&lt;string&gt;&amp; vs, int i) — tiny scope</span></div>
+<pre><code data-quote="c42_lock_guard_scope">void use(mutex&amp; mtx, vector&lt;string&gt;&amp; vs, int i)
+{
+    if (i&lt;0) return;
+    string s;
+    {
+        lock_guard&lt;mutex&gt; g {mtx};
+        s = vs[i];
+    }
+    // ...
+}</code></pre>
+  </div>
+<p>Is such complication of the code worthwhile? Without looking at the code ‘‘hidden in the …’’ we cannot tell, but we should definitely not use a <code>lock_guard</code> just out of unwillingness to consider where locking is needed. Minimizing the size of critical sections is in general a useful thing to do.</p>
+<p>So, a <code>lock_guard</code> (and also a <code>unique_lock</code>) is a resource handle (‘‘a guard’’) for an object that you can lock to acquire ownership and unlock to release. Such an object is called a <strong>lockable object</strong>. The obvious lockable object is of a standard-library mutex type, but users can define their own.</p>
+<p>A <code>lock_guard</code> is a very simple class with no interesting operations. All it does is RAII for a mutex. To get an object that provides RAII and operations on a contained mutex, we use a <code>unique_lock</code>:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_unique_lock_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>m is a lockable object</td><td>—</td></tr>
+<tr><td>unique_lock lck {};</td><td>Default constructor: lck does not hold a mutex; noexcept</td></tr>
+<tr><td>unique_lock lck {m};</td><td>lck acquires m; explicit</td></tr>
+<tr><td>unique_lock lck {m,defer_lock_t};</td><td>lck holds m but does not acquire it</td></tr>
+<tr><td>unique_lock lck {m,try_to_lock_t};</td><td>lck holds m and does a m.try_lock(); if the try succeeds lck owns m; otherwise not</td></tr>
+<tr><td>unique_lock lck {m,adopt_lock_t};</td><td>lck holds m; assume that the current thread has already acquired m</td></tr>
+<tr><td>unique_lock lck {m,tp};</td><td>lck holds m and calls m.try_lock_until(tp); if the try succeeds, lck owns m; otherwise not</td></tr>
+<tr><td>unique_lock lck {m,d};</td><td>lck holds m and calls m.try_lock_for(d); if the try succeeds, lck owns m; otherwise not</td></tr>
+<tr><td>unique_lock lck {lck2};</td><td>Move constructor: lck holds the mutex (if any) held by lck2; lck2 does not hold a mutex</td></tr>
+<tr><td>lck.~unique_lock()</td><td>Destructor: calls unlock() for the mutex held (if any)</td></tr>
+<tr><td>lck2=move(lck)</td><td>Move assignment: lck holds the mutex (if any) held by lck2; lck2 does not hold a mutex</td></tr>
+<tr><td>lck.lock()</td><td>m.lock()</td></tr>
+<tr><td>lck.try_lock()</td><td>m.try_lock(); did acquisition succeed?</td></tr>
+<tr><td>lck.try_lock_for(d)</td><td>m.try_lock_for(d); did acquisition succeed?</td></tr>
+<tr><td>lck.try_lock_until(tp)</td><td>m.try_lock_until(tp); did acquisition succeed?</td></tr>
+<tr><td>lck.unlock()</td><td>m.unlock()</td></tr>
+<tr><td>lck.swap(lck2)</td><td>Exchange the lockable objects of lck and lck2; noexcept</td></tr>
+<tr><td>pm=lck.release()</td><td>lck no longer owns pm; noexcept</td></tr>
+<tr><td>lck.owns_lock()</td><td>Does lck own a lockable object? noexcept</td></tr>
+<tr><td>bool b {lck};</td><td>Conversion to bool; b==lck.owns_lock(); explicit; noexcept</td></tr>
+<tr><td>pm=lck.mutex()</td><td>pm is the owned lockable object, if any; otherwise pm=nullptr; noexcept</td></tr>
+<tr><td>swap(lck,lck2)</td><td>lck.swap(lck2); noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>Obviously, the timed operations are only allowed if the contained mutex is a timed_mutex or a recursive_timed_mutex. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1228</span><span class="name">unique_lock&lt;defer_lock_t,mutex&gt; lck {mtx} / try_lock_for</span></div>
+<pre><code data-quote="c42_unique_lock_try">mutex mtx;
+timed_mutex mtx2;
+
+void use()
+{
+    unique_lock&lt;defer_lock_t,mutex&gt; lck {mtx};
+    unique_lock&lt;defer_lock_t,timed_mutex&gt; lck2 {mtx2};
+
+    lck.try_lock_for(milliseconds{2});   // error: mutex does not have member try_lock_for()
+
+    lck2.try_lock_for(milliseconds{2});  // OK
+    lck2.try_lock_until(steady_clock::now()+milliseconds{2});
+    // ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>unique_lock&lt;defer_lock_t,mutex&gt; lck {mtx};</code> — the standard form is <code>unique_lock&lt;mutex&gt; lck {mtx, defer_lock_t};</code>. The listing is kept verbatim.</div>
+<p>If you give a duration or a time_point as a second argument to a <code>unique_lock</code>, the constructor will execute the appropriate try operation. The <code>owns_lock()</code> operations allow us to check whether such an acquisition succeeded. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1228</span><span class="name">void use2() — unique_lock with a duration argument</span></div>
+<pre><code data-quote="c42_use2_timeout">timed_mutex mtx2;
+
+void use2()
+{
+    unique_lock&lt;timed_mutex&gt; lck2 {mtx2,milliseconds{2}};
+    if (lck2.owns_lock()) {
+        // acquisition succeeded:
+        // ... do something ...
+    }
+    else {
+        // timeout:
+        // ... do something else ...
+    }
+}</code></pre>
+  </div>
+</section>
+<section id="s42-3-2">
+  <h3 id="s42-3-2">42.3.2 Multiple Locks</h3>
+  <p class="pages">Book pages 1228–1229</p>
+  <p>It is fairly common to want to acquire multiple resources to do some task. Unfortunately, acquiring two locks implies the opportunity of deadlock. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1228</span><span class="name">void task(mutex&amp; m1, mutex&amp; m2) — unique_lock lck1 / lck2</span></div>
+<pre><code data-quote="c42_task_locks">mutex mtx1;  // protects one resource
+mutex mtx2;  // protects another resource
+
+void task(mutex&amp; m1, mutex&amp; m2)
+{
+    unique_lock&lt;mutex&gt; lck1 {m1};
+    unique_lock&lt;mutex&gt; lck2 {m2};
+    // ... use resources ...
+}</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1229</span><span class="name">thread t1 {task,ref(mtx1),ref(mtx2)} / t2 {task,ref(mtx2),ref(mtx1)}</span></div>
+<pre><code data-quote="c42_deadlock_demo">thread t1 {task,ref(mtx1),ref(mtx2)};
+thread t2 {task,ref(mtx2),ref(mtx1)};</code></pre>
+  </div>
+<p>The <code>ref()</code> is the <code>std::ref()</code> reference wrapper from <code>&lt;functional&gt;</code> (§33.5). It is needed to pass a reference through a variadic template (the thread constructor; §42.2.2). A mutex cannot be copied or moved, so I must pass them by reference (or use a pointer).</p>
+<p>Change the names from <code>mtx1</code> and <code>mtx2</code> to something that does not indicate order and separate the definitions of <code>t1</code> and <code>t2</code> from each other in the source text and it will no longer be obvious that there is a good chance that the program will eventually deadlock with <code>t1</code> owning <code>mtx1</code>, <code>t2</code> owning <code>mtx2</code>, and each trying to acquire its second mutex forever.</p>
+<p>Locks (§iso.30.4.2):</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_locks_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>locks</td><td>A sequence of one or more lockable objects lck1, lck2, lck3, …</td></tr>
+<tr><td>x=try_lock(locks)</td><td>Try to acquire all members of locks; the locks are acquired in order; x=−1 if all locks were acquired; otherwise x=n, where n is the lock that could not be acquired, and no locks are held</td></tr>
+<tr><td>lock(locks)</td><td>Acquire all members of locks; do not deadlock</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The actual algorithm for <code>try_lock()</code> is unspecified, but one possibility would be:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1229</span><span class="name">template &lt;typename M1, typename... Mx&gt; int try_lock(M1&amp; mtx, Mx&amp; tail…)</span></div>
+<pre><code data-quote="c42_try_lock_fn">template &lt;typename M1, typename... Mx&gt;
+int try_lock(M1&amp; mtx, Mx&amp; tail...)
+{
+    if (mtx.try_lock()) {
+        int n = try_lock(tail...);
+        if (n == -1) return -1;  // all locks acquired
+        mtx.unlock();            // back out
+        return n+1;
+    }
+    return 1;                    // couldn't acquire mtx
+}
+
+template &lt;typename M1&gt;
+int try_lock(M1&amp; mtx)
+{
+    return (mtx.try_lock()) ? -1 : 0;
+}</code></pre>
+  </div>
+<p>Given <code>lock()</code>, the buggy <code>task()</code> can be simplified and corrected:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1229</span><span class="name">void task(mutex&amp; m1, mutex&amp; m2) — lock(lck1,lck2)</span></div>
+<pre><code data-quote="c42_fixed_task">void task(mutex&amp; m1, mutex&amp; m2)
+{
+    unique_lock lck1 {m1,defer_lock_t};
+    unique_lock lck2 {m1,defer_lock_t};
+    lock(lck1,lck2);
+    // ... use resources ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>unique_lock lck2 {m1,defer_lock_t};</code> — the second <code>unique_lock</code> should hold <code>m2</code>, not <code>m1</code>. The listing is kept verbatim.</div>
+<p>Note that applying <code>lock()</code> directly to the mutexes, <code>lock(m1,m2)</code>, rather than to the <code>unique_lock</code>s would have left the programmer with the obligation to explicitly release <code>m1</code> and <code>m2</code>.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — two threads, opposite orders, fixed with lock(): <code>multi42.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">multi42.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c42multi" data-std="c++17" data-file="multi42.cpp">#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;atomic&gt;
+#include &lt;functional&gt;
+#include &lt;thread&gt;
+
+std::mutex m1;  // protects one resource
+std::mutex m2;  // protects another resource
+std::atomic&lt;int&gt; done{0};
+
+// The §42.3.2 "buggy" task() shape, fixed with lock(): two threads,
+// opposite locking orders, and lock() prevents deadlock.
+void task(std::mutex&amp; a, std::mutex&amp; b) {
+    std::unique_lock&lt;std::mutex&gt; lck1 {a, std::defer_lock};
+    std::unique_lock&lt;std::mutex&gt; lck2 {b, std::defer_lock};
+    std::lock(lck1, lck2);
+    // ... use resources ...
+    ++done;
+}
+
+int main() {
+    std::thread t1 {task, std::ref(m1), std::ref(m2)};
+    std::thread t2 {task, std::ref(m2), std::ref(m1)};
+    t1.join();
+    t2.join();
+    std::cout &lt;&lt; "done = " &lt;&lt; done &lt;&lt; " (expected 2)\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c42multi">done = 2 (expected 2)</pre>
+  </div>
+  </details>
+
+  <h3 id="s42-3-3">42.3.3 call_once()</h3>
+  <p class="pages">Book page 1230</p>
+  <p>We often want to initialize an object without getting into a race condition. The type <code>once_flag</code> and the function <code>call_once()</code> offer a low-level, efficient, and simple tool for that.</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_call_once_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>once_flag fl{};</td><td>Default constructor: fl has not been used</td></tr>
+<tr><td>call_once(fl,f,args)</td><td>Call f(args) if fl hasn’t yet been used</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1230</span><span class="name">class X — static once_flag + call_once()</span></div>
+<pre><code data-quote="c42_once_flag">once_flag fl{};
+call_once(fl,f,args)
+
+class X {
+public:
+    X();
+    // ...
+private:
+    // ...
+    static once_flag static_flag;
+    static Y static_data_for_class_X;
+    static void init();
+};
+
+X::X()
+{
+    call_once(static_flag,init());
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>call_once(static_flag,init());</code> — the <code>init()</code> is called immediately and the return value passed to <code>call_once()</code>, which expects a callable. The standard form is <code>call_once(static_flag, init);</code> (or <code>init</code> with no call). The listing is kept verbatim.</div>
+<p>One way to think about <code>call_once()</code> is as a way to simply modify preconcurrency code that relies on initialized static data.</p>
+<p>Run-time initialization of a local static variable is implemented by <code>call_once()</code> or by a mechanism very similar to <code>call_once()</code>. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1230</span><span class="name">Color&amp; default_color() — user code vs. compiler-generated code</span></div>
+<pre><code data-quote="c42_default_color">Color&amp; default_color()  // user code
+{
+    static Color def { read_from_environment("background color") };
+    return def;
+}
+
+Color&amp; default_color()  // generated code
+{
+    static Color def;
+    static_flag __def;
+    call_once(__def,read_from_environment,"background color");
+    return def;
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s “generated code” writes <code>static_flag __def;</code> — the type of <code>__def</code> should be <code>once_flag</code>, not <code>static_flag</code>. The listing is kept verbatim.</div>
+<p>I use the double underscore prefix (§6.3.3) to emphasize that this latter version represents compiler-generated code.</p>
+
+  <h3 id="s42-3-4">42.3.4 Condition Variables</h3>
+  <p class="pages">Book pages 1231–1235</p>
+  <p>Condition variables are used to manage communication among threads. A thread can wait (block) on a <code>condition_variable</code> until some event, such as reaching a specific time or another thread completing, occurs.</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_condition_variable_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>lck must be a unique_lock&lt;mutex&gt;</td><td>—</td></tr>
+<tr><td>condition_variable cv {};</td><td>Default constructor: throw a system_error if some system resource cannot be obtained</td></tr>
+<tr><td>cv.~condition_variable()</td><td>Destructor: no thread may be waiting and not notified</td></tr>
+<tr><td>cv.notify_one()</td><td>Unblock one waiting thread (if any); noexcept</td></tr>
+<tr><td>cv.notify_all()</td><td>Unblock all waiting threads; noexcept</td></tr>
+<tr><td>cv.wait(lck)</td><td>lck must be owned by the calling thread; atomically calls lck.unlock() and blocks; unblocks if notified or “spuriously”; when unblocked calls lck.lock()</td></tr>
+<tr><td>cv.wait(lck,pred)</td><td>lck must be owned by the calling thread; while (!pred()) wait(lock);</td></tr>
+<tr><td>x=cv.wait_until(lck,tp)</td><td>lck must be owned by the calling thread; atomically calls lck.unlock() and blocks; unblocks if notified or timed out at tp; when unblocked calls lck.lock(); x is timeout if it timed out; otherwise x=no_timeout</td></tr>
+<tr><td>b=cv.wait_until(lck,tp,pred)</td><td>while (!pred()) if (wait_until(lck,tp)==cv_status::timeout); b=pred()</td></tr>
+<tr><td>x=cv.wait_for(lck,d)</td><td>x=cv.wait_until(lck,steady_clock::now()+d)</td></tr>
+<tr><td>b=cv.wait_for(lck,d,pred)</td><td>b=cv.wait_until(lck,steady_clock::now()+d,move(pred))</td></tr>
+<tr><td>native_handle_type</td><td>See §iso.30.2.3</td></tr>
+<tr><td>nh=cv.native_handle()</td><td>nh is the system handle for cv</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>A condition_variable may (or may not) rely on system resources, so a constructor may fail for lack of such a resource. However, like a mutex, a condition_variable cannot be copied or moved, so it is best to think of a condition_variable as a resource in itself, rather than as a handle.</p>
+<p>When a condition_variable is destroyed, all waiting threads (if any) must be notified (i.e., told to wake up) or they may wait forever.</p>
+<p class="pe">An implementation of <code>condition_variable</code> may wait for a time_point, a duration, or a predicate.</p>
+<p>The status returned by <code>wait_until()</code> and <code>wait_for()</code> is defined as:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1232</span><span class="name">while (queue.empty()) wait(queue_lck);</span></div>
+<pre><code data-quote="c42_plain_wait">while (queue.empty()) wait(queue_lck);</code></pre>
+  </div>
+<p>A condition_variable’s <code>unique_lock</code> is used by the wait functions to prevent wake-ups being lost due to contention on the <code>unique_lock</code>’s list of waiting threads.</p>
+<p>The ‘‘plain’’ <code>wait(lck)</code> is a low-level operation that should be used with extra care and usually in the implementation of some higher-level abstraction. It can wake up ‘‘spuriously.’’ That is, the system may decide to resume <code>wait()</code>’s thread even though no other thread has notified it!</p>
+<p>Apparently, allowing spurious wake-up simplifies implementation of condition_variables on some systems. Always use ‘‘plain’’ <code>wait()</code> in a loop. For example:</p>
+<p>An additional reason for this loop is that some thread may have ‘‘snuck up’’ and invalidated the condition (here, queue.empty()) before the thread calling the unconditional <code>wait()</code> got to run. Such a loop basically is the implementation of a wait with a condition, so prefer those over the unconditional <code>wait()</code>.</p>
+<p>A thread can wait for an amount of time:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1232</span><span class="name">void simple_timer(int delay) — wait_for</span></div>
+<pre><code data-quote="c42_simple_timer">void simple_timer(int delay)
+{
+    condition_variable timer;
+    mutex mtx;                                // mutex protecting timer
+    auto t0 = steady_clock::now();
+    unique_lock&lt;mutex&gt; lck(mtx);              // acquire mtx
+    timer.wait_for(lck,milliseconds{delay});  // release and reacquire mtx
+    auto t1 = steady_clock::now();
+    cout &lt;&lt; duration_cast&lt;milliseconds&gt;(t1-t0).count() &lt;&lt; "milliseconds passed\n";
+}                                             // implicitly release mtx</code></pre>
+  </div>
+<p>This basically shows the implementation of <code>this_thread::wait_for()</code>. The mutex protects <code>wait_for()</code> against data races. The <code>wait_for()</code> releases its mutex as it goes to sleep and reacquires it as its thread is unblocked. Finally, <code>lck</code> (implicitly) releases the mutex at the end of its scope.</p>
+<p>Another simple use of a condition_variable is to control the flow of messages from a producer to a consumer:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1232</span><span class="name">template&lt;typename T&gt; class Sync_queue</span></div>
+<pre><code data-quote="c42_sync_queue_decl">template&lt;typename T&gt;
+class Sync_queue {
+public:
+    void put(const T&amp; val);
+    void put(T&amp;&amp; val);
+    void get(T&amp; val);
+private:
+    mutex mtx;
+    condition_variable cond;
+    list&lt;T&gt; q;
+};</code></pre>
+  </div>
+<p>The idea is that <code>put()</code> and <code>get()</code> will not get in each other’s way. A thread that does a <code>get()</code> will sleep unless there is a value on the queue for it to get.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1232–1233</span><span class="name">Sync_queue::put() / Sync_queue::get()</span></div>
+<pre><code data-quote="c42_sync_queue_put_get">template&lt;typename T&gt;
+void Sync_queue::put(const T&amp; val)
+{
+    lock_guard&lt;mutex&gt; lck(mtx);
+    q.push_back(val);
+    cond.notify_one();
+}
+
+template&lt;typename T&gt;
+void Sync_queue::get(T&amp; val)
+{
+    unique_lock&lt;mutex&gt; lck(mtx);
+    cond.wait(lck,[this]{ return !q.empty(); });
+    val=q.front();
+    q.pop_front();
+}</code></pre>
+  </div>
+<p>That is, a producer <code>put()</code> acquires the queue’s mutex, adds a value at the end of the queue, calls <code>notify_one()</code> to wake a possibly blocked consumer, and implicitly releases the mutex. I provided an rvalue version of <code>put()</code> so that we can transmit objects of types that have move, but not copy, operations, such as <code>unique_ptr</code> (§5.2.1, §34.3.1) and packaged_task (§42.4.3).</p>
+<p>I used <code>notify_one()</code> rather than <code>notify_all()</code> because I only added one element and wanted to keep <code>put()</code> simple. The possibility of multiple consumers and the possibility of consumers falling behind the producer might make me reconsider.</p>
+<p>The <code>get()</code> is a bit more complicated because it should only block its thread if the mutex precludes access or if the queue is empty:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1233–1234</span><span class="name">thread t1 {producer} / thread t2 {consumer}</span></div>
+<pre><code data-quote="c42_producer_consumer">Sync_queue&lt;Message&gt; mq;
+
+void producer()
+{
+    while (true) {
+        Message m;
+        // ... fill m ...
+        mq.put(m);
+    }
+}
+
+void consumer()
+{
+    while (true) {
+        Message m;
+        mq.get(m);
+        // ... use m ...
+    }
+}
+
+thread t1 {producer};
+thread t2 {consumer};</code></pre>
+  </div>
+<p>A caller of <code>get()</code> will remain blocked until the <code>Sync_queue</code> is nonempty.</p>
+<p>I used a <code>unique_lock</code> rather than a plain <code>lock_guard</code> because the <code>lock_guard</code> is optimized for simplicity and does not offer the operations needed to unlock and relock the mutex.</p>
+<p>I used <code>[this]</code> to enable the lambda to access the <code>Sync_queue</code> object (§11.4.3.3).</p>
+<p>I return the value from <code>get()</code> through a reference argument, rather than as a return value, to be sure that an element type with a copy constructor that can throw will not cause trouble. That is the conventional technique (e.g., the STL <code>stack</code> adaptor provides <code>pop()</code> and the containers provide <code>front()</code>). Writing a general <code>get()</code> that directly returns a value is possible, but surprisingly tricky. For an example, see <code>future&lt;T&gt;::get()</code> (§42.4.4).</p>
+<p>A simple producer-consumer pair can be very simple:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1234</span><span class="name">void consumer() — mq.get(m,milliseconds{200}) + Sync_queue::get(val,d)</span></div>
+<pre><code data-quote="c42_get_timeout">void consumer()
+{
+    while (true) {
+        Message m;
+        mq.get(m,milliseconds{200});
+        // ... use m ...
+    }
+}
+
+template&lt;typename T&gt;
+void Sync_queue::get(T&amp; val, steady_clock::duration d)
+{
+    unique_lock&lt;mutex&gt; lck(mtx);
+    bool not_empty = cond.wait_for(lck,d,[this]{ return !q.empty(); });
+    if (not_empty) {
+        val=q.front();
+        q.pop_front();
+    }
+    else
+        throw system_error{"Sync_queue: get() timeout"};
+}</code></pre>
+  </div>
+<p>Using a condition_variable saves a consumer the bother of explicitly dealing with the case where it runs out of work to do. Had we simply used a mutex to control access to the <code>Sync_queue</code>, the consumer would have had to repeatedly wake up, look for work on the queue, and decide what to do when it found the queue empty.</p>
+<p>I copy values into and out of the list I use to hold my queue elements. A copy of an element type may throw an exception, but if it does, the <code>Sync_queue</code> will remain unchanged and the <code>put()</code> or <code>get()</code> simply fails.</p>
+<p>A <code>Sync_queue</code> is not itself a shared data structure, so we don’t use a separate mutex for it; only the <code>put()</code> and <code>get()</code> (updating the head and the tail of the queue, which may be the same element) need to be protected against data races.</p>
+<p>For some applications, the simple <code>Sync_queue</code> has a fatal flaw: What if a consumer waits forever because a producer stopped adding values? What if a consumer has other things to do so that it cannot wait for a long time? Often there are answers, but one common technique is to add a timeout to <code>get()</code>, that is, to specify a maximum time to wait:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1235</span><span class="name">Sync_queue::put(T val, duration d, int n)</span></div>
+<pre><code data-quote="c42_put_timeout">template&lt;typename T&gt;
+void Sync_queue::put(T val, steady_clock::duration d, int n)
+{
+    unique_lock&lt;mutex&gt; lck(mtx);
+    bool not_full = cond.wait_for(lck,d,[this]{ return q.size()&lt;n; });
+    if (not_full) {
+        q.push_back(val);
+        cond.notify_one();
+    }
+    else {
+        cond.notify_all();
+        throw system_error{"Sync_queue: put() timeout"};
+    }
+}</code></pre>
+  </div>
+<p>When using a timeout, we need to consider what to do after the wait: did we get data or did we just time out? Actually, we don’t really care about the timeout, but only whether the predicate (expressed in the lambda) is true or not, so that is what <code>wait_for()</code> returns. I chose to report the failure of a <code>get()</code> with a timeout by throwing an exception. Had I thought that timing out would be a common and ‘‘nonexceptional’’ event, I would have returned a bool instead.</p>
+<p>The roughly equivalent modification to <code>put()</code> would be to wait for the consumer to make inroads into a long queue, but not for too long a time:</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — condition-variable producer/consumer: <code>condvar42.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">condvar42.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c42condvar" data-std="c++17" data-file="condvar42.cpp">#include &lt;condition_variable&gt;
+#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;list&gt;
+#include &lt;mutex&gt;
+#include &lt;thread&gt;
+
+static std::mutex mtx;
+static std::condition_variable cv;
+static std::list&lt;int&gt; q;
+
+void producer() {
+    for (int i = 1; i &lt;= 5; ++i) {
+        { std::lock_guard&lt;std::mutex&gt; lck(mtx); q.push_back(i); }
+        cv.notify_one();
+    }
+    { std::lock_guard&lt;std::mutex&gt; lck(mtx); q.emplace_back(0); }  // sentinel
+    cv.notify_one();
+}
+
+void consumer() {
+    std::unique_lock&lt;std::mutex&gt; lck(mtx);
+    for (;;) {
+        cv.wait(lck, [&amp;] { return !q.empty(); });
+        int v = q.front();
+        q.pop_front();
+        if (v == 0) return;
+        std::cout &lt;&lt; "got " &lt;&lt; v &lt;&lt; "\n";
+    }
+}
+
+int main() {
+    std::thread p(producer);
+    std::thread c(consumer);
+    c.join();
+    p.join();
+    std::cout &lt;&lt; "producer and consumer done\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c42condvar">got 1
+got 2
+got 3
+got 4
+got 5
+producer and consumer done</pre>
+  </div>
+  </details>
+<p>For <code>put()</code>, the alternative of returning a bool to encourage the producer to always explicitly handle both cases seems more attractive than for <code>get()</code>. However, to avoid getting into a discussion of how best to handle overflow, I again chose to signal a failure by throwing an exception.</p>
+<p>I chose to <code>notify_all()</code> if the queue was full. Maybe, some consumer needs a nudge to continue. The choice between <code>notify_all()</code> and <code>notify_one()</code> depends on the behavior of the application and is not always obvious. Notifying just one thread serializes access to the queue and could therefore minimize throughput when there are several potential consumers. On the other hand, notifying all waiting threads may wake up several threads, causing contention on the mutex and possibly having threads repeatedly waking up just to find the queue empty (emptied by other threads). I fall back on the old rule: Don’t trust your intuition; measure.</p>
+
+  <h4 id="s42-3-4-1">42.3.4.1 condition_variable_any</h4>
+  <p class="pages">Book page 1235</p>
+  <p>A <code>condition_variable</code> is optimized for <code>unique_lock&lt;mutex&gt;</code>. A <code>condition_variable_any</code> is functionally equivalent to a <code>condition_variable</code> but can use any lockable object for its operations:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_cv_any">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>condition_variable_any (§iso.30.5.2)</td><td>lck can be any lockable object with the operations required</td></tr>
+<tr><td>... like condition_variable ...</td><td>—</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<section id="s42-4">
+  <h2><span class="num">42.4</span>Task-Based Concurrency</h2>
+  <p class="pages">Book pages 1235–1250</p>
+  <p>So far, this chapter focused on the mechanisms for running concurrent tasks: the focus was on threads, avoiding race conditions, and synchronizing threads. For many concurrent tasks, I find this focus on mechanisms distracting from the real task (sic!) of specifying concurrent tasks. This section focuses on specifying a simple kind of task: a task that does one thing given arguments and produces one result.</p>
+  <p>To support this task-based model of concurrency, the standard library offers:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_task_support_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>packaged_task&lt;F&gt;</td><td>Package a callable object of type F to be run as a task</td></tr>
+<tr><td>promise&lt;T&gt;</td><td>A type of object to which to put one result of type T</td></tr>
+<tr><td>future&lt;T&gt;</td><td>A type of object from which to move one result of type T</td></tr>
+<tr><td>shared_future&lt;T&gt;</td><td>A future from which to read a result of type T several times</td></tr>
+<tr><td>x=async(policy,f,args)</td><td>Launch f(args) to be executed according to policy</td></tr>
+<tr><td>x=async(f,args)</td><td>Launch with the default policy: x=async(launch::async|launch::deferred,f,args)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The presentation of these facilities exposes many details that rarely need to bother an application writer. Please keep in mind the fundamental simplicity of the task model. Most of the more complicated details support rare uses, such as hiding uses of the messier threads-and-locks level.</p>
+<p>The standard-library task support is just one example of what can be done to support task-based concurrency. Often, we would like to provide a lot of small tasks and let ‘‘the system’’ worry about how to map their execution onto hardware resources and how to keep them out of problems with data races, spurious wake-ups, excessive waits, etc.</p>
+<p>The importance of these facilities is their simplicity to a programmer. In a sequential program, we usually write something like:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1236</span><span class="name">res = task(args) / auto handle = async(task,args)</span></div>
+<pre><code data-quote="c42_task_support_code">res = task(args);  // perform a task given arguments and get the result
+
+auto handle = async(task,args);  // perform a task given arguments
+// ... do something else ...
+res = handle.get()               // get the result</code></pre>
+  </div>
+<p>Sometimes, we lose sight of the value of simplicity as we consider alternatives, details, performance, and tradeoffs. By default, use the simplest technique and reserve the more complex solutions for where you know that they are really worthwhile.</p>
+
+  <h3 id="s42-4-1">42.4.1 future and promise</h3>
+  <p class="pages">Book pages 1236–1237</p>
+  <p>As mentioned in §5.3.5, communication between tasks is handled by a <strong>future/promise pair</strong>. A task puts its result into a <strong>promise</strong>, and a task that needs the result retrieves the result from the corresponding <strong>future</strong>:</p>
+  <p class="pe">promise  →  shared state  →  future</p>
+  <p>The ‘‘value’’ in this diagram is technically known as the <em>shared state</em> (§iso.30.6.4). In addition to the return value or exception, it contains the information needed for two threads to safely exchange the information. At a minimum, a shared state must be able to hold:</p>
+  <ul>
+    <li>A value of the appropriate type or an exception. For a future ‘‘returning void’’ the value is nothing.</li>
+    <li>A ready bit to indicate whether a value or exception is ready to be extracted by a future.</li>
+    <li>The task to be executed when a get() is called for a future for a task launched by async() with the launch policy deferred (§42.4.6).</li>
+    <li>A use count, so that the shared state can be destroyed when and only when its last potential user relinquishes access. In particular, if a stored value is of a class with a destructor, its destructor is called when the use count goes to zero.</li>
+    <li>Some mutual exclusion data to enable unblocking of any thread that might be waiting (e.g., a condition_variable).</li>
+  </ul>
+  <p>An implementation can take actions on a shared state:</p>
+  <ul>
+    <li><strong>Construct:</strong> Possibly using a user-supplied allocator.</li>
+    <li><strong>Make ready:</strong> Set the ‘‘ready bit’’ and unblock any waiting threads.</li>
+    <li><strong>Release:</strong> Decrease the use count and destroy the shared state if this was the last user.</li>
+    <li><strong>Abandon:</strong> If it becomes impossible for a value or exception to be put into the shared state by a promise (e.g., because the promise is destroyed), a future_error exception with the error condition broken_promise is stored in the shared state and the shared state is made ready.</li>
+  </ul>
+
+  <h3 id="s42-4-2">42.4.2 promise</h3>
+  <p class="pages">Book pages 1237–1238</p>
+  <p>A <code>promise</code> is the handle to a shared state (§42.4.1). It is where a task can deposit its result to be retrieved through a future (§42.4.4).</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_promise_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>promise pr {};</td><td>Default constructor: pr has a shared state that is not yet ready</td></tr>
+<tr><td>promise pr {allocator_arg_t,a};</td><td>Construct pr; use allocator a to construct a shared state that is not yet ready</td></tr>
+<tr><td>promise pr {pr2};</td><td>Move constructor: pr gets pr2’s state; pr2 no longer has a shared state; noexcept</td></tr>
+<tr><td>pr.~promise()</td><td>Destructor: abandon the shared state; make the result a broken_promise exception</td></tr>
+<tr><td>pr2=move(pr)</td><td>Move assignment: pr2 gets pr’s state; pr no longer has a shared state; noexcept</td></tr>
+<tr><td>pr.swap(pr2)</td><td>Exchange the values of pr and pr2; noexcept</td></tr>
+<tr><td>fu=pr.get_future()</td><td>fu is the future corresponding to pr</td></tr>
+<tr><td>pr.set_value(x)</td><td>The result of the task is the value x</td></tr>
+<tr><td>pr.set_value()</td><td>Set the result of the task for a void future</td></tr>
+<tr><td>pr.set_exception(p)</td><td>The result of the task is the exception pointed to by p; p is an exception_ptr</td></tr>
+<tr><td>pr.set_value_at_thread_exit(x)</td><td>The result of the task is the value x; don’t make the result ready until thread exit</td></tr>
+<tr><td>pr.set_exception_at_thread_exit(p)</td><td>The result of the task is the exception pointed to by p; p is an exception_ptr; don’t make the result ready until thread exit</td></tr>
+<tr><td>swap(pr,pr2)</td><td>pr.swap(pr2); noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>There are no copy operations for a promise.</p>
+<p>A <code>set</code> function throws <code>future_error</code> if a value or exception is already set.</p>
+<p>It is only possible to transmit a single result value through a promise. That may seem restrictive, but remember that the value is moved into and out of the shared state, rather than copied, so that we can cheaply pass a collection of objects. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1238</span><span class="name">promise&lt;map&lt;string,int&gt;&gt; pr — set_value(m)</span></div>
+<pre><code data-quote="c42_promise_map">promise&lt;map&lt;string,int&gt;&gt; pr;
+map&lt;string,int&gt;&gt; m;
+// ... fill m with a million &lt;string,int&gt; pairs ...
+pr.set_value(m);</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>map&lt;string,int&gt;&gt; m;</code> with a double <code>&gt;&gt;</code> — after the template id the extra <code>&gt;</code> is unexpected. The intended code is <code>map&lt;string,int&gt; m;</code>. The listing is kept verbatim.</div>
+<p>A task may then extract that map from a corresponding future at essentially zero cost.</p>
+
+  <h3 id="s42-4-3">42.4.3 packaged_task</h3>
+  <p class="pages">Book pages 1238–1241</p>
+  <p>A <code>packaged_task</code> holds a task and a future/promise pair.</p>
+  <pre><code>future
+promise
+value
+
+get()
+set_value(x)
+set_exception(px)
+return x
+throw x</code></pre>
+  <p>We pass a task (a function or a function object) that we want executed to a <code>packaged_task</code>. When our task executes a <code>return x</code>, it causes a <code>set_value(x)</code> on the <code>packaged_task</code>’s promise. Similarly, a <code>throw x</code> causes a <code>set_exception(px)</code> where <code>px</code> is an exception_ptr for <code>x</code>. Basically, the <code>packaged_task</code> executes its task, <code>f(args)</code>, like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1239</span><span class="name">int ff(int i)</span></div>
+<pre><code data-quote="c42_ff">int ff(int i)
+{
+    if (i) return i;
+    throw runtime_error("ff(0)");
+}</code></pre>
+  </div>
+<p>A <code>packaged_task</code> offers a fairly conventional set of operations:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_packaged_task_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>packaged_task pt {};</td><td>Default constructor: pt holds no task; noexcept</td></tr>
+<tr><td>packaged_task pt {f};</td><td>Construct pt holding f; f is moved into pt; use the default allocator; explicit</td></tr>
+<tr><td>packaged_task pt {allocator_arg_t,a,f};</td><td>Construct pt holding f; f is moved into pt; use allocator a; explicit</td></tr>
+<tr><td>packaged_task pt {pt2};</td><td>Move constructor: pt gets pt2’s state; after the move pt2 does not have a task; noexcept</td></tr>
+<tr><td>pt=move(pt2)</td><td>Move assignment: pt gets pt2’s state; decrease the use count for pt’s former shared state; after the move pt2 does not have a task; noexcept</td></tr>
+<tr><td>pt.~packaged_task();</td><td>Destructor: abandon the shared state</td></tr>
+<tr><td>pt.swap(pt2)</td><td>Exchange the values of pt and pt2; noexcept</td></tr>
+<tr><td>pt.valid()</td><td>Does pt have a shared state? It does if it has had a task given to it and not been moved from; noexcept</td></tr>
+<tr><td>fu=pt.get_future()</td><td>fu is the future for pt’s promise; throws future_error if called twice</td></tr>
+<tr><td>pt()(args)</td><td>Execute f(args); a return x in f() does a set_value(x) to pt’s promise, a throw x in f() does a set_exception(px) to pt’s promise; px is an exception_ptr to x</td></tr>
+<tr><td>pt.make_ready_at_exit(args)</td><td>Call f(args); don’t make the result available until thread exit</td></tr>
+<tr><td>pt.reset()</td><td>Reset to initial state; abandon the old state</td></tr>
+<tr><td>swap(pt,pt2)</td><td>pt.swap(pt2)</td></tr>
+<tr><td>uses_allocator&lt;PT,A&gt;</td><td>true_type if PT uses allocator type A</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>A <code>packaged_task</code> can be moved but not copied. A <code>packaged_task</code> may copy its task, and a copy of a task is assumed to yield the same result as the original. This is important because a task may be moved with its <code>packaged_task</code> onto the stack of a new thread.</p>
+<p>To abandon a shared state (as is done by the destructor and the move) means making it ready. If there is no value or exception stored, a pointer to a <code>future_error</code> is stored (§42.4.1).</p>
+<p>The advantage of <code>make_ready_at_exit()</code> is that the result is not available until destructors for <code>thread_local</code> variables have been executed.</p>
+<p>There is no <code>get_promise()</code> operation to match <code>get_future()</code>. The use of the promise is completely handled by the packaged_task.</p>
+<p>For a really simple example we don’t even need any threads. First define a simple task:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1240</span><span class="name">auto v1 = pt1.get_future() … try { cout &lt;&lt; v1.get() … }</span></div>
+<pre><code data-quote="c42_packaged_task_use">packaged_task&lt;int(int)&gt; pt1 {ff};  // store ff in pt1
+packaged_task&lt;int(int)&gt; pt2 {ff};  // store ff in pt2
+
+pt1(1);                            // let pt1 call ff(1);
+pt2(0);                            // let pt2 call ff(0);
+
+auto v1 = pt1.get_future();
+auto v2 = pt2.get_future();
+
+try {
+    cout &lt;&lt; v1.get() &lt;&lt; '\n';  // will print
+    cout &lt;&lt; v2.get() &lt;&lt; '\n';  // will throw
+}
+catch (exception&amp; e) {
+    cout &lt;&lt; "exception: " &lt;&lt; e.what() &lt;&lt; '\n';
+}
+
+1
+exception: ff(0)</code></pre>
+  </div>
+<p>We could have gotten exactly the same effect by simply writing:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1240</span><span class="name">try { cout &lt;&lt; ff(1) … ff(0) … } catch (exception&amp; e)</span></div>
+<pre><code data-quote="c42_simple_try">try {
+    cout &lt;&lt; ff(1) &lt;&lt; '\n';  // will print
+    cout &lt;&lt; ff(0) &lt;&lt; '\n';  // will throw
+}
+catch (exception&amp; e) {
+    cout &lt;&lt; "exception: " &lt;&lt; e.what() &lt;&lt; '\n';
+}</code></pre>
+  </div>
+<p>The point is that the packaged_task version works exactly like the version using ordinary function calls even when the calls of the task (here <code>ff</code>) and the calls of the <code>get()</code>s are in different threads. We can concentrate on specifying the tasks, rather than thinking about threads and locks.</p>
+<p>We can move the future, the packaged_task, or both around. Eventually, the packaged_task is invoked and its task deposits its result in the future without having to know either which thread executed it or which thread will receive the result. This is simple and general.</p>
+<p>Consider a thread that processes a series of requests. It could be a GUI thread, a thread owning access to a piece of specialized hardware, or indeed any server that serializes access to a resource through a queue. We can implement such a service as a queue of messages (§42.3.4), or we could pass tasks to be executed:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1241</span><span class="name">server.put(move(job1)) — server.put(move(job2)) — server.put(move(job3))</span></div>
+<pre><code data-quote="c42_server_queue">using PTT = Res(Args);
+
+Sync_queue&lt;packaged_task&lt;PTT&gt;&gt; server;
+
+Res f(Args);                                  // function: do something
+struct G {
+    Res operator()(Args);                     // function object: do something
+    // ...
+};
+auto h = [=](Args a) { /* do something */ };  // lambda
+
+packaged_task&lt;PTT&gt; job1(f);
+packaged_task&lt;PTT&gt; job2(G{});
+packaged_task&lt;PTT&gt; job3(h);
+
+auto f1 = job1.get_future();
+auto f2 = job2.get_future();
+auto f3 = job3.get_future();
+
+server.put(move(job1));
+server.put(move(job2));
+server.put(move(job3));
+
+auto r1 = f1.get();
+auto r2 = f2.get();
+auto r3 = f3.get();</code></pre>
+  </div>
+<p>The server thread would take the <code>packaged_tasks</code> from the server queue and execute them in some suitable order. Typically, the tasks would carry data with them from the calling context.</p>
+<p>The tasks are written essentially like ordinary functions, function objects, and lambdas. The server calls the tasks essentially like ordinary (callback) functions. The <code>packaged_tasks</code> are actually easier for the server to use than ordinary functions because the handling of their exceptions has been taken care of.</p>
+
+  <h3 id="s42-4-4">42.4.4 future</h3>
+  <p class="pages">Book pages 1241–1243</p>
+  <p>A <code>future</code> is a handle to a shared state (§42.4.1). It is where a task can retrieve a result deposited by a promise (§42.4.2).</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_future_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>future fu {};</td><td>Default constructor: no shared state; noexcept</td></tr>
+<tr><td>future fu {fu2};</td><td>Move constructor: fu gets fu2’s shared state, if any; fu2 no longer has a shared state; noexcept</td></tr>
+<tr><td>fu.~future()</td><td>Destructor: release the shared state, if any</td></tr>
+<tr><td>fu=move(fu2)</td><td>Move assignment: fu gets fu2’s shared state, if any; fu2 no longer has a shared state; release fu’s old shared state, if any</td></tr>
+<tr><td>sf=fu.share()</td><td>Move fu’s value into a shared_future sf; fu no longer has a shared state</td></tr>
+<tr><td>x=fu.get()</td><td>fu’s value is moved into x; if an exception was stored in fu, throw it; fu no longer has a shared state; don’t try to get() twice</td></tr>
+<tr><td>fu.get()</td><td>For future&lt;void&gt;: like x=fu.get(), but don’t move any value</td></tr>
+<tr><td>fu.valid()</td><td>Is fu valid? that is, does fu have a shared state? noexcept</td></tr>
+<tr><td>fu.wait()</td><td>Block until a value arrives</td></tr>
+<tr><td>fs=fu.wait_for(d)</td><td>Block until a value arrives or for a duration d; fs tells if a value is ready, a timeout occurred, or execution was deferred</td></tr>
+<tr><td>fs=fu.wait_until(tp)</td><td>Block until a value arrives or until a time_point tp; fs tells if a value is ready, a timeout occurred, or execution was deferred</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>A <code>future</code> holds a unique value and offers no copy operations.</p>
+<p>The value, if any, is moved out of a future. So <code>get()</code> can only be called once. If you potentially need to read a result several times (e.g., by different tasks), use a <code>shared_future</code> (§42.4.5).</p>
+<p>It is undefined what happens if you try to <code>get()</code> twice. In fact, it is undefined what happens if you try to do any operation except a first <code>get()</code>, a <code>valid()</code>, or a destructor on a future that is not <code>valid()</code>.</p>
+<p>The standard ‘‘encourages’’ an implementation to throw a <code>future_error</code> with the error condition <code>no_state</code> in such cases.</p>
+<p>If a <code>future&lt;T&gt;</code>’s value type, <code>T</code>, is void or a reference, special rules apply for <code>get()</code>:</p>
+<ul>
+  <li><code>future&lt;void&gt;::get()</code> doesn’t return a value: it just returns or throws an exception.</li>
+  <li><code>future&lt;T&amp;&gt;::get()</code> returns a <code>T&amp;</code>. A reference isn’t an object, so the library must have transmitted something else, such as a <code>T*</code>, and <code>get()</code> converts that (back) into a <code>T&amp;</code>.</li>
+</ul>
+<p>The status of a future can be observed by calling <code>wait_for()</code> and <code>wait_until()</code>:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_future_status_api">
+        <thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>ready</td><td>The future has a value</td></tr>
+<tr><td>timeout</td><td>The operation timed out</td></tr>
+<tr><td>deferred</td><td>The execution of the future’s task is deferred until a get()</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The possible errors from operations on futures are:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_future_errors_api">
+        <thead><tr><th>Error condition</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>broken_promise</td><td>A promise abandoned the state before supplying a value</td></tr>
+<tr><td>future_already_retrieved</td><td>A second get() on a future</td></tr>
+<tr><td>promise_already_satisfied</td><td>A second set_value() or set_exception() on a promise()</td></tr>
+<tr><td>no_state</td><td>An operation tried to access a promise’s shared state before that state was created (e.g., get_future() or set_value())</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>In addition, an operation on the <code>T</code> value of <code>shared_future&lt;T&gt;::get()</code> could possibly throw (e.g., an unusual move operation).</p>
+<p>Looking at the <code>future&lt;T&gt;</code> table, I find that I miss two useful functions:</p>
+<ul>
+  <li><code>wait_for_all(args)</code>: Wait until every future in args has a value.</li>
+  <li><code>wait_for_any(args)</code>: Wait until one future in args has a value.</li>
+</ul>
+<p>I can easily implement a version of <code>wait_for_all()</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1243</span><span class="name">vector&lt;T&gt; wait_for_all(vector&lt;future&lt;T&gt;&gt;&amp; vf)</span></div>
+<pre><code data-quote="c42_wait_for_all">template&lt;typename T&gt;
+vector&lt;T&gt; wait_for_all(vector&lt;future&lt;T&gt;&gt;&amp; vf)
+{
+    vector&lt;T&gt; res;
+    for (auto&amp; fu : vf)
+        res.push_back(fu.get());
+    return res;
+}</code></pre>
+  </div>
+<p>That’s easy enough to use, but it has a flaw: if I wait for ten futures, I risk my thread getting blocked ten times. Ideally, my thread would be blocked and unblocked at most once. However, for many uses, this <code>wait_for_all()</code> implementation is good enough: if some of the tasks are long-running, the extra waits will not be significant. On the other hand, if all tasks are short, they will most likely have finished after the first wait.</p>
+<p>An implementation of <code>wait_for_any()</code> is trickier. First we need a way of checking if a future is ready. Surprisingly, that is done by using <code>wait_for()</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1243</span><span class="name">int wait_for_any(vector&lt;future&lt;T&gt;&gt;&amp; vf, steady_clock::duration d)</span></div>
+<pre><code data-quote="c42_wait_for_any">template&lt;typename T&gt;
+int wait_for_any(vector&lt;future&lt;T&gt;&gt;&amp; vf, steady_clock::duration d)
+    // return index of ready future
+    // if no future is ready, wait for d before trying again
+{
+    while(true) {
+        for (int i=0; i!=vf.size(); ++i) {
+            if (!vf[i].valid()) continue;
+            switch (vf[i].wait_for(seconds{0})) {
+            case future_status::ready:
+                return i;
+            case future_status::timeout:
+                break;
+            case future_status::deferred:
+                throw runtime_error("wait_for_all(): deferred future");
+            }
+        }
+        this_thread::sleep_for(d);
+    }
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The error message inside <code>wait_for_any()</code> reads <code>"wait_for_all(): deferred future"</code> — the message should name <code>wait_for_any()</code>. The listing is kept verbatim.</div>
+<p>Using <code>wait_for(seconds{0})</code> to get the status of a future is not obvious, but <code>wait_for()</code> will tell us why it resumed, and it tests for ready before suspending. It is common, but unfortunately not guaranteed, that <code>wait_for(seconds{0})</code> returns immediately rather than trying to suspend for zero time.</p>
+<p>I decided to consider a deferred task (§42.4.6) an error for my uses.</p>
+<p>Note the check for <code>valid()</code>. Trying <code>wait_for()</code> on an invalid future (e.g., a future on which you have already done a <code>get()</code>) will cause a hard-to-find error. At best, you can hope for a (probably surprising) exception being thrown.</p>
+<p>Like the implementation of <code>wait_for_all()</code>, this implementation has a flaw: ideally, the caller of <code>wait_for_any()</code> should never have to wake up just to find that no tasks had completed and should be unblocked immediately when one does. This simple implementation only approximates that. With a large <code>d</code> a useless wake-up is unlikely but implies the possibility of an unnecessarily long wait.</p>
+<p>The <code>wait_for_all()</code> and <code>wait_for_any()</code> functions are useful building blocks for concurrent algorithms. I use them in §42.4.6.</p>
+
+  <h3 id="s42-4-5">42.4.5 shared_future</h3>
+  <p class="pages">Book pages 1244–1245</p>
+  <p>The result value of a future can be read only once: it is moved. Thus, if you want to read the value repeatedly or potentially have it read by multiple readers, you must copy it, and then read the copy. That’s what a <code>shared_future</code> does. Every usable <code>shared_future</code> is directly or indirectly initialized by moving the value out of a future with the same result type.</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_shared_future_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>shared_future sf {};</td><td>Default constructor: no shared state; noexcept</td></tr>
+<tr><td>shared_future sf {fu};</td><td>Constructor: move value from future fu; fu no longer has a state; noexcept</td></tr>
+<tr><td>shared_future sf {sf2};</td><td>Copy and move constructor; the move constructor is noexcept</td></tr>
+<tr><td>sf.~future()</td><td>Destructor: release the shared state, if any</td></tr>
+<tr><td>sf=sf2</td><td>Copy assignment</td></tr>
+<tr><td>sf=move(sf2)</td><td>Move assignment; noexcept</td></tr>
+<tr><td>x=sf.get()</td><td>sf’s value is copied into x; if an exception was stored in fu, throw it</td></tr>
+<tr><td>sf.get()</td><td>For shared_future&lt;void&gt;: like x=sf.get() but doesn’t copy any value</td></tr>
+<tr><td>sf.valid()</td><td>Does sf have a shared state? noexcept</td></tr>
+<tr><td>sf.wait()</td><td>Block until a value arrives</td></tr>
+<tr><td>fs=sf.wait_for(d)</td><td>Block until a value arrives or for a duration d; fs tells if a value is ready, a timeout occurred, or execution was deferred</td></tr>
+<tr><td>fs=sf.wait_until(tp)</td><td>Block until a value arrives or until a time_point tp; fs tells if a value is ready, a timeout occurred, or execution was deferred</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>Obviously, shared_future is very similar to future. The key difference is that a <code>shared_future</code> moves its value to a location where it can be repeatedly read and shared. As for <code>future&lt;T&gt;</code>, special rules apply for <code>get()</code> when a <code>shared_future&lt;T&gt;</code>’s value type, <code>T</code>, is void or a reference:</p>
+<ul>
+  <li><code>shared_future&lt;void&gt;::get()</code> doesn’t return a value: it just returns or throws an exception.</li>
+  <li><code>shared_future&lt;T&amp;&gt;::get()</code> returns a <code>T&amp;</code>. A reference isn’t an object, so the library must have transmitted something else, such as a <code>T*</code>, and <code>get()</code> converts that (back) into a <code>T&amp;</code>.</li>
+  <li><code>shared_future&lt;T&gt;::get()</code> returns a <code>const T&amp;</code> when <code>T</code> is not a reference.</li>
+</ul>
+<p>Unless the returned object is a reference, it is const, so it can safely be accessed from several threads without synchronization. If the returned object is a non-const reference, you need some form of mutual exclusion to avoid data races on the referred-to object.</p>
+
+  <h3 id="s42-4-6">42.4.6 async()</h3>
+  <p class="pages">Book pages 1245–1246</p>
+  <p>Given <code>future</code> and <code>promise</code> (§42.4.1) and <code>packaged_task</code> (§42.4.3), we can write simple tasks without worrying too much about threads. Given those, a thread is just something you give a task to run.</p>
+  <p>However, we still need to consider how many threads to use and whether a task is best run on the current thread or on another. Such decisions can be delegated to a thread launcher, that is, a function that decides whether to create a new thread, to recycle an old thread, or simply run the task on the current thread.</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_async_api">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>fu=async(policy,f,args)</td><td>Execute f(args) according to launch policy policy</td></tr>
+<tr><td>fu=async(f,args)</td><td>fu=async(launch::async|launch::deferred,f,args)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The <code>async()</code> function is basically a simple interface to a launcher of unknown sophistication. A call of <code>async()</code> returns a <code>future&lt;R&gt;</code> where <code>R</code> is the type of its task’s result. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1245</span><span class="name">future&lt;double&gt; fd = async(square, 2)</span></div>
+<pre><code data-quote="c42_async_example">double square(int i) { return i*i; }
+
+future&lt;double&gt; fd = async(square,2);
+double d = fd.get();</code></pre>
+  </div>
+<p>If a thread is launched to execute <code>square(2)</code>, we may have a record slow way of executing 2∗2. The notation can be simplified by the use of <code>auto</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1245</span><span class="name">auto fd = async(square, 2) — auto d = fd.get()</span></div>
+<pre><code data-quote="c42_async_auto">double square(int i) { return i*i; }
+
+auto fd = async(square,2);
+auto d = fd.get();</code></pre>
+  </div>
+<p>In principle, a caller of <code>async()</code> could provide a huge variety of information to help the implementation of <code>async()</code> decide whether to launch a new thread, rather than simply executing the task on the current thread. For example, we can easily imagine a programmer wanting to give the launcher a hint about how long a task is likely to run. However, only two policies are currently standard:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c42_launch_policy_api">
+        <thead><tr><th>Policy</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>async</td><td>Execute the task as if a new thread was created to do so</td></tr>
+<tr><td>deferred</td><td>Execute the task at the point of a get() for the task’s future</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>Note the <em>as if</em>. The launcher has wide discretionary powers when it comes to launching a new thread or not. For example, since the default policy is <code>async|deferred</code> (async or deferred), it is not too fanciful to imagine an <code>async()</code> that decided to use <code>deferred</code> for <code>async(square,2)</code>, so that the execution reduced to <code>fd.get()</code> calling <code>square(2)</code>. I could even imagine an optimizer reducing that whole code fragment to <code>double d = 4;</code></p>
+<p>However, we should not expect an implementation of <code>async()</code> to be optimized for such trivial examples. Implementer efforts are better spent on realistic examples where the task performs a significant amount of computation so that launching on a new or ‘‘recycled’’ thread could be reasonably considered.</p>
+<p>By a ‘‘recycled thread’’ I mean a thread from a collection of threads (a thread pool) that <code>async()</code> may create once and use over and over to execute a variety of tasks. Depending on the implementation of system threads, this can drastically lower the cost of executing a task on a thread. If a thread is recycled, the launcher must take care that a task does not see leftover state from a previous task executed on the thread and that a task does not store pointers to its stack or <code>thread_local</code> data (§42.2.8) in nonlocal storage. Such data could conceivably be used for security violations.</p>
+<p>A simple and realistic use of <code>async()</code> would be to spawn a task to collect input from a user:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1246</span><span class="name">void user() — auto handle = async([](){ return input_interaction_manager(); })</span></div>
+<pre><code data-quote="c42_user">void user()
+{
+    auto handle = async([](){ return input_interaction_manager(); });
+    // ...
+    auto input = handle.get();
+    // ...
+}</code></pre>
+  </div>
+<p>Such a task often requires some data from the caller. I used a lambda to make it obvious that I can pass arguments or allow access to local variables. When using a lambda to specify a task, beware of capturing local variables by reference. That could lead to data races or unfortunate cache access patterns by two threads accessing the same stack frame. Also, beware that capturing members of an object using <code>[this]</code> (§11.4.3.3) implies that the members of the object are accessed indirectly (through <code>this</code>), rather than copied, so that the object is subject to data races unless you make certain that it is not. If in doubt, copy (pass or capture by value, <code>[=]</code>).</p>
+<p>It is often important that we can select a scheduling policy ‘‘late’’ and change it as needed. For example, I might use <code>launch::deferred</code> for initial debugging. That would eliminate errors related to concurrency until I had eliminated sequential errors. Also, I can often go back to <code>launch::deferred</code> to determine if an error really is related to concurrency.</p>
+<p>Over time, more launch policies may become available, and maybe some systems offer better launch policies than others. In such cases, I might be able to improve the performance of my code by a local change of launch policy, rather than by reworking subtle details of the program logic. This, again, is an effect of the fundamental simplicity of the task-based model (§42.4).</p>
+<p>Having <code>launch::async|launch::deferred</code> as the default launch policy can be a practical problem. Basically, it is not so much a default as a lacking design decision. An implementation might decide that ‘‘no concurrency’’ is a good idea and always use <code>launch::deferred</code>. If your experiments with concurrency show results surprisingly similar to single-thread execution, try being explicit about the launch policy.</p>
+
+  <h3 id="s42-4-7">42.4.7 A Parallel find() Example</h3>
+  <p class="pages">Book pages 1246–1250</p>
+  <p>A <code>find()</code> does a linear search of a sequence. Imagine having millions of items that are not easily sorted so that <code>find()</code> is the right algorithm for finding something. This could be slow, so instead of searching once starting at the beginning and going until the end, we might start 100 <code>find()</code>s each on a hundredth of the data.</p>
+  <p>First, we represent the data as a vector of <code>Record</code>s:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1246</span><span class="name">extern vector&lt;Record&gt; goods — data to be searched</span></div>
+<pre><code data-quote="c42_extern_goods">extern vector&lt;Record&gt; goods;  // data to be searched</code></pre>
+  </div>
+<p>An individual (sequential) task is simply a use of the standard-library <code>find_if()</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1247</span><span class="name">Record* find_rec(vector&lt;Record&gt;&amp; vr, int first, int last, Pred pr)</span></div>
+<pre><code data-quote="c42_find_rec">template&lt;typename Pred&gt;
+Record* find_rec(vector&lt;Record&gt;&amp; vr, int first, int last, Pred pr)
+{
+    vector&lt;Record&gt;::iterator p = std::find_if(vr.begin()+first,vr.begin()+last,pr);
+    if (p == vr.begin()+last)
+        return nullptr;  // at end: no record found
+    return &amp;*p;          // found: return a pointer to the element
+}</code></pre>
+  </div>
+<p>Unfortunately, we have to decide on a ‘‘grain’’ of parallelism. That is, we need to specify the number of records to be searched sequentially.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1247</span><span class="name">const int grain = 50000</span></div>
+<pre><code data-quote="c42_grain">const int grain = 50000;  // number of records for a linear search</code></pre>
+  </div>
+<p>Picking a number like that is a very primitive way of choosing a grain size. It is hard to choose well unless a lot is known about the hardware, the library implementation, the data, and the algorithm. Experimentation is essential. Tools and frameworks that save us from having to pick a grain size or help us choose can be most useful. However, for a simple illustration of basic standard-library facilities and the most basic techniques for their use, grain is sufficient.</p>
+<p>The <code>pfind()</code> (‘‘parallel find’’) function simply does the number of <code>async()</code> calls required by the grain and the number of <code>Record</code>s. Then, it <code>get()</code>s the results:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1247</span><span class="name">Record* pfind(vector&lt;Record&gt;&amp; vr, Pred pr)</span></div>
+<pre><code data-quote="c42_pfind">template&lt;typename Pred&gt;
+Record* pfind(vector&lt;Record&gt;&amp; vr, Pred pr)
+{
+    assert(vr.size()%grain==0);
+
+    vector&lt;future&lt;Record*&gt;&gt; res;
+
+    for (int i = 0; i!=vr.size(); i+=grain)
+        res.push_back(async(find_rec&lt;Pred&gt;,ref(vr),i,i+grain,pr));
+
+    for (int i = 0; i!=res.size(); ++i)  // look for a result in the futures
+        if (auto p = res[i].get())       // did the task find a match?
+            return p;
+
+    return nullptr;                      // no match found
+}</code></pre>
+  </div>
+<p>Finally, we can initiate a search:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1247</span><span class="name">void find_cheap_red()</span></div>
+<pre><code data-quote="c42_find_cheap_red">void find_cheap_red()
+{
+    assert(goods.size()%grain==0);
+
+    Record* p = pfind(goods,
+                    [](Record&amp; r) { return r.price&lt;200 &amp;&amp; r.color==Color::red; });
+    cout &lt;&lt; "record "&lt;&lt; *p &lt;&lt; '\n';
+}</code></pre>
+  </div>
+<p>This first version of a parallel <code>find()</code> first spawns a lot of tasks and then proceeds to wait for them in order. Like <code>std::find_if()</code>, it reports the first element that matches the predicate; that is, it finds the element with the lowest index that matches. That may be fine, but:</p>
+<ul>
+  <li>We could end up waiting for a lot of tasks that don’t find anything (maybe only the last task finds something).</li>
+  <li>We may throw away a lot of information that could be useful (maybe a thousand items match our criteria).</li>
+</ul>
+<p>The first problem may not be as bad as it sounds. Assume (somewhat recklessly) that launching a thread doesn’t cost anything and that we have as many processing units as there are tasks; then we would still get the result in roughly the time it took to process one task. That is, we would potentially get our result in the time taken to examine 50,000 records rather than millions. If we have N processing units, the results will be delivered in batches of results for N∗50000 records. If no record is found until the last segment of the vector, the time will be roughly <code>vr.size()/(N*grain)</code> units.</p>
+<p>Instead of waiting for each task in order, we could try to look at the results in the order the tasks completed. That is, we could use <code>wait_for_any()</code> (§42.4.4). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1248</span><span class="name">Record* pfind_any(vector&lt;Record&gt;&amp; vr, Pred pr)</span></div>
+<pre><code data-quote="c42_pfind_any">template&lt;typename Pred&gt;
+Record* pfind_any(vector&lt;Record&gt;&amp; vr, Pred pr)
+{
+    vector&lt;future&lt;Record*&gt;&gt; res;
+
+    for (int i = 0; i!=vr.size(); i+=grain)
+        res.push_back(async(find_rec&lt;Pred&gt;,ref(vr),i,i+grain,pr));
+
+    for (int count = res.size(); count; --count) {
+        int i = wait_for_any(res,microseconds{10});  // find a completed task
+        if (auto p = res[i].get())                   // did the task find a match?
+            return p;
+    }
+
+    return nullptr;                                  // no match found
+}</code></pre>
+  </div>
+<p>A <code>get()</code> renders its future invalid, so we don’t get to look at a partial result twice.</p>
+<p>I use <code>count</code> to make sure I don’t keep looking after all tasks have reported back. Apart from that, <code>pfind_any()</code> is as simple as <code>pfind()</code>. Whether there is a performance advantage to <code>pfind_any()</code> over <code>pfind()</code> depends on lots of things, but the key observation is that to (potentially) gain advantages of concurrency, we had to use a slightly different algorithm. Like <code>find_if()</code>, <code>pfind()</code> returns its first match, whereas <code>pfind_any()</code> returns whichever match it first found. Often, the best parallel algorithm for a problem is a variant of the idea for a sequential solution, rather than a simple repetition of the sequential solution.</p>
+<p>In this case, the obvious question is “But do you really only need one match?” Given concurrency, it makes more sense to find all matches. Doing so is easy. All we need to do is to let each task return a vector of matches, rather than just a simple match:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1249</span><span class="name">vector&lt;Record*&gt; find_all_rec(vector&lt;Record&gt;&amp; vr, int first, int last, Pred pr)</span></div>
+<pre><code data-quote="c42_find_all_rec">template&lt;typename Pred&gt;
+vector&lt;Record*&gt; find_all_rec(vector&lt;Record&gt;&amp; vr, int first, int last, Pred pr)
+{
+    vector&lt;Record*&gt; res;
+    for (int i=first; i!=last; ++i)
+        if (pr(vr[i]))
+            res.push_back(&amp;vr[i]);
+    return res;
+}</code></pre>
+  </div>
+<p>This <code>find_all_rec()</code> is arguably simpler than the original <code>find_rec()</code>.</p>
+<p>Now we just need to launch <code>find_all_rec()</code> a suitable number of times and wait for the results:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1249</span><span class="name">vector&lt;Record*&gt; pfind_all(vector&lt;Record&gt;&amp; vr, Pred pr)</span></div>
+<pre><code data-quote="c42_pfind_all">template&lt;typename Pred&gt;
+vector&lt;Record*&gt; pfind_all(vector&lt;Record&gt;&amp; vr, Pred pr)
+{
+    vector&lt;future&lt;vector&lt;Record*&gt;&gt;&gt; res;
+
+    for (int i = 0; i!=vr.size(); i+=grain)
+        res.push_back(async(find_all_rec&lt;Pred&gt;,ref(vr),i,i+grain,pr));
+
+    vector&lt;vector&lt;Record*&gt;&gt; r2 = wait_for_all(res);
+
+    vector&lt;Record*&gt; r;
+    for (auto&amp; x : r2)  // merge results
+        for (auto p : x)
+            r.push_back(p);
+    return r;
+}</code></pre>
+  </div>
+<p>Had I just returned a <code>vector&lt;vector&lt;Record*&gt;&gt;</code>, this <code>pfind_all()</code> would have been the simplest parallelizing function so far. However, by merging the vectors returned into a single one, <code>pfind_all()</code> became an example of a common and popular group of parallel algorithms:</p>
+<ol>
+  <li>Create a number of tasks to be run.</li>
+  <li>Run the tasks in parallel.</li>
+  <li>Merge the results.</li>
+</ol>
+<p>This is the basic idea that, when developed into a framework so that the details of concurrent execution have been completely hidden, is commonly referred to as <em>map-reduce</em> [Dean,2004].</p>
+<p>The example can be run like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1249</span><span class="name">void find_all_cheap_red()</span></div>
+<pre><code data-quote="c42_find_all_cheap_red">void find_all_cheap_red()
+{
+    assert(goods.size()%grain==0);
+
+    auto vp = pfind_all(goods,
+        [](Record&amp; r) { return r.price&lt;200 &amp;&amp; r.color==Color::red; });
+    for (auto p : vp)
+        cout &lt;&lt; "record "&lt;&lt; *p &lt;&lt; '\n';
+}</code></pre>
+  </div>
+<p>Finally, we must consider if the effort to parallelize was worthwhile. To do so, I added simple sequential versions to my test:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1250</span><span class="name">void just_find_cheap_red() — void just_find_all_cheap_red()</span></div>
+<pre><code data-quote="c42_just_find">void just_find_cheap_red()
+{
+    auto p = find_if(goods.begin(),goods.end(),
+        [](Record&amp; r) { return r.price&lt;200 &amp;&amp; r.color==Color::red; });
+    if (p!=goods.end())
+            cout &lt;&lt; "record "&lt;&lt; *p &lt;&lt; '\n';
+    else
+            cout &lt;&lt; "not found\n";
+}
+
+void just_find_all_cheap_red()
+{
+    auto vp = find_all_rec(goods,0,goods.size(),
+        [](Record&amp; r) { return r.price&lt;200 &amp;&amp; r.color==Color::red; });
+    for (auto p : vp)
+        cout &lt;&lt; "record "&lt;&lt; *p &lt;&lt; '\n';
+}</code></pre>
+  </div>
+<p>For my simple test data and my (relatively) simple laptop with only four hardware threads, I did not find any consistent or significant performance differences. In this case, the cost of thread creation in the immature implementation of <code>async()</code> dominates the effects of concurrency. If I needed significant parallel speedup right now, I would implement my own variant of <code>async()</code> based on a pre-created set of threads and a work queue, along the lines of a <code>Sync_queue</code> (§42.3.4) of <code>packaged_tasks</code> (§42.4.3). Note that such a significant optimization can be done without changing my task-based parallel <code>find()</code> program. From the application’s point of view, replacing the standard-library <code>async()</code> with an optimized version is an implementation detail.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — the packaged_task example from §42.4.3, plus an async() demo from §42.4.6: <code>tasks42.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">tasks42.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c42tasks" data-std="c++17" data-file="tasks42.cpp">#include &lt;exception&gt;
+#include &lt;future&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+// The packaged_task example from §42.4.3, plus an async() demo from §42.4.6.
+int ff(int i)
+{
+    if (i) return i;
+    throw std::runtime_error("ff(0)");
+}
+
+int main() {
+    std::packaged_task&lt;int(int)&gt; pt1 {ff};
+    std::packaged_task&lt;int(int)&gt; pt2 {ff};
+    pt1(1);
+    pt2(0);
+
+    auto v1 = pt1.get_future();
+    auto v2 = pt2.get_future();
+    try {
+        std::cout &lt;&lt; v1.get() &lt;&lt; '\n';
+        std::cout &lt;&lt; v2.get() &lt;&lt; '\n';
+    } catch (std::exception&amp; e) {
+        std::cout &lt;&lt; "exception: " &lt;&lt; e.what() &lt;&lt; '\n';
+    }
+
+    auto fu = std::async([] { return 20 + 22; });
+    std::cout &lt;&lt; "async(20 + 22) = " &lt;&lt; fu.get() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c42tasks">1
+exception: ff(0)
+async(20 + 22) = 42</pre>
+  </div>
+  </details>
+</section>
+<section id="s42-5">
+  <h2><span class="num">42.5</span>Advice</h2>
+  <p class="pages">Book pages 1250–1251</p>
+  <ol class="numbered" id="ch42-adv-rules">
+    <li>A thread is a type-safe interface to a system thread; §42.2.</li>
+    <li>Do not destroy a running thread; §42.2.2.</li>
+    <li>Use <code>join()</code> to wait for a thread to complete; §42.2.4.</li>
+    <li>Consider using a <code>guarded_thread</code> to provide RAII for threads; §42.2.4.</li>
+    <li>Do not <code>detach()</code> a thread unless you absolutely have to; §42.2.4.</li>
+    <li>Use <code>lock_guard</code> or <code>unique_lock</code> to manage mutexes; §42.3.1.4.</li>
+    <li>Use <code>lock()</code> to acquire multiple locks; §42.3.2.</li>
+    <li>Use <code>condition_variables</code> to manage communication among threads; §42.3.4.</li>
+    <li>Think in terms of tasks that can be executed concurrently, rather than directly in terms of threads; §42.4.</li>
+    <li>Value simplicity; §42.4.</li>
+    <li>Return a result using a <code>promise</code> and get a result from a <code>future</code>; §42.4.1.</li>
+    <li>Don’t <code>set_value()</code> or <code>set_exception()</code> to a promise twice; §42.4.2.</li>
+    <li>Use <code>packaged_tasks</code> to handle exceptions thrown by tasks and to arrange for value return; §42.4.3.</li>
+    <li>Use a <code>packaged_task</code> and a <code>future</code> to express a request to an external service and wait for its response; §42.4.3.</li>
+    <li>Don’t <code>get()</code> twice from a <code>future</code>; §42.4.4.</li>
+    <li>Use <code>async()</code> to launch simple tasks; §42.4.6.</li>
+    <li>Picking a good granularity of concurrent tasks is difficult: experiment and measure; §42.4.7.</li>
+    <li>Whenever possible, hide concurrency behind the interface of a parallel algorithm; §42.4.7.</li>
+    <li>A parallel algorithm may be semantically different from a sequential solution to the same problem (e.g., <code>pfind_all()</code> vs. <code>find()</code>); §42.4.7.</li>
+    <li>Sometimes, a sequential solution is simpler and faster than a concurrent solution; §42.4.7.</li>
+  </ol>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all forty-one chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all forty-two chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
     <li><code>std::make_unique</code> (C++14) creates a <code>unique_ptr</code> without writing <code>new</code>.</li>
     <li>C++17 fold expressions cover many uses of variadic templates without recursion.</li>
     <li>C++20 added <code>std::jthread</code>, a thread that joins itself when destroyed.</li>
+    <li>C++20’s <code>std::jthread</code> (and <code>std::jthread::request_stop()</code>) wraps a thread in an RAII handle that joins itself on destruction — the RAII idea from §42.2.4’s <code>guarded_thread</code> made standard.</li>
+    <li>C++20 added <code>std::latch</code> and <code>std::barrier</code>, which replace the busy-wait loops and condition_variables in §42.3.4 for “wait for N threads” — wait on a specific count of threads, not on an event.</li>
+    <li>The <code>std::async</code> launch policies <code>launch::async</code> and <code>launch::deferred</code> from §42.4.6 are now joined by <code>std::launch::async_reset</code> in some proposals; the standard default remains <code>async|deferred</code>, so experimenting with the launch policy (§42.4.6) is still the recommended approach.</li>
     <li>C++14 added <code>std::quoted</code>, which handles the quotation marks in I/O like <code>Entry</code>’s for you.</li>
     <li>C++17 added <code>std::string_view</code>, for reading text without copying it, and structured bindings:
         <code>for (const auto&amp; [name, number] : phone_book)</code>.</li>
@@ -64444,7 +66309,7 @@ two reads, both volatile: the compiler is not allowed to assume t1 == t2</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–41 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–42 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
