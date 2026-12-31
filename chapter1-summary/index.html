@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–33 Summary · The C++ Programming Language</title>
+<title>Chapters 1–34 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -1040,6 +1040,32 @@
     <li><a class="sub" href="#s33-6-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
+  <h2>Chapter 34</h2>
+  <ul>
+    <li><a href="#ch34">Chapter 34 overview</a></li>
+    <li><a href="#s34-1">34.1 Introduction</a></li>
+    <li><a href="#s34-2">34.2 “Almost Containers”</a></li>
+    <li><a class="sub" href="#s34-2-1">34.2.1 array</a></li>
+    <li><a class="sub" href="#s34-2-2">34.2.2 bitset</a></li>
+    <li><a class="sub" href="#s34-2-3">34.2.3 vector&lt;bool&gt;</a></li>
+    <li><a class="sub" href="#s34-2-4">34.2.4 Tuples</a></li>
+    <li><a href="#s34-3">34.3 Resource Management Pointers</a></li>
+    <li><a class="sub" href="#s34-3-1">34.3.1 unique_ptr</a></li>
+    <li><a class="sub" href="#s34-3-2">34.3.2 shared_ptr</a></li>
+    <li><a class="sub" href="#s34-3-3">34.3.3 weak_ptr</a></li>
+    <li><a href="#s34-4">34.4 Allocators</a></li>
+    <li><a class="sub" href="#s34-4-1">34.4.1 The Default Allocator</a></li>
+    <li><a class="sub" href="#s34-4-2">34.4.2 Allocator Traits</a></li>
+    <li><a class="sub" href="#s34-4-3">34.4.3 Pointer Traits</a></li>
+    <li><a class="sub" href="#s34-4-4">34.4.4 Scoped Allocators</a></li>
+    <li><a href="#s34-5">34.5 The Garbage Collection Interface</a></li>
+    <li><a href="#s34-6">34.6 Uninitialized Memory</a></li>
+    <li><a class="sub" href="#s34-6-1">34.6.1 Temporary Buffers</a></li>
+    <li><a class="sub" href="#s34-6-2">34.6.2 raw_storage_iterator</a></li>
+    <li><a href="#s34-7">34.7 Advice</a></li>
+    <li><a class="sub" href="#s34-7-a">Three programs — the chapter in code</a></li>
+    <li><a href="#since">Since this edition</a></li>
+  </ul>
 </nav>
 
 <main>
@@ -1055,7 +1081,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch33">33</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch34">34</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -51451,11 +51477,1770 @@ act() = bye</pre>
     <p><strong>bind / placeholders / ref / function</strong> (§33.5.1, §33.5.3): bind one argument with <code>bind()</code>, reorder arguments with placeholders, delay dereferencing with <code>ref()</code>, and assign a lambda to a <code>function&lt;std::string()&gt;</code>.</p>
 </section>
 
+<header class="hero" id="ch34">
+  <p class="eyebrow">Chapter 34 · Study summary · Part IV: The Standard Library</p>
+  <h1>Memory and Resources</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 974–1007</p>
+  <blockquote class="epigraph">Anyone can have an idea; it’s what you do with the idea that’s the important thing.<cite>Terry Pratchett · Chapter 34 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  Code listings are reproduced verbatim (marked <span class="tag book">From the book</span> with the page) — including the book’s own
+  errors, which are kept verbatim and flagged. The printed tables in §34.2, §34.2.2, §34.2.4, §34.3.1, §34.3.2, §34.3.3 and §34.4.4
+  are quoted as tables, and the folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++17 mode.
+  Any “Watch out” notes flag the book’s own errors and leftovers, which are kept verbatim.
+</div>
+
+<section id="ch34-overview">
+  <h2>Chapter 34 in one minute</h2>
+  <ul>
+    <li><strong>Almost containers</strong> — built-in arrays, <code>array</code>, <code>bitset</code>, <code>vector&lt;bool&gt;</code>, <code>pair</code> and <code>tuple</code> — are containers that don’t fit perfectly into the STL framework: some are fixed-size, some access elements through proxy objects, some are tuples-unaware.</li>
+    <li><strong>Resource management pointers</strong> — <code>unique_ptr</code> (exclusive ownership), <code>shared_ptr</code> (shared ownership) and <code>weak_ptr</code> (breaking loops in circular shared structures) express who owns a dynamically-allocated object, with the deleter being what it means to destroy it.</li>
+    <li><strong>Allocators</strong> — including the default allocator and the <code>allocator_traits</code> / <code>pointer_traits</code> “trick” / <code>scoped_allocator_adaptor</code> machinery — let a container declare where and how its elements are stored.</li>
+    <li><strong>The garbage collection interface</strong> is a last-resort option for leaking systems; garbage collection is not a panacea, nor is it a required part of C++.</li>
+    <li><strong>Uninitialized memory</strong> — <code>get_temporary_buffer</code>, <code>return_temporary_buffer</code> and <code>raw_storage_iterator</code> — is for container/algorithm implementers, not for everyday code.</li>
+  </ul>
+</section>
+
+<section id="s34-1">
+  <h2><span class="num">34.1</span>Introduction</h2>
+  <p class="pages">Book page 974</p>
+  <p>This chapter presents facilities that are more specialized or deal with raw memory (as opposed to typed objects). The STL
+    (Chapters 31–33) is the most highly structured and general part of the standard library for the management and manipulation
+    of data. This chapter covers the specialized facilities around it: the “almost containers”, the resource management pointers,
+    the allocators, the garbage collection interface, and uninitialized memory.</p>
+</section>
+
+<section id="s34-2">
+  <h2><span class="num">34.2</span>“Almost Containers”</h2>
+  <p class="pages">Book pages 974–982</p>
+  <p>The standard library provides several containers that don’t fit perfectly into the STL framework (§31.4, §32.2, §33.1).
+    I sometimes refer to those as “almost containers” (§31.4), but that is not quite fair: they hold elements, so they are
+    containers, but each has restrictions or added facilities that make them awkward in the context of the STL. Describing them
+    separately also simplifies the description of the STL.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">“Almost Containers” — p. 974</span></div>
+    <div class="scroll">
+      <table data-table="c34_almost_containers">
+        <thead><tr><th>Almost container</th><th>What it is</th></tr></thead><tbody>
+<tr><td>T[N]</td><td>Built-in array: a fixed-size continuously allocated sequence of N elements of type T; implicitly converts to a T*</td></tr>
+<tr><td>array&lt;T,N&gt;</td><td>A fixed-size continuously allocated sequence of N elements of type T; like the built-in array, but with most problems solved</td></tr>
+<tr><td>bitset&lt;N&gt;</td><td>A fixed-size sequence of N bits</td></tr>
+<tr><td>vector&lt;bool&gt;</td><td>A sequence of bits compactly stored in a specialization of vector</td></tr>
+<tr><td>pair&lt;T,U&gt;</td><td>Two elements of types T and U</td></tr>
+<tr><td>tuple&lt;T...&gt;</td><td>A sequence of an arbitrary number of elements of arbitrary types</td></tr>
+<tr><td>basic_string&lt;C&gt;</td><td>A sequence of characters of type C; provides string operations</td></tr>
+<tr><td>valarray&lt;T&gt;</td><td>An array of numeric values of type T; provides numeric operations</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Why does the standard library provide so many containers? They serve common but different (often overlapping) needs. If the
+    standard library didn’t provide them, many people would have to design and implement their own. For example:</p>
+  <ul>
+    <li><strong>pair</strong> and <strong>tuple</strong> are heterogeneous; all other containers are homogeneous (all elements are of the same type).</li>
+    <li><strong>array</strong>, <strong>vector</strong> and <strong>tuple</strong> elements are contiguously allocated;
+        <strong>forward_list</strong> and <strong>map</strong> are linked structures.</li>
+    <li><strong>bitset</strong> and <strong>vector&lt;bool&gt;</strong> hold bits and access them through proxy objects; all other standard-library
+        containers can hold a variety of types and access elements directly.</li>
+    <li><strong>basic_string</strong> requires its elements to be some form of character and to provide string manipulation, such as
+        concatenation and locale-sensitive operations (Chapter 39) and <strong>valarray</strong> requires its elements to be numbers
+        and to provide numerical operations.</li>
+  </ul>
+  <p>No single container could serve all of these needs because some needs are contradictory, for example, “ability to grow” vs.
+    “guaranteed to be allocated in a fixed location,” and “elements do not move when elements are added” vs. “contiguously allocated.”
+    Furthermore, a very general container would imply overhead deemed unacceptable for individual containers.</p>
+
+  <h3 id="s34-2-1">34.2.1 array</h3>
+  <p>An array, defined in <code>&lt;array&gt;</code>, is a fixed-size sequence of elements of a given type where the number of
+    elements is specified at compile time. Thus, an array can be allocated with its elements on the stack, in an object, or in static
+    storage. The elements are allocated in the scope where the array is defined. An array is best understood as a built-in array with
+    its size firmly attached, without implicit, potentially surprising conversions to pointer types, and with a few convenience functions
+    built-in array. An array does not follow the “handle to elements” model of STL containers. Instead, an array directly contains
+    its elements:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 975</span><span class="name">array — the class</span></div>
+<pre><code data-quote="c34_array_struct">template&lt;typename T, size_t N&gt;  // an array of N Ts (§iso.23.3.2)
+struct array {
+/*
+    types and operations like vector's (§31.4),
+    except operations that change the container size, constructors, and assign() functions
+*/
+    void fill(const T&amp; v);      // assign N copies of v
+    void swap(array&amp;) noexcept(noexcept(swap(declval&lt;T&amp;&gt;(), declval&lt;T&amp;&gt;())));
+
+    T __elem[N];                // implementation detail
+};</code></pre>
+  </div>
+  <p>No “management information” (e.g., a size) is stored in an array. This implies that moving an array is no more efficient
+    than copying it. An array does not have a constructor or an allocator (because it does not directly allocate anything). No
+    operations to change the size are provided.</p>
+  <p>An array can be initialized by an initializer list. The number of elements in the initializer must be equal to or less than
+    the number of elements specified for the array. As usual, if the initializer list provides values for some but not all elements,
+    the remainder is initialized with the appropriate default value:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 975</span><span class="name">array initialization</span></div>
+<pre><code data-quote="c34_array_init">array&lt;int,3&gt; a1 = { 1, 2, 3 };
+
+void f()
+{
+    array&lt;string, 4&gt; aa = {"Churchill", "Clare"};
+    // 
+}</code></pre>
+  </div>
+  <p>The element count is not optional, and to save us from a special case, the number of elements can be zero. The element count
+    must be a constant expression:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 975</span><span class="name">the errors that are refused</span></div>
+<pre><code data-quote="c34_array_errors">array&lt;int&gt; ax = { 1, 2, 3 };  // error size not specified
+
+int&lt;int,0&gt; a0;
+
+void f(int n)
+{
+    array&lt;string,n&gt; aa = {"John's", "Queens' "};  // error: size not a constant expression
+    // 
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>int&lt;int,0&gt; a0;</code> in place of <code>array&lt;int,0&gt; a0;</code> — the template name <code>array</code> is missing. The “size not a constant expression” example is, by design, an error; the count being zero or zero being allowed is what the line is meant to illustrate.</div>
+  <p>If you need the element count to be variable, use <code>vector</code>. Otherwise, since the array’s element count is known at
+    compile time, <code>array’s size() is a constexpr function</code>. There is no constructor for an array that copies an argument
+    value (as there is for vector; §31.3.2). Instead, a fill() operation is provided:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 976</span><span class="name">fill() — assigning every element</span></div>
+<pre><code data-quote="c34_array_fill">void f()
+{
+    array&lt;int,8&gt; aa;  // uninitialized, so far
+    aa.fill(99);      // assign eight copies of 99
+    // ...
+}</code></pre>
+  </div>
+  <p>Because an array doesn’t follow the “handle to elements” model, swap() has to actually swap elements so that swapping two
+    <code>array</code>s applies swap() to N pairs of Ts. When necessary, an array can be explicitly passed to a C-style function that
+    expects a pointer. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 976</span><span class="name">C-style interfaces</span></div>
+<pre><code data-quote="c34_array_cstyle">void f(int* p, int sz);                    // C-style interface
+
+void g()
+{
+    array&lt;int,10&gt; a;
+
+    f(a,a.size());                         // error: no conversion
+    f(&amp;a[0],a.size());                     // C-style use
+    f(a.data(),a.size());                  // C-style use
+
+    auto p = find(a.begin(),a.end(),777);  // C++/STL-style use
+    // ...
+}</code></pre>
+  </div>
+  <p>Why would we use an array when vector is so much more flexible? Because an array is less flexible, it is simpler. Occasionally,
+    there is a significant performance advantage to be had by directly accessing elements allocated on the stack rather than allocating
+    elements on the free store, accessing them indirectly through the vector (a handle), and then deallocating them. On the other hand,
+    the stack is a limited resource (especially on some embedded systems), and stack overflow is nasty.</p>
+  <p>Why would we use an array when we could use a built-in array? An array knows its size, so it is easy to use with standard-library
+    algorithms, and it can be copied (using <code>=</code> or initialization). However, my main reason to prefer array is that it saves
+    me from surprising nasty conversions to pointers:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 976</span><span class="name">the built-in-array disaster</span></div>
+<pre><code data-quote="c34_array_disaster">void h()
+{
+    Circle a1[10];
+    array&lt;Circle,10&gt; a2;
+    // ...
+    Shape* p1 = a1;  // OK: disaster waiting to happen
+    Shape* p2 = a2;  // error: no conversion of array&lt;Circle,10&gt; to Shape*
+    p1[3].draw();    // disaster
+}</code></pre>
+  </div>
+  <p>The “disaster” comment assumes that <code>sizeof(Shape)</code> &lt; <code>sizeof(Circle)</code>, so that subscripting a Circle[]
+    through a Shape* gives a wrong offset (§27.2.1, §17.5.1.4). All standard containers provide this advantage over built-in arrays.</p>
+  <p>An array can be seen as a tuple (§34.2.4) where all elements are of the same type. The standard library provides support for that
+    view — <code>tuple_size</code> and <code>tuple_element</code> can be applied to arrays:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 977</span><span class="name">array as a tuple — tuple_size and tuple_element</span></div>
+<pre><code data-quote="c34_array_tuple">tuple_size&lt;array&lt;T,N&gt;&gt;::value      // N
+tuple_element&lt;S,array&lt;T,N&gt;&gt;::type  // T</code></pre>
+  </div>
+  <p>A <code>get&lt;i&gt;</code> function provides indexed access. The standard-library <code>get</code> works for arrays:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 977</span><span class="name">get&lt;i&gt; — access by index</span></div>
+<pre><code data-quote="c34_array_get">template&lt;size_t index, typename T, size_t N&gt;
+    T&amp; get(array&lt;T,N&gt;&amp; a) noexcept;
+template&lt;size_t index, typename T, size_t N&gt;
+    T&amp;&amp; get(array&lt;T,N&gt;&amp;&amp; a) noexcept;
+template&lt;size_t index, typename T, size_t N&gt;
+    const T&amp; get(const array&lt;T,N&gt;&amp; a) noexcept;</code></pre>
+  </div>
+  <p>The tuple support is used as follows:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 977</span><span class="name">the tuple support in use</span></div>
+<pre><code data-quote="c34_array_get_ex">array&lt;int,7&gt; a = {1,2,3,5,8,13,25};
+auto x1 = get&lt;5&gt;(a);                                  // 13
+auto x2 = a[5];                                       // 13
+auto sz = tuple_size&lt;decltype(a)&gt;::value;             // 7
+typename tuple_element&lt;5,decltype(a)&gt;::type x3 = 13;  // x3 is an int</code></pre>
+  </div>
+  <p>These type functions are for people writing code that expects tuples. Using a constexpr function and a type alias improves
+    readability:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 977</span><span class="name">the type-alias improvement (and the book’s typo)</span></div>
+<pre><code data-quote="c34_array_alias">auto sz = Tuple_size&lt;decltype(a)&gt;();   // 7
+
+Tuple_element&lt;5,decltype(a)&gt; x3 = 13;  // x3 is an int</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s own “improved” example is not valid as printed — it writes <code>Tuple_size&lt;decltype(a)&gt;()</code> and <code>Tuple_element&lt;5,decltype(a)&gt; x3 = 13;</code>, where the names are not declared and the call/object syntax doesn’t belong. They should read <code>tuple_size&lt;decltype(a)&gt;::value</code> and <code>tuple_element&lt;5,decltype(a)&gt; x3 = 13;</code>.</div>
+  <h3 id="s34-2-2">34.2.2 bitset</h3>
+  <p>Aspects of a system, such as the state of an input stream (§38.4.5.1), are often represented as a set of flags indicating binary
+    conditions such as good/bad, true/false, and on/off. C++ supports the notion of small sets of flags efficiently through bitwise
+    operations on integers (§11.1.1). Class <code>bitset&lt;N&gt;</code> generalizes this notion and offers greater convenience by
+    providing operations on a sequence of <strong>N</strong> bits <code>[0:N)</code>, where <strong>N</strong> is known at compile time.
+    For sets of bits that don’t fit into a long long int, using a bitset is much more convenient than using integers directly. For
+    smaller sets, bitset is usually optimized. If you want to name the bits, rather than numbering them, the alternatives are to use
+    a set (§31.4.3), an enumeration (§8.4), or a bit-field (§8.2.7).</p>
+  <p>A <code>bitset&lt;N&gt;</code> is an array of N bits. It is presented in <code>&lt;bitset&gt;</code>. A bitset differs from a
+    <code>vector&lt;bool&gt;</code> (§34.2.3) by being of fixed size, from set (§31.4.3) by having its bits indexed by integers rather than
+    associatively by value, and from both <code>vector&lt;bool&gt;</code> and set by providing operations to manipulate the bits.</p>
+  <p>It is not possible to address a single bit directly using a built-in pointer (§7.2). Consequently, bitset provides a
+    reference-to-bit (proxy) type. This is actually a generally useful technique for addressing objects for which a built-in pointer
+    for some reason is unsuitable:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 978</span><span class="name">bitset — the reference-to-bit</span></div>
+<pre><code data-quote="c34_bitset_ref">template&lt;size_t N&gt;
+class bitset {
+public:
+    class reference {                                     // reference to a single bit:
+        friend class bitset;
+        reference() noexcept;
+    public:                                               // support zero-based subscripting
+                                                          // in [0:b.size())
+        ~reference() noexcept;
+        reference&amp; operator=(bool x) noexcept;            // for b[i] = x;
+        reference&amp; operator=(const reference&amp;) noexcept;  // for b[i] = b[j];
+        bool operator~() const noexcept;                  // return ~b[i]
+        operator bool() const noexcept;                   // for x = b[i];
+        reference&amp; flip() noexcept;                       // b[i].flip();
+    };
+    // ...
+};</code></pre>
+  </div>
+  <p>For historical reasons, <code>bitset</code> differs in style from other standard-library classes. For example, if an index
+    (also known as a bit position) is out of range, an <code>out_of_range</code> exception is thrown. No iterators are provided. Bit
+    positions are numbered from right to left in the same way bits often are in a word, so the value of <code>b[i]</code> is
+    <code>pow(2,i)</code>. Thus, a bitset can be thought of as an N-bit binary number.</p>
+
+  <h4 id="s34-2-2-1">34.2.2.1 Constructors</h4>
+  <p>A bitset can be constructed with a specified number of zeros, from the bits in an unsigned long long int, or from a string:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">bitset&amp;lt;N&amp;gt; Constructors — pp. 978–979 (§iso.20.5.1)</span></div>
+    <div class="scroll">
+      <table data-table="c34_bitset_constructors">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>bitset bs {};</td><td>N zero bits</td></tr>
+<tr><td>bitset bs {n};</td><td>Bits from n; n is an unsigned long long</td></tr>
+<tr><td>bitset bs {s,i,n,z,o};</td><td>n bits [i:i+n) of s; s is a basic_string&lt;C,Tr,A&gt;; z is the character of type C used for zero; o is the character of type C used for one; explicit</td></tr>
+<tr><td>bitset bs {s,i,n,z};</td><td>bitset bs {s,i,n,z,C{’1’}};</td></tr>
+<tr><td>bitset bs {s,i,n};</td><td>bitset bs {s,i,n,C{’0’},C{’1’}};</td></tr>
+<tr><td>bitset bs {s,i};</td><td>bitset bs {s,i,npos,C{’0’},C{’1’}};</td></tr>
+<tr><td>bitset bs {s};</td><td>bitset bs {s,0,npos,C{’0’},C{’1’}};</td></tr>
+<tr><td>bitset bs {p,n,z,o};</td><td>n bits [p:p+n); p is a C-style string of type C*; z is the character of type C used for zero; o is the character of type C used for one; explicit</td></tr>
+<tr><td>bitset bs {p,n,z};</td><td>bitset bs {p,n,z,C{’0’}};</td></tr>
+<tr><td>bitset bs {p,n};</td><td>bitset bs {p,n,C{’1’},C{’0’}};</td></tr>
+<tr><td>bitset bs {p};</td><td>bitset bs {p,npos,C{’1’},C{’0’}};</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The position <code>npos</code> is string&lt;C&gt;’s “beyond the end” position, meaning “all characters until the end” (§36.3).</p>
+  <p>When an unsigned long long int argument is supplied, each bit in the integer is used to initialize the corresponding bit in the
+    bitset (if any). A basic_string (§36.3) argument does the same, except that the character ‘0’ gives the bit value 0, the character
+    ‘1’ gives the bit value 1, and other characters cause an <code>invalid_argument</code> exception to be thrown. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 979</span><span class="name">bitset construction</span></div>
+<pre><code data-quote="c34_bitset_example">void f()
+{
+    bitset&lt;10&gt; b1;                                 // all 0
+
+    bitset&lt;16&gt; b2 = 0xaaaa;                        // 1010101010101010
+    bitset&lt;32&gt; b3 = 0xaaaa;                        // 00000000000000001010101010101010
+
+    bitset&lt;10&gt; b4 {"1010101010"};                  // 1010101010
+    bitset&lt;10&gt; b5 {"10110111011110",4};            // 0111011110
+
+    bitset&lt;10&gt; b6 {string{"1010101010"}};          // 1010101010
+    bitset&lt;10&gt; b7 {string{"10110111011110"},4};    // 0111011110
+    bitset&lt;10&gt; b8 {string{"10110111011110"},2,8};  // 0011011101
+
+    bitset&lt;10&gt; b9 {string{"n0g00d"}};              // invalid_argument thrown
+    bitset&lt;10&gt; b10 = string{"101001"};             // error: no implicit string to bitset
+                                                   // conversion
+}</code></pre>
+  </div>
+  <p>A key idea in the design of bitset is that an optimized implementation can be provided for bitsets that fit in a single word.
+    The interface reflects this assumption.</p>
+
+  <h4 id="s34-2-2-2">34.2.2.2 bitset Operations</h4>
+  <p>A bitset provides the operators for accessing individual bits and for manipulating all bits in the set:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">bitset&amp;lt;N&amp;gt; Operations — pp. 979–980 (§iso.20.5)</span></div>
+    <div class="scroll">
+      <table data-table="c34_bitset_ops">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>bs[i]</td><td>The ith bit of bs</td></tr>
+<tr><td>bs.test(i)</td><td>The ith bit of bs; throw out_of_range if i is not in [0:bs.size())</td></tr>
+<tr><td>bs&amp;=bs2</td><td>Bitwise and</td></tr>
+<tr><td>bs|=bs2</td><td>Bitwise or</td></tr>
+<tr><td>bs^=bs2</td><td>Bitwise exclusive or</td></tr>
+<tr><td>bs&lt;&lt;=n</td><td>Logical left shift (fill with zeros)</td></tr>
+<tr><td>bs&gt;&gt;=n</td><td>Logical right shift (fill with zeros)</td></tr>
+<tr><td>bs.set()</td><td>Set every bit of bs to 1</td></tr>
+<tr><td>bs.set(i,v)</td><td>bs[i]=v</td></tr>
+<tr><td>bs.reset()</td><td>Set every bit of bs to 0</td></tr>
+<tr><td>bs.reset(i)</td><td>b[i]=0;</td></tr>
+<tr><td>bs.flip()</td><td>bs[i]=~bs[i] for every bit in bs</td></tr>
+<tr><td>bs.flip(i)</td><td>bs[i]=~bs[i]</td></tr>
+<tr><td>bs2=~bs</td><td>Make complement set: bs2=bs, bs2.flip()</td></tr>
+<tr><td>bs2=bs&lt;&lt;n</td><td>Make left-shifted set: bs2=bs, bs2&lt;&lt;=n</td></tr>
+<tr><td>bs2=bs&gt;&gt;n</td><td>Make right-shifted set: bs2=bs, bs2&gt;&gt;=n</td></tr>
+<tr><td>bs3=bs&amp;bs2</td><td>Bitwise and: bs3[i]=bs[i]&amp;bs2[i] for each bit in bs</td></tr>
+<tr><td>bs3=bs|bs2</td><td>Bitwise or: bs3[i]=bs[i]|bs2[i] for each bit in bs</td></tr>
+<tr><td>bs3=bs^bs2</td><td>Bitwise exclusive or: bs3[i]=bs[i]^bs2[i] for each bit in bs</td></tr>
+<tr><td>is&gt;&gt;bs</td><td>Read from is into bs; is is an istream</td></tr>
+<tr><td>os&lt;&lt;bs</td><td>Write bs to os; os is an ostream</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The <code>&gt;&gt;</code> and <code>&lt;&lt;</code> are I/O operators when their first operand is an iostream; otherwise, they are
+    shift operators and their second operand must be an integer. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 980</span><span class="name">bitset with I/O and shifts</span></div>
+<pre><code data-quote="c34_bitset_iop">bitset&lt;9&gt; bs ("110001111"};
+cout &lt;&lt; bs &lt;&lt; '\n';   // write "110001111" to cout
+auto bs2 = bs&lt;&lt;3;     // bs2 == "001111000";
+cout &lt;&lt; bs2 &lt;&lt; '\n';  // write "001111000" to cout
+cin &gt;&gt; bs;            // read from cin
+bs2 = bs&gt;&gt;3;          // bs2 == "000110001" if the input were "110001111"
+cout &lt;&lt; bs2 &lt;&lt; '\n';  // write "000110001" to cout</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>bitset&lt;9&gt; bs</code> line is missing its closing parenthesis — it reads <code>bitset&lt;9&gt; bs ("110001111"};</code> — so the initializer list is not closed. Kept verbatim.</div>
+  <p>When bits are shifted, a logical (rather than cyclic) shift is used. That implies that some bits “fall off the end” and that
+    some positions get the default value 0. Note that because size_t is an unsigned type, it is not possible to shift by a negative
+    number. It does, however, imply that b&lt;&lt;−1 shifts by a very large positive value, thus leaving every bit of the bitset b with
+    the value 0. Your compiler should warn against this.</p>
+  <p>A bitset also supports common operations such as size(), ==, I/O, etc.:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">More bitset&amp;lt;N&amp;gt; Operations — pp. 980–981 (§iso.20.5)</span></div>
+    <div class="scroll">
+      <table data-table="c34_bitset_more_ops">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>n=bs.to_ulong()</td><td>n is the unsigned long corresponding to bs</td></tr>
+<tr><td>n=bs.to_ullong()</td><td>n is the unsigned long long corresponding to bs</td></tr>
+<tr><td>s=bs.to_string&amp;lt;C,Tr,A&amp;gt;(c0,c1)</td><td>s[i]=(b[i])?c1:c0; s is a basic_string&amp;lt;C,Tr,A&amp;gt;</td></tr>
+<tr><td>s=bs.to_string&amp;lt;C,Tr,A&amp;gt;(c0)</td><td>s=bs.template to_string&amp;lt;C,Tr,A&amp;gt;(c0,C{’1’})</td></tr>
+<tr><td>s=bs.to_string&amp;lt;C,Tr,A&amp;gt;()</td><td>s=bs.template to_string&amp;lt;C,Tr,A&amp;gt;(C{’0’},C{’1’})</td></tr>
+<tr><td>n=bs.count()</td><td>n is the number of bits with value 1 in bs</td></tr>
+<tr><td>n=bs.size()</td><td>n is the number of bits in bs</td></tr>
+<tr><td>bs==bs2</td><td>Do bs and b2 have the same value?</td></tr>
+<tr><td>bs!=bs2</td><td>!(bs==bs2)</td></tr>
+<tr><td>bs.all()</td><td>Do all bits in bs have the value 1?</td></tr>
+<tr><td>bs.any()</td><td>Does any bit in bs have the value 1?</td></tr>
+<tr><td>bs.none()</td><td>Does no bit in bs have the value 1?</td></tr>
+<tr><td>hash&amp;lt;bitset&amp;lt;N&amp;gt;&amp;gt;</td><td>Specialization of hash for bitset&amp;lt;N&amp;gt;</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The operations to_ullong() and to_string() provide the inverse operations to the constructors. To avoid nonobvious
+    conversions, named operations were preferred over conversion operators. If the value of the bitset has so many significant bits
+    that it cannot be represented as an unsigned long, to_ulong() throws <code>overflow_error</code>; so does to_ullong() if its
+    bitset argument doesn’t fit.</p>
+  <p>Fortunately, the template arguments for the basic_string returned by to_string are defaulted. For example, we could write
+    out the binary representation of an int:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 981</span><span class="name">binary() — to_string()</span></div>
+<pre><code data-quote="c34_binary">void binary(int i)
+{
+    bitset&lt;8*sizeof(int)&gt; b = i;                                            // assume 8-bit
+                                                                            // byte (see
+                                                                            // also §40.2)
+
+    cout &lt;&lt; b.to_string&lt;char,char_traits&lt;char&gt;,allocator&lt;char&gt;&gt;() &lt;&lt; '\n';  // general and
+                                                                            // verbose
+    cout &lt;&lt; b.to_string&lt;char&gt;() &lt;&lt; '\n';                                    // use default
+                                                                            // traits and
+                                                                            // allocator
+    cout &lt;&lt; b.to_string&lt;&gt;() &lt;&lt; '\n';                                        // use all
+                                                                            // defaults
+    cout &lt;&lt; b.to_string() &lt;&lt; '\n';                                          // use all
+                                                                            // defaults
+}</code></pre>
+  </div>
+  <p>This prints the bits represented as 1s and 0s from left to right, with the most significant bit leftmost, so that argument 123
+    would give the output <code>00000000000000000000000001111011</code> four times (once per call).</p>
+  <p>For this example, it is simpler to directly use the bitset output operator:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 981</span><span class="name">binary2() — direct &lt;&lt;</span></div>
+<pre><code data-quote="c34_binary2">void binary2(int i)
+{
+    bitset&lt;8*sizeof(int)&gt; b = i;  // assume 8-bit byte (see also §40.2)
+    cout &lt;&lt; b &lt;&lt; '\n';
+}</code></pre>
+  </div>
+  <h3 id="s34-2-3">34.2.3 vector&lt;bool&gt;</h3>
+  <p>The vector&lt;bool&gt; from <code>&lt;vector&gt;</code> is a specialization of vector (§31.4) providing compact storage of bits (bools):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 982</span><span class="name">vector&lt;bool&gt; — specialization of vector</span></div>
+<pre><code data-quote="c34_vector_bool">template&lt;typename A&gt;
+class vector&lt;bool,A&gt; {                                      // specialization of vector&lt;T,A&gt;
+                                                            // (§31.4)
+public:
+    using const_reference = bool;
+    using value_type = bool;
+    // like vector&lt;T,A&gt;
+
+    class reference {                                       // support zero-based
+                                                            // subscripting in [0:v.size())
+        friend class vector;
+        reference() noexcept;
+    public:
+        ~reference();
+        operator bool() const noexcept;
+        reference&amp; operator=(const bool x) noexcept;        // v[i] = x
+        reference&amp; operator=(const reference&amp; x) noexcept;  // v[i] = v[j]
+        void flip() noexcept;                               // flip the bit: v[i]= ̃v[i]
+    };
+
+    void flip() noexcept;                                   // flip all bits of v
+
+    // ...
+};</code></pre>
+  </div>
+  <p>The similarity to bitset is obvious, but, unlike bitset but like vector&lt;T&gt;, vector&lt;bool&gt; has an allocator and can
+    have its size changed. As in a vector&lt;T&gt;, elements of a vector&lt;bool&gt; with higher indices have higher addresses — this
+    is exactly the opposite of the layout in a bitset. Also, there is no direct support for converting integers and strings to and
+    from a vector&lt;bool&gt;.</p>
+  <p>Use vector&lt;bool&gt; as you would any other vector&lt;T&gt;, but expect operations on a single bit to be less efficient than the
+    equivalent operations on a vector&lt;char&gt;. Also, it is impossible in C++ to completely faithfully mimic the behavior of a
+    (built-in) reference with a proxy, so don’t try to be subtle about rvalue/lvalue distinctions when using a vector&lt;bool&gt;.</p>
+
+  <h3 id="s34-2-4">34.2.4 Tuples</h3>
+  <p>The standard library provides two ways of grouping values of arbitrary types into a single object:</p>
+  <ul>
+    <li><strong>A pair</strong> (§34.2.4.1) holds two values.</li>
+    <li><strong>A tuple</strong> (§34.2.4) holds zero or more values.</li>
+  </ul>
+  <p>We use pair when it is useful to know (statically) that we have exactly two values. With tuple, we always have to deal with all
+    possible numbers of values.</p>
+
+  <h4 id="s34-2-4-1">34.2.4.1 pair</h4>
+  <p>In <code>&lt;utility&gt;</code>, the standard library provides class <code>pair</code> for manipulating pairs of values:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 983</span><span class="name">pair — the class</span></div>
+<pre><code data-quote="c34_pair_struct">template&lt;typename T, typename U&gt;
+struct pair {
+    using first_type = T;   // the type of the first element
+    using second_type = U;  // the type of the second element
+
+    T first;                // first element
+    U second;               // second element
+
+    // ...
+};</code></pre>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">pair&amp;lt;T,U&amp;gt; — p. 983 (§iso.20.3.2)</span></div>
+    <div class="scroll">
+      <table data-table="c34_pair_members">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>pair p {}</td><td>Default constructor: pair p {T{},U{}}; constexpr</td></tr>
+<tr><td>pair p {x,y}</td><td>p.first is initialized to x and p.second is initialized to y</td></tr>
+<tr><td>pair p {p2}</td><td>Construct from the pair p2: pair p {p2.first,p2.second};</td></tr>
+<tr><td>pair p {piecewise_construct,t,t2}</td><td>p.first is constructed from the elements of tuple t, and p.second is constructed from the elements of tuple t2</td></tr>
+<tr><td>p.˜pair()</td><td>Destructor: destroy t.first and t.second</td></tr>
+<tr><td>p2=p</td><td>Copy assignment: p2.first=p.first and p2.second=p.second</td></tr>
+<tr><td>p2=move{p}</td><td>Move assignment: p2.first=move(p.first) and p2.second=move(p.second)</td></tr>
+<tr><td>p.swap(p2)</td><td>Exchange the values of p and p2</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The destructor row prints <code>destroy t.first and t.second</code> — the book should say <code>p.first and p.second</code> (note it also writes <code>p.˜pair()</code> for the destructor). Kept verbatim.</div>
+  <p>An operation on pair is noexcept if the corresponding operations on its elements are. Similarly, copy or move operations exist
+    for a pair if the corresponding operations on its elements do. The elements <code>first</code> and <code>second</code> are members
+    that we can directly read and write. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 983</span><span class="name">pair — direct access to first and second</span></div>
+<pre><code data-quote="c34_pair_f">void f()
+{
+    pair&lt;string,int&gt; p {"Cambridge",1209};
+    cout &lt;&lt; p.first;  // print "Cambr idge"
+    p.second += 800;  // update year
+    // ...
+}</code></pre>
+  </div>
+  <p>The <code>piecewise_construct</code> is the name of an object of type <code>piecewise_construct_t</code> used to distinguish
+    between constructing a pair with members of tuple types and constructing a pair using tuples as argument lists for its first and
+    second. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 983</span><span class="name">the Univ struct for piecewise construction</span></div>
+<pre><code data-quote="c34_univ">struct Univ {
+    Univ(const string&amp; n, int r) : name{n}, rank{r} { }
+    string name;
+    int rank;
+    string city = "unknown";
+};</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 984</span><span class="name">pair of tuples vs pair of Univs</span></div>
+<pre><code data-quote="c34_piecewise">using Tup = tuple&lt;string,int&gt;;
+Tup t1 {"Columbia",11};                          // U.S. News 2012
+Tup t2 {"Cambridg e",2};
+
+pair&lt;Tub,Tub&gt; p1 {t1,t2};                        // pair of tuples
+pair&lt;Univ,Univ&gt; p2 {piecewise_construct,t1,t2};  // pair of Univs</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book calls the alias <code>Tup</code> but then writes <code>pair&lt;Tub,Tub&gt; p1 {t1,t2};</code> — the second argument of
+    <code>pair&lt;…,…&gt;</code> is spelled <code>Tub</code> instead of <code>Tup</code>. Kept verbatim.</div>
+  <p>That is, p1.second is t2, that is, {"Cambridge",2}. To contrast, p2.second is Univ{t2}, that is, {"Cambridge",2,"unknown"}.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">pair&amp;lt;T,U&amp;gt; Helpers — p. 984 (§iso.20.3.3, §iso.20.3.4)</span></div>
+    <div class="scroll">
+      <table data-table="c34_pair_helpers">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>p==p2</td><td>p.first==p2.first &amp;&amp; p.second==p2.second</td></tr>
+<tr><td>p&lt;p2</td><td>p.first&lt;p2.first || (!(p2.first&lt;p.first) &amp;&amp; p.second&lt;p2.second)</td></tr>
+<tr><td>p!=p2</td><td>!(p==p2)</td></tr>
+<tr><td>p&gt;p2</td><td>p2&lt;p</td></tr>
+<tr><td>p&lt;=p2</td><td>!(p2&lt;p)</td></tr>
+<tr><td>p&gt;=p2</td><td>!(p&lt;p2)</td></tr>
+<tr><td>swap(p,p2)</td><td>p.swap(p2)</td></tr>
+<tr><td>p=make_pair(x,y)</td><td>p is a pair&amp;lt;decltype(x),decltype(y)&amp;gt; holding the value x,y; if possible, move rather than copy x and y</td></tr>
+<tr><td>tuple_size&amp;lt;T&amp;gt;::value</td><td>The size of a pair of type T</td></tr>
+<tr><td>tuple_element&amp;lt;N,T&amp;gt;::type</td><td>The type of first (if N==0) or second (if N==1)</td></tr>
+<tr><td>get&amp;lt;N&amp;gt;(p)</td><td>A reference to the Nth element of the pair p; N must be 0 or 1</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The make_pair function avoids explicit mention of the element types of a pair. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 984</span><span class="name">make_pair()</span></div>
+<pre><code data-quote="c34_pair_make">auto p = make_pair("Harvard",1736);</code></pre>
+  </div>
+  <h4 id="s34-2-4-2">34.2.4.2 tuple</h4>
+  <p>In <code>&lt;tuple&gt;</code>, the standard library provides class <code>tuple</code> and various supporting facilities. A tuple
+    is a sequence of N elements of arbitrary types:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 984</span><span class="name">tuple — the class</span></div>
+<pre><code data-quote="c34_tuple_struct">template&lt;typename... Types&gt;
+class tuple {
+public:
+    // ...
+};</code></pre>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">tuple&amp;lt;Types...&amp;gt; Members — pp. 984–985 (§iso.20.4.2)</span></div>
+    <div class="scroll">
+      <table data-table="c34_tuple_members">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>tuple t {};</td><td>Default constructor: the empty tuple; constexpr</td></tr>
+<tr><td>tuple t {args};</td><td>t has one element for each element of args; explicit</td></tr>
+<tr><td>tuple t {t2};</td><td>Construct from tuple t2</td></tr>
+<tr><td>tuple t {p};</td><td>Construct from pair p</td></tr>
+<tr><td>tuple t {allocator_arg_t,a,args};</td><td>Construct from args using the allocator a</td></tr>
+<tr><td>tuple t {allocator_arg_t,a,t2};</td><td>Construct from tuple t2, using the allocator a</td></tr>
+<tr><td>tuple t {allocator_arg_t,a,p};</td><td>Construct from pair p, using the allocator a</td></tr>
+<tr><td>t.˜tuple()</td><td>Destructor: destroy each element</td></tr>
+<tr><td>t=t2</td><td>Copy assignment of tuples</td></tr>
+<tr><td>t=move(t2)</td><td>Move assignment of tuples</td></tr>
+<tr><td>t=p</td><td>Copy assignment of pair p</td></tr>
+<tr><td>t=move(p)</td><td>Move assignment of pair p</td></tr>
+<tr><td>t.swap(t2)</td><td>Exchange the values of tuples t and t2; noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The types of tuple and operands of <code>=</code> and arguments to <code>swap()</code>, etc., are not required to be the same.
+    An operation is valid if (and only if) the implied operations on elements are valid. For example, we can assign one tuple to
+    another if each element of the assigned tuple can be assigned to the target element:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 985</span><span class="name">the general rule</span></div>
+<pre><code data-quote="c34_tuple_t2">tuple&lt;string,vector&lt;double&gt;,int&gt; t2 = make_tuple("Hello, tuples!",vector&lt;int&gt;{1,2,3},'x');</code></pre>
+  </div>
+  <p>An operation is noexcept if all the element operations are, and an operation throws only if a member operation throws.
+    Similarly, a tuple operation is constexpr if the element operations are. The number of elements in each tuple of a pair of
+    operands (or arguments) must be the same.</p>
+  <p>Note that the general tuple constructor is explicit. In particular, this does not work:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 985</span><span class="name">the explicit tuple constructor</span></div>
+<pre><code data-quote="c34_rotate_error">tuple&lt;int,int,int&gt; rotate(tuple&lt;int,int,int&gt; t)
+{
+    return {t.get&lt;2&gt;(),t.g et&lt;0&gt;(),t.get&lt;1&gt;()};  // error: explicit tuple constructor
+}
+
+auto t2 = rotate({3,7,9});                       // error: explicit tuple constructor</code></pre>
+  </div>
+  <p>If all you need is two elements, you can use pair:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 985</span><span class="name">pair rotate — it works</span></div>
+<pre><code data-quote="c34_rotate_pair">pair&lt;int,int&gt; rotate(pair&lt;int,int&gt; p)
+{
+    return {p.second,p.first};
+}
+
+auto p2 = rotate({3,7});</code></pre>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">tuple&amp;lt;Types...&amp;gt; Helpers — pp. 985–986 (§iso.20.4.2.4, §iso.20.4.2.9)</span></div>
+    <div class="scroll">
+      <table data-table="c34_tuple_helpers">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>t=make_tuple(args)</td><td>Make tuple from args</td></tr>
+<tr><td>t=forward_as_tuple(args)</td><td>t is a tuple of rvalue references to the elements in args, so you can forward the elements of arg through t</td></tr>
+<tr><td>t=tie(args)</td><td>t is a tuple of lvalue references to the elements of args, so you can assign to the elements of args through t</td></tr>
+<tr><td>t=tuple_cat(args)</td><td>Concatenate tuples: args is one or more tuples; t has the members of the tuples in args in order</td></tr>
+<tr><td>tuple_size&amp;lt;T&amp;gt;::value</td><td>The number of elements of the tuple T</td></tr>
+<tr><td>tuple_elements&amp;lt;N,T&amp;gt;::type</td><td>The type of the Nth element of the tuple T</td></tr>
+<tr><td>get&amp;lt;N&amp;gt;(t)</td><td>A reference to the Nth element of the tuple t</td></tr>
+<tr><td>t==t2</td><td>Are all elements of t and t2 equal? t and t2 must have the same number of elements</td></tr>
+<tr><td>t!=t2</td><td>!(t==t2)</td></tr>
+<tr><td>t&amp;lt;t2</td><td>Does t lexicographically compare less than t2?</td></tr>
+<tr><td>t&amp;gt;t2</td><td>t2&amp;lt;t</td></tr>
+<tr><td>t&amp;lt;=t2</td><td>!(t2&amp;gt;t)</td></tr>
+<tr><td>t&amp;gt;=t2</td><td>!(t2&amp;lt;t)</td></tr>
+<tr><td>uses_allocator&amp;lt;T,A&amp;gt;::value</td><td>Can a tuple&amp;lt;T&amp;gt; be allocated by an allocator of type A?</td></tr>
+<tr><td>swap(t,t2)</td><td>t.swap(t2)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>tuple_elements&lt;N,T&gt;::type</code> (with an <code>s</code>), where the standard’s spelling is <code>tuple_element&lt;N,T&gt;::type</code>. Kept verbatim.</div>
+  <p>For example, tie() can be used to extract elements from a tuple:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 986</span><span class="name">tie() — the common case</span></div>
+<pre><code data-quote="c34_tuple_tie">auto t = make_tuple(2.71828,299792458,"Hannibal");
+double c;
+string name;
+tie(c,ignore,name) = t;  // c=299792458; name="Hannibal"</code></pre>
+  </div>
+  <p>The name <code>ignore</code> refers to an object of a type that ignores assignments. Thus, an ignore in a tie() implies that
+    attempts to assign to its tuple position are ignored. An alternative would be:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 986</span><span class="name">get&lt;i&gt;() — the explicit alternative</span></div>
+<pre><code data-quote="c34_tuple_get">double c = get&lt;0&gt;(t);     // c=299792458
+string name = get&lt;2&gt;(t);  // name="Hannibal"</code></pre>
+  </div>
+  <p>Obviously, this would be more interesting if the tuple came from ‘‘elsewhere’’ so that we didn’t trivially know the element
+    values. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 986</span><span class="name">tie() with a tuple from elsewhere</span></div>
+<pre><code data-quote="c34_tuple_compute">tuple&lt;int,double,string&gt; compute();
+// ...
+double c;
+string name;
+tie(c,ignore,name) = t;  // results in c and name</code></pre>
+  </div>
+</section>
+
+<section id="s34-3">
+  <h2><span class="num">34.3</span>Resource Management Pointers</h2>
+  <p class="pages">Book pages 986–995</p>
+  <p>A pointer points to an object (or not). However, a pointer does not indicate who (if anyone) owns the objects. That is, looking
+    just at a pointer, we have no idea who is supposed to delete the object pointed to, or how, or if at all. In <code>&lt;memory&gt;</code>,
+    we find “smart pointers” to express ownership:</p>
+  <ul>
+    <li><code>unique_ptr</code> (§34.3.1) to represent exclusive ownership</li>
+    <li><code>shared_ptr</code> (§34.3.2) to represent shared ownership</li>
+    <li><code>weak_ptr</code> (§34.3.3) to break loops in circular shared data structures</li>
+  </ul>
+  <p>These resource handles are introduced in §5.2.1.</p>
+
+  <h3 id="s34-3-1">34.3.1 unique_ptr</h3>
+  <p>The <code>unique_ptr</code> (defined in <code>&lt;memory&gt;</code>) provides a semantics of strict ownership:</p>
+  <ul>
+    <li>A unique_ptr owns the object to which it holds a pointer. That is, it is the unique_ptr’s obligation to destroy the object pointed to (if any) by its contained pointer.</li>
+    <li>A unique_ptr cannot be copied (has no copy constructor or copy assignment). However, it can be moved.</li>
+    <li>A unique_ptr stores a pointer and deletes the object pointed to (if any) using the associated deleter (if any) when it is itself destroyed (such as when a thread of control leaves the unique_ptr’s scope; §17.2.2).</li>
+  </ul>
+  <p>The uses of unique_ptr include: providing exception safety for dynamically allocated memory (§5.2.1, §13.3), passing ownership of
+    dynamically allocated memory to a function, returning dynamically allocated memory from a function, and storing pointers in
+    containers. Think of unique_ptr as being represented by a simple pointer (“the contained pointer”) or (if it has a deleter)
+    as a pair of pointers:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 987</span><span class="name">unique_ptr — the class</span></div>
+<pre><code data-quote="c34_unique_ptr_class">template&lt;typename T, typename D = default_delete&lt;T&gt;&gt;
+class unique_ptr {
+public:
+    using pointer = ptr;  // type of the contained pointer;
+                    // ptr is D::pointer if that is defined, otherwise T*
+    using element_type = T;
+    using deleter_type = D;
+
+    // ...
+};</code></pre>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">unique_ptr&amp;lt;T,D&amp;gt; — p. 988 (§iso.20.7.1.2)</span></div>
+    <div class="scroll">
+      <table data-table="c34_unique_ptr_ops">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>unique_ptr up {}</td><td>Default constructor: cp=nullptr; constexpr; noexcept</td></tr>
+<tr><td>unique_ptr up {p}</td><td>cp=p; use the default deleter; explicit; noexcept</td></tr>
+<tr><td>unique_ptr up {p,del}</td><td>cp=p; del is the deleter; noexcept</td></tr>
+<tr><td>unique_ptr up {up2}</td><td>Move constructor: cp.p=up2.p; up2.p=nullptr; noexcept</td></tr>
+<tr><td>up.˜unique_ptr()</td><td>Destructor: if cp!=nullptr invoke cp’s deleter</td></tr>
+<tr><td>up=up2</td><td>Move assigment: up.reset(up2.cp); up2.cp=nullptr; up gets up2’s deleter; up’s old object (if any) is deleted; noexcept</td></tr>
+<tr><td>up=nullptr</td><td>up.reset(nullptr); that is, delete up’s old object, if any</td></tr>
+<tr><td>bool b {up};</td><td>Conversion to bool: up.cp!=nullptr; explicit</td></tr>
+<tr><td>x=*up</td><td>x=up.cp; for contained non-arrays only</td></tr>
+<tr><td>x=up-&amp;gt;m</td><td>x=up.cp-&amp;gt;m; for contained non-arrays only</td></tr>
+<tr><td>x=up[n]</td><td>x=up.cp[n]; for contained arrays only</td></tr>
+<tr><td>x=up.get()</td><td>x=up.cp</td></tr>
+<tr><td>del=up.get_deleter()</td><td>del is up’s deleter</td></tr>
+<tr><td>p=up.release()</td><td>p=up.cp; up.cp=nullptr</td></tr>
+<tr><td>up.reset(p)</td><td>If up.cp!=nullptr call deleter for up.cp; up.cp=p</td></tr>
+<tr><td>up.reset()</td><td>up.cp=pionter{} (probably nullptr); call the deleter for the old value of up.cp</td></tr>
+<tr><td>up.swap(up2)</td><td>Exchange up and up2’s values; noexcept</td></tr>
+<tr><td>up==up2</td><td>up.cp==up2.cp</td></tr>
+<tr><td>up&amp;lt;up2</td><td>up.cp&amp;lt;up2.cp</td></tr>
+<tr><td>up!=up2</td><td>!(up==up2)</td></tr>
+<tr><td>up&amp;gt;up2</td><td>up2&amp;lt;up</td></tr>
+<tr><td>up&amp;lt;=up2</td><td>!(up2&amp;gt;up)</td></tr>
+<tr><td>up&amp;gt;=up2</td><td>!(up2&amp;lt;up)</td></tr>
+<tr><td>swap(up,up2)</td><td>up.swap(up2)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The <code>up.reset()</code> row prints <code>up.cp=pionter{}</code> — <code>pionter</code> should be <code>nullptr</code>. Probably just a typographical miss, but it’s a different word; kept verbatim. Also note the <code>up=up2</code> row’s “Move assigment” spelling.</div>
+  <p>Note: unique_ptr does not offer a copy constructor or copy assignment. Had it done so, the meaning of “ownership” would
+    have been very hard to define and/or use. If you feel the need for copies, consider using a <code>shared_ptr</code> (§34.3.2).</p>
+  <p>It is possible to have a unique_ptr for a built-in array. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 988</span><span class="name">unique_ptr — built-in array support</span></div>
+<pre><code data-quote="c34_unique_ptr_sequence">unique_ptr&lt;int[]&gt; make_sequence(int n)
+{
+    unique_ptr p {new int[n]};
+    for (int i=0; i&lt;n; ++i)
+        p[i]=i;
+    return p;
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s own example writes <code>unique_ptr p {new int[n]};</code> with no template arguments on <code>unique_ptr</code> — the function’s return type is <code>unique_ptr&lt;int[]&gt;</code>, so the inner object must be <code>unique_ptr&lt;int[]&gt; p</code>. Kept verbatim.</div>
+  <p>This is provided as a specialization:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 989</span><span class="name">unique_ptr — the array specialization</span></div>
+<pre><code data-quote="c34_unique_ptr_spec">template&lt;typename T, typename D&gt;
+class unique_ptr&lt;T[],D&gt; {  // specialization for arrays (§iso.20.7.1.3)
+                        // the default D=default_delete&lt;T&gt; comes from the general unique_ptr
+public:
+// ... like the unique_ptr for individual objects, but with [] instead of * and -&gt; ...
+};</code></pre>
+  </div>
+  <p>To avoid slicing (§17.5.1.4), a Derived[] is not accepted as an argument to a unique_ptr&lt;Base[]&gt; even if Base is a public
+    base of Derived. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 989</span><span class="name">slice prevention and the book’s slicing example</span></div>
+<pre><code data-quote="c34_unique_ptr_slicing">class Shape {
+    // ...
+};
+
+class Circle : public Base {
+    // ...
+};
+
+unique_ptr&lt;Shape&gt; ps {new Circle{p,20}};                             // OK
+unique_ptr&lt;Shape[]&gt; pa {new Circle[] {Circle{p,20}, Circle{p2,40}};  // error</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The slicing example is internally inconsistent as printed: it derives from <code>Base</code> (which is not defined), and the last line is missing a closing brace — <code>new Circle[] {Circle{p,20}, Circle{p2,40}};</code> never closes <code>pa {</code>. Both are kept verbatim. The “error” comment is the book’s own (a <code>unique_ptr&lt;Shape[]&gt;</code> would share ownership incorrectly anyway); the intent is the slicing point.</div>
+  <p>How can we best think of a unique_ptr? What are the best ways to use a unique_ptr? It is called a pointer (<em>_ptr</em>) and I
+    pronounce it “unique pointer,” but clearly it is not just an ordinary pointer (or there would be no point in defining it). Consider
+    a simple technical example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 989</span><span class="name">ownership transfer — f() vs f2()</span></div>
+<pre><code data-quote="c34_unique_ptr_call">unique_ptr&lt;int&gt; f(unique_ptr&lt;int&gt; p)
+{
+    ++*p;
+    return p;
+}
+
+void f2(const unique_ptr&lt;int&gt;&amp; p)
+{
+    ++*p;
+}
+
+void use()
+{
+    unique_ptr&lt;int&gt; p {new int{7}};
+    p=f(p);        // error: no copy constructor
+    p=f(move(p));  // transfer ownership there and back
+    f2(p);         // pass a reference
+}</code></pre>
+  </div>
+  <p>The f2() body is slightly shorter than f() and f2() is simpler to call, but I find f() easier to think about. The style illustrated
+    by f() is explicit about ownership (and the use of unique_ptr is typically motivated by ownership issues). See also the discussion
+    of the use of non-const references in §7.7.1. On balance, a notation f(x) that modifies x is more error-prone than a y=f(x) notation
+    that does not. It is a fair estimate that the call of f2() is one or two machine instructions faster than a call of f() (because of
+    the need to place a nullptr in the original unique_ptr), but that is unlikely to be significant. On the other hand, access to the
+    contained pointer involves an extra indirection in f2() compared to f(). This, too, is unlikely to be significant in most
+    programs, so the choice between the styles of f() and f2() has to be made on reasoning about code quality.</p>
+  <p>Here is a simple example of a deleter used to provide guaranteed release of data obtained from a C program fragment using malloc():</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 990</span><span class="name">a deleter — unique_ptr&lt;char,PtoCF&gt;</span></div>
+<pre><code data-quote="c34_unique_ptr_deleter">extern "C" char* get_data(const char* data);  // get data from C program fragment
+
+using PtoCF = void(*)(void*);
+
+void test()
+{
+unique_ptr&lt;char,PtoCF&gt; p {get_data("my_data"),free};
+// ... use *p ...
+}                                             // implicit free(p)</code></pre>
+  </div>
+  <p>Currently, there is no standard-library <code>make_unique()</code> similar to <code>make_pair()</code> (§34.2.4.1) and
+    <code>make_shared()</code> (§34.3.2). However, it is easily defined:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 990</span><span class="name">make_unique() — the missing helper</span></div>
+<pre><code data-quote="c34_make_unique">template&lt;typename T, typename ... Args&gt;
+unique_ptr&lt;T&gt; make_unique(Args&amp;&amp;... args)  // default deleter version
+{
+    return unique_ptr&lt;T&gt;{new T{args...}};
+}</code></pre>
+  </div>
+  <h3 id="s34-3-2">34.3.2 shared_ptr</h3>
+  <p>A shared_ptr represents shared ownership. It is used where two pieces of code need access to some data but neither has exclusive
+    ownership (in the sense of being responsible for destroying the object). A shared_ptr is a kind of counted pointer where the object
+    pointed to is deleted when the use count goes to zero. Think of a shared pointer as a structure with two pointers: one to the
+    object and one to the use count.</p>
+  <p>The deleter is what is used to delete the shared object when the use count goes to zero. The default deleter is the usual delete
+    (invoke the destructor, if any, and deallocate free store).</p>
+  <p>For example, consider a Node in a general graph used by an algorithm that adds and removes both nodes and connections between
+    nodes (edges). Obviously, to avoid resource leaks, a Node must be deleted if and only if no other node refers to it. We could
+    try:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 991</span><span class="name">the raw approach</span></div>
+<pre><code data-quote="c34_node_raw">struct Node {
+    vector&lt;Node*&gt; edges;
+    // ...
+};</code></pre>
+  </div>
+  <p>Given that, answering questions such as “How many nodes point to this node?” is very hard and requires much added “housekeeping”
+    code. We could plug in a garbage collector (§34.5), but that could have negative performance implications if the graph was only a
+    small part of a large application data space. Worse, if the container contained non-memory resources, such as thread handles,
+    file handles, locks, etc., even a garbage collector would leak resources.</p>
+  <p>Instead, we can use a shared_ptr:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 991</span><span class="name">the shared_ptr approach</span></div>
+<pre><code data-quote="c34_node_shared">struct Node {
+    vector&lt;shared_ptr&lt;Node&gt;&gt; edges;
+    thread worker;
+    // ...
+};</code></pre>
+  </div>
+  <p>Here, Node’s destructor (the implicitly generated destructor will do fine) deletes its edges. That is, the destructor for each
+    edges[i] is invoked, and the Node pointed to (if any) is deleted if edges[i] was the last pointer to it.</p>
+  <p>Don’t use a shared_ptr just to pass a pointer from one owner to another; that’s what unique_ptr is for, and unique_ptr does
+    it better and more cheaply. If you have been using counted pointers as return values from factory functions (§21.2.4) and the
+    like, consider upgrading to unique_ptr rather than shared_ptr.</p>
+  <p>Do not thoughtlessly replace pointers with shared_ptrs in an attempt to prevent memory leaks; shared_ptrs are not a panacea nor
+    are they without costs:</p>
+  <ul>
+    <li>A circular linked structure of shared_ptrs can cause a resource leak. You need some logical complication to break the circle, for example, use a weak_ptr (§34.3.3).</li>
+    <li>Objects with shared ownership tend to stay “live” for longer than scoped objects (thus causing higher average resource usage).</li>
+    <li>Shared pointers in a multi-threaded environment can be expensive (because of the need to prevent data races on the use count).</li>
+    <li>A destructor for a shared object does not execute at a predictable time, so the algorithms/logic for the update of any shared object are easier to get wrong than for an object that’s not shared.</li>
+    <li>If a single (last) node keeps a large data structure alive, the cascade of destructor calls triggered by its deletion can cause a significant “garbage collection delay”. That can be detrimental to real-time response.</li>
+  </ul>
+  <p>A shared_ptr represents shared ownership and can be very useful, even essential, but shared ownership isn’t my ideal, and it always
+    carries a cost (independently of how you represent the sharing). It is better (simpler) if an object has a definite owner and a
+    definite, predictable life span. When there is a choice:</p>
+  <ul>
+    <li>Prefer unique_ptr to shared_ptr.</li>
+    <li>Prefer ordinary scoped objects to objects on the heap owned by a unique_ptr.</li>
+  </ul>
+  <p>The shared_ptr provides a fairly conventional set of operations:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">shared_ptr&amp;lt;T&amp;gt; Operations — p. 992 (§iso.20.7.2.2)</span></div>
+    <div class="scroll">
+      <table data-table="c34_shared_ptr_ops">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>shared_ptr sp {}</td><td>Default constructor: cp=nullptr; uc=0; noexcept</td></tr>
+<tr><td>shared_ptr sp {p}</td><td>Constructor: cp=p; uc=1</td></tr>
+<tr><td>shared_ptr sp {p,del}</td><td>Constructor: cp=p; uc=1; use deleter del</td></tr>
+<tr><td>shared_ptr sp {p,del,a}</td><td>Constructor: cp=p; uc=1; use deleter del and allocator a</td></tr>
+<tr><td>shared_ptr sp {sp2}</td><td>Move and copy constructors: the move constructor moves and then sets sp2.cp=nullptr; the copy constructor copies and sets ++uc for the now-shared uc</td></tr>
+<tr><td>sp.˜shared_ptr()</td><td>Destructor: −−uc; delete the object pointed to by cp if uc became 0, using the deleter (the default deleter is delete)</td></tr>
+<tr><td>sp=sp2</td><td>Copy assignment: ++uc for the now-shared uc; noexcept</td></tr>
+<tr><td>sp=move(sp2)</td><td>Move assignment: sp2.cp=nullptr for the now-shared uc; noexcept</td></tr>
+<tr><td>bool b {sp};</td><td>Conversion to bool: sp.uc==nullptr; explicit</td></tr>
+<tr><td>sp.reset()</td><td>shared_ptr{}.swap(sp); that is, sp contains pointer{}, and the destruction of the temporary shared_ptr{} decreases the use count for the old object; noexcept</td></tr>
+<tr><td>sp.reset(p)</td><td>shared_ptr{p}.swap(sp); that is, sp.cp=p; uc==1; the destruction of the temporary shared_ptr decreases the use count for the old object</td></tr>
+<tr><td>sp.reset(p,d)</td><td>Like sp.reset(p) but with the deleter d</td></tr>
+<tr><td>sp.reset(p,d,a)</td><td>Like sp.reset(p) but with the deleter d and the allocator a</td></tr>
+<tr><td>p=sp.get()</td><td>p=sp.cp; noexcept</td></tr>
+<tr><td>x=*sp</td><td>x=*sp.cp; noexcept</td></tr>
+<tr><td>x=sp-&amp;gt;m</td><td>x=sp.cp-&amp;gt;m; noexcept</td></tr>
+<tr><td>n=sp.use_count()</td><td>n is the value of the use count (0 if sp.cp==nullptr)</td></tr>
+<tr><td>sp.unique()</td><td>sp.uc==1? (does not check if sp.cp==nullptr)</td></tr>
+<tr><td>x=sp.owner_before(pp)</td><td>x is an ordering function (strict weak order; §31.2.2.1); pp is a shared_ptr or a weak_ptr</td></tr>
+<tr><td>sp.swap(sp2)</td><td>Exchange sp’s and sp2’s values; noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The <code>bool b {sp};</code> row reads <code>Conversion to bool: sp.uc==nullptr</code> — the book should say <code>sp.cp==nullptr</code> (the contained pointer, not the use count, being compared with nullptr). Kept verbatim.</div>
+  <p>In addition, the standard library provides a few helper functions:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">shared_ptr&amp;lt;T&amp;gt; Helpers — pp. 992–993 (§iso.20.7.2.2.6, §iso.20.7.2.2.7)</span></div>
+    <div class="scroll">
+      <table data-table="c34_shared_ptr_helpers">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>sp=make_shared(args)</td><td>sp is a shared_ptr&amp;lt;T&amp;gt; for an object of type T constructed from the arguments args; allocated using new</td></tr>
+<tr><td>sp=allocate_shared(a,args)</td><td>sp is a shared_ptr&amp;lt;T&amp;gt; for an object of type T constructed from the arguments args; allocated using allocator a</td></tr>
+<tr><td>sp==sp2</td><td>sp.cp==sp2.cp; sp or sp2 may be the nullptr</td></tr>
+<tr><td>sp&amp;lt;sp2</td><td>less&amp;lt;T*&amp;gt;(sp.cp,sp2.cp); sp or sp2 may be the nullptr</td></tr>
+<tr><td>sp!=sp2</td><td>!(sp=sp2)</td></tr>
+<tr><td>sp&amp;gt;sp2</td><td>sp2&amp;lt;sp</td></tr>
+<tr><td>sp&amp;lt;=sp2</td><td>!(sp&amp;gt;sp2)</td></tr>
+<tr><td>sp&amp;gt;=sp2</td><td>!(sp&amp;lt;sp2)</td></tr>
+<tr><td>swap(sp,sp2)</td><td>sp.swap(sp2)</td></tr>
+<tr><td>sp2=static_pointer_cast(sp)</td><td>static_cast for shared pointers: sp2=shared_ptr&amp;lt;T&amp;gt;(static_cast&amp;lt;T*&amp;gt;(sp.cp)); noexcept</td></tr>
+<tr><td>sp2=dynamic_pointer_cast(sp)</td><td>dynamic_cast for shared pointers: sp2=shared_ptr&amp;lt;T&amp;gt;(dynamic_cast&amp;lt;T*&amp;gt;(sp.cp)); noexcept</td></tr>
+<tr><td>sp2=const_pointer_cast(sp)</td><td>const_cast for shared pointers: sp2=shared_ptr&amp;lt;T&amp;gt;(const_cast&amp;lt;T*&amp;gt;(sp.cp)); noexcept</td></tr>
+<tr><td>dp=get_deleter&amp;lt;D&amp;gt;(sp)</td><td>If sp has a deleter of type D, *dp is sp’s deleter; otherwise, dp==nullptr; noexcept</td></tr>
+<tr><td>os&amp;lt;&amp;lt;sp</td><td>Write sp to ostream os</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 993</span><span class="name">make_shared&lt;S&gt; — a full object</span></div>
+<pre><code data-quote="c34_shared_ptr_struct">struct S {
+    int i;
+    string s;
+    double d;
+    // ...
+};
+
+auto p = make_shared&lt;S&gt;(1,"Ankh Morpork",4.65);</code></pre>
+  </div>
+  <p>Now, p is a shared_ptr&lt;S&gt; pointing to an object of type S allocated on the free store, containing
+    {1,string{"Ankh Morpork"},4.65}. Note that unlike unique_ptr::get_deleter(), shared_ptr’s deleter is not a member function.</p>
+
+  <h3 id="s34-3-3">34.3.3 weak_ptr</h3>
+  <p>A weak_ptr refers to an object managed by a shared_ptr. To access the object, a weak_ptr can be converted to a shared_ptr using
+    the member function lock(). A weak_ptr allows access to an object, owned by someone else, that</p>
+  <ul>
+    <li>You need access to (only) if it exists</li>
+    <li>May get deleted (by someone else) at any time</li>
+    <li>Must have its destructor called after its last use (usually to delete a non-memory resource)</li>
+  </ul>
+  <p>In particular, we use weak pointers to break loops in data structures managed using shared_ptrs. Think of a weak_ptr as a
+    structure with two pointers: one to the (potentially shared) object and one to the use count structure of that object’s shared_ptrs:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 994</span><span class="name">weak_ptr — the class</span></div>
+<pre><code data-quote="c34_weak_ptr_class">template&lt;typename T&gt;
+class weak_ptr {
+public:
+    using element_type = T;
+    // ...
+};</code></pre>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">weak_ptr&amp;lt;T&amp;gt; — p. 994 (§iso.20.7.2.3)</span></div>
+    <div class="scroll">
+      <table data-table="c34_weak_ptr_ops">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>weak_ptr wp {};</td><td>Default constructor: cp=nullptr; constexpr; noexcept</td></tr>
+<tr><td>weak_ptr wp {pp};</td><td>Copy constructor: cp=pp.cp; ++wuc; pp is a weak_ptr or a shared_ptr; noexcept</td></tr>
+<tr><td>wp.˜weak_ptr()</td><td>Destructor: no effect on *cp; −−wuc</td></tr>
+<tr><td>wp=pp</td><td>Copy: decrease wuc and set wp to pp: weak_ptr(pp).swap(wp); pp is a weak_ptr or a shared_ptr; noexcept</td></tr>
+<tr><td>wp.swap(wp2)</td><td>Exchange wp’s and wp2’s values; noexcept</td></tr>
+<tr><td>wp.reset()</td><td>Decrease wuc and set wp to nullptr: weak_ptr{}.swap(wp); noexcept</td></tr>
+<tr><td>n=wp.use_count()</td><td>n is the number of shared_ptrs to *cp; noexcept</td></tr>
+<tr><td>wp.expired()</td><td>Are there any shared_ptrs to *cp? noexcept</td></tr>
+<tr><td>sp=wp.lock()</td><td>Make a new shared_ptr for *cp; noexcept</td></tr>
+<tr><td>x=wp.owner_before(pp)</td><td>x is an ordering function (strict weak order; §31.2.2.1); pp is a shared_ptr or a weak_ptr</td></tr>
+<tr><td>swap(wp,wp2)</td><td>wp.swap(wp2); noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Consider an implementation of the old “asteroid game.” All asteroids are owned by “the game,” but each asteroid must keep track
+    of neighboring asteroids and handle collisions. A collision typically leads to the destruction of one or more asteroids. Each
+    asteroid must keep a list of other asteroids in its neighborhood. Note that being on such a neighbor list should not keep an
+    asteroid “alive” (so a shared_ptr would be inappropriate). On the other hand, an asteroid must not be destroyed while another
+    asteroid is looking at it (e.g., to calculate the effect of a collision). And obviously, an asteroid destructor must be called
+    to release resources (such as a connection to the graphics system). What we need is a list of asteroids that might still be
+    intact and a way of “grabbing onto one” for a while. A weak_ptr does just that:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 995</span><span class="name">the owner — weak_ptrs to neighbors</span></div>
+<pre><code data-quote="c34_owner">void owner()
+{
+    // ...
+    vector&lt;shared_ptr&lt;Asteroid&gt;&gt; va(100);
+    for (int i=0; i&lt;va.size(); ++i) {
+        // ... calculate neighbors for new asteroid ...
+        va[i].reset(new Asteroid(weak_ptr&lt;Asteroid&gt;(va[neighbor]));
+        launch(i);
+    }
+    // ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>owner()</code> listing is missing a closing parenthesis — it reads <code>va[i].reset(new Asteroid(weak_ptr&lt;Asteroid&gt;(va[neighbor]));</code> (three opening parens, two closings). Kept verbatim.</div>
+  <p>Obviously, the book radically simplified “the owner” — each new Asteroid just keeps one neighbor. The key is that we give
+    the Asteroid a weak_ptr to that neighbor. The owner keeps a shared_ptr to represent the ownership that’s shared whenever an
+    Asteroid is looking (but not otherwise). The collision calculation for an Asteroid will look something like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 995</span><span class="name">the collision — locking and expiring</span></div>
+<pre><code data-quote="c34_collision">void collision(weak_ptr&lt;Asteroid&gt; p)
+{
+    if (auto q = p.lock()) {  // p.lock returns a shared_ptr to p's object
+        // ... that Asteroid still existed: calculate ...
+    }
+    else {                    // Oops: that Asteroid has already been destroyed
+        p.reset();
+    }
+}</code></pre>
+  </div>
+  <p>Note that even if a user decides to shut down the game and deletes all Asteroids (by destroying the shared_ptrs representing
+    ownership), every Asteroid that is in the middle of calculating a collision still finishes correctly: after the p.lock(), it
+    holds a shared_ptr that will not become invalid.</p>
+
+</section>
+
+<section id="s34-4">
+  <h2><span class="num">34.4</span>Allocators</h2>
+  <p class="pages">Book pages 995–1002</p>
+  <p>The STL containers (§31.4) and string (Chapter 36) are resource handles that acquire and release memory to hold their elements.
+    To do so, they use allocators. The basic purpose of an allocator is to provide a source of memory for a given type and a place to
+    return that memory to once it is no longer needed. Thus, the basic allocator functions are:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 995</span><span class="name">the two basic allocator functions</span></div>
+<pre><code data-quote="c34_allocate">p=a.allocate(n);    // acquire space for n objects of type T
+a.deallocate(p,n);  // release space for n objects of type T pointed to by p</code></pre>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 996</span><span class="name">Simple_alloc — the simplest allocator</span></div>
+<pre><code data-quote="c34_simple_alloc">template&lt;typename T&gt;
+struct Simple_alloc {  // use new[] and delete[] to allocate and deallocate bytes
+    using value_type = T;
+
+    Simple_alloc() {}
+
+    T* allocate(size_t n)
+        { return reinterpret_cast&lt;T*&gt;(new char[n*sizeof(T)]); }
+    void deallocate(T* p, size_t n)
+        { delete[] reinterpret_cast&lt;char*&gt;(p); }
+
+    // ...
+};</code></pre>
+  </div>
+  <p>Simple_alloc happens to be the simplest standards-conforming allocator. Note the casts to and from char*: allocate() does not
+    invoke constructors and deallocate() does not invoke destructors; they deal in memory, not typed objects.</p>
+  <p>I can build my own allocator to allocate from an arbitrary area of memory:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 996</span><span class="name">My_alloc — an Arena allocator</span></div>
+<pre><code data-quote="c34_my_alloc">class Arena {
+    void* p;
+    int s;
+public:
+    Arena(void* pp, int ss);  // allocate from p[0..ss-1]
+};
+
+template&lt;typename T&gt;
+struct My_alloc {             // use an Arena to allocate and deallocate bytes
+    Arena&amp; a;
+    My_alloc(Arena&amp; aa) : a(aa) { }
+    My_alloc() {}
+    // usual allocator stuff
+};</code></pre>
+  </div>
+  <p>Once arenas are made, objects can be constructed in the memory allocated:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 996</span><span class="name">using the arenas</span></div>
+<pre><code data-quote="c34_arenas_example">constexpr int sz {100000};
+Arena my_arena1{new char[sz],sz};
+Arena my_arena2{new char[10*sz],10*sz};
+
+vector&lt;int&gt; v0;                                           // allocate using default
+                                                          // allocator
+
+vector&lt;int,My_alloc&lt;int&gt;&gt; v1 {My_alloc&lt;int&gt;{my_arena1}};  // construct in my_arena1
+
+vector&lt;int,My_alloc&lt;int&gt;&gt; v2 {My_alloc&lt;int&gt;{my_arena2}};  // construct in my_arena2
+
+vector&lt;int,Simple_alloc&lt;int&gt;&gt; v3;                         // construct on free store</code></pre>
+  </div>
+  <p>Typically, the verbosity would be alleviated by the use of aliases. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 997</span><span class="name">aliases — Arena_vec and Simple_vec</span></div>
+<pre><code data-quote="c34_aliases">template&lt;typename T&gt;
+    using Arena_vec = std::vector&lt;T,My_alloc&lt;T&gt;&gt;;
+template&lt;typename T&gt;
+    using Simple_vec = std::vector&lt;T,Simple_alloc&lt;T&gt;&gt;;
+
+My_alloc&lt;int&gt; Alloc2 {my_arena2};                                  // named allocator object
+
+Arena_vec&lt;complex&lt;double&gt;&gt; vcd {{{1,2}, {3,4}}, Alloc2};           // explicit allocator
+Simple_vec&lt;string&gt; vs {"Sam Vimes", "Fred Colon", "Nobby Nobbs"};  // default allocator</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The comment on <code>Simple_vec&lt;string&gt; vs {...};</code> says “default allocator”, but the alias <code>Simple_vec</code> is <code>vector&lt;T,Simple_alloc&lt;T&gt;&gt;</code> — it uses <code>Simple_alloc</code>, not the default allocator. Kept verbatim.</div>
+  <h3 id="s34-4-1">34.4.1 The Default Allocator</h3>
+  <p>A default allocator that allocates using new and deallocates using delete is used (by default) by all standard-library containers.
+    The default allocator for T has the following key properties:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 997–998</span><span class="name">the default allocator</span></div>
+<pre><code data-quote="c34_allocator_class">template&lt;typename T&gt;
+class allocator {
+public:
+    using size_type = size_t;
+    using difference_type = ptrdiff_t;
+    using pointer = T*;
+    using const_pointer = const T*;
+    using reference = T&amp;;
+    using const_reference = const T&amp;;
+    using value_type = T;
+
+    template&lt;typename U&gt;
+        struct rebind { using other = allocator&lt;U&gt;; };
+
+    allocator() noexcept;
+    allocator(const allocator&amp;) noexcept;
+    template&lt;typename U&gt;
+        allocator(const allocator&lt;U&gt;&amp;) noexcept;
+    ~allocator();
+
+    pointer address(reference x) const noexcept;
+    const_pointer address(const_reference x) const noexcept;
+
+    pointer allocate(size_type n, allocator&lt;void&gt;::const_pointer hint = 0);  // allocate n
+                                                                             // bytes
+    void deallocate(pointer p, size_type n);                                 // deallocate n
+                                                                             // bytes
+
+    size_type max_size() const noexcept;
+
+    template&lt;typename U, typename ... Args&gt;
+        void construct(U* p, Args&amp;&amp;... args);                                // new(p)
+                                                                             // U{args}
+
+    template&lt;typename U&gt;
+        void destroy(U* p);  // p-&gt;~U()
+};</code></pre>
+  </div>
+  <p>The curious rebind template is an archaic alias. It should have been:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 998</span><span class="name">the curious rebind</span></div>
+<pre><code data-quote="c34_rebind">template&lt;typename U&gt;
+using other = allocator&lt;U&gt;;
+
+using Link_alloc = typename A::template rebind&lt;Link&gt;::other;</code></pre>
+  </div>
+  <p>However, allocator was defined before such aliases were supported by C++. It is provided to allow an allocator to allocate
+    objects of arbitrary type. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 998</span><span class="name">rebind in a list implementation</span></div>
+<pre><code data-quote="c34_list_class">template&lt;typename T, typename A = allocator&lt;T&gt;&gt;
+class list {
+private:
+    class Link { /* ... */ };
+
+    using Link_alloc = typename A:: template rebind&lt;Link&gt;::other;  // allocator&lt;Link&gt;
+
+    Link_alloc a;                                                  // link allocator
+    A alloc;                                                       // list allocator
+    // ...
+};</code></pre>
+  </div>
+  <p>A more restricted specialization of allocator&lt;T&gt; is provided:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 998</span><span class="name">allocator&lt;void&gt; — the void specialization</span></div>
+<pre><code data-quote="c34_allocator_void">template&lt;&gt;
+class allocator&lt;void&gt; {
+public:
+    typedef void* pointer;
+    typedef const void* const_pointer;
+    typedef void value_type;
+    template&lt;typename U&gt; struct rebind { typedef allocator&lt;U&gt; other; };
+};</code></pre>
+  </div>
+  <p>This allows us to avoid special cases: We can mention allocator&lt;void&gt; as long as we don’t dereference its pointers.</p>
+
+  <h3 id="s34-4-2">34.4.2 Allocator Traits</h3>
+  <p>The allocators are “wired together” using allocator_traits. A property of an allocator, say, its pointer type, is found in its
+    trait: allocator_traits&lt;X&gt;::pointer. As usual, the traits technique is used so that I can build an allocator for a type
+    that does not have member types matching the requirements of an allocator, such as int, and a type designed without any thought
+    of allocators.</p>
+  <p>Basically, allocator_traits provide defaults for the usual set of type aliases and allocator functions. Compared to the default
+    allocator (§34.4.1), address() is missing and select_on_container_copy_construction() is added:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 999</span><span class="name">allocator_traits — the traits</span></div>
+<pre><code data-quote="c34_allocator_traits">template&lt;typename A&gt;                                                              // §iso.20.6.8
+struct allocator_traits {
+    using allocator_type = A;
+    using value_type = A::value_type;
+    using pointer = value_type;                                                   // trick
+    using const_pointer = Pointer_traits&lt;pointer&gt;::rebind&lt;const value_type&gt;;      // trick
+    using void_pointer = Pointer_traits&lt;pointer&gt;::rebind&lt;void&gt;;                   // trick
+    using const_void_pointer = Pointer_traits&lt;pointer&gt;::rebind&lt;const void&gt;;       // trick
+    using difference_type = Pointer_traits&lt;pointer&gt;::difference_type;             // trick
+    using size_type = Make_unsigned&lt;difference_type&gt;;                             // trick
+    using propagate_on_container_copy_assignment = false_type;                    // trick
+    using propagate_on_container_move_assignment = false_type;                    // trick
+    using propagate_on_container_swap = false_type;                               // trick
+
+    template&lt;typename T&gt; using rebind_alloc = A&lt;T,Args&gt;;                          // trick
+    template&lt;typename T&gt; using rebind_traits = Allocator_traits&lt;rebind_alloc&lt;T&gt;&gt;;
+
+    static pointer allocate(A&amp; a, size_type n) { return a.allocate(n); }          // trick
+    static pointer allocate(A&amp; a, size_type n, const_void_pointer hint)           // trick
+        { return a.allocate(n,hint); }
+    static void deallocate(A&amp; a, pointer p, size_type n) { a.deallocate(p, n); }  // trick
+
+    template&lt;typename T, typename ... Args&gt;
+        static void construct(A&amp; a, T* p, Args&amp;&amp;... args)                         // trick
+        { ::new (static_cast&lt;void*&gt;(p)) T(std::forward&lt;Args&gt;(args)...); }
+    template&lt;typename T&gt;
+        static void destroy(A&amp; a, T* p) { p-&gt;T(); }                               // trick
+
+    static size_type max_size(const A&amp; a)                                         // trick
+        { return numeric_limits&lt;size_type&gt;::max() }
+    static A select_on_container_copy_construction(const A&amp; rhs) { return a; }    // trick
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The allocator_traits and pointer_traits listings are sketches, not complete, compileable definitions: <code>using pointer = value_type;</code>, <code>static void destroy(A&amp; a, T* p) { p-&gt;T(); }</code>, <code>static pointer allocate(A&amp; a, size_type n, const_void_pointer hint)</code>, and the “trick” comment lines are elided illustrations. Kept verbatim. The book itself says “The ‘trick’ is to use the equivalent member of the allocator A if it exists; otherwise, the default specified here.”</div>
+  <p>The “trick” is to use the equivalent member of the allocator A if it exists; otherwise, the default specified here. For
+    allocate(n,hint), A::allocate(n) will be called if A has no allocate() taking a hint. The Args are any type arguments needed by A.</p>
+  <p>I am no fan of trickery in the definition of the standard library, but liberal use of enable_if() (§28.4) allows this to be
+    implemented in C++. To make the declarations readable, I assume a few type aliases.</p>
+
+  <h3 id="s34-4-3">34.4.3 Pointer Traits</h3>
+  <p>An allocator uses pointer_traits to determine properties of pointers and proxy types for pointers:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 999–1000</span><span class="name">pointer_traits — the pointer-side traits</span></div>
+<pre><code data-quote="c34_pointer_traits">template&lt;typename P&gt;                    // §iso.20.6.3
+struct pointer_traits {
+    using pointer = P;
+    using element_type = T;             // trick
+    using difference_type = ptrdiff_t;  // trick
+
+    template&lt;typename U&gt;
+        using rebind = T*;         // trick
+
+    static pointer pointer_to(a);  // trick
+};
+
+template&lt;typename T&gt;
+struct pointer_traits&lt;T*&gt; {
+    using pointer = T*;
+    using element_type = T;
+    using difference_type = ptrdiff_t;
+    template&lt;typename U&gt;
+        using rebind = U*;
+
+    static pointer pointer_to(x) noexcept { return addressof(x); }
+};</code></pre>
+  </div>
+  <p>The “trick” is the same as used by allocator_traits (§34.4.2): to use the equivalent member of the pointer P if it exists;
+    otherwise, the default specified here. To use the T, the template argument P must be the first argument of a Ptr&lt;T,args&gt;
+    template. This specification does violence to the C++ language.</p>
+
+  <h3 id="s34-4-4">34.4.4 Scoped Allocators</h3>
+  <p>A rather sneaky problem can occur when using containers and user-defined allocators: Should an element be in the same allocation
+    area as its container? For example, if you use Your_allocator for Your_string to allocate its elements and I use My_allocator to
+    allocate elements of My_vector then which allocator should be used for string elements in My_vector&lt;Your_allocator&gt;&gt;?</p>
+  <p>The solution is the ability to tell a container which allocator to pass to elements. The key to that is the class
+    <code>scoped_allocator</code>, which provides the mechanism to keep track of an outer allocator (to be used for elements) and an
+    inner allocator (to be passed to elements for their use):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1000–1001</span><span class="name">scoped_allocator_adaptor — the class</span></div>
+<pre><code data-quote="c34_scoped_adaptor">template&lt;typename OuterA, typename... InnerA&gt;  // §iso.20.12.1
+class scoped_allocator_adaptor : public OuterA {
+private:
+    using Tr = allocator_traits&lt;OuterA&gt;;
+public:
+    using outer_allocator_type = OuterA;
+    using inner_allocator_type = see below;
+
+    using value_type = typename Tr::value_type;
+    using size_type = typename Tr::size_type;
+    using difference_type = typename Tr::difference_type;
+    using pointer = typename Tr::pointer;
+    using const_pointer = typename Tr::const_pointer;
+    using void_pointer = typename Tr::void_pointer;
+    using const_void_pointer = typename Tr::const_void_pointer;
+    using propagate_on_container_copy_assignment = /* see §iso.20.12.2 */;
+    using propagate_on_container_move_assignment = /* see §iso.20.12.2 */;
+    using propagate_on_container_swap = /* see §iso.20.12.2 */;
+
+    // ...
+};</code></pre>
+  </div>
+  <p>We have four alternatives for allocation of vectors of strings:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1001</span><span class="name">the four variants for vector-of-string</span></div>
+<pre><code data-quote="c34_scoped_examples">// vector and string use their own (the default) allocator:
+using svec0 = vector&lt;string&gt;;
+svec0 v0;
+
+// vector (only) uses My_alloc and string uses its own allocator (the default):
+using Svec1 = vector&lt;string,My_alloc&lt;string&gt;&gt;;
+Svec1 v1 {My_alloc&lt;string&gt;{my_arena1}};
+
+// vector and string use My_alloc (as above):
+using Xstring = basic_string&lt;char,char_traits&lt;char&gt;, My_alloc&lt;char&gt;&gt;;
+using Svec2 = vector&lt;Xstring,scoped_allocator_adaptor&lt;My_alloc&lt;Xstring&gt;&gt;&gt;;
+Svec2 v2 {scoped_allocator_adaptor&lt;My_alloc&lt;Xstring&gt;&gt;{my_arena1}};
+
+// vector uses its own alloctor (the default) and string uses My_alloc:
+using Xstring2 = basic_string&lt;char, char_traits&lt;char&gt;, My_alloc&lt;char&gt;&gt;;
+using Svec3 = vector&lt;xstring2,scoped_allocator_adaptor&lt;My_alloc&lt;xstring&gt;,My_alloc&lt;char&gt;&gt;&gt;;
+Svec3 v3 {scoped_allocator_adaptor&lt;My_alloc&lt;xstring2&gt;,My_alloc&lt;char&gt;&gt;{my_arena1}};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>Svec3</code> lines contain three typos: <code>alloctor</code> (instead of <code>allocator</code>), lowercase <code>xstring2</code> (instead of <code>Xstring2</code>), and <code>My_alloc&lt;xstring&gt;</code> / <code>My_alloc&lt;xstring2&gt;</code> (should be <code>My_alloc&lt;Xstring2&gt;</code>). Kept verbatim. The fourth variant is described in the prose as the one where “vector uses its own allocator (the default) and string uses My_alloc” even though it is the fourth variant — the book’s own comment placement.</div>
+  <p>Obviously, the first variant, Svec0, will be by far the most common, but for systems with serious memory-related performance
+    constraints, the other versions (especially Svec2) can be important. A few more aliases would make that code a bit more readable,
+    but it is good that this is not the kind of code you have to write every day.</p>
+  <p>The definition of scoped_allocator_adaptor is somewhat involved, but basically it is an allocator much like the default
+    allocator (§34.4.1) that also keeps track of its “inner” allocator to be passed along for use by contained containers, such as
+    string:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">scoped_allocator_adaptor&amp;lt;OuterA,InnerA&amp;gt; — pp. 1001–1002 (Abbreviated, §iso.20.12.1)</span></div>
+    <div class="scroll">
+      <table data-table="c34_scoped_adaptor_ops">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>rebind&amp;lt;T&amp;gt;::other</td><td>Alias for a version of this allocator allocating objects of type T</td></tr>
+<tr><td>x=a.inner_allocator()</td><td>x is the inner allocator; noexcept</td></tr>
+<tr><td>x=a.outer_allocator()</td><td>x is the outer allocator; noexcept</td></tr>
+<tr><td>p=a.allocate(n)</td><td>Acquire space for n objects of value_type</td></tr>
+<tr><td>p=a.allocate(n,hint)</td><td>Acquire space for n objects of value_type; hint is an implementation-dependent help for the allocator; often, hint is a pointer to an object to which we would like *p to be near</td></tr>
+<tr><td>a.deallocate(p,n)</td><td>Free the space for n objects of value_type pointed to by p</td></tr>
+<tr><td>n=a.max_size()</td><td>n is the largest possible number of elements allocated</td></tr>
+<tr><td>t=a.construct(args)</td><td>Construct a value_type from args: t=new(p) value_type{args}</td></tr>
+<tr><td>a.destroy(p)</td><td>Destroy *p: p-&amp;gt;˜value_type()</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="s34-5">
+  <h2><span class="num">34.5</span>The Garbage Collection Interface</h2>
+  <p class="pages">Book pages 1002–1004</p>
+  <p>Garbage collection (automatic recycling of unreferenced regions of memory) is sometimes presented as a panacea. It is not. In
+    particular, resources that are not pure memory can be leaked by a garbage collector. Examples are file handles, thread handles,
+    and locks. I see garbage collection as a convenient last resort after the usual techniques for preventing leaks have been
+    exhausted:</p>
+  <ol class="gc-list">
+    <li><strong>Use resource handles with the proper semantics for an application</strong> whenever possible. The standard library provides <code>string</code>, <code>vector</code>, <code>unordered_map</code>, <code>thread</code>, <code>lock_guard</code>, and more. Move semantics allow such objects to be efficiently returned from a function.</li>
+    <li><strong>Use unique_ptrs</strong> to hold on to objects that do not implicitly manage their own resources (such as pointers), need to be protected from premature deletion (because they don’t have proper destructors), or need to be allocated in ways that require special attention (deleters).</li>
+    <li><strong>Use shared_ptrs</strong> to hold objects that require shared ownership.</li>
+  </ol>
+  <p>If consistently used, this sequence of techniques ensures the absence of leaks (i.e., no garbage collection is needed because no
+    garbage is generated). However, in a very large number of real-world programs these techniques (all based on RAII; §13.3) are not
+    consistently used and cannot be easily applied because they involve huge amounts of code structured in different ways. In such
+    cases, a garbage collector is an appropriate last resort. It can reclaim/recycle memory, even if it cannot handle non-memory
+    resources. Don’t even think of using general “finalizers” called at collection time to try to deal with non-memory resources.</p>
+  <p>A garbage collector can sometimes extend the running time for leaking systems (even systems that leak non-memory resources)
+    significantly. For example, a garbage collector might extend the time between resource exhaustion from hours to days for a system
+    that is taken down every night for maintenance. Also, a garbage collector can be instrumented to find the sources of leaks.</p>
+  <p>From this basic philosophy it follows that garbage collection is optional in C++. A garbage collector will not be invoked unless
+    explicitly installed and activated. A garbage collector is not even a required part of a standard C++ implementation, but good
+    free and commercial collectors are available. C++ provides a definition of what a garbage collector can do if one is used and an
+    ABI (Application Binary Interface) to help control its actions.</p>
+  <p>The rules for pointers and lifetimes are expressed in terms of safely-derived pointers (§iso.3.7.4.3). A safely-derived pointer is
+    (roughly) “a pointer to something allocated by new or to a subobject thereof.” Here are some examples of pointers that are not
+    safely derived, also known as disguised pointers. Make a pointer point “elsewhere” for a while:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1003</span><span class="name">pointer arithmetic</span></div>
+<pre><code data-quote="c34_gc_arithmetic">int* p = new int[100];
+p+=10;
+// ... collector may run here ...
+p -= 10;
+*p = 10;  // can we be sure that the int is still there?</code></pre>
+  </div>
+  <p>Hide the pointer in an int:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1003</span><span class="name">hiding the pointer in an int</span></div>
+<pre><code data-quote="c34_gc_hide">int* p = new int;
+int x = reinterpret_cast&lt;int&gt;(p);  // not even portable
+p = nullptr;
+// ... collector may run here ...
+p = reinterpret_cast&lt;int*&gt;(x);
+*p = 10;                           // can we be sure that the int is still there?</code></pre>
+  </div>
+  <p>Write a pointer to a file and read it back later:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1003</span><span class="name">writing the pointer to a file</span></div>
+<pre><code data-quote="c34_gc_file">int* p = new int;
+cout &lt;&lt; p;
+p = nullptr;
+// ... collector may run here ...
+cin &gt;&gt; p;
+*p = 10;  // can we be sure that the int is still there?</code></pre>
+  </div>
+  <p>Use the “xor trick” to compress doubly-linked lists:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1003</span><span class="name">the xor trick</span></div>
+<pre><code data-quote="c34_gc_xor">using Link = pair&lt;Value,long&gt;;
+
+long xor(Link* pre, Link* suc)
+{
+    static_assert(sizeof(Link*)&lt;=sizeof(long),"a long is smaller than a pointer");
+    return long{pre}^long{suc};
+}
+
+void insert_between(Value val, Link* pre, Link* suc)
+{
+    Link* p = new Link{val,xor(pre,suc)};
+    pre-&gt;second = xor(xor(pre-&gt;second,suc),p);
+    suc-&gt;second = xor(p,xor(suc-&gt;second,pre));
+}</code></pre>
+  </div>
+  <p>Using that trick, no undisguised pointers to links are stored. Don’t use such tricks in a program you want to be considered
+    well behaved and comprehensible to ordinary mortals — even if you don’t plan to use a garbage collector. There are many more and
+    even nastier tricks, such as scattering the bits of a pointer around in different words.</p>
+  <p>There are legitimate reasons to disguise pointers (e.g., the xor trick in exceptionally memory-constrained applications), but
+    not as many as some programmers think.</p>
+  <p>A disguised pointer can still be found by a careful garbage collector if its bitpattern is stored in memory with a wrong type
+    (e.g., long or char[4]) and is still properly aligned. Such pointers are called traceable.</p>
+  <p>The standard library allows a programmer to specify where there are no pointers to be found (e.g., in an image) and what memory
+    should not be reclaimed even if the collector can’t find a pointer into it (§iso.20.6.4):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1004</span><span class="name">declare_reachable and declare_no_pointers</span></div>
+<pre><code data-quote="c34_gc_declare">void declare_reachable(void* p);                // the object pointed to by p must not be
+                                                // collected
+template&lt;typename T&gt;
+    T* undeclare_reachable(T* p);               // undo a declare_reachable()
+
+void declare_no_pointers(char* p, size_t n);    // p[0:n) holds no pointers
+void undeclare_no_pointers(char* p, size_t n);  // undo a declare_no_pointers()</code></pre>
+  </div>
+  <p>C++ garbage collectors have traditionally been conservative collectors; that is, they do not move objects around in memory
+    and have to assume that every word in memory might contain a pointer. Conservative garbage collection is more efficient than it
+    is reputed to be, especially when a program doesn’t generate much garbage, but declare_no_pointers() can make it very efficient
+    by safely eliminating large parts of memory from consideration. For example, we might use declare_no_pointers() to tell the
+    collector where our photographic images are in an application, so as to allow the collector to ignore potentially gigabytes of
+    non-pointer data.</p>
+  <p>A programmer can inquire which rules for pointer safety and reclamation are in force:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1004</span><span class="name">pointer_safety — the rules in force</span></div>
+<pre><code data-quote="c34_pointer_safety">enum class pointer_safety {relaxed, preferred, strict };
+
+pointer_safety get_pointer_safety();</code></pre>
+  </div>
+  <p>The standard says (§iso.3.7.4.3): “a pointer value that is not a safely-derived pointer value is an invalid pointer value
+    unless the referenced complete object is of dynamic storage duration and has previously been declared reachable ... the effect of
+    using an invalid pointer value (including passing it to a deallocation function) is undefined.”</p>
+  <p>The enumerators mean:</p>
+  <ul>
+    <li><strong>relaxed</strong>: Safely-derived and not safely-derived pointers are treated equivalently (as in C and C++98). Collect every object that does not have a safely derived or traceable pointer to it.</li>
+    <li><strong>preferred</strong>: Like relaxed, but a garbage collector may be running as a leak detector and/or a detector of dereferences of “bad pointers.”</li>
+    <li><strong>strict</strong>: Safely-derived and not safely-derived pointers may be treated differently; that is, a garbage collector may be running and will ignore pointers that are not safely derived.</li>
+  </ul>
+  <p>There is no standard way of saying which alternative you prefer. Consider that a quality-of-implementation issue or a programming
+    environment issue.</p>
+</section>
+
+<section id="s34-6">
+  <h2><span class="num">34.6</span>Uninitialized Memory</h2>
+  <p class="pages">Book pages 1005–1006</p>
+  <p>Most of the time, it is best to avoid uninitialized memory. Doing so simplifies programming and eliminates many kinds of errors.
+    However, in relatively rare cases, such as when writing memory allocators, implementing containers, and dealing directly with
+    hardware, direct use of uninitialized memory, also known as raw memory, is essential.</p>
+  <p>In addition to the standard allocator, the <code>&lt;memory&gt;</code> header provides the <code>fill∗</code> family of functions
+    for dealing with uninitialized memory (§32.5.6). They share the dangerous and occasionally essential property of using a type
+    name <code>T</code> to refer to space sufficient to hold an object of type T rather than to a properly constructed object of type T.
+    These functions are intended primarily for implementers of containers and algorithms. For example, reserve() and resize() are
+    most easily implemented using these functions (§13.6).</p>
+
+  <h3 id="s34-6-1">34.6.1 Temporary Buffers</h3>
+  <p>Algorithms often require temporary space to perform acceptably. Often, such temporary space is best allocated in one operation but
+    not initialized until a particular location is actually needed. Consequently, the library provides a pair of functions for allocating
+    and deallocating uninitialized space:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1005</span><span class="name">get_temporary_buffer / return_temporary_buffer</span></div>
+<pre><code data-quote="c34_temporary_buffer">template&lt;typename T&gt;
+    pair&lt;T*,ptrdiff_t&gt; get_temporary_buffer(ptrdiff_t);  // allocate, don't initialize
+template&lt;typename T&gt;
+    void return_temporary_buffer(T*);                    // deallocate, don't destroy</code></pre>
+  </div>
+  <p>A get_temporary_buffer&lt;X&gt;(n) operation tries to allocate space for n or more objects of type X. If it succeeds in allocating
+    some memory, it returns a pointer to the first uninitialized space and the number of objects of type X that will fit into that
+    space; otherwise, the second value of the pair is zero. The idea is that a system may keep space ready for fast allocation so that
+    requesting space for n objects of a given size may yield space for more than n. It may also yield less, however, so one way of
+    using get_temporary_buffer() is to optimistically ask for a lot and then use what happens to be available.</p>
+  <p>A buffer obtained by get_temporary_buffer() must be freed for other use by a call of return_temporary_buffer(). Just as
+    get_temporary_buffer() allocates without constructing, return_temporary_buffer() frees without destroying. Because
+    get_temporary_buffer() is low-level and likely to be optimized for managing temporary buffers, it should not be used as an
+    alternative to new or allocator::allocate() for obtaining longer-term storage.</p>
+
+  <h3 id="s34-6-2">34.6.2 raw_storage_iterator</h3>
+  <p>The standard algorithms that write into a sequence assume that the elements of that sequence have been previously initialized. That
+    is, the algorithms use assignment rather than copy construction for writing. Consequently, we cannot use uninitialized memory as
+    the immediate target of an algorithm. This can be unfortunate because assignment can be significantly more expensive than
+    initialization, and to initialize immediately before overwriting is a waste. The solution is to use a raw_storage_iterator from
+    <code>&lt;memory&gt;</code> that initializes instead of assigns:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1006</span><span class="name">raw_storage_iterator — the class</span></div>
+<pre><code data-quote="c34_raw_storage_iterator">template&lt;typename Out, typename T&gt;
+class raw_storage_iterator : public iterator&lt;output_iterator_tag,void,void,void,void&gt; {
+    Out p;
+public:
+    explicit raw_storage_iterator(Out pp) : p{pp} { }
+    raw_storage_iterator&amp; operator*() { return *this; }
+
+    raw_storage_iterator&amp; operator=(const T&amp; val)
+    {
+        new(&amp;*p) T{val};                                      // place val in *p (§11.2.4)
+        return *this;
+    }
+
+    raw_storage_iterator&amp; operator++() {++p; return *this; }  // pre-increment
+    raw_storage_iterator operator++(int)                      // post-increment
+    {
+        auto t = *this;
+        ++p;
+        return t;
+    }
+};</code></pre>
+  </div>
+  <p>A raw_storage_iterator should never be used to write to initialized data. This tends to limit its use to the depth of
+    implementations of containers and algorithms. Consider generating a set of permutations (§32.5.5) of strings for use in testing:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1006</span><span class="name">the permuting test</span></div>
+<pre><code data-quote="c34_test1">void test1()
+{
+    auto pp = get_temporary_buffer&lt;string&gt;(1000);             // get uninitialized space
+    if (pp.second&lt;1000) {
+        // ... handle allocation failure ...
+    }
+    auto p = raw_storage_iterator&lt;string*,string&gt;(pp.first);  // the iterator
+    generate_n(p,a.size(),
+        [&amp;]{ next_permutation(seed,seed+sizeof(seed)-1); return seed; });
+    // ...
+    return_temporary_buffer(p);
+}</code></pre>
+  </div>
+  <p>This is a somewhat contrived example because I see nothing wrong in allocating default-initialized storage for the strings
+    and then assigning the test strings. Also, it fails to use RAII (§5.2, §13.3).</p>
+  <p>Note that there are no == or != operators for raw_storage_iterator, so don’t try to use it to write to a [b:e) range. For example
+    iota(b,e,0) (§40.6) will not work if b and e are raw_storage_iterators. Don’t mess with uninitialized memory unless you absolutely
+    have to.</p>
+</section>
+
+<section id="s34-7">
+  <h2><span class="num">34.7</span>Advice</h2>
+  <p class="pages">Book pages 1006–1007</p>
+  <ol class="advice">
+    <li>Use <code>array</code> where you need a sequence with a constexpr size; §34.2.1.</li>
+    <li>Prefer <code>array</code> over built-in arrays; §34.2.1.</li>
+    <li>Use <code>bitset</code> if you need N bits and N is not necessarily the number of bits in a built-in integer type; §34.2.2.</li>
+    <li>Avoid <code>vector&lt;bool&gt;</code>; §34.2.3.</li>
+    <li>When using <code>pair</code>, consider <code>make_pair()</code> for type deduction; §34.2.4.1.</li>
+    <li>When using <code>tuple</code>, consider <code>make_tuple()</code> for type deduction; §34.2.4.2.</li>
+    <li>Use <code>unique_ptr</code> to represent exclusive ownership; §34.3.1.</li>
+    <li>Use <code>shared_ptr</code> to represent shared ownership; §34.3.2.</li>
+    <li>Minimize the use of <code>weak_ptrs</code>; §34.3.3.</li>
+    <li>Use allocators (only) when the usual new/delete semantics is insufficient for logical or performance reasons; §34.4.</li>
+    <li>Prefer resource handles with specific semantics to smart pointers; §34.5.</li>
+    <li>Prefer <code>unique_ptr</code> to <code>shared_ptr</code>; §34.5.</li>
+    <li>Prefer smart pointers to garbage collection; §34.5.</li>
+    <li>Have a coherent and complete strategy for management of general resources; §34.5.</li>
+    <li>Garbage collection can be really useful for dealing with leaks in programs with messy pointer use; §34.5.</li>
+    <li>Garbage collection is optional; §34.5.</li>
+    <li>Don’t disguise pointers (even if you don’t use garbage collection); §34.5.</li>
+    <li>If you use garbage collection, use <code>declare_no_pointers()</code> to let the garbage collector ignore data that cannot contain pointers; §34.5.</li>
+    <li>Don’t mess with uninitialized memory unless you absolutely have to; §34.6.</li>
+  </ol>
+
+  <h3 id="s34-7-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you open
+    it; each compiles with g++ 12 in C++17 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c34containers.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c34containers.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c34containers" data-std="c++17" data-file="c34containers.cpp">#include &lt;array&gt;
+#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;tuple&gt;
+#include &lt;utility&gt;
+
+int main()
+{
+    // array: a fixed-size container known at compile time (§34.2.1)
+    std::array&lt;int, 7&gt; a = {1, 2, 3, 5, 8, 13, 25};
+    std::cout &lt;&lt; "array size: " &lt;&lt; a.size() &lt;&lt; '\n';
+    std::cout &lt;&lt; "get&lt;5&gt;(a): " &lt;&lt; std::get&lt;5&gt;(a) &lt;&lt; '\n';
+    std::cout &lt;&lt; "a.front(), a.back(): " &lt;&lt; a.front() &lt;&lt; ", " &lt;&lt; a.back() &lt;&lt; '\n';
+
+    // bitset: a fixed number of bits (§34.2.2)
+    std::bitset&lt;16&gt; b;
+    b.set(0); b.set(4);
+    std::cout &lt;&lt; "bitset&lt;16&gt;: " &lt;&lt; b &lt;&lt; '\n';
+    std::cout &lt;&lt; "bitset count: " &lt;&lt; b.count() &lt;&lt; '\n';
+    std::cout &lt;&lt; "b.all() = " &lt;&lt; b.all() &lt;&lt; ", b.any() = " &lt;&lt; b.any() &lt;&lt; '\n';
+
+    // pair and tuple (§34.2.4)
+    auto p = std::make_pair("Harvard", 1736);
+    std::cout &lt;&lt; "pair: " &lt;&lt; p.first &lt;&lt; ' ' &lt;&lt; p.second &lt;&lt; '\n';
+
+    auto t = std::make_tuple(2.71828, 299792458, "Hannibal");
+    double c; std::string name;
+    std::tie(c, std::ignore, name) = t;
+    std::cout &lt;&lt; "tuple -&gt; c = " &lt;&lt; c &lt;&lt; ", name = " &lt;&lt; name &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c34containers">array size: 7
+get&lt;5&gt;(a): 13
+a.front(), a.back(): 1, 25
+bitset&lt;16&gt;: 0000000000010001
+bitset count: 2
+b.all() = 0, b.any() = 1
+pair: Harvard 1736
+tuple -&gt; c = 2.71828, name = Hannibal</pre>
+  </div>
+  </details>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c34pointers.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c34pointers.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c34pointers" data-std="c++17" data-file="c34pointers.cpp">#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+
+int main()
+{
+    // unique_ptr: exclusive ownership (§34.3.1)
+    auto up = std::make_unique&lt;int&gt;(42);
+    std::cout &lt;&lt; "unique_ptr: *up = " &lt;&lt; *up &lt;&lt; '\n';
+
+    // shared_ptr: shared ownership (§34.3.2)
+    auto sp = std::make_shared&lt;double&gt;(4.65);
+    std::cout &lt;&lt; "shared use_count: " &lt;&lt; sp.use_count() &lt;&lt; '\n';
+    {
+        auto sp2 = sp;
+        auto sp3 = sp;
+        std::cout &lt;&lt; "after two copies, use_count: " &lt;&lt; sp.use_count() &lt;&lt; '\n';
+    }
+    std::cout &lt;&lt; "after the scope, use_count: " &lt;&lt; sp.use_count() &lt;&lt; '\n';
+
+    // weak_ptr: observe without owning (§34.3.3)
+    std::weak_ptr&lt;double&gt; wp = sp;
+    std::cout &lt;&lt; "weak use_count: " &lt;&lt; wp.use_count() &lt;&lt; '\n';
+    std::cout &lt;&lt; "expired: " &lt;&lt; std::boolalpha &lt;&lt; wp.expired() &lt;&lt; '\n';
+    if (auto p = wp.lock())
+        std::cout &lt;&lt; "locked: " &lt;&lt; *p &lt;&lt; '\n';
+
+    // when the last shared_ptr dies, the weak_ptr expires
+    sp.reset();
+    std::cout &lt;&lt; "after reset, expired: " &lt;&lt; wp.expired() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c34pointers">unique_ptr: *up = 42
+shared use_count: 1
+after two copies, use_count: 3
+after the scope, use_count: 1
+weak use_count: 1
+expired: false
+locked: 4.65
+after reset, expired: true</pre>
+  </div>
+  </details>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c34arena.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c34arena.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c34arena" data-std="c++17" data-file="c34arena.cpp">#include &lt;cstddef&gt;
+#include &lt;utility&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// A minimal arena allocator (§34.4.1): objects are placed into a
+// preallocated buffer, bumped forward; nothing is freed until the
+// arena itself dies.
+template&lt;typename T&gt;
+class Arena_alloc
+{
+public:
+    using value_type = T;
+
+    explicit Arena_alloc(char* base, std::size_t) : next_(base) {}
+    Arena_alloc() = default;
+
+    template&lt;typename U&gt;
+    struct rebind { using other = Arena_alloc&lt;U&gt;; };
+
+    T* allocate(std::size_t n)
+    {
+        T* p = std::launder(reinterpret_cast&lt;T*&gt;(next_));
+        next_ += n * sizeof(T);
+        return p;
+    }
+
+    void deallocate(T*, std::size_t) {}
+
+    template&lt;typename U, typename... Args&gt;
+    void construct(U* p, Args&amp;&amp;... args)
+    {
+        new (p) U(std::forward&lt;Args&gt;(args)...);
+    }
+
+    template&lt;typename U&gt;
+    void destroy(U* p) { p-&gt;~U(); }
+
+    bool operator==(const Arena_alloc&amp; o) const { return next_ == o.next_; }
+
+private:
+    char* next_ = nullptr;
+};
+
+template&lt;typename T&gt;
+using Arena_vec = std::vector&lt;T, Arena_alloc&lt;T&gt;&gt;;
+
+int main()
+{
+    constexpr std::size_t N = 100000;
+    alignas(32) static char arena_mem[N];                 // backing storage
+    Arena_alloc&lt;std::string&gt; alloc(arena_mem, N);          // arena for strings
+
+    Arena_vec&lt;std::string&gt; v(alloc);
+    v.emplace_back("one");
+    v.emplace_back("two");
+    v.emplace_back("three");
+
+    std::cout &lt;&lt; "v size: " &lt;&lt; v.size() &lt;&lt; '\n';
+    for (const auto&amp; s : v) std::cout &lt;&lt; s &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c34arena">v size: 3
+one two three</pre>
+  </div>
+  </details>
+  <p><strong>Almost containers</strong> (§34.2): <code>array</code> with constexpr size and <code>std::get</code>,
+    <code>bitset</code> with <code>set()</code>/<code>count()</code>/<code>any()</code>, <code>make_pair</code>, and <code>make_tuple</code>
+    with <code>tie</code> and <code>std::ignore</code>.</p>
+    <p><strong>Resource management pointers</strong> (§34.3): exclusive ownership with <code>make_unique</code>, shared ownership with
+    <code>make_shared</code> and the use count, then <code>weak_ptr</code> — locking the observation, expiring after the last
+    <code>shared_ptr</code> dies.</p>
+    <p><strong>Allocators</strong> (§34.4): a minimal arena allocator handed to a <code>std::vector</code> via a rebind-based alias — the
+    “Simple_alloc”/“My_alloc” idea in small modern form.</p>
+</section>
+
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all thirty-three chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all thirty-four chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -51664,6 +53449,9 @@ act() = bye</pre>
     <li>C++11 introduced <code>std::bind</code>, <code>std::mem_fn</code>, <code>std::ref</code> and the placeholders — but, as the book itself notes, most uses are now expressed more easily with lambdas; C++23’s <code>std::function_ref</code> is the lightweight non-owning alternative to <code>std::function</code> when you only need to call a callable.</li>
     <li>C++20’s <code>&lt;ranges&gt;</code> is the modern form of the chapter’s iterator model: <code>std::ranges::reverse_view</code> replaces <code>reverse_iterator</code>, <code>std::ranges::move_view</code> replaces <code>move_iterator</code>, and <code>std::ranges::begin/end</code> provide the nonmember access operators of §33.3.</li>
     <li>C++17’s <code>if constexpr</code> and C++20 concepts replace tag dispatch like the <code>advance_helper</code> technique of §33.1.3 with overloads constrained on iterator categories.</li>
+    <li>C++14 added <code>std::make_unique</code>, which creates a <code>unique_ptr</code> without writing <code>new</code>: <code>auto p = std::make_unique&lt;S&gt;(1, "Ankh Morpork", 4.65);</code>.</li>
+    <li>C++17 deprecated <code>get_temporary_buffer</code>, <code>return_temporary_buffer</code> and <code>raw_storage_iterator</code> (§34.6) and C++20 removed them; the modern form of the idiom is an ordinary allocator (§34.4) plus C++23’s <code>std::start_lifetime_as</code>.</li>
+    <li>C++20 added <code>std::span</code>, a non-owning typed view of an array-like sequence — the modern “Almost Container” alternative to <code>array</code>/built-in arrays (§34.2.1).</li>
     <li>C++11/14/17 <strong>error codes</strong> are subsumed by <code>std::system_error</code> plus the <code>error_category</code>/<code>error_code</code> framework;</li>
     <li>error conditions in user code should usually be <code>std::expected</code> (C++23) or C++20 <code>std::optional</code> rather than return codes.</li>
     <li><code>&lt;expected&gt;</code> (C++23) carries a value-or-error — a typed alternative to the exception-vs-error-code trade-off.</li>
@@ -51676,7 +53464,7 @@ act() = bye</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–33 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–34 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
