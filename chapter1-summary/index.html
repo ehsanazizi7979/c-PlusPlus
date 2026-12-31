@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–37 Summary · The C++ Programming Language</title>
+<title>Chapters 1–38 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -1129,6 +1129,34 @@
     <li><a href="#s37-6">37.6 Advice</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
+  <h2>Chapter 38</h2>
+  <ul>
+    <li><a href="#ch38">Chapter 38 overview</a></li>
+    <li><a href="#s38-1">38.1 Introduction</a></li>
+    <li><a href="#s38-2">38.2 The I/O Stream Hierarchy</a></li>
+    <li><a class="sub" href="#s38-2-1">38.2.1 File Streams</a></li>
+    <li><a class="sub" href="#s38-2-2">38.2.2 String Streams</a></li>
+    <li><a href="#s38-3">38.3 Error Handling</a></li>
+    <li><a href="#s38-4">38.4 I/O Operations</a></li>
+    <li><a class="sub" href="#s38-4-1">38.4.1 Input Operations</a></li>
+    <li><a class="sub" href="#s38-4-1-1">38.4.1.1 Formatted Input</a></li>
+    <li><a class="sub" href="#s38-4-1-2">38.4.1.2 Unformatted Input</a></li>
+    <li><a class="sub" href="#s38-4-2">38.4.2 Output Operations</a></li>
+    <li><a class="sub" href="#s38-4-2-1">38.4.2.1 Virtual Output Functions</a></li>
+    <li><a class="sub" href="#s38-4-3">38.4.3 Manipulators</a></li>
+    <li><a class="sub" href="#s38-4-4">38.4.4 Stream State</a></li>
+    <li><a class="sub" href="#s38-4-5">38.4.5 Formatting</a></li>
+    <li><a class="sub" href="#s38-4-5-1">38.4.5.1 Formatting State</a></li>
+    <li><a class="sub" href="#s38-4-5-2">38.4.5.2 Standard Manipulators</a></li>
+    <li><a class="sub" href="#s38-4-5-3">38.4.5.3 User-Defined Manipulators</a></li>
+    <li><a href="#s38-5">38.5 Stream Iterators</a></li>
+    <li><a href="#s38-6">38.6 Buffering</a></li>
+    <li><a class="sub" href="#s38-6-1">38.6.1 Output Streams and Buffers</a></li>
+    <li><a class="sub" href="#s38-6-2">38.6.2 Input Streams and Buffers</a></li>
+    <li><a class="sub" href="#s38-6-3">38.6.3 Buffer Iterators</a></li>
+    <li><a href="#s38-7">38.7 Advice</a></li>
+    <li><a href="#since">Since this edition</a></li>
+  </ul>
 </nav>
 
 <main>
@@ -1144,7 +1172,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch37">37</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch38">38</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -57432,11 +57460,2116 @@ public:
     <li>Use <code>regex_search()</code> for looking at streams of characters and <code>regex_match()</code> to look for fixed layouts; §37.3.2, §37.3.1.</li>
   </ol>
 </section>
+<header class="hero" id="ch38">
+  <p class="eyebrow">Chapter 38 · Study summary · Part IV: The Standard Library</p>
+  <h1>I/O Streams</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 1073–1108</p>
+  <blockquote class="epigraph">What you see is all you get.<cite>Brian W. Kernighan, Chapter 38 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  Code listings are reproduced verbatim (marked <span class="tag book">From the book</span> with the page) — including the book’s own
+  errors, which are kept verbatim and flagged. The tables in §38.1, §38.2.1, §38.2.2, §38.3, §38.4.1, §38.4.2, §38.4.4, §38.4.5,
+  §38.5 and §38.6 are quoted as tables, and the folded <span class="tag">Original code</span> programs are checked with g++ 12 in C++17 mode.
+  Any “Watch out” notes flag the book’s own errors and leftovers, which are kept verbatim.
+</div>
+<section id="ch38-overview">
+  <h2>Chapter 38 in one minute</h2>
+  <ul>
+    <li><strong>Streams</strong> — in <code>&lt;istream&gt;</code>, <code>&lt;ostream&gt;</code> and <code>&lt;sstream&gt;</code>: the class hierarchy <code>ios_base → basic_ios&lt;C,Tr&gt; → basic_iostream&lt;C,Tr&gt; → {basic_istream&lt;C,Tr&gt;, basic_ostream&lt;C,Tr&gt;}</code>, with <code>basic_fstream</code> and <code>basic_stringstream</code> for files and strings. Four standard streams: <code>cout</code>, <code>cin</code>, <code>cerr</code>, <code>clog</code> (plus the wide versions).</li>
+    <li><strong>Error handling</strong> — the stream states <code>good()/eof()/fail()/bad()</code>; exceptions via <code>exceptions()</code> and the <code>Io_guard</code> RAII idiom; the <code>fail()</code> vs. <code>bad()</code> distinction.</li>
+    <li><strong>Input and output</strong> — formatted (<code>&lt;&lt;</code>/<code>&gt;&gt;</code> operators) and unformatted (<code>get()</code>, <code>getline()</code>, <code>read()</code>, <code>peek()</code>, <code>tellg()</code>/<code>seekg()</code>, <code>readsome()</code>) operations; the <code>sentry</code> implementation idiom.</li>
+    <li><strong>Manipulators</strong> — the pointer-to-function trick (<code>cout &lt;&lt; pf</code> calls <code>pf(cout)</code>); the <code>smanip</code> function-object pattern for “precision(4)”-style manipulators; standard manipulators from <code>&lt;ios&gt;</code>, <code>&lt;ostream&gt;</code> and <code>&lt;iomanip&gt;</code>; user-defined manipulators (<code>Form</code>/<code>Bound_form</code>).</li>
+    <li><strong>Stream state and formatting</strong> — <code>iostate</code>/<code>openmode</code>/<code>seekdir</code> constants, <code>ios_base</code> operations, <code>fmtflags</code> (<code>floatfield</code>/<code>basefield</code>/<code>adjustfield</code>), precision and width control, <code>imbue()</code>/<code>getloc()</code>.</li>
+    <li><strong>Stream iterators</strong> — <code>istream_iterator</code> and <code>ostream_iterator</code> for copy algorithms over streams.</li>
+    <li><strong>Buffering</strong> — <code>basic_streambuf</code> with its public and protected operations, <code>overflow()</code>/<code>underflow()</code>/<code>uflow()</code>, get/put area pointers, <code>tellp()</code>/<code>seekp()</code> and <code>tellg()</code>/<code>seekg()</code>.</li>
+    <li><strong>Advice</strong> — 31 rules: use <code>cout</code> for normal output and <code>cerr</code> for errors, define <code>&lt;&lt;</code> and <code>&gt;&gt;</code> for user-defined types, don’t copy a file stream, prefer <code>ifstream</code>/<code>ofstream</code>, use exceptions for rare <code>bad()</code> errors, prefer formatted input, use <code>sentry</code> for primitives, prefer manipulators to state flags, tie interactive streams, and hardly ever call <code>flush()</code>.</li>
+  </ul>
+</section>
+
+<section id="s38-1">
+  <h2><span class="num">38.1</span>Introduction</h2>
+  <p class="pages">Book pages 1073–1075</p>
+  <p>The I/O stream library provides formatted and unformatted buffered I/O of text and numeric values.
+  The definitions for I/O stream facilities are found in <code>&lt;istream&gt;</code>, <code>&lt;ostream&gt;</code>, etc. (§30.2).</p>
+  <p>An <b>istream</b> converts a stream of characters (bytes) to typed objects; an <b>ostream</b> converts typed objects to a stream of characters.
+  An <b>iostream</b> can act as both an istream and an ostream. The buffers in the diagrams are stream buffers (streambufs; §38.6). You need them to define a mapping
+  from an iostream to a new kind of device, file, or memory.</p>
+  <p>The key components of the stream I/O system can be represented graphically as:</p>
+<figure>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 760 235" role="img" aria-labelledby="fig38-1">
+      <title id="fig38-1">Key components of the I/O system: ios_base, basic_ios, basic_iostream, locale, basic_streambuf</title>
+      <defs><marker id="m38a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+      <rect class="b1" x="20" y="10" width="150" height="52" rx="10"/>
+      <rect class="b2" x="20" y="100" width="150" height="52" rx="10"/>
+      <rect class="b3" x="20" y="178" width="150" height="52" rx="10"/>
+      <rect class="b0" x="330" y="14" width="200" height="58" rx="10"/>
+      <rect class="b0" x="330" y="98" width="200" height="58" rx="10"/>
+      <rect class="b0" x="330" y="175" width="200" height="58" rx="10"/>
+      <g text-anchor="middle">
+        <text class="t-h" x="95" y="34">ios_base</text>
+        <text x="95" y="51" font-size="10">locale-independent format state</text>
+        <text class="t-h" x="95" y="124">basic_ios&lt;&gt;</text>
+        <text x="95" y="141" font-size="10">locale-dependent format state,</text>
+        <text x="95" y="153" font-size="10">stream state</text>
+        <text class="t-h" x="95" y="198">basic_iostream&lt;&gt;</text>
+        <text x="95" y="213" font-size="10">formatting (&lt;&lt;, &gt;&gt;, etc.)</text>
+        <text x="95" y="225" font-size="10">setup/cleanup</text>
+        <text class="t-h" x="430" y="38">basic_streambuf&lt;&gt;</text>
+        <text x="430" y="55" font-size="10">buffering</text>
+        <text class="t-h" x="430" y="122">real destination/source</text>
+        <text x="430" y="139" font-size="10">(device, file, memory)</text>
+        <text class="t-h" x="430" y="199">locale</text>
+        <text x="430" y="216" font-size="10">format information</text>
+      </g>
+      <path class="ln" d="M95 62V98" marker-end="url(#m38a)"/>
+      <path class="ln" d="M95 152V176" marker-end="url(#m38a)"/>
+      <path class="ln dash" d="M170 74C260 32 330 40 430 42" marker-end="url(#m38a)"/>
+      <path class="ln dash" d="M170 126C260 126 330 126 430 126" marker-end="url(#m38a)"/>
+      <path class="ln dash" d="M170 204C260 206 330 206 430 202" marker-end="url(#m38a)"/>
+    </svg>
+  </div>
+  <figcaption><span class="tag">Original diagram</span>The key components of the I/O system. Solid arrows: “derived from.” Dotted arrows: “pointer to.” The classes marked with ◁ are templates parameterized by a character type and containing a <code>locale</code>.</figcaption>
+</figure>
+  <ul>
+    <li>Are type-safe and type sensitive.</li>
+    <li>Are extensible (when someone designs a new type, matching I/O stream operators can be added without modifying existing code).</li>
+    <li>Are locale sensitive (state and formatting adapt to the locale’s conventions).</li>
+    <li>Are efficient (though their potential is not always fully realized).</li>
+    <li>Are interoperable with C-style stdio (§43.3).</li>
+    <li>Include formatted, unformatted, and character-level operations.</li>
+  </ul>
+  <p>The <code>basic_iostream</code> is defined based on <code>basic_istream</code> (§38.6.2) and <code>basic_ostream</code> (§38.6.1):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1075</span><span class="name">basic_iostream — the class</span></div>
+<pre><code data-quote="c38_iostream_class">template&lt;typename C, typename Tr = char_traits&lt;C&gt;&gt;
+class basic_iostream :
+    public basic_istream&lt;C,Tr&gt;, public basic_ostream&lt;C,Tr&gt; {
+public:
+    using char_type = C;
+    using int_type = typename Tr::int_type;
+    using pos_type = typename Tr::pos_type;
+    using off_type = typename Tr::off_type;
+    using traits_type = Tr;
+
+    explicit basic_iostream(basic_streambuf&lt;C,Tr&gt;* sb);
+    virtual ~basic_iostream();
+protected:
+    basic_iostream(const basic_iostream&amp; rhs) = delete;
+    basic_iostream(basic_iostream&amp;&amp; rhs);
+
+    basic_iostream&amp; operator=(const basic_iostream&amp; rhs) = delete;
+    basic_iostream&amp; operator=(basic_iostream&amp;&amp; rhs);
+    void swap(basic_iostream&amp; rhs);
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>virtual ~basic_iostream();</code>, which is a private/protected idiomaticity: the stream classes are
+    designed as base classes, and the book also deliberately does not provide copy operations — the move operations are protected,
+    intended for use by derived classes. The sixteen standard aliases are for the four standard streams (§38.1) and the four standard
+    wide streams; the template arguments <code>C</code> and <code>Tr</code> are the character type and the traits type.</div>
+  <p>The template parameters specify the character type and the traits used to manipulate characters (§36.2.2), respectively.</p>
+  <p>No copy operations are provided: sharing or cloning the fairly complex state of a stream would be difficult to implement
+  and expensive to use. The move operations are intended for use by derived classes and are therefore protected. Moving an iostream
+  without moving the state of its defining derived class (e.g., an <code>fstream</code>) would lead to errors.</p>
+  <p>There are three standard streams (plus wide versions):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Standard I/O Streams — §38.1</span></div>
+    <div class="scroll">
+      <table data-table="c38_std_streams_table">
+        <thead><tr><th>Stream</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>cout</td><td>The standard character output (often by default a screen)</td></tr>
+<tr><td>cin</td><td>The standard character input (often by default a keyboard)</td></tr>
+<tr><td>cerr</td><td>The standard character error output (unbuffered)</td></tr>
+<tr><td>clog</td><td>The standard character error output (buffered)</td></tr>
+<tr><td>wcin</td><td>wiostream version of cin</td></tr>
+<tr><td>wcout</td><td>wiostream version of cout</td></tr>
+<tr><td>wcerr</td><td>wiostream version of cerr</td></tr>
+<tr><td>wclog</td><td>wiostream version of clog</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Forward declarations for stream types and stream objects are provided in <code>&lt;iosfwd&gt;</code>.</p>
+</section>
+
+<section id="s38-2">
+  <h2><span class="num">38.2</span>The I/O Stream Hierarchy</h2>
+  <p class="pages">Book page 1076</p>
+  <p>An <b>istream</b> can be connected to an input device (e.g., a keyboard), a file, or a string. Similarly, an <b>ostream</b> can be
+  connected to an output device (e.g., a text window or an HTML engine), a file, or a string. The I/O stream facilities are organized in a class hierarchy:</p>
+<figure>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 760 380" role="img" aria-labelledby="fig38-2">
+      <title id="fig38-2">The I/O stream hierarchy: ios_base, basic_ios, basic_istream and basic_ostream as virtual bases, basic_istringstream, basic_iostream and basic_ostringstream, basic_ifstream, basic_ofstream, basic_fstream and basic_stringstream</title>
+      <defs><marker id="m38b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+      <rect class="b0" x="255" y="4" width="250" height="44" rx="10"/>
+      <rect class="b1" x="255" y="70" width="250" height="44" rx="10"/>
+      <rect class="b2" x="55" y="136" width="220" height="44" rx="10"/>
+      <rect class="b2" x="485" y="136" width="220" height="44" rx="10"/>
+      <rect class="b3" x="55" y="202" width="180" height="44" rx="10"/>
+      <rect class="b3" x="290" y="202" width="180" height="44" rx="10"/>
+      <rect class="b3" x="525" y="202" width="180" height="44" rx="10"/>
+      <rect class="b0" x="45" y="270" width="185" height="44" rx="10"/>
+      <rect class="b0" x="292" y="270" width="185" height="44" rx="10"/>
+      <rect class="b0" x="535" y="270" width="185" height="44" rx="10"/>
+      <g text-anchor="middle">
+        <text class="t-h" x="380" y="33">ios_base</text>
+        <text class="t-h" x="380" y="99">basic_ios&lt;&gt;</text>
+        <text class="t-h" x="165" y="165">basic_istream&lt;&gt;</text>
+        <text class="t-h" x="595" y="165">basic_ostream&lt;&gt;</text>
+        <text class="t-h" x="145" y="231">basic_istringstream&lt;&gt;</text>
+        <text class="t-h" x="380" y="231">basic_iostream&lt;&gt;</text>
+        <text class="t-h" x="645" y="231">basic_ostringstream&lt;&gt;</text>
+        <text class="t-h" x="137" y="299">basic_ifstream&lt;&gt;</text>
+        <text class="t-h" x="392" y="299">basic_ofstream&lt;&gt;</text>
+        <text class="t-h" x="627" y="299">basic_fstream&lt;&gt;</text>
+        <text class="t-h" x="430" y="352">basic_stringstream&lt;&gt;</text>
+      </g>
+      <path class="ln" d="M380 48V68" marker-end="url(#m38b)"/>
+      <path class="ln" d="M340 114C250 120 165 124 165 134" marker-end="url(#m38b)"/>
+      <path class="ln" d="M420 114C510 120 595 124 595 134" marker-end="url(#m38b)"/>
+      <path class="ln" d="M220 180C205 188 145 190 145 200" marker-end="url(#m38b)"/>
+      <path class="ln" d="M380 180V200" marker-end="url(#m38b)"/>
+      <path class="ln" d="M540 180C555 188 645 190 645 200" marker-end="url(#m38b)"/>
+      <path class="ln" d="M165 246C150 256 137 260 137 268" marker-end="url(#m38b)"/>
+      <path class="ln" d="M380 246C380 256 392 260 392 268" marker-end="url(#m38b)"/>
+      <path class="ln" d="M520 246C540 256 627 260 627 268" marker-end="url(#m38b)"/>
+      <path class="ln" d="M380 246C380 296 430 326 430 340" marker-end="url(#m38b)"/>
+    </svg>
+  </div>
+  <figcaption><span class="tag">Original diagram</span>The I/O stream hierarchy (the book’s figure, redrawn). ◁ = the template parameter is a character type and a locale is involved.</figcaption>
+</figure>
+  <p>The classes suffixed by <code>&lt;&gt;</code> are templates parameterized on the character type. The key class is <b>basic_ios</b> in
+  which most of the implementation and many of the operations are defined — most casual (and not-so-casual) users never see it; it is mostly an implementation
+  detail of the streams. It is described in §38.4.4. Most of its facilities are described in the context of their function (e.g., formatting; §38.4.5).</p>
+  <h3 id="s38-2-1">38.2.1 File Streams</h3>
+  <p class="pages">Book pages 1076–1078</p>
+  <p>In <code>&lt;fstream&gt;</code>, the standard library provides streams to and from a file:</p>
+  <ul>
+    <li><code>ifstreams</code> for reading from a file</li>
+    <li><code>ofstreams</code> for writing to a file</li>
+    <li><code>fstreams</code> for reading from and writing to a file</li>
+  </ul>
+  <p>The file streams follow a common pattern, so the book describes only <code>fstream</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1076</span><span class="name">basic_fstream — the class</span></div>
+<pre><code data-quote="c38_fstream">template&lt;typename C, typename Tr=char_traits&lt;C&gt;&gt;
+class basic_fstream
+: public basic_iostream&lt;C,Tr&gt; {
+public:
+    using char_type = C;
+    using int_type = typename Tr::int_type;
+    using pos_type = typename Tr::pos_type;  // for positions in file
+    using off_type = typename Tr::off_type;  // for offsets in file
+    using traits_type = Tr;
+    // ...
+};</code></pre>
+  </div>
+  <p>The file stream operations are:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1077</span><span class="name">fstream operations</span></div>
+<pre><code data-quote="c38_fstream_ops">fstream fs {};
+fstream fs {s,m};
+
+fstream fs {fs2};
+fs=move(fs2)
+fs.swap(fs2)
+p=fs.rdbuf()
+fs.is_open()
+fs.open(s,m)
+fs.close()</code></pre>
+  </div>
+  <p>In addition, the file streams override the <code>basic_ios</code> protected virtual functions <code>underflow()</code>,
+  <code>pbackfail()</code>, <code>overflow()</code>, <code>setbuf()</code>, <code>seekoff()</code>, and <code>seekpos()</code> (§38.6).</p>
+  <p>A file stream does not have copy operations. If you want two names to refer to the same file stream, use a reference or a pointer,
+  or carefully manipulate file streambufs (§38.6).</p>
+  <p>If an <code>fstream</code> fails to open, the stream is in the <code>bad()</code> state (§38.3).</p>
+  <p>There are six file stream aliases defined in <code>&lt;fstream&gt;</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1077</span><span class="name">file stream aliases</span></div>
+<pre><code data-quote="c38_fstream_aliases">using ifstream = basic_ifstream&lt;char&gt;;
+using wifstream = basic_ifstream&lt;wchar_t&gt;;
+using ofstream = basic_ofstream&lt;char&gt;;
+using wofstream = basic_ofstream&lt;wchar_t&gt;;
+using fstream = basic_fstream&lt;char&gt;;
+using wfstream = basic_fstream&lt;wchar_t&gt;;</code></pre>
+  </div>
+  <p>You can open a file in one of several modes, as specified in <code>ios_base</code> (§38.4.4):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Stream Modes — §38.2.1 (§iso.27.5.3.1.4)</span></div>
+    <div class="scroll">
+      <table data-table="c38_stream_modes_table">
+        <thead><tr><th>Mode</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>ios_base::app</td><td>Append (i.e., add to the end of the file)</td></tr>
+<tr><td>ios_base::ate</td><td>“At end” (open and seek to the end)</td></tr>
+<tr><td>ios_base::binary</td><td>Binary mode; beware of system-specific behavior</td></tr>
+<tr><td>ios_base::in</td><td>For reading</td></tr>
+<tr><td>ios_base::out</td><td>For writing</td></tr>
+<tr><td>ios_base::trunc</td><td>Truncate the file to 0 length</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>In each case, the exact effect of opening a file may depend on the operating system, and if an operating system cannot honor a request to open a file in a certain way, the result will be a stream that is in the <code>bad()</code> state (§38.3). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1077–1078</span><span class="name">opening an fstream (and checking)</span></div>
+<pre><code data-quote="c38_fstream_patterns">ofstream ofs("target");  // "o" for "output" implying ios::out
+if (!ofs)
+    error("couldn't open 'target' for writing");
+
+fstream ifs;  // "i" for "input" implying ios::in
+ifs.open("source",ios_base::in);
+if (!ifs)
+    error("couldn't open 'source' for reading");</code></pre>
+  </div>
+  <p>For positioning in a file, see §38.6.1.</p>
+  <h3 id="s38-2-2">38.2.2 String Streams</h3>
+  <p class="pages">Book pages 1078–1079</p>
+  <p>In <code>&lt;sstream&gt;</code>, the standard library provides streams to and from a string:</p>
+  <ul>
+    <li>istringstreams for reading from a string</li>
+    <li>ostringstreams for writing to a string</li>
+    <li>stringstreams for reading from and writing to a string</li>
+  </ul>
+  <p>The string streams follow a common pattern, so the book describes only <code>stringstream</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1078</span><span class="name">basic_stringstream — the class</span></div>
+<pre><code data-quote="c38_stringstream_class">template&lt;typename C, typename Tr = char_traits&lt;C&gt;, typename A = allocator&lt;C&gt;&gt;
+class basic_stringstream
+    : public basic_iostream&lt;C,Tr&gt; {
+public:
+    using char_type = C;
+    using int_type = typename Tr::int_type;
+    using pos_type = typename Tr::pos_type;  // for positions in string
+    using off_type = typename Tr::off_type;  // for offsets in string
+    using traits_type = Tr;
+    using allocator_type = A;
+
+    // ...</code></pre>
+  </div>
+  <p>The streambuf operations for a stringstream are:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1078</span><span class="name">stringstream operations</span></div>
+<pre><code data-quote="c38_stringstream_ops">stringstream ss {m};
+stringstream ss {};
+stringstream ss {s,m};
+
+stringstream ss {s}; stringstream ss {s,ios_base::out|ios_base::in};
+stringstream ss {ss2};
+ss=move(ss2)
+p=ss.rdbuf()
+s=ss.str()
+ss.str(s)
+
+ss.swap(ss2)</code></pre>
+  </div>
+  <p>The open modes are described in §38.4.4. For an <code>istringstream</code>, the default mode is <code>ios_base::in</code>.
+  For an <code>ostringstream</code>, the default mode is <code>ios_base::out</code>.</p>
+  <p>In addition, the string streams override the <code>basic_ios</code> protected virtual functions <code>underflow()</code>,
+  <code>pbackfail()</code>, <code>overflow()</code>, <code>setbuf()</code>, <code>seekoff()</code>, and <code>seekpos()</code> (§38.6).
+  A string stream does not have copy operations. If you want two names to refer to the same string stream, use a reference or a pointer.</p>
+  <p>There are six string stream aliases defined in <code>&lt;sstream&gt;</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1079</span><span class="name">string stream aliases</span></div>
+<pre><code data-quote="c38_stringstream_aliases">using istringstream = basic_istringstream&lt;char&gt;;
+using wistringstream = basic_istringstream&lt;wchar_t&gt;;
+using ostringstream = basic_ostringstream&lt;char&gt;;
+using wostringstream = basic_ostringstream&lt;wchar_t&gt;;
+using stringstream = basic_stringstream&lt;char&gt;;
+using wstringstream = basic_stringstream&lt;wchar_t&gt;;</code></pre>
+  </div>
+  <p>Access to the buffer can be controlled externally using the <code>str()</code> member function, but there is no way to
+  directly output a string stream; <code>str()</code> must be used.</p>
+  <h3 id="s38-2-2-1">38.2.2.1 The test() Example</h3>
+  <p class="pages">Book page 1079</p>
+  <p>The book gives a <code>test()</code> program that shows the two modes of an <code>ostringstream</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1079</span><span class="name">the test() program (ostringstream)</span></div>
+<pre><code data-quote="c38_test_ostringstream_b">void test()
+{
+    ostringstream oss {"Label: ",ios::ate};  // write at end
+    cout &lt;&lt; oss.str() &lt;&lt; '\n';               // writes "Label: "
+    oss&lt;&lt;"val";
+    cout &lt;&lt; oss.str() &lt;&lt; '\n';               // writes "Label: val" ("val" appended after
+                                             // "Label: ")
+
+    ostringstream oss2 {"Label: "};          // write at beginning
+    cout &lt;&lt; oss2.str() &lt;&lt; '\n';              // writes "Label: "
+    oss2&lt;&lt;"val";
+    cout &lt;&lt; oss2.str() &lt;&lt; '\n';              // writes "valel: " (val overwrites "Label: ")
+}</code></pre>
+  </div>
+  <p>That is: with <code>ios::ate</code> the stream is positioned at the end, so appending writes after the existing characters. Without the
+  <code>ate</code> mode the stream writes at the beginning, so the characters overwrite the existing contents. The output is:</p>
+  <pre class="book-quote">Label:
+Label: val
+Label:
+valel: </pre>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run (adapted from the book): <code>test_ostringstream.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">test_ostringstream.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c38test" data-std="c++17" data-file="test_ostringstream.cpp">#include &lt;iostream&gt;
+#include &lt;sstream&gt;
+using namespace std;
+
+void test()
+{
+    ostringstream oss {"Label: ",ios::ate};  // write at end
+    cout &lt;&lt; oss.str() &lt;&lt; '\n';               // writes "Label: "
+    oss&lt;&lt;"val";
+    cout &lt;&lt; oss.str() &lt;&lt; '\n';               // writes "Label: val" ("val" appended after "Label: ")
+
+    ostringstream oss2 {"Label: "};          // write at beginning
+    cout &lt;&lt; oss2.str() &lt;&lt; '\n';              // writes "Label: "
+    oss2&lt;&lt;"val";
+    cout &lt;&lt; oss2.str() &lt;&lt; '\n';              // writes "valel: " (val overwrites "Label: ")
+}
+
+int main()
+{
+    test();
+}</code></pre>
+<pre class="output" data-for="c38test">Label:
+Label: val
+Label:
+valel:</pre>
+  </div>
+  </details>
+  <div class="watch"><b>Watch out:</b> The book writes <code>cout &lt;&lt; oss.str() &lt;&lt; '\n';</code> — the output shown in the book is the same as the compiled output
+    (see the <span class="tag">Original code</span> box below); both write the same four lines.</div>
+  <h3 id="s38-2-2-2">38.2.2.2 The test2() Example (and the book’s error)</h3>
+  <p class="pages">Book page 1079</p>
+  <p>The book then shows a <code>test2()</code> function to show the <code>istringstream</code> pattern. Read it carefully — it is a famous example of a book
+  defect:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1079</span><span class="name">the test2() program (istringstream) — the book’s own example</span></div>
+<pre><code data-quote="c38_test2">void test2()
+{
+    istringstream iss;
+    iss.str("Foobar");          // Fill iss
+
+    cout &lt;&lt; iss &lt;&lt; '\n';        // writes 1
+    cout &lt;&lt; iss.str() &lt;&lt; '\n';  // OK: writes "Foobar"
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> This does <b>not</b> compile: <code>cout &lt;&lt; iss</code> requires an <code>operator&lt;&lt;</code> for an <code>istringstream</code>, and there is none. We verified this
+    with g++ 12 — the error is <code>no match for 'operator&lt;&lt;'</code> with an <code>istringstream</code> argument. The book claims the line
+    <code>cout &lt;&lt; iss &lt;&lt; '\n';</code> writes <code>1</code> (the number of characters in the string? No — there is no character output at all).
+    The correct form is <code>cout &lt;&lt; iss.str() &lt;&lt; '\n';</code>, which is the line immediately following in the book and which writes <code>Foobar</code>.
+    The book’s <code>test2()</code> was kept verbatim and is not compiled.</div>
+  <p>A string stream can be used as a condition in the usual way:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1079</span><span class="name">using iss as a condition</span></div>
+<pre><code data-quote="c38_if_iss">if (iss) {  // the last operation of iss succeeded; iss's state is good() or eof()
+    // ...
+}
+else {
+    // handle problem
+}</code></pre>
+  </div>
+</section>
+
+<section id="s38-3">
+  <h2><span class="num">38.3</span>Error Handling</h2>
+  <p class="pages">Book pages 1080–1081</p>
+  <p>An iostream can be in one of four states, defined in <code>basic_ios</code> from <code>&lt;ios&gt;</code> (§38.4.4):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Stream States — §38.3 (§iso.27.5.5.4)</span></div>
+    <div class="scroll">
+      <table data-table="c38_stream_states_table">
+        <thead><tr><th>State</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>good()</td><td>The previous iostream operations succeeded</td></tr>
+<tr><td>eof()</td><td>We hit end-of-input (“end-of-file”)</td></tr>
+<tr><td>fail()</td><td>Something unexpected happened (e.g., we looked for a digit and found 'x')</td></tr>
+<tr><td>bad()</td><td>Something unexpected and serious happened (e.g., disk read error)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Any operation attempted on a stream that is not in the <code>good()</code> state has no effect; it is a no-op. An iostream can be used as a condition.
+  In that case, the condition is true (succeeds) if the state of the iostream is <code>good()</code>. That is the basis for the idiom for reading a stream of values:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1080</span><span class="name">the for-loop idiom</span></div>
+<pre><code data-quote="c38_for_idiom">for (X x; cin&gt;&gt;x;) {  // read into an input buffer of type X
+    // ... do something with x ...
+}
+// we get here when &gt;&gt; couldn't read another X from cin</code></pre>
+  </div>
+  <p>After a read failure, we might be able to clear the stream and proceed:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1080</span><span class="name">recovering from a fail()</span></div>
+<pre><code data-quote="c38_fail_idiom">int i;
+if (cin&gt;&gt;i) {
+    // ... use i ...
+} else if (cin.fail()){  // possibly a formatting error
+    cin.clear();
+    string s;
+    if (cin&gt;&gt;s) {        // we might be able to use a string to recover
+        // ... use s ...
+    }
+}</code></pre>
+  </div>
+  <p>Alternatively, errors can be handled using exceptions. The <code>basic_ios</code> class provides <code>exceptions()</code> — reading and setting the
+  exceptions mask of the stream:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1080</span><span class="name">exceptions for I/O errors</span></div>
+<pre><code data-quote="c38_exceptions_control">st=ios.exceptions()
+ios.exceptions(st)
+
+cin.exceptions(cin.exceptions()|ios_base::badbit);</code></pre>
+  </div>
+  <p>For example, we can make <code>cin</code> throw a <code>basic_ios::failure</code> when its state is set to <code>bad()</code>. Here is the RAII class the book uses:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1080</span><span class="name">Io_guard — RAII for exceptions</span></div>
+<pre><code data-quote="c38_io_guard">struct Io_guard {  // RAII class for iostream exceptions
+    iostream&amp; s;
+    auto old_e = s.exceptions();
+    Io_guard(iostream&amp; ss, ios_base::iostate e) :s{ss} { s.exceptions(s.exceptions()|e); }
+    ~Io_guard() { s.exceptions(old_e); }
+};</code></pre>
+  </div>
+  <p>And here is the use of it:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1081</span><span class="name">use() — the book’s (broken) example</span></div>
+<pre><code data-quote="c38_use_badbit">void use(istream&amp; is)
+{
+    Io_guard guard(is.ios_base::badbit);
+    // ... use is ...
+}
+catch (ios_base::badbit) {
+    // ... bail out! ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> This example from the book is <b>not</b> compilable as printed: <code>Io_guard guard(is.ios_base::badbit);</code> passes an enum constant
+    where the <code>Io_guard</code> constructor expects an <code>iostream&amp;</code> and a <code>iostate</code>. The correct call is
+    <code>Io_guard guard(is, ios_base::badbit);</code> (the book omits the stream argument). The <code>catch</code> clause
+    <code>catch (ios_base::badbit)</code> is also wrong — <code>ios_base::badbit</code> is an enumerator of <code>ios_base::iostate</code>, not a type; the correct form is
+    <code>catch (const ios_base::failure&amp;)</code>. This example is kept verbatim and is not compiled.</div>
+  <p>The book’s own advice:</p>
+  <p>I tend to use exceptions to handle iostream errors that I don’t expect to be able to recover from. That usually means all
+  <code>bad()</code> exceptions.</p>
+</section>
+
+<section id="s38-4">
+  <h2><span class="num">38.4</span>I/O Operations</h2>
+  <p class="pages">Book pages 1081–1100</p>
+  <p>The complexity of the I/O operations reflects tradition, the need for I/O performance, and the variety of human expectations.
+  The description here is based on the conventional English small character set (ASCII). The ways in which different character sets and
+  different natural languages are handled are described in Chapter 39.</p>
+  <h3 id="s38-4-1">38.4.1 Input Operations</h3>
+  <p class="pages">Book pages 1081–1084</p>
+  <p>Input operations are provided by <code>istream</code> (§38.6.2), found in <code>&lt;istream&gt;</code> except for the ones reading into a string; those are found in <code>&lt;string&gt;</code>.
+  The <code>basic_istream</code> is primarily intended as a base class for more specific input classes, such as <code>istream</code> and <code>istringstream</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1081</span><span class="name">basic_istream — the class</span></div>
+<pre><code data-quote="c38_basic_istream">template&lt;typename C, typename Tr = char_traits&lt;C&gt;&gt;
+class basic_istream : virtual public basic_ios&lt;C,Tr&gt; {
+public:
+    using char_type = C;
+    using int_type = typename Tr::int_type;
+    using pos_type = typename Tr::pos_type;
+    using off_type = typename Tr::off_type;
+    using traits_type = Tr;
+
+    explicit basic_istream(basic_streambuf&lt;C,Tr&gt;* sb);
+    virtual ~basic_istream();  // release all resources
+
+    class sentry;
+    // ...
+protected:
+    // move but no copy:
+    basic_istream(const basic_istream&amp; rhs) = delete;
+    basic_istream(basic_istream&amp;&amp; rhs);
+    basic_istream&amp; operator=(const basic_istream&amp; rhs) = delete;
+    basic_istream&amp; operator=(basic_istream&amp;&amp; rhs);
+    // ...
+};</code></pre>
+  </div>
+  <p>To users of an <code>istream</code>, the <code>sentry</code> class is an implementation detail. It provides common code for standard-library and
+  user-defined input operations. Code that needs to be executed first (the “prefix code”) — such as flushing a tied stream — is provided as the
+  sentry’s constructor. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1082</span><span class="name">sentry — the implementation idiom</span></div>
+<pre><code data-quote="c38_sentry">template&lt;typename C, typename Tr = char_traits&lt;C&gt;&gt;
+basic_ostream&lt;C,Tr&gt;&amp; basic_ostream&lt;C,Tr&gt;::operator&lt;&lt;(int i)
+{
+    sentry s {*this};
+    if (!s) {  // check whether all is well for output to start
+        setstate(failbit);
+        return *this;
+    }
+
+    // ... output the int ...
+    return *this;
+}</code></pre>
+  </div>
+  <p>A sentry is used by implementers of input operations rather than by their users.</p>
+  <h3 id="s38-4-1-1">38.4.1.1 Formatted Input</h3>
+  <p class="pages">Book pages 1082–1083</p>
+  <p>Formatted input is primarily supplied by the <code>&gt;&gt;</code> (“input,” “get,” or “extraction”) operator:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Formatted Input — §38.4.1.1 (§iso.27.7.2.2, §iso.21.4.8.9)</span></div>
+    <div class="scroll">
+      <table data-table="c38_formatted_input_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>in &amp;gt;&amp;gt; x</td><td>Read from in into x according to x’s type; x can be an arithmetic type, a pointer, a basic_string, a valarray, a basic_streambuf, or any type for which the user has supplied a suitable operator&amp;gt;&amp;gt;()</td></tr>
+<tr><td>getline(in,s)</td><td>Read a line from in into the string s</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Built-in types are “known” to <code>istream</code> (and <code>ostream</code>), so if <code>x</code> is a built-in type, <code>cin &gt;&gt; x</code> means
+  <code>cin.operator&gt;&gt;(x)</code>. If <code>x</code> is a user-defined type, <code>cin &gt;&gt; x</code> means <code>operator&gt;&gt;(cin, x)</code> (§18.2.5). That is,
+  iostream input is type sensitive, inherently type-safe, and extensible. A designer of a new type can provide I/O operations without direct
+  access to the implementation of iostream.</p>
+  <p>If a pointer to a function is the target of <code>&gt;&gt;</code>, that function will be invoked with the istream as its argument.
+  For example, <code>cin &gt;&gt; pf</code> yields <code>pf(cin)</code>. This is the basis for the input manipulators, such as <code>skipws</code> (§38.4.5.2).</p>
+  <p>Unless otherwise stated, an <code>istream</code> operation returns a reference to its <code>istream</code>, so that we can “chain” operations. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1082</span><span class="name">read_pair — a templated reader (with the book’s omission)</span></div>
+<pre><code data-quote="c38_read_pair">template&lt;typename T1, typename T2&gt;
+void read_pair(T1&amp; x, T2&amp; y)
+{
+    cin &gt;&gt; c1 &gt;&gt; x &gt;&gt; c2 &gt;&gt; y &gt;&gt; c3;
+    if (c1!='{' || c2!=',' || c3!='}') {  // unrecoverable input format error
+        cin.setstate(ios_base::badbit);   // set badbit
+        throw runtime_error("bad read of pair");
+    }
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> This example is kept verbatim. As printed, <code>c1</code>, <code>c2</code> and <code>c3</code> are never declared — they are presumably meant to be the
+    whitespace-separated delimiters on either side of the pair. The book does not show their declaration. Verified: compiling this example
+    as-is produces errors for <code>c1</code>, <code>c2</code>, <code>c3</code>. The book is not corrected here.</div>
+  <p>By default <code>&gt;&gt;</code> skips whitespace. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1083</span><span class="name">reading positive integers</span></div>
+<pre><code data-quote="c38_formatted_for_loop">for (int i; cin&gt;&gt;i &amp;&amp; 0&lt;i;)
+    cout &lt;&lt; i &lt;&lt; '\n';</code></pre>
+  </div>
+  <p>This will take a sequence of whitespace-separated positive integers and print them one to a line. Skipping of whitespace can be suppressed
+  using <code>noskipws</code> (§38.4.5.2).</p>
+  <p>The input operations are not <code>virtual</code>. That is, a user cannot do an <code>in &gt;&gt; base</code> where <code>base</code> is a class hierarchy
+  and automatically have the <code>&gt;&gt;</code> resolved to an operation on the appropriate derived class. However, a simple technique can deliver
+  that behavior; see §38.4.2.1. Furthermore, it is possible to extend such a scheme to be able to read objects of essentially arbitrary types
+  from an input stream; see §22.2.4.</p>
+  <h3 id="s38-4-1-2">38.4.1.2 Unformatted Input</h3>
+  <p class="pages">Book pages 1083–1084</p>
+  <p>Unformatted input can be used for finer control of reading and potentially for improved performance. One use of unformatted input is the implementation
+  of formatted input:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Unformatted Input — §38.4.1.2 (§iso.27.7.2.3)</span></div>
+    <div class="scroll">
+      <table data-table="c38_unformatted_input_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>x = in.get()</td><td>Read one character from in and return its integer value; return EOF for end-of-file</td></tr>
+<tr><td>in.get(c)</td><td>Read a character from in into c</td></tr>
+<tr><td>in.get(p,n,t)</td><td>Read at most n characters from in into [p:...); consider t a terminator</td></tr>
+<tr><td>in.get(p,n)</td><td>in.get(p,n,'\n')</td></tr>
+<tr><td>in.getline(p,n,t)</td><td>Read at most n characters from in into [p:...); consider t a terminator; remove terminator from in</td></tr>
+<tr><td>in.getline(p,n)</td><td>in.getline(p,n,'\n')</td></tr>
+<tr><td>in.read(p,n)</td><td>Read at most n characters from in into [p:...)</td></tr>
+<tr><td>x = in.gcount()</td><td>x is the number of characters read by the most recent unformatted input operation on in</td></tr>
+<tr><td>in.putback(c)</td><td>Put c back into in’s stream buffer</td></tr>
+<tr><td>in.unget()</td><td>Back up in’s stream buffer by one, so that the next character read is the same as the previous character</td></tr>
+<tr><td>in.ignore(n,d)</td><td>Extract characters from in and discard them until either n characters have been discarded or d is found (and discarded)</td></tr>
+<tr><td>in.ignore(n)</td><td>in.ignore(n,traits::eof())</td></tr>
+<tr><td>in.ignore()</td><td>in.ignore(1,traits::eof())</td></tr>
+<tr><td>in.swap(in2)</td><td>Exchange the values of in and in2</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The simple <code>get(c)</code> is useful when you need to compose your values out of characters. The other <code>get()</code> function and
+  <code>getline()</code> read sequences of characters into a fixed-size area <code>[p:...)</code>. They read until they reach the maximum number of characters
+  or find their terminator character (by default <code>\'\\n\'</code>). They place a 0 at the end of the characters (if any) written to;
+  <code>getline()</code> removes its terminator from the input, if found, whereas <code>get()</code> does not. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1084</span><span class="name">unformatted line read (low-level)</span></div>
+<pre><code data-quote="c38_unformatted_f">void f()                            // low-level, old-style line read
+{
+    char word[MAX_WORD][MAX_LINE];  // MAX_WORD arrays of MAX_LINE char each
+    int i = 0;
+    while(cin.getline(word[i++],MAX_LINE,'\n') &amp;&amp; i&lt;MAX_WORD)
+        /* do nothing */ ;
+    // ...
+}</code></pre>
+  </div>
+  <p>For these functions, it is not immediately obvious what terminated the read — we found the terminator, we read the maximum number of
+  characters, we hit end-of-file, or there was a non-format input error. The last two alternatives are handled by looking at the file state (§38.3).
+  Typically, the appropriate actions are quite different for these cases.</p>
+  <p>A <code>read(p,n)</code> does not write a 0 to the array after the characters read. Obviously, the formatted input operators are simpler to
+  use and less error-prone than the unformatted ones.</p>
+  <p>The following functions depend on the detailed interaction between the stream buffer (§38.6) and the real data source and should be used only if
+  necessary, and then very carefully:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Streambuf-Interacting Operations — §38.4.1.2 (§iso.27.7.2.3)</span></div>
+    <div class="scroll">
+      <table data-table="c38_streambuf_interact_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>x = in.peek()</td><td>x is the current input character; x is not extracted from in’s stream buffer and will be the next character read</td></tr>
+<tr><td>n = in.readsome(p,n)</td><td>If rdbuf()-&amp;gt;in_avail() == -1, call setstate(eofbit); otherwise read at min(n,most rdbuf()-&amp;gt;in_avail()) characters into [p:...); n is the number of characters read</td></tr>
+<tr><td>x = in.sync()</td><td>Synchronize buffers: in.rdbuf()-&amp;gt;pubsync()</td></tr>
+<tr><td>pos = in.tellg()</td><td>pos is the position of in’s get pointer</td></tr>
+<tr><td>in.seekg(pos)</td><td>Place in’s get pointer at position pos</td></tr>
+<tr><td>in.seekg(off,dir)</td><td>Place in’s get pointer at the offset off in the direction dir</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <h3 id="s38-4-2">38.4.2 Output Operations</h3>
+  <p class="pages">Book pages 1084–1086</p>
+  <p>Output operations are provided by <code>ostream</code> (§38.6.1), found in <code>&lt;ostream&gt;</code> except for the ones writing out a string; those
+  are found in <code>&lt;string&gt;</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1084–1085</span><span class="name">basic_ostream — the class</span></div>
+<pre><code data-quote="c38_basic_ostream">template&lt;typename C, typename Tr = char_traits&lt;C&gt;&gt;
+class basic_ostream : virtual public basic_ios&lt;C,Tr&gt; {
+public:
+    using char_type = C;
+    using int_type = typename Tr::int_type;
+    using pos_type = typename Tr::pos_type;
+    using off_type = typename Tr::off_type;
+    using traits_type = Tr;
+    explicit basic_ostream(basic_streambuf&lt;char_type,Tr&gt;* sb);
+    virtual ~basic_ostream();  // release all resources
+
+    class sentry;              // see §38.4.1
+    // ...
+protected:
+    // move but no copy:
+    basic_ostream(const basic_ostream&amp; rhs) = delete;
+    basic_ostream(basic_ostream&amp;&amp; rhs);
+    basic_ostream&amp; operator=(basic_ostream&amp; rhs) = delete;
+    basic_ostream&amp; operator=(const basic_ostream&amp;&amp; rhs);
+    // ...
+};</code></pre>
+  </div>
+  <p>An <code>ostream</code> offers formatted output, unformatted output (output of characters), and simple operations on its streambuf (§38.6):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Output Operations — §38.4.2 (§iso.27.7.3.6, §iso.27.7.3.7, §iso.21.4.8.9)</span></div>
+    <div class="scroll">
+      <table data-table="c38_output_operations_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>out &amp;lt;&amp;lt; x</td><td>Write x to out according to x’s type; x can be an arithmetic type, a pointer, a basic_string, a bitset, a complex, a valarray, or any type for which a user has defined a suitable operator&amp;lt;&amp;lt;()</td></tr>
+<tr><td>out.put(c)</td><td>Write the character c to out</td></tr>
+<tr><td>out.write(p,n)</td><td>Write the characters [p:p+n) to out</td></tr>
+<tr><td>out.flush()</td><td>Empty the character buffer to the destination</td></tr>
+<tr><td>pos = out.tellp()</td><td>pos is the position of out’s put pointer</td></tr>
+<tr><td>out.seekp(pos)</td><td>Place out’s put pointer at position pos</td></tr>
+<tr><td>out.seekp(off,dir)</td><td>Place out’s put pointer at the offset off in the direction dir</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Unless otherwise stated, an <code>ostream</code> operation returns a reference to its <code>ostream</code>, so that we can “chain” operations.
+  For example: <code>cout &lt;&lt; "The value of x is " &lt;&lt; x &lt;&lt; '\\n';</code></p>
+  <p>Note that <code>char</code> values are output as characters rather than small integers. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1085</span><span class="name">print_val — the book’s example</span></div>
+<pre><code data-quote="c38_printval_b">void print_val(char ch)
+{
+    cout &lt;&lt; "the value of '" &lt;&lt; ch &lt;&lt; "' is " &lt;&lt; int{ch} &lt;&lt; '\n';
+}
+
+void test()
+{
+    print_val('a');
+    print_val('A');
+}</code></pre>
+  </div>
+  <p>That is: <code>print_val('a')</code> writes <code>the value of 'a' is 97</code>. The runnable version of this program is below.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run (adapted from the book): <code>print_val.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">print_val.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c38printval" data-std="c++17" data-file="print_val.cpp">#include &lt;iostream&gt;
+using namespace std;
+
+void print_val(char ch)
+{
+    cout &lt;&lt; "the value of '" &lt;&lt; ch &lt;&lt; "' is " &lt;&lt; int{ch} &lt;&lt; '\n';
+}
+
+void test()
+{
+    print_val('a');
+    print_val('A');
+}
+
+int main()
+{
+    test();
+}</code></pre>
+<pre class="output" data-for="c38printval">the value of 'a' is 97
+the value of 'A' is 65</pre>
+  </div>
+  </details>
+  <div class="watch"><b>Watch out:</b> The book prints <code>the value of 'a' is 97</code> and <code>the value of 'A' is 65</code> — these are the actual compiled outputs
+    of the program above, so no error here. The book does not show the <code>#include</code>s, <code>main()</code> or the <code>using namespace std;</code>
+    that the compiled program needs.</div>
+  <p>Versions of <code>operator&lt;&lt;</code> for user-defined types are usually trivial to write:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1086</span><span class="name">Named_val — a generic operator&amp;lt;&amp;lt;</span></div>
+<pre><code data-quote="c38_named_val">template&lt;typename T&gt;
+struct Named_val {
+    string name;
+    T value;
+};
+
+ostream&amp; operator&lt;&lt;(ostream&amp; os, const Named_val&amp; nv)
+{
+    return os &lt;&lt; '{' &lt;&lt; nv.name &lt;&lt; ':' &lt;&lt; nv.value &lt;&lt; '}';
+}</code></pre>
+  </div>
+  <p>This will work for every <code>Named_val&lt;X&gt;</code> where <code>X</code> has a <code>&lt;&lt;</code> defined. For full generality, <code>&lt;&lt;</code> must be defined
+  for <code>basic_string&lt;C,Tr&gt;</code>.</p>
+  <h3 id="s38-4-2-1">38.4.2.1 Virtual Output Functions</h3>
+  <p class="pages">Book pages 1086–1087</p>
+  <p>The <code>ostream</code> members are not <code>virtual</code>. The output operations that a programmer can add are not members, so they cannot be
+  <code>virtual</code> either. One reason for this is to achieve close to optimal performance for simple operations such as putting a character into a buffer.
+  This is a place where run-time efficiency is often crucial so that inlining is a must. Virtual functions are used to achieve flexibility for the operations
+  dealing with buffer overflow and underflow only (§38.6).</p>
+  <p>However, a programmer sometimes wants to output an object for which only a base class is known. Since the exact type isn’t known, correct output cannot be
+  achieved simply by defining a <code>&lt;&lt;</code> for each new type. Instead, a virtual output function can be provided in an abstract base:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1086</span><span class="name">My_base / Sometype — the virtual put() pattern</span></div>
+<pre><code data-quote="c38_my_base">class My_base {
+public:
+    // ...
+    virtual ostream&amp; put(ostream&amp; s) const = 0;  // write *this to s
+};
+
+ostream&amp; operator&lt;&lt;(ostream&amp; s, const My_base&amp; r)
+{
+    return r.put(s);                             // use the right put()
+}
+
+class Sometype : public My_base {
+public:
+    // ...
+    ostream&amp; put(ostream&amp; s) const override;  // the real output function
+};
+
+void f(const My_base&amp; r, Sometype&amp; s)         // use &lt;&lt; which calls the right put()
+{
+    cout &lt;&lt; r &lt;&lt; s;
+}</code></pre>
+  </div>
+  <p>That is, <code>put()</code> is a virtual function that ensures that the right output operation is used in <code>&lt;&lt;</code>. This integrates the virtual
+  <code>put()</code> into the framework provided by <code>ostream</code> and <code>&lt;&lt;</code>. The technique is generally useful to provide operations that act like
+  virtual functions, but with the run-time selection based on their second argument. This is similar to the technique that under the name
+  <em>double dispatch</em> is often used to select an operation based on two dynamic types (§22.3.1). A similar technique can be used to make input operations
+  <code>virtual</code> (§22.2.4).</p>
+  <h3 id="s38-4-3">38.4.3 Manipulators</h3>
+  <p class="pages">Book pages 1087–1088</p>
+  <p>If a pointer to a function is given as the second argument to <code>&lt;&lt;</code>, the function pointed to is called. For example,
+  <code>cout &lt;&lt; pf</code> means <code>pf(cout)</code>. Such a function is called a <b>manipulator</b>. Manipulators that take arguments can be useful. For example:</p>
+  <p><code>cout &lt;&lt; setprecision(4) &lt;&lt; angle;</code></p>
+  <p>This prints the value of the floating-point variable <code>angle</code> with four digits. To do this, <code>setprecision</code> returns an object that is
+  initialized by 4 and calls <code>cout.precision(4)</code> when invoked. Such a manipulator is a function object that is invoked by <code>&lt;&lt;</code> rather than by <code>()</code>.
+  The exact type of that function object is implementation-defined, but it might be defined like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1087</span><span class="name">smanip / setprecision — the manipulator pattern</span></div>
+<pre><code data-quote="c38_smanip">struct smanip {
+    ios_base&amp; (*f)(ios_base&amp;,int);  // function to be called
+    int i;                          // value to be used
+    smanip(ios_base&amp;(*ff)(ios_base&amp;,int), int ii) :f{ff}, i{ii} { }
+};
+
+template&lt;typename C, typename Tr&gt;
+basic_ostream&lt;C,Tr&gt;&amp; operator&lt;&lt;(basic_ostream&lt;C,Tr&gt;&amp; os, const smanip&amp; m)
+{
+    m.f(os,m.i);                    // call m's f with m's stored value
+    return os;
+}
+
+inline smanip setprecision(int n)
+{
+    auto h = [](ios_base&amp; s, int x) -&gt; ios_base&amp; { s.precision(x); return s; };
+    return smanip(h,n);  // make the function object
+}</code></pre>
+  </div>
+  <p>The explicit specification of the return type for the lambda is needed to return a reference. An <code>ios_base</code> cannot be copied by a user.</p>
+  <p>We can now write: <code>cout &lt;&lt; setprecision(4) &lt;&lt; angle;</code>. A programmer can define new manipulators in the style of <code>smanip</code> as needed.
+  Doing this does not require modification of the definitions of standard-library templates and classes. The standard-library manipulators are described in §38.4.5.2.</p>
+  <h3 id="s38-4-4">38.4.4 Stream State</h3>
+  <p class="pages">Book pages 1088–1091</p>
+  <p>In <code>&lt;ios&gt;</code>, the standard library defines the base class <code>ios_base</code> defining most of the interface to a stream class. The
+  <code>basic_ios</code> class — the real base of streams — is itself a template parameterized on a character type:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1088</span><span class="name">basic_ios — the class</span></div>
+<pre><code data-quote="c38_basic_ios">template&lt;typename C, typename Tr = char_traits&lt;C&gt;&gt;
+class basic_ios: public ios_base {
+public:
+    using char_type = C;
+    using int_type = typename Tr::int_type;
+    using pos_type = typename Tr::pos_type;
+    using off_type = Tr::off_type;
+    using traits_type = Tr;
+    // ...
+};</code></pre>
+  </div>
+  <p>The <code>basic_ios</code> class manages the state of a stream:</p>
+  <ul>
+    <li>The mapping between a stream and its buffers (§38.6)</li>
+    <li>The formatting options (§38.4.5.1)</li>
+    <li>The use of locales (Chapter 39)</li>
+    <li>Error handling (§38.3)</li>
+    <li>Connections to other streams and stdio (§38.4.4)</li>
+  </ul>
+  <p>It might be the most complicated class in the standard library.</p>
+  <p>The <code>ios_base</code> holds information that does not depend on template arguments:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1088</span><span class="name">ios_base — the class</span></div>
+<pre><code data-quote="c38_ios_base">class ios_base {
+public:
+    using fmtflags = /* implementation-defined type */;
+    using iostate = /* implementation-defined type */;
+    using openmode = /* implementation-defined type */;
+    using seekdir = /* implementation-defined type */;
+
+    class failure;  // exception class
+    class Init;     // initialize standard iostreams
+};</code></pre>
+  </div>
+  <p>The implementation-defined types are all <b>bitmask types</b>; that is, they support bitwise logical operations, such as <code>&amp;</code> and <code>|</code>. Examples
+  are <code>int</code> (§11.1.2) and <code>bitset</code> (§34.2.2).</p>
+  <p>The <code>ios_base</code> controls an <code>iostream</code>’s connection (or lack thereof) to stdio (§43.3):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Fundamental ios_base Operations — §38.4.4 (§iso.27.5.3.4)</span></div>
+    <div class="scroll">
+      <table data-table="c38_fundamental_ios_base_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>ios_base b {};</td><td>Default constructor; protected</td></tr>
+<tr><td>ios.~ios_base()</td><td>Destructor; virtual</td></tr>
+<tr><td>b2 = sync_with_stdio(b)</td><td>If b==true synchronize ios with stdio; otherwise shared buffers might be corrupted; b is the previous synchronization state; static</td></tr>
+<tr><td>b = sync_with_stdio()</td><td>b = sync_with_stdio(true)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>A call of <code>sync_with_stdio(true)</code> before the first iostream operation in the execution of a program guarantees that the iostream and stdio
+  (§43.3) I/O operations share buffers. A call of <code>sync_with_stdio(false)</code> before the first stream I/O operation prevents buffer sharing and can
+  improve I/O performance significantly on some implementations.</p>
+  <p>Note that <code>ios_base</code> has no copy or move operations.</p>
+  <p>The <code>ios_base</code>Stream State <code>iostate</code> member constants:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">ios_base Stream State iostate Member Constants — §38.4.4 (§iso.27.5.3.1.3)</span></div>
+    <div class="scroll">
+      <table data-table="c38_iostate_table">
+        <thead><tr><th>Constant</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>badbit</td><td>Something unexpected and serious happened (e.g., a disk read error)</td></tr>
+<tr><td>failbit</td><td>Something unexpected happened (e.g., we looked for a digit and found 'x')</td></tr>
+<tr><td>eofbit</td><td>We hit end-of-input (e.g., end-of-file)</td></tr>
+<tr><td>goodbit</td><td>All is well</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Functions for reading these bits (<code>good()</code>, <code>fail()</code>, etc.) in a stream are provided by <code>basic_ios</code>.</p>
+  <p>The <code>ios_base</code> Mode <code>openmode</code> member constants:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">ios_base Mode openmode Member Constants — §38.4.4 (§iso.27.5.3.1.4)</span></div>
+    <div class="scroll">
+      <table data-table="c38_openmode_table">
+        <thead><tr><th>Constant</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>app</td><td>Append (insert output at end-of-stream)</td></tr>
+<tr><td>ate</td><td>At end (position to end-of-stream)</td></tr>
+<tr><td>binary</td><td>Don’t apply formatting to characters</td></tr>
+<tr><td>in</td><td>Input stream</td></tr>
+<tr><td>out</td><td>Output stream</td></tr>
+<tr><td>trunc</td><td>Truncate stream before use (set the stream’s size to zero)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The exact meaning of <code>ios_base::binary</code> is implementation-dependent. However, the usual meaning is that a character gets mapped to a byte. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1089</span><span class="name">as_bytes — binary I/O</span></div>
+<pre><code data-quote="c38_as_bytes">template&lt;typename T&gt;
+char* as_bytes(T&amp; i)
+{
+    return static_cast&lt;char*&gt;(&amp;i);                 // treat that memory as bytes
+}
+
+void test()
+{
+    ifstream ifs("source",ios_base::binary);       // stream mode is binary
+    ofstream ofs("target",ios_base::binary);       // stream mode is binary
+
+    vector&lt;int&gt; v;
+
+    for (int i; ifs.read(as_bytes(i),sizeof(i));)  // read bytes from binary file
+        v.push_back(i);
+
+    // ... do something with v ...
+
+    for (auto i : v)                               // write bytes to binary file:
+        ofs.write(as_bytes(i),sizeof(i));
+}</code></pre>
+  </div>
+  <p>Use binary I/O when dealing with objects that are “just bags of bits” and do not have an obvious and reasonable character string representation.
+  Images and sound/video streams are examples.</p>
+  <p>The <code>seekg()</code> (§38.6.2) and <code>seekp()</code> (§38.6.1) operations require a direction:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">ios_base Direction seekdir Member Constants — §38.4.4 (§iso.27.5.3.1.5)</span></div>
+    <div class="scroll">
+      <table data-table="c38_seekdir_table">
+        <thead><tr><th>Constant</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>beg</td><td>Seek from beginning of current file</td></tr>
+<tr><td>cur</td><td>Seek from current position</td></tr>
+<tr><td>end</td><td>Seek backward from end of current file</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Classes derived from <code>basic_ios</code> format output and extract objects based on the information stored in their <code>basic_ios</code>.
+  The <code>ios_base</code> operations can be summarized:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">basic_ios Operations — §38.4.4 (§iso.27.5.5)</span></div>
+    <div class="scroll">
+      <table data-table="c38_basic_ios_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>basic_ios ios {p};</td><td>Construct ios given the stream buffer pointed to by p</td></tr>
+<tr><td>ios.~basic_ios()</td><td>Destroy ios: release all of ios’s resources</td></tr>
+<tr><td>bool b {ios};</td><td>Conversion to bool: b is initialized to !ios.fail(); explicit</td></tr>
+<tr><td>b = !ios</td><td>b = ios.fail()</td></tr>
+<tr><td>st = ios.rdstate()</td><td>st is the iostate of ios</td></tr>
+<tr><td>ios.clear(st)</td><td>Set the iostate of ios to st</td></tr>
+<tr><td>ios.clear()</td><td>Set the iostate of ios to good</td></tr>
+<tr><td>ios.setstate(st)</td><td>Add st to ios’s iostate</td></tr>
+<tr><td>ios.good()</td><td>Is the state of ios good (is goodbit set)?</td></tr>
+<tr><td>ios.eof()</td><td>Is the state of ios end-of-file?</td></tr>
+<tr><td>ios.fail()</td><td>Is the state of ios fail?</td></tr>
+<tr><td>ios.bad()</td><td>Is the state of ios bad?</td></tr>
+<tr><td>st = ios.exceptions()</td><td>st is the exceptions bits of the iostate of ios</td></tr>
+<tr><td>ios.exceptions(st)</td><td>Set the exceptions bits of ios’s iostate to st</td></tr>
+<tr><td>p = ios.tie()</td><td>p is a pointer to a tied stream or nullptr</td></tr>
+<tr><td>p = ios.tie(os)</td><td>Tie output stream os to ios; p is a pointer to the previously tied stream or nullptr</td></tr>
+<tr><td>p = ios.rdbuf()</td><td>p is a pointer to ios’s stream buffer</td></tr>
+<tr><td>p = ios.rdbuf(p2)</td><td>Set ios’s stream buffer to the one pointed to by p2; p is a pointer to the previous stream buffer</td></tr>
+<tr><td>ios3 = ios.copyfmt(ios2)</td><td>Copy the parts of ios2’s state related to formatting to ios; call any ios2 callback of type copyfmt_event; copy the values pointed to by ios2.pword and ios2.iword; ios3 is the previous format state</td></tr>
+<tr><td>c = ios.fill()</td><td>c is the fill character of ios</td></tr>
+<tr><td>c2 = ios.fill(c)</td><td>Set c to be the fill character of ios; c2 is the previous fill character</td></tr>
+<tr><td>loc2 = ios.imbue(loc)</td><td>Set ios’s locale to loc; loc2 is the previous locale</td></tr>
+<tr><td>c2 = narrow(c,d)</td><td>c2 is a char value obtained by converting c of char_type, d is a default value</td></tr>
+<tr><td>c2 = widen(c)</td><td>c2 is a char_type value obtained by converting c of char type</td></tr>
+<tr><td>ios.init(p)</td><td>Set ios to the default state and use the stream buffer pointed to by p; protected</td></tr>
+<tr><td>ios.set_rdbuf(p)</td><td>Make ios use the stream buffer pointed to by p; protected</td></tr>
+<tr><td>ios.move(ios2)</td><td>Copy and move operation; protected</td></tr>
+<tr><td>ios.swap(ios2)</td><td>Exchange the states of ios and ios2; protected; noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The conversion of an <code>ios</code> (including <code>istreams</code> and <code>ostreams</code>) to <code>bool</code> is essential to the usual idiom for reading
+  many values:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1091</span><span class="name">for-loop idioms</span></div>
+<pre><code data-quote="c38_for_idiom2">for (X x; cin&gt;&gt;x;) {
+    // ...
+}
+
+for (X x; !(cin&gt;&gt;x).fail();) {
+    // ...
+}</code></pre>
+  </div>
+  <p>Here, the return value of <code>cin &gt;&gt; x</code> is a reference to <code>cin</code>’s <code>ios</code>. This <code>ios</code> is implicitly converted to a <code>bool</code>
+  representing the state of <code>cin</code>. Thus, we could equivalently have written:</p>
+  <p><code>for (X x; !(cin &gt;&gt; x).fail();)</code></p>
+  <p>The <code>tie()</code> is used to ensure that output from a tied stream appears before an input from the stream to which it is tied. For example,
+  <code>cout</code> is tied to <code>cin</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1091</span><span class="name">tie() — cout tied to cin</span></div>
+<pre><code data-quote="c38_tie_example">cout &lt;&lt; "Please enter a number: ";
+int num;
+cin &gt;&gt; num;</code></pre>
+  </div>
+  <p>This code does not explicitly call <code>cout.flush()</code>, so had <code>cout</code> not been tied to <code>cin</code>, the user would see the request
+  for input.</p>
+  <p>Sometimes, people want to add to the state of a stream. For example, one might want a stream to “know” whether a complex should be output in polar or
+  Cartesian coordinates. Class <code>ios_base</code> provides a function <code>xalloc()</code> to allocate space for such simple state information. The value returned
+  by <code>xalloc()</code> identifies a pair of locations that can be accessed by <code>iword()</code> and <code>pword()</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1091</span><span class="name">xalloc / iword / pword / register_callback</span></div>
+<pre><code data-quote="c38_xalloc">i=xalloc()
+r=iob.iword(i)
+r=iob.pword(i)
+iob.register_callback(fn,i)</code></pre>
+  </div>
+  <p>Sometimes, an implementer or a user needs to be notified about a change in a stream’s state. The <code>register_callback()</code> function “registers”
+  a function to be called when its “event” occurs. Thus, a call of <code>imbue()</code>, <code>copyfmt()</code>, or <code>~ios_base()</code> will call a function
+  “registered” for an <code>imbue_event</code>, <code>copyfmt_event</code>, or <code>erase_event</code>, respectively. When the state changes, registered functions
+  are called with the argument <code>i</code> supplied by their <code>register_callback()</code>.</p>
+  <p>The <code>event</code> and <code>event_callback</code> types are defined in <code>ios_base</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1092</span><span class="name">event enum</span></div>
+<pre><code data-quote="c38_event_enum">enum event {
+    erase_event,
+    imbue_event,
+    copyfmt_event
+};
+using event_callback = void (*)(event, ios_base&amp;, int index);</code></pre>
+  </div>
+  <h3 id="s38-4-5">38.4.5 Formatting</h3>
+  <p class="pages">Book pages 1092–1100</p>
+  <p>The format of stream I/O is controlled by a combination of object type, stream state (§38.4.4), format state (§38.4.5.1), locale information
+  (Chapter 39), and explicit operations (e.g., manipulators; §38.4.5.2).</p>
+  <h3 id="s38-4-5-1">38.4.5.1 Formatting State</h3>
+  <p class="pages">Book pages 1092–1094</p>
+  <p>In <code>&lt;ios&gt;</code>, the standard library defines a set of formatting constants of an implementation-defined bitmask type <code>fmtflags</code> as
+  members of class <code>ios_base</code>:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">ios_base Formatting fmtflags Constants — §38.4.5.1 (§iso.27.5.3.1.2)</span></div>
+    <div class="scroll">
+      <table data-table="c38_fmtflags_table">
+        <thead><tr><th>Constant</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>boolalpha</td><td>Use symbolic representation of true and false</td></tr>
+<tr><td>dec</td><td>Integer base is 10</td></tr>
+<tr><td>hex</td><td>Integer base is 16</td></tr>
+<tr><td>oct</td><td>Integer base is 8</td></tr>
+<tr><td>fixed</td><td>Floating-point format dddd.dd</td></tr>
+<tr><td>scientific</td><td>Scientific format d.ddddEdd</td></tr>
+<tr><td>internal</td><td>Pad between a prefix (such as +) and the number</td></tr>
+<tr><td>left</td><td>Pad after the value</td></tr>
+<tr><td>right</td><td>Pad before the value</td></tr>
+<tr><td>showbase</td><td>On output, prefix octal numbers by 0 and hexadecimal numbers by 0x</td></tr>
+<tr><td>showpoint</td><td>Always show the decimal point (e.g., 123.)</td></tr>
+<tr><td>showpos</td><td>Show + for positive numbers (e.g., +123)</td></tr>
+<tr><td>skipws</td><td>Skip whitespace on input</td></tr>
+<tr><td>unitbuf</td><td>Flush after each output operation</td></tr>
+<tr><td>uppercase</td><td>Use uppercase in numeric output, e.g., 1.2E10 and 0X1A2</td></tr>
+<tr><td>adjustfield</td><td>Set a value’s placement in its field: left, right, or internal</td></tr>
+<tr><td>basefield</td><td>Set the integer’s base: dec, oct, or hex</td></tr>
+<tr><td>floatfield</td><td>Set the floating-point format: scientific or fixed</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Curiously, there are no <code>defaultfloat</code> or <code>hexfloat</code> flags. To get the equivalent, use manipulators <code>defaultfloat</code> and
+  <code>hexfloat</code> (§38.4.5.2), or manipulate the <code>ios_base</code> directly:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1092</span><span class="name">unsetf / setf — field control</span></div>
+<pre><code data-quote="c38_unsetf_setf">ios.unsetf(ios_base::floatfield);                                        // use the default
+                                                                         // floating-point
+                                                                         // format
+ios.setf(ios_base::fixed | ios_base::scientific, ios_base::floatfield);  // use hexadecimal
+                                                                         // floats</code></pre>
+  </div>
+  <p>An iostream’s format state can be read and written (set) by operations provided in its <code>ios_base</code>:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">ios_base Formatting fmtflags Operations — §38.4.5.1 (§iso.27.5.3.2)</span></div>
+    <div class="scroll">
+      <table data-table="c38_fmtflags_ops_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>f = ios.flags()</td><td>f is ios’s formatting flags</td></tr>
+<tr><td>f2 = ios.flags(f)</td><td>Set ios’s formatting flags to f; f2 is the old value of the flags</td></tr>
+<tr><td>f2 = ios.setf(f)</td><td>Set ios’s formatting flags to f; f2 is the old value of the flags</td></tr>
+<tr><td>f2 = ios.setf(f,m)</td><td>f2 = ios.setf(f &amp; m)</td></tr>
+<tr><td>ios.unsetf(f)</td><td>Clear the flags f in ios</td></tr>
+<tr><td>n = ios.precision()</td><td>n is ios’s precision</td></tr>
+<tr><td>n2 = ios.precision(n)</td><td>Set ios’s precision to n; n2 is the old precision</td></tr>
+<tr><td>n = ios.width()</td><td>n is ios’s width</td></tr>
+<tr><td>n2 = ios.width(n)</td><td>Set ios’s width to n; n2 is the old width</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Precision is an integer that determines the number of digits used to display a floating-point number:</p>
+  <ul>
+    <li>The <em>general</em> format (<code>defaultfloat</code>) lets the implementation choose a format that presents a value in the style that best preserves the value in the space available. The precision specifies the maximum number of digits.</li>
+    <li>The <em>scientific</em> format (<code>scientific</code>) presents a value with one digit before a decimal point and an exponent. The precision specifies the maximum number of digits after the decimal point.</li>
+    <li>The <em>fixed</em> format (<code>fixed</code>) presents a value as an integer part followed by a decimal point and a fractional part. The precision specifies the maximum number of digits after the decimal point. For example, see §38.4.5.2.</li>
+  </ul>
+  <p>Floating-point values are rounded rather than just truncated, and <code>precision()</code> doesn’t affect integer output. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1093</span><span class="name">precision examples</span></div>
+<pre><code data-quote="c38_precision_example">cout.precision(8);
+cout &lt;&lt; 1234.56789 &lt;&lt; ' ' &lt;&lt; 1234.56789 &lt;&lt; ' ' &lt;&lt; 123456 &lt;&lt; '\n';
+
+cout.precision(4);
+cout &lt;&lt; 1234.56789 &lt;&lt; ' ' &lt;&lt; 1234.56789 &lt;&lt; ' ' &lt;&lt; 123456 &lt;&lt; '\n';
+
+1234.5679 1234.5679 123456
+1235 1235 123456</code></pre>
+  </div>
+  <p>The <code>width()</code> function specifies the minimum number of characters to be used for the next standard-library <code>&lt;&lt;</code> output
+  operation of a numeric value, <code>bool</code>, C-style string, character, pointer, <code>string</code>, and <code>bitset</code> (§34.2.2). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1093–1094</span><span class="name">width examples</span></div>
+<pre><code data-quote="c38_width_examples">cout.width(4);
+cout &lt;&lt; 12;  // print 12 preceded by two spaces
+
+cout.width(4);
+cout &lt;&lt; "abcdef";  // print abcdef</code></pre>
+  </div>
+  <p>The “padding” or “filler” character can be specified by the <code>fill()</code> function. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1093–1094</span><span class="name">fill and width</span></div>
+<pre><code data-quote="c38_width_fill_examples">cout.width(4);
+cout.fill('#');
+cout &lt;&lt; "ab";  // print ##ab
+
+cout.width(0);  // "as many characters as needed"
+
+cout.width(4);
+cout.fill('#');
+cout &lt;&lt; 12 &lt;&lt; ':' &lt;&lt; 13;  // print ##12:13</code></pre>
+  </div>
+  <p>The default <code>fill</code> character is the space character, and the default field size is 0, meaning “as many characters as needed.”
+  The field size can be reset to its default value like this: <code>cout.width(0);</code></p>
+  <p>A call <code>width(n)</code> sets the minimum number of characters to n. If more characters are provided, they will all be printed. It does not
+  truncate the output; it is usually better to get the right output looking ugly than to get the wrong output looking just fine. For example:</p>
+  <p>A <code>width(n)</code> call affects only the immediately following <code>&lt;&lt;</code> output operation. For example,
+  <code>cout.width(4); cout.fill('#'); cout &lt;&lt; 12 &lt;&lt; ':' &lt;&lt; 13;</code> prints <code>##12:13</code>, rather than <code>##12###:##13</code>.</p>
+  <p>If the explicit control of formatting options through many separate operations becomes tedious, we can combine them using a user-defined manipulator
+  (§38.4.5.3).</p>
+  <p>An <code>ios_base</code> also allows the programmer to set an iostream’s locale (Chapter 39):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">ios_base locale Operations — §38.4.5.1 (§iso.27.5.3.3)</span></div>
+    <div class="scroll">
+      <table data-table="c38_locale_ops_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>loc2 = ios.imbue(loc)</td><td>Set ios’s locale to loc; loc2 is the old value of the locale</td></tr>
+<tr><td>loc = ios.getloc()</td><td>loc is ios’s locale</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <h3 id="s38-4-5-2">38.4.5.2 Standard Manipulators</h3>
+  <p class="pages">Book pages 1094–1096</p>
+  <p>The standard library provides manipulators corresponding to the various format states and state changes. The standard manipulators are defined in
+  <code>&lt;ios&gt;</code>, <code>&lt;istream&gt;</code>, <code>&lt;ostream&gt;</code>, and <code>&lt;iomanip&gt;</code> (for manipulators that take arguments):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">I/O Manipulators from &lt;ios&gt; — §38.4.5.2 (§iso.27.5.6, §iso.27.7.4)</span></div>
+    <div class="scroll">
+      <table data-table="c38_ios_manipulators_table">
+        <thead><tr><th>Manipulator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>s &amp;lt;&amp;lt; boolalpha</td><td>Use symbolic representation of true and false (input and output)</td></tr>
+<tr><td>s &amp;lt;&amp;lt; noboolalpha</td><td>s.unsetf(ios_base::boolalpha)</td></tr>
+<tr><td>s &amp;lt;&amp;lt; showbase</td><td>On output prefix octal numbers by 0 and hexadecimal numbers by 0x</td></tr>
+<tr><td>s &amp;lt;&amp;lt; noshowbase</td><td>s.unsetf(ios_base::showbase)</td></tr>
+<tr><td>s &amp;lt;&amp;lt; showpoint</td><td>Always show decimal point</td></tr>
+<tr><td>s &amp;lt;&amp;lt; noshowpoint</td><td>s.unsetf(ios_base::showpoint)</td></tr>
+<tr><td>s &amp;lt;&amp;lt; showpos</td><td>Show + for positive numbers</td></tr>
+<tr><td>s &amp;lt;&amp;lt; noshowpos</td><td>s.unsetf(ios_base::showpos)</td></tr>
+<tr><td>s &amp;lt;&amp;lt; uppercase</td><td>Use uppercase in numeric output, e.g., 1.2E10 and 0X1A2</td></tr>
+<tr><td>s &amp;lt;&amp;lt; nouppercase</td><td>Use lowercase in numeric output, e.g., 1.2e10 and 0x1a2</td></tr>
+<tr><td>s &amp;lt;&amp;lt; unitbuf</td><td>Flush after each output operation</td></tr>
+<tr><td>s &amp;lt;&amp;lt; nounitbuf</td><td>Do not flush after each output operation</td></tr>
+<tr><td>s &amp;lt;&amp;lt; internal</td><td>Pad where marked in formatting pattern</td></tr>
+<tr><td>s &amp;lt;&amp;lt; left</td><td>Pad after value</td></tr>
+<tr><td>s &amp;lt;&amp;lt; right</td><td>Pad before value</td></tr>
+<tr><td>s &amp;lt;&amp;lt; dec</td><td>Integer base is 10</td></tr>
+<tr><td>s &amp;lt;&amp;lt; hex</td><td>Integer base is 16</td></tr>
+<tr><td>s &amp;lt;&amp;lt; oct</td><td>Integer base is 8</td></tr>
+<tr><td>s &amp;lt;&amp;lt; fixed</td><td>Floating-point format dddd.dd</td></tr>
+<tr><td>s &amp;lt;&amp;lt; scientific</td><td>Scientific format d.ddddEdd</td></tr>
+<tr><td>s &amp;lt;&amp;lt; hexfloat</td><td>Use base 16 for mantissa and exponent, using p to start an exponent, e.g., A.1BEp−C and a.bcdef</td></tr>
+<tr><td>s &amp;lt;&amp;lt; defaultfloat</td><td>Use the default floating point format</td></tr>
+<tr><td>s &amp;gt;&amp;gt; skipws</td><td>Skip whitespace</td></tr>
+<tr><td>s &amp;gt;&amp;gt; noskipws</td><td>s.unsetf(ios_base::skipws)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1094–1095</span><span class="name">standard manipulators</span></div>
+<pre><code data-quote="c38_standard_manipulators">s&lt;&lt;boolalpha
+s&lt;&lt;noboolalpha s.unsetf(ios_base::boolalpha)
+s&lt;&lt;showbase
+
+s&lt;&lt;noshowbase s.unsetf(ios_base::showbase)
+s&lt;&lt;showpoint
+s&lt;&lt;noshowpoint s.unsetf(ios_base::showpoint)
+s&lt;&lt;showpos
+s&lt;&lt;noshowpos s.unsetf(ios_base::showpos)
+s&lt;&lt;uppercase
+s&lt;&lt;nouppercase
+s&lt;&lt;unitbuf
+s&lt;&lt;nounitbuf
+
+s&lt;&lt;internal
+s&lt;&lt;left
+s&lt;&lt;right
+s&lt;&lt;dec
+s&lt;&lt;hex
+s&lt;&lt;oct
+s&lt;&lt;fixed
+s&lt;&lt;scientific
+s&lt;&lt;hexfloat
+
+s&lt;&lt;defaultfloat
+s&gt;&gt;skipws
+s&gt;&gt;noskipws s.unsetf(ios_base::skipws)</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book lists <code>s &lt;&lt; hexfloat</code> as “Use base 16 for mantissa and exponent, using <code>p</code> to start an exponent, e.g., <code>A.1BEp−C</code> and <code>a.bcdef</code>”.
+    (Note that this “<code>−</code>” is the math minus of the book, representing the <code>-</code> of a minus sign, not a hyphen.) The manipulation examples that follow use the same sticky-format semantics: the floating-point format is “sticky,” persists for subsequent floating-point operations, and the exact printed output depends on
+    the platform’s printf implementation. In the two runnable programs below we show the actual g++ 12 output.</div>
+  <p>Each of these operations returns a reference to its first (stream) operand, <code>s</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1095</span><span class="name">dec / hex / oct in one line</span></div>
+<pre><code data-quote="c38_hexoct">cout &lt;&lt; 1234 &lt;&lt; ',' &lt;&lt; hex &lt;&lt; 1234 &lt;&lt; ',' &lt;&lt; oct &lt;&lt; 1234 &lt;&lt; '\n';  // print 1234,4d2,2322</code></pre>
+  </div>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run (adapted from the book): <code>hexoct.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">hexoct.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c38hexoct" data-std="c++17" data-file="hexoct.cpp">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    cout &lt;&lt; 1234 &lt;&lt; ',' &lt;&lt; hex &lt;&lt; 1234 &lt;&lt; ',' &lt;&lt; oct &lt;&lt; 1234 &lt;&lt; '\n';  // print 1234,4d2,2322
+}</code></pre>
+<pre class="output" data-for="c38hexoct">1234,4d2,2322</pre>
+  </div>
+  </details>
+  <p>We can explicitly set the output format for floating-point numbers:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1095</span><span class="name">scientific / hexfloat / fixed / defaultfloat</span></div>
+<pre><code data-quote="c38_fmtfloat">constexpr double d = 123.456;
+
+cout &lt;&lt; d &lt;&lt; "; "
+    &lt;&lt; scientific &lt;&lt; d &lt;&lt; "; "
+    &lt;&lt; hexfloat &lt;&lt; d &lt;&lt; "; "
+    &lt;&lt; fixed &lt;&lt; d &lt;&lt; "; "
+    &lt;&lt; defaultfloat &lt;&lt; d &lt;&lt; '\n';
+
+123.456; 1.234560e+002; 0x1.edd2f2p+6; 123.456000; 123.456</code></pre>
+  </div>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run (adapted from the book): <code>fmt_float.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">fmt_float.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c38fmt" data-std="c++17" data-file="fmt_float.cpp">#include &lt;iostream&gt;
+#include &lt;iomanip&gt;
+using namespace std;
+
+int main()
+{
+    constexpr double d = 123.456;
+
+    cout &lt;&lt; d &lt;&lt; "; "
+        &lt;&lt; scientific &lt;&lt; d &lt;&lt; "; "
+        &lt;&lt; hexfloat &lt;&lt; d &lt;&lt; "; "
+        &lt;&lt; fixed &lt;&lt; d &lt;&lt; "; "
+        &lt;&lt; defaultfloat &lt;&lt; d &lt;&lt; '\n';
+}</code></pre>
+<pre class="output" data-for="c38fmt">123.456; 1.234560e+02; 0x1.edd2f1a9fbe77p+6; 123.456000; 123.456</pre>
+  </div>
+  </details>
+  <div class="watch"><b>Watch out:</b> The book prints <code>0x1.edd2f2p+6</code> for the <code>hexfloat</code> line; g++ 12 prints <code>0x1.edd2f1a9fbe77p+6</code> (the default precision for
+    <code>hexfloat</code> in libstdc++ is the full 53-bit mantissa). The <code>scientific</code> line likewise differs (the book prints
+    <code>1.234560e+002</code>, g++ 12 prints <code>1.234560e+02</code>). These are platform differences in the output formatting, not errors in the book. The runnable
+    program below shows the actual g++ 12 output.</div>
+  <p>The floating-point format is “sticky”; that is, it persists for subsequent floating-point operations.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">I/O Manipulators from &lt;ostream&gt; — §38.4.5.2 (§iso.27.5.6, §iso.27.7.4)</span></div>
+    <div class="scroll">
+      <table data-table="c38_ostream_manipulators_table">
+        <thead><tr><th>Manipulator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>os &amp;lt;&amp;lt; endl</td><td>Put '\n' and flush</td></tr>
+<tr><td>os &amp;lt;&amp;lt; ends</td><td>Put '\0'</td></tr>
+<tr><td>os &amp;lt;&amp;lt; flush</td><td>Flush stream</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1095</span><span class="name">endl / ends / flush</span></div>
+<pre><code data-quote="c38_endl_ends_flush">os&lt;&lt;endl
+os&lt;&lt;ends
+os&lt;&lt;flush</code></pre>
+  </div>
+  <p>An <code>ostream</code> is flushed when it is destroyed, when a tied <code>istream</code> needs input (§38.4.4), and when the implementation finds it advantageous.
+  Explicitly flushing a stream is very rarely necessary.</p>
+  <p>Similarly, <code>&lt;&lt; endl</code> can be considered equivalent to <code>&lt;&lt; '\\n'</code>, but the latter is probably a bit faster. The book finds:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1095</span><span class="name">“Hello, World!” — endl vs. \n</span></div>
+<pre><code data-quote="c38_hello_world">cout &lt;&lt; "Hello, World!\n";
+
+cout &lt;&lt; "Hello, World!" &lt;&lt; endl;</code></pre>
+  </div>
+  <p>easier to read and write than <code>cout &lt;&lt; "Hello, World!" &lt;&lt; endl;</code></p>
+  <p>If you have a genuine need for frequent flushing, consider <code>cerr</code> and <code>unitbuf</code>.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">I/O Manipulators from &lt;iomanip&gt; — §38.4.5.2 (§iso.27.5.6, §iso.27.7.4)</span></div>
+    <div class="scroll">
+      <table data-table="c38_iomanip_manipulators_table">
+        <thead><tr><th>Manipulator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>s &amp;lt;&amp;lt; resetiosflags(f)</td><td>Clear flags f</td></tr>
+<tr><td>s &amp;lt;&amp;lt; setiosflags(f)</td><td>Set flags f</td></tr>
+<tr><td>s &amp;lt;&amp;lt; setbase(b)</td><td>Output integers in base b</td></tr>
+<tr><td>s &amp;lt;&amp;lt; setfill(int c)</td><td>Make c the fill character</td></tr>
+<tr><td>s &amp;lt;&amp;lt; setprecision(n)</td><td>Precision is n digits</td></tr>
+<tr><td>s &amp;lt;&amp;lt; setw(n)</td><td>Next field width is n char</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">I/O Manipulators from &lt;iomanip&gt; — §38.4.5.2 (§iso.27.5.6, §iso.27.7.4)</span></div>
+    <div class="scroll">
+      <table data-table="c38_money_time_table">
+        <thead><tr><th>Manipulator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>is &amp;gt;&amp;gt; get_money(m,intl)</td><td>Read from is using is’s money_get facet; m is a long double or a basic_string; if intl==true, use standard three-letter currency names</td></tr>
+<tr><td>os &amp;lt;&amp;lt; put_money(m,intl)</td><td>Write m to os using os’s money_put facet; that money_put determines which types are acceptable for m; if intl==true, use standard three-letter currency names</td></tr>
+<tr><td>is &amp;gt;&amp;gt; get_time(tmp,fmt)</td><td>Read into tmp according to the format fmt, using is’s time_get facet</td></tr>
+<tr><td>os &amp;lt;&amp;lt; put_time(tmp,fmt)</td><td>Write tmp to os according to the format fmt, using os’s time_put facet</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The time facets are found in §39.4.4 and the time formats in §43.6. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1096</span><span class="name">setw / setfill in &lt;iomanip&gt;</span></div>
+<pre><code data-quote="c38_iomanip_example">cout &lt;&lt; '(' &lt;&lt; setw(4) &lt;&lt; setfill('#') &lt;&lt; 12 &lt;&lt; ") (" &lt;&lt; 12 &lt;&lt; ")\n";  // print (##12) (12)</code></pre>
+  </div>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run (adapted from the book): <code>iomanip.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">iomanip.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c38iomanip" data-std="c++17" data-file="iomanip.cpp">#include &lt;iostream&gt;
+#include &lt;iomanip&gt;
+using namespace std;
+
+int main()
+{
+    cout &lt;&lt; '(' &lt;&lt; setw(4) &lt;&lt; setfill('#') &lt;&lt; 12 &lt;&lt; ") (" &lt;&lt; 12 &lt;&lt; ")\n";
+}</code></pre>
+<pre class="output" data-for="c38iomanip">(##12) (12)</pre>
+  </div>
+  </details>
+  <p>The <code>&lt;istream&gt;</code> manipulators:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">I/O Manipulators from &lt;istream&gt; — §38.4.5.2 (§iso.27.5.6, §iso.27.7.4)</span></div>
+    <div class="scroll">
+      <table data-table="c38_istream_manipulators_table">
+        <thead><tr><th>Manipulator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>s &amp;gt;&amp;gt; skipws</td><td>Skip whitespace (in &lt;ios&gt;)</td></tr>
+<tr><td>s &amp;gt;&amp;gt; noskipws</td><td>s.unsetf(ios_base::skipws) (in &lt;ios&gt;)</td></tr>
+<tr><td>is &amp;gt;&amp;gt; ws</td><td>Eat whitespace (in &lt;istream&gt;)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>By default <code>&gt;&gt;</code> skips whitespace (§38.4.1). This default can be modified by <code>&gt;&gt; skipws</code> and <code>&gt;&gt; noskipws</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1096</span><span class="name">skipws / noskipws</span></div>
+<pre><code data-quote="c38_skipws_example">string input {"0 1 2 3 4"};
+istringstream iss {input};
+string s;
+for (char ch; iss&gt;&gt;ch;)
+    s += ch;
+cout &lt;&lt; s;  // print "01234"
+
+istringstream iss2 {input};
+iss&gt;&gt;noskipws;
+for (char ch; iss2&gt;&gt;ch;)
+    s += ch;
+cout &lt;&lt; s;  // print "0 1 2 3 4"
+}</code></pre>
+  </div>
+  <p>If you want to explicitly deal with whitespace (e.g., to make a newline significant) and still use <code>&gt;&gt;</code>,
+  <code>noskipws</code> and <code>&gt;&gt; ws</code> become a convenience.</p>
+  <h3 id="s38-4-5-3">38.4.5.3 User-Defined Manipulators</h3>
+  <p class="pages">Book pages 1097–1098</p>
+  <p>A programmer can add manipulators in the style of the standard ones. The book presents an additional style that it has found useful for formatting
+  floating-point numbers. Formatting is controlled by a confusing multitude of separate functions (§38.4.5.1). For example, a
+  <code>precision()</code> persists for all output operations, but a <code>width()</code> applies to the next numeric output operation only. The book wants
+  something that makes it simple to output a floating-point number in a predefined format without affecting future output operations on the stream.
+  The basic idea is to define a class that represents formats, another that represents a format plus a value to be formatted, and then an
+  <code>operator&lt;&lt;</code> that outputs the value to an <code>ostream</code> according to the format. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1097</span><span class="name">Form / Bound_form — the ternary operator</span></div>
+<pre><code data-quote="c38_formal_b">Form gen4 {4};                           // general format, precision 4
+
+void f(double d)
+{
+    Form sci8;
+    sci8.scientific().precision(8);      // scientific format, precision 8
+    cout &lt;&lt; d &lt;&lt; ' ' &lt;&lt; gen4(d) &lt;&lt; ' ' &lt;&lt; sci8(d) &lt;&lt; ' ' &lt;&lt; d &lt;&lt; '\n';
+
+    Form sci {10,ios_base::scientific};  // scientific format, precision 10
+    cout &lt;&lt; d &lt;&lt; ' ' &lt;&lt; gen4(d) &lt;&lt; ' ' &lt;&lt; sci(d) &lt;&lt; ' ' &lt;&lt; d &lt;&lt; '\n';
+}
+
+1234.57 1235 1.23456789e+003 1234.57
+1234.57 1235 1.2345678900e+003 1234.57</code></pre>
+  </div>
+  <p>A call <code>f(1234.56789)</code> writes:</p>
+  <pre class="book-quote">1234.57 1235 1.23456789e+003 1234.57
+1234.57 1235 1.2345678900e+003 1234.57</pre>
+  <p>Note how the use of a <code>Form</code> doesn’t affect the state of the stream, so that the last output of <code>d</code> has the same default format
+  as the first.</p>
+  <p>Here is a simplified implementation:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1097–1098</span><span class="name">the Form skeleton (book)</span></div>
+<pre><code data-quote="c38_form_skeleton_b">class Form;          // our formatting type
+
+struct Bound_form {  // Form plus value
+    const Form&amp; f;
+    double val;
+};
+
+class Form {
+    friend ostream&amp; operator&lt;&lt;(ostream&amp;, const Bound_form&amp;);
+
+    int prc;         // precision
+    int wdt;         // width 0 means "as wide as necessary"
+    int fmt;         // general, scientific, or fixed (§38.4.5.1)
+    // ...
+
+public:
+    explicit Form(int p =6, ios_base::fmtflags f =0, int w =0) : prc{p}, fmt{f}, wdt{w} {}
+
+    Bound_form Form::operator()(double d) const    // make a Bound_for m for *this and d
+    {
+        return Bound_form{*this,d};
+    }
+
+    Form&amp; scientific() { fmt = ios_base::scientific; return *this; }
+    Form&amp; fixed() { fmt = ios_base::fixed; return *this; }
+    Form&amp; general() { fmt = 0; return *this; }
+
+    Form&amp; uppercase();
+    Form&amp; lowercase();
+    Form&amp; precision(int p) { prc = p; return *this; }
+
+    Form&amp; width(int w) { wdt = w; return *this; }  // applies to all types
+    Form&amp; fill(char);
+
+    Form&amp; plus(bool b = true);                     // explicit plus
+    Form&amp; trailing_zeros(bool b = true);           // print trailing zeros
+    // ...
+};
+
+ostream&amp; operator&lt;&lt;(ostream&amp; os, const Bound_form&amp; bf)
+{
+    ostringstream s;       // §38.2.2
+    s.precision(bf.f.prc);
+    s.setf(bf.f.fmt,ios_base::floatfield);
+    s &lt;&lt; bf.val;           // compose string in s
+    return os &lt;&lt; s.str();  // output s to os
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>Form</code> class stores <code>fmt</code> as an <code>int</code> (its members are <code>int prc; int wdt; int fmt;</code>). In C++11 onwards
+    <code>ios_base::fmtflags</code> is a proper bitmask class and cannot be assigned from an <code>int</code>, so the runnable program below stores
+    <code>fmt</code> as an <code>ios_base::fmtflags</code> and uses <code>ios_base::fmtflags()</code> for the “general” (zero) format. The book’s remaining members
+    (<code>uppercase()</code>, <code>lowercase()</code>, <code>fill(char)</code>, <code>plus()</code>, <code>trailing_zeros()</code>) are declared but not defined; they are
+    omitted from the runnable program.</div>
+  <p>The idea is that a <code>Form</code> holds all the information needed to format one data item. The default is chosen to be reasonable for many
+  uses, and the various member functions can be used to reset individual aspects of formatting. The <code>()</code> operator is used to bind a value with
+  the format to be used to output it. A <code>Bound_form</code> (that is, a <code>Form</code> plus a value) can then be output to a given stream by a suitable
+  <code>&lt;&lt;</code> function:</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run (adapted from the book): <code>formal.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">formal.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c38formal" data-std="c++17" data-file="formal.cpp">#include &lt;iostream&gt;
+#include &lt;iomanip&gt;
+#include &lt;sstream&gt;
+#include &lt;ios&gt;
+using namespace std;
+
+class Form;
+struct Bound_form { const Form&amp; f; double val; };
+
+class Form {
+    friend ostream&amp; operator&lt;&lt;(ostream&amp;, const Bound_form&amp;);
+    int prc;                 // precision
+    int wdt;                 // width 0 means "as wide as necessary"
+    ios_base::fmtflags fmt;  // general, scientific, or fixed (§38.4.5.1)
+public:
+    explicit Form(int p =6, ios_base::fmtflags f = ios_base::fmtflags(), int w =0) : prc{p}, wdt{w}, fmt{f} {}
+
+    Bound_form operator()(double d) const   // make a Bound_form for *this and d
+    {
+        return Bound_form{*this,d};
+    }
+
+    Form&amp; scientific() { fmt = ios_base::scientific; return *this; }
+    Form&amp; fixed() { fmt = ios_base::fixed; return *this; }
+    Form&amp; general() { fmt = ios_base::fmtflags(); return *this; }
+    Form&amp; precision(int p) { prc = p; return *this; }
+    Form&amp; width(int w) { wdt = w; return *this; }
+};
+
+ostream&amp; operator&lt;&lt;(ostream&amp; os, const Bound_form&amp; bf)
+{
+    ostringstream s;       // §38.2.2
+    s.precision(bf.f.prc);
+    s.setf(bf.f.fmt,ios_base::floatfield);
+    s &lt;&lt; bf.val;           // compose string in s
+    return os &lt;&lt; s.str();  // output s to os
+}
+
+Form gen4 {4};                           // general format, precision 4
+
+void f(double d)
+{
+    Form sci8;
+    sci8.scientific().precision(8);      // scientific format, precision 8
+    cout &lt;&lt; d &lt;&lt; ' ' &lt;&lt; gen4(d) &lt;&lt; ' ' &lt;&lt; sci8(d) &lt;&lt; ' ' &lt;&lt; d &lt;&lt; '\n';
+
+    Form sci {10,ios_base::scientific};  // scientific format, precision 10
+    cout &lt;&lt; d &lt;&lt; ' ' &lt;&lt; gen4(d) &lt;&lt; ' ' &lt;&lt; sci(d) &lt;&lt; ' ' &lt;&lt; d &lt;&lt; '\n';
+}
+
+int main()
+{
+    f(1234.56789);
+}</code></pre>
+<pre class="output" data-for="c38formal">1234.57 1235 1.23456789e+03 1234.57
+1234.57 1235 1.2345678900e+03 1234.57</pre>
+  </div>
+  </details>
+  <p>The book notes that <code>cout &lt;&lt; sci4{d}</code> collects the <code>ostream</code>, the format, and the value into a single function before doing any real
+  computation — i.e., these declarations make the combination of <code>&lt;&lt;</code> and <code>()</code> into a ternary operator.</p>
+</section>
+
+<section id="s38-5">
+  <h2><span class="num">38.5</span>Stream Iterators</h2>
+  <p class="pages">Book pages 1099–1099</p>
+  <p>In <code>&lt;iterator&gt;</code>, the standard library provides <code>istream_iterator</code> and <code>ostream_iterator</code> to allow a user (mostly an implementer of a new
+  kind of <code>iostream</code>) to iterate over the contents of a stream buffer. In particular, these iterators are widely used by locale facets (Chapter 39).</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1099</span><span class="name">istream_iterator — the class</span></div>
+<pre><code data-quote="c38_istream_iter_class">template&lt;typename T,
+        typename C = char,
+        typename Tr = char_traits&lt;C&gt;,
+        typename Distance = ptrdiff_t&gt;
+class istream_iterator
+    :public iterator&lt;input_iterator_tag, T, Distance , const T*, const T&amp;&gt; {
+    using char_type = C;
+    using traits_type = Tr;
+    using istream_type = basic_istream&lt;C,Tr&gt;;
+    // ...
+};
+
+template&lt;typename T, typename C = char, typename Tr = char_traits&lt;C&gt;&gt;
+class ostream_iterator: public iterator&lt;output_iterator_tag, void, void, void, void&gt; {
+    using char_type = C;
+    using traits_type = Tr;
+    using ostream_type = basic_ostream&lt;C,Tr&gt;;
+    // ...
+};</code></pre>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1099</span><span class="name">copy() with stream iterators</span></div>
+<pre><code data-quote="c38_copy_example">copy(istream_iterator&lt;double&gt;{cin}, istream_iterator&lt;double ,char&gt;{},
+    ostream_iterator&lt;double&gt;{cout,";\n"});
+
+1;
+2;
+3;</code></pre>
+  </div>
+  <p>When an <code>ostream_iterator</code> is constructed with a second (string) argument, that string is output as a terminator after every element value.
+  So, if you enter <code>1 2 3</code> to that call of <code>copy()</code>, the output is <code>1; 2; 3;</code></p>
+  <p>The operators provided for a stream iterator are the same as for other iterator adaptors (§33.2.2):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Stream Iterator Operations — §38.5 (§iso.24.6)</span></div>
+    <div class="scroll">
+      <table data-table="c38_stream_iter_ops_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>istream_iterator p {st};</td><td>Iterator for input stream st</td></tr>
+<tr><td>istream_iterator p {p2};</td><td>Copy constructor: p is a copy of the istream_iterator p2</td></tr>
+<tr><td>ostream_iterator p {st};</td><td>Iterator for output stream st</td></tr>
+<tr><td>ostream_iterator p {p2};</td><td>Copy constructor: p is a copy of the ostream_iterator p2</td></tr>
+<tr><td>ostream_iterator p {st,s};</td><td>Iterator for output stream st; use the C-style string s as the separator between output elements</td></tr>
+<tr><td>p = p2</td><td>p is a copy of p2</td></tr>
+<tr><td>p2 = ++p</td><td>p and p2 point to the next element</td></tr>
+<tr><td>p2 = p++</td><td>p2 = p, ++p</td></tr>
+<tr><td>*p = x</td><td>Insert x before p</td></tr>
+<tr><td>*p++ = x</td><td>Insert x before p, then increment p</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1099</span><span class="name">stream iterator operations</span></div>
+<pre><code data-quote="c38_stream_iter_ops">istream_iterator p {st};
+istream_iterator p {p2};
+ostream_iterator p {st};
+ostream_iterator p {p2};
+ostream_iterator p {st,s};
+
+p=p2
+p2=++p
+p2=p++ p2=p,++p
+*p=x
+*p++=x</code></pre>
+  </div>
+  <p>Except for the constructors, these operations are typically used by general algorithms, such as <code>copy()</code>, rather than directly.</p>
+</section>
+
+<section id="s38-6">
+  <h2><span class="num">38.6</span>Buffering</h2>
+  <p class="pages">Book pages 1100–1107</p>
+  <p>Conceptually, an output stream puts characters into a buffer. Sometime later, the characters are then written to (“flushed to”) wherever they are supposed to
+  go. Such a buffer is called a <b>streambuf</b>. Its definition is found in <code>&lt;streambuf&gt;</code>. Different types of streambufs implement different buffering
+  strategies. Typically, the streambuf stores characters in an array until an overflow forces it to write the characters to their real destination. Thus, an
+  ostream can be represented graphically like this: (an <code>ostream</code> holds an <code>ios_base</code> pointer — the “locale” — and a streambuf).</p>
+  <p>Unbuffered I/O is simply I/O where the streambuf immediately transfers each character, rather than holding on to characters until enough have been gathered
+  for efficient transfer.</p>
+  <p>The key class in the buffering mechanisms is <code>basic_streambuf</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1100</span><span class="name">basic_streambuf — the class</span></div>
+<pre><code data-quote="c38_basic_streambuf">template&lt;typename C, typename Tr = char_traits&lt;C&gt;&gt;
+class basic_streambuf {
+public:
+    using char_type = C;                     // the type of a character
+    using int_type = typename Tr::int_type;  // the integer type to which
+                                        // a character can be converted
+    using pos_type = typename Tr::pos_type;  // type of position in buffer
+    using off_type = typename Tr::off_type;  // type of offset from position in buffer
+    using traits_type = Tr;
+    // ...
+    virtual ~basic_streambuf();
+};
+
+using streambuf = basic_streambuf&lt;char&gt;;
+using wstreambuf = basic_streambuf&lt;wchar_t&gt;;</code></pre>
+  </div>
+  <p>The <code>basic_streambuf</code> has a host of operations. Many of the public operations simply call a protected virtual function that ensures that
+  a function from a derived class implements the operation appropriately for the particular kind of buffer:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">public basic_streambuf&amp;lt;C,Tr&amp;gt; Operations — §38.6 (§iso.27.6.3)</span></div>
+    <div class="scroll">
+      <table data-table="c38_streambuf_pub_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>sb.~basic_streambuf()</td><td>Destructor: release all resources; virtual</td></tr>
+<tr><td>loc = sb.getloc()</td><td>loc is sb’s locale</td></tr>
+<tr><td>loc2 = sb.pubimbue(loc)</td><td>sb.imbue(loc); loc2 is a pointer to the previous locale</td></tr>
+<tr><td>psb = sb.pubsetbuf(s,n)</td><td>psb = sb.setbuf(s,n)</td></tr>
+<tr><td>pos = sb.pubseekoff(n,w,m)</td><td>pos = sb.seekoff(n,w,m)</td></tr>
+<tr><td>pos = sb.pubseekoff(n,w)</td><td>pos = sb.seekoff(n,w)</td></tr>
+<tr><td>pos = sb.pubseekpos(n,m)</td><td>pos = sb.seekpos(n,m)</td></tr>
+<tr><td>pos = sb.pubseekpos(n)</td><td>pos = sb.seekpos(n,ios_base::in|ios_base::out)</td></tr>
+<tr><td>sb.pubsync()</td><td>sb.sync()</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1101</span><span class="name">basic_streambuf public operations</span></div>
+<pre><code data-quote="c38_streambuf_pub_ops">sb.~basic_streambuf()
+loc=sb.getloc()
+loc2=sb.pubimbue(loc)
+psb=sb.pubsetbuf(s,n) psb=sb.setbuf(s,n)
+pos=sb.pubseekoff(n,w,m) pos=sb.seekoff(n,w,m)
+pos=sb.pubseekoff(n,w) pos=sb.seekoff(n,w)
+pos=sb.pubseekpos(n,m) pos=sb.seekpos(n,m)
+pos=sb.pubseekpos(n) pos=sb.seekpos(n,ios_base::in|ios_base::out)
+sb.pubsync() sb.sync()</code></pre>
+  </div>
+  <p>All constructors are <code>protected</code> because <code>basic_streambuf</code> is designed as a base class. The protected interface provides simple,
+  efficient, and typically inlined functions manipulating the put and get pointers. In addition, there are virtual functions to be overridden by derived classes.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">protected basic_streambuf&amp;lt;C,Tr&amp;gt; Operations — §38.6 (§iso.27.6.3)</span></div>
+    <div class="scroll">
+      <table data-table="c38_streambuf_prot_basic_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>basic_streambuf sb {};</td><td>Construct sb with no character buffer and the global locale</td></tr>
+<tr><td>basic_streambuf sb {sb2};</td><td>sb is a copy of sb2 (they share a character buffer)</td></tr>
+<tr><td>sb = sb2;</td><td>sb is a copy of sb2 (they share a character buffer); sb’s old resources are released</td></tr>
+<tr><td>sb.swap(sb2)</td><td>Exchange the states of sb and sb2</td></tr>
+<tr><td>sb.imbue(loc)</td><td>loc becomes sb’s locale; virtual</td></tr>
+<tr><td>psb = sb.setbuf(s,n)</td><td>Set sb’s buffer; psb=&amp;sb; s is a const char* and n is a streamsize; virtual</td></tr>
+<tr><td>pos = sb.seekoff(n,w,m)</td><td>Seek with an offset n, a direction w, and a mode m; pos is the resulting position or pos_type(off_type(-1)), indicating an error; virtual</td></tr>
+<tr><td>pos = sb.seekoff(n,w)</td><td>pos = sb.seekoff(n,w,ios_base::in|ios_base::out)</td></tr>
+<tr><td>pos = sb.seekpos(n,m)</td><td>Seek to position n and a mode m; pos is the resulting position or pos_type(off_type(-1)), indicating an error; virtual</td></tr>
+<tr><td>n = sb.sync()</td><td>Synchronize the character buffers with the real destination or source; virtual</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1101</span><span class="name">basic_streambuf protected operations (constructor and friends)</span></div>
+<pre><code data-quote="c38_streambuf_prot_basic">basic_streambuf sb {};
+basic_streambuf sb {sb2};
+sb=sb2
+
+sb.swap(sb2)
+sb.imbue(loc)
+psb=sb.setbuf(s,n)
+
+pos=sb.seekoff(n,w,m)
+
+pos=sb.seekoff(n,w) pos=sb.seekoff(n,way,ios_base::in|ios_base::out)
+pos=sb.seekpos(n,m)
+
+n=sb.sync()</code></pre>
+  </div>
+  <p>The exact meaning of the virtual functions are determined by derived classes.</p>
+  <p>A streambuf has a <em>put area</em> into which <code>&lt;&lt;</code> and other output operations write (§38.4.2), and a <em>get area</em> from which <code>&gt;&gt;</code> and
+  other input operations read (§38.4.1). Each area is described by a beginning pointer, current pointer, and one-past-the-end pointer:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1101</span><span class="name">streambuf pointers</span></div>
+<pre><code data-quote="c38_streambuf_get_pointers">pbase() pptr() epptr()
+
+eback() gptr() egptr()</code></pre>
+  </div>
+  <p>Overflow is handled by the virtual functions <code>overflow()</code>, <code>underflow()</code>, and <code>uflow()</code>. For a use of positioning, see §38.6.1.</p>
+  <p>The put-and-get interface is separated into a public and a protected one:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">public Put and Get basic_streambuf&amp;lt;C,Tr&amp;gt; Operations — §38.6 (§iso.27.6.3)</span></div>
+    <div class="scroll">
+      <table data-table="c38_streambuf_pub_get_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>n = sb.in_avail()</td><td>If a read position is available, n=sb.egptr()-sb.gptr(); otherwise returns sb.showmanyc()</td></tr>
+<tr><td>c = sb.snextc()</td><td>Increase sb’s get pointer, then c = *sb.gptr()</td></tr>
+<tr><td>n = sb.sbumpc()</td><td>Increase sb’s get pointer</td></tr>
+<tr><td>c = sb.sgetc()</td><td>If there is no character left to get, c = sb.underflow(); otherwise c = *sb.gptr()</td></tr>
+<tr><td>n = sb.sgetn(p,n)</td><td>n = sb.xsgetn(p,n); p is a char*</td></tr>
+<tr><td>n = sb.sputbackc(c)</td><td>Put c back into the get area and decrease the gptr; n=Tr::to_int_type(*sb.gptr()) if the putback succeeded; otherwise n=sb.pbackfail(Tr::to_int_type(c))</td></tr>
+<tr><td>n = sb.sungetc()</td><td>Decrease the get pointer; n=Tr::to_int_type(*sb.gptr()) if the unget succeeded; otherwise n=sb.pbackfail(Tr::to_int_type())</td></tr>
+<tr><td>n = sb.sputc(c)</td><td>If there is no character left to put into, n = sb.overflow(Tr::to_int_type(c)); otherwise *sb.sptr() = c; n = Tr::to_int_type(c)</td></tr>
+<tr><td>n = sb.sputn(s,n)</td><td>n = sb.xsputn(s,n); s is a const char*</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1102</span><span class="name">streambuf public put/get operations</span></div>
+<pre><code data-quote="c38_streambuf_pub_get_ops">n=sb.in_avail()
+
+c=sb.snextc()
+n=sb.sbumpc()
+c=sb.sgetc()
+
+n=sb.sgetn(p,n)
+n=sb.sputbackc(c)
+
+n=sb.sungetc()
+
+n=sb.sputc(c)
+
+n=sb.sputn(s,n)</code></pre>
+  </div>
+  <p>The protected interface provides simple, efficient, and typically inlined functions manipulating the put and get pointers. In addition, there are virtual
+  functions to be overridden by derived classes.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">protected Put and Get basic_streambuf&amp;lt;C,Tr&amp;gt; Operations — §38.6 (§iso.27.6.3)</span></div>
+    <div class="scroll">
+      <table data-table="c38_streambuf_prot_get_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>sb.setg(b,n,end)</td><td>The get area is [b,e); the current get pointer is n</td></tr>
+<tr><td>pc = sb.eback()</td><td>[pc:sb.egptr()) is the get area</td></tr>
+<tr><td>pc = sb.gptr()</td><td>pc is the get pointer</td></tr>
+<tr><td>pc = sb.egptr()</td><td>[sb.eback():pc) is the get area</td></tr>
+<tr><td>sb.gbump(n)</td><td>Increase sb’s get pointer</td></tr>
+<tr><td>n = sb.showmanyc()</td><td>“Show how many characters”; n is an estimate of how many characters can be read without calling sb.underflow() or n=-1 indicating that no characters are ready to be read; virtual</td></tr>
+<tr><td>n = sb.underflow()</td><td>No more characters in the get area; replenish the get area; n=Tr::to_int_type(c) where c is the new current get character; virtual</td></tr>
+<tr><td>n = sb.uflow()</td><td>Like sb.underflow(), but advance the get pointer after reading the new current get character; virtual</td></tr>
+<tr><td>n = sb.pbackfail(c)</td><td>A putback operation failed; n=Tr::eof() if an overriding pbackfail() could not put back; virtual</td></tr>
+<tr><td>n = sb.pbackfail()</td><td>n = sb.pbackfail(Tr::eof())</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1102</span><span class="name">streambuf protected get operations</span></div>
+<pre><code data-quote="c38_streambuf_prot_get_ops">sb.setg(b,n,end)
+pc=sb.eback()
+pc=sb.gptr()
+pc=sb.egptr()
+sb.gbump(n)
+n=sb.showmanyc()
+
+n=sb.underflow()
+
+n=sb.uflow()
+
+n=sb.pbackfail(c)
+
+n=sb.pbackfail() n=sb.pbackfail(Tr::eof())</code></pre>
+  </div>
+  <p>The <code>showmanyc()</code> (“show how many characters”) function is an odd function intended to allow a user to learn something about the
+  state of a machine’s input system. It returns an estimate of how many characters can be read — “soon,” say, by emptying the operating system’s buffers rather
+  than waiting for a disk read. A call to <code>showmanyc()</code> returns <code>-1</code> if it cannot promise that any character can be read without encountering
+  end-of-file. This is (necessarily) rather low-level and highly implementation-dependent. Don’t use <code>showmanyc()</code> without a careful reading of your
+  system documentation and conducting a few experiments.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">protected Put and Get basic_streambuf&amp;lt;C,Tr&amp;gt; Operations — §38.6 (§iso.27.6.3)</span></div>
+    <div class="scroll">
+      <table data-table="c38_streambuf_prot_put_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>sb.setp(b,e)</td><td>The put area is [b,e) the current put pointer is b</td></tr>
+<tr><td>pc = sb.pbase()</td><td>[pc:sb.epptr()) is the put area</td></tr>
+<tr><td>pc = sb.pptr()</td><td>pc is the put pointer</td></tr>
+<tr><td>pc = sb.epptr()</td><td>[sb.pbase(),pc) is the put area</td></tr>
+<tr><td>sb.pbump(n)</td><td>Add one to the put pointer</td></tr>
+<tr><td>n2 = sb.xsgetn(s,n)</td><td>s is a const char*; do sb.sgetc(*p) for each p in [s:s+n); n2 is the number of characters read; virtual</td></tr>
+<tr><td>n2 = sb.xsputn(s,n)</td><td>s is a const char*; sb.sputc(*p) for each p in [s:s+n); n2 is the number of character written; virtual</td></tr>
+<tr><td>n = sb.overflow(c)</td><td>Replenish the put area, then n = sb.sputc(c); virtual</td></tr>
+<tr><td>n = sb.overflow()</td><td>n = sb.overflow(Tr::eof())</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1103</span><span class="name">streambuf protected put operations</span></div>
+<pre><code data-quote="c38_streambuf_prot_put_ops">sb.setp(b,e)
+pc=sb.pbase()
+pc=sb.pptr()
+pc=sb.epptr()
+sb.pbump(n)
+n2=sb.xsgetn(s,n)
+
+n2=sb.xsputn(s,n)
+
+n=sb.overflow(c)
+n=sb.overflow() n=sb.overflow(Tr::eof())</code></pre>
+  </div>
+  <h3 id="s38-6-1">38.6.1 Output Streams and Buffers</h3>
+  <p class="pages">Book pages 1103–1104</p>
+  <p>An <code>ostream</code> provides operations for converting values of various types into character sequences according to conventions (§38.4.2) and explicit
+  formatting directives (§38.4.5). In addition, an <code>ostream</code> provides operations that deal directly with its streambuf:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1103</span><span class="name">basic_ostream — the class (§38.6.1)</span></div>
+<pre><code data-quote="c38_basic_ostream_class">template&lt;typename C, typename Tr = char_traits&lt;C&gt;&gt;
+class basic_ostream : virtual public basic_ios&lt;C,Tr&gt; {
+public:
+    // ...
+    explicit basic_ostream(basic_streambuf&lt;C,Tr&gt;* b);
+
+    pos_type tellp();                                     // get current position
+    basic_ostream&amp; seekp(pos_type);                       // set current position
+    basic_ostream&amp; seekp(off_type, ios_base::seekdir);    // set current position
+
+    basic_ostream&amp; flush();                               // empty buffer (to real
+                                                          // destination)
+
+    basic_ostream&amp; operator&lt;&lt;(basic_streambuf&lt;C,Tr&gt;* b);  // write from b
+};</code></pre>
+  </div>
+  <p>The <code>basic_ostream</code> functions override their equivalents in the <code>basic_ostream</code>’s <code>basic_ios</code> base. An ostream is constructed with a
+  streambuf argument, which determines how the characters written are handled and where they eventually go. For example, an <code>ostringstream</code> (§38.2.2)
+  or an <code>ofstream</code> (§38.2.1) is created by initializing an <code>ostream</code> with a suitable streambuf (§38.6).</p>
+  <p>The <code>seekp()</code> functions are used to position an <code>ostream</code> for writing. The <code>p</code> suffix indicates that it is the position used for
+  putting characters into the stream. These functions have no effect unless the stream is attached to something for which positioning is meaningful, such as a
+  file. The <code>pos_type</code> represents a character position in a file, and the <code>off_type</code> represents an offset from a point indicated by an
+  <code>ios_base::seekdir</code>.</p>
+  <p>Stream positions start at 0, so we can think of a file as an array of n characters. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1104</span><span class="name">f() — seekp with an ofstream</span></div>
+<pre><code data-quote="c38_fout_seekp">int f(ofstream&amp; fout)              // fout refers to some file
+{
+    fout &lt;&lt; "0123456789";
+    fout.seekp(8);                 // 8 from beginning
+    fout &lt;&lt; '#';                   // add '#' and move position (+1)
+    fout.seekp(-4,ios_base::cur);  // 4 backward
+    fout &lt;&lt; '*';                   // add '*' and move position (+1)
+}
+
+01234*67#9</code></pre>
+  </div>
+  <p>There is no similar way to do random access on elements of a plain <code>istream</code> or <code>ostream</code>. Attempting to seek beyond the beginning or
+  the end of a file typically puts the stream into the <code>bad()</code> state (§38.4.4). However, some operating systems have operating modes where the behavior differs
+  (e.g., positioning might resize a file).</p>
+  <p>The <code>flush()</code> operation allows the user to empty the buffer without waiting for an overflow.</p>
+  <p>It is possible to use <code>&lt;&lt;</code> to write a <code>streambuf</code> directly into an <code>ostream</code>. This is primarily handy for implementers of I/O mechanisms.</p>
+  <h3 id="s38-6-2">38.6.2 Input Streams and Buffers</h3>
+  <p class="pages">Book pages 1104–1105</p>
+  <p>An <code>istream</code> provides operations for reading characters and converting them into values of various types (§38.4.1). In addition, an <code>istream</code>
+  provides operations that deal directly with its <code>streambuf</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1104–1105</span><span class="name">basic_istream — the class (§38.6.2)</span></div>
+<pre><code data-quote="c38_basic_istream_class">template&lt;typename C, typename Tr = char_traits&lt;C&gt;&gt;
+class basic_istream : virtual public basic_ios&lt;C,Tr&gt; {
+public:
+    // ...
+    explicit basic_istream(basic_streambuf&lt;C,Tr&gt;* b);
+    pos_type tellg();                                     // get current position
+    basic_istream&amp; seekg(pos_type);                       // set current position
+    basic_istream&amp; seekg(off_type, ios_base::seekdir);    // set current position
+
+    basic_istream&amp; putback(C c);                          // put c back into the buffer
+    basic_istream&amp; unget();                               // put back most recent char read
+    int_type peek();                                      // look at next character to be
+                                                          // read
+
+    int sync();                                           // clear buffer (flush)
+
+    basic_istream&amp; operator&gt;&gt;(basic_streambuf&lt;C,Tr&gt;* b);  // read into b
+    basic_istream&amp; get(basic_streambuf&lt;C,Tr&gt;&amp; b, C t = Tr::newline());
+
+    streamsize readsome(C* p, streamsize n);  // read at most n char
+};</code></pre>
+  </div>
+  <p>The <code>basic_istream</code> functions override their equivalents in the <code>basic_istream</code>’s <code>basic_ios</code> base. The positioning functions work like
+  their <code>ostream</code> counterparts (§38.6.1). The <code>g</code> suffix indicates that it is the position used for <em>getting</em> characters from the stream. The
+  <code>p</code> and <code>g</code> suffixes are needed because we can create an <code>istream</code> derived from both <code>istream</code> and <code>ostream</code>, and such a
+  stream needs to keep track of both a get position and a put position.</p>
+  <p>The <code>putback()</code> function allows a program to put a character “back” into an <code>istream</code> to be the next character read. The <code>unget()</code>
+  function puts the most recently read character back. Unfortunately, backing up an input stream is not always possible. For example, trying to back up past the
+  first character read will set <code>ios_base::failbit</code>. What is guaranteed is that you can back up one character after a successful read. The <code>peek()</code>
+  function reads the next character and also leaves that character in the streambuf — so that it can be read again. Thus, <code>c=peek()</code> is logically equivalent to
+  <code>(c=get(),unget(),c)</code>. Setting <code>failbit</code> might trigger an exception (§38.3).</p>
+  <p>Flushing an <code>istream</code> is done using <code>sync()</code>. This cannot always be done right. For some kinds of streams, we would have to reread characters from the
+  real source — and that is not always possible or desirable (e.g., for a stream attached to a network). Consequently, <code>sync()</code> returns <code>0</code> if it succeeded.
+  If it failed, it sets <code>ios_base::badbit</code> (§38.4.4) and returns <code>-1</code>. Setting <code>badbit</code> might trigger an exception (§38.3). A <code>sync()</code> on a
+  buffer attached to an <code>ostream</code> flushes the buffer to output.</p>
+  <p>The <code>&gt;&gt;</code> and <code>get()</code> operations that directly reads from a <code>streambuf</code> are primarily useful for implementers of I/O facilities.</p>
+  <p>The <code>readsome()</code> function is a low-level operation that allows a user to peek at a stream to see if there are any characters available to read. This can be most
+  useful when it is undesirable to wait for input, say, from a keyboard. See also <code>in_avail()</code> (§38.6).</p>
+  <h3 id="s38-6-3">38.6.3 Buffer Iterators</h3>
+  <p class="pages">Book pages 1105–1107</p>
+  <p>In <code>&lt;iterator&gt;</code>, the standard library provides <code>istreambuf_iterator</code> and <code>ostreambuf_iterator</code> to allow a user (mostly an implementer of a new
+  kind of iostream) to iterate over the contents of a stream buffer. In particular, these iterators are widely used by locale facets (Chapter 39).</p>
+  <h3 id="s38-6-3-1">38.6.3.1 istreambuf_iterator</h3>
+  <p class="pages">Book page 1105</p>
+  <p>An <code>istreambuf_iterator</code> reads a stream of characters from an <code>istream_buffer</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1105–1106</span><span class="name">istreambuf_iterator — the class and operations</span></div>
+<pre><code data-quote="c38_istreambuf_iterator">template&lt;typename C, typename Tr = char_traits&lt;C&gt;&gt;  // §iso.24.6.3
+class istreambuf_iterator
+    :public iterator&lt;input_iterator_tag, C, typename Tr::off_type , /*unspecified*/, C&gt; {
+public:
+    using char_type = C;
+    using traits_type = Tr;
+    using int_type = typename Tr::int_type;
+    using streambuf_type = basic_streambuf&lt;C,Tr&gt;;
+    using istream_type = basic_istream&lt;C,Tr&gt;;
+    // ...
+};
+
+istreambuf_iterator p {};
+istreambuf_iterator p {p2};
+istreambuf_iterator p {is};
+istreambuf_iterator p {psb};
+istreambuf_iterator p {nullptr};
+istreambuf_iterator p {prox};
+p.~istreambuf_iterator()
+c=*p
+p-&gt;m
+p=++p
+prox=p++
+p.equal(p2)
+p==p2 p.equal(p2)
+p!=p2 !p.equal(p2)</code></pre>
+  </div>
+  <p>The reference member of the iterator base is not used and is consequently left unspecified.</p>
+  <p>If you use an <code>istreambuf_iterator</code> as an input iterator, its effect is like that of other input iterators: a stream of characters can be read from input
+  using <code>c=*p++</code>:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">istreambuf_iterator&amp;lt;C,Tr&amp;gt; — §38.6.3.1 (§iso.24.6.3)</span></div>
+    <div class="scroll">
+      <table data-table="c38_istreambuf_iterator_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>istreambuf_iterator p {};</td><td>p is an end-of-stream iterator; noexcept; constexpr</td></tr>
+<tr><td>istreambuf_iterator p {p2};</td><td>Copy constructor; noexcept</td></tr>
+<tr><td>istreambuf_iterator p {is};</td><td>p is an iterator for is.rdbuf(); noexcept</td></tr>
+<tr><td>istreambuf_iterator p {psb};</td><td>p is an iterator to the istreambuf *psb; noexcept</td></tr>
+<tr><td>istreambuf_iterator p {nullptr};</td><td>p is an end-of-stream iterator</td></tr>
+<tr><td>istreambuf_iterator p {prox};</td><td>p points to the istreambuf designated by prox; noexcept</td></tr>
+<tr><td>p.~istreambuf_iterator()</td><td>Destructor</td></tr>
+<tr><td>c = *p</td><td>c is the character returned by the streambuf’s sgetc()</td></tr>
+<tr><td>p-&amp;gt;m</td><td>The member m of *p, if that is a class object</td></tr>
+<tr><td>p = ++p</td><td>The streambuf’s sbumpc()</td></tr>
+<tr><td>prox = p++</td><td>Let prox designate the same position as p; then ++p</td></tr>
+<tr><td>p.equal(p2)</td><td>Are both p and p2, or neither, at end-of-stream</td></tr>
+<tr><td>p == p2</td><td>p.equal(p2)</td></tr>
+<tr><td>p != p2</td><td>!p.equal(p2)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Note that any attempt to be clever when comparing istreambuf iterators will fail: you cannot rely on two iterators referring to the same character while
+  input is going on.</p>
+  <h3 id="s38-6-3-2">38.6.3.2 ostreambuf_iterator</h3>
+  <p class="pages">Book pages 1106–1107</p>
+  <p>An <code>ostreambuf_iterator</code> writes a stream of characters to an <code>ostream_buffer</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1106–1107</span><span class="name">ostreambuf_iterator — the class and operations</span></div>
+<pre><code data-quote="c38_ostreambuf_iterator">template&lt;typename C, typename Tr = char_traits&lt;C&gt;&gt;  // §iso.24.6.4
+class ostreambuf_iterator
+    :public iterator&lt;output_iterator_tag, void, void, void, void&gt; {
+public:
+    using char_type = C;
+    using traits_type = Tr;
+    using streambuf_type = basic_streambuf&lt;C,Tr&gt;;
+    using ostream_type = basic_ostream&lt;C,Tr&gt;;
+    // ...
+};
+
+ostreambuf_iterator p {os};
+ostreambuf_iterator p {psb};
+
+p=c
+*p
+++p
+p++
+p.failed()</code></pre>
+  </div>
+  <p>By most measures, <code>ostreambuf_iterator</code>’s operations are odd, but the net effect is that if you use it as an output iterator, its effect is like
+  that of other output iterators: a stream of characters can be written to output using <code>*p++ = c</code>:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">ostreambuf_iterator&amp;lt;C,Tr&amp;gt; — §38.6.3.2 (§iso.24.6.4)</span></div>
+    <div class="scroll">
+      <table data-table="c38_ostreambuf_iterator_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>ostreambuf_iterator p {os};</td><td>p is an iterator for os.rdbuf(); noexcept</td></tr>
+<tr><td>ostreambuf_iterator p {psb};</td><td>p is an iterator for the ostreambuf *psb; noexcept</td></tr>
+<tr><td>p = c</td><td>If !p.failed() call the streambuf’s sputc(c)</td></tr>
+<tr><td>*p</td><td>Do nothing</td></tr>
+<tr><td>++p</td><td>Do nothing</td></tr>
+<tr><td>p++</td><td>Do nothing</td></tr>
+<tr><td>p.failed()</td><td>Has a sputc() on p’s streambuf reached eof? noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="s38-7">
+  <h2><span class="num">38.7</span>Advice</h2>
+  <p class="pages">Book pages 1107–1108</p>
+  <p>The practice of I/O streams is governed by a few rules:</p>
+  <ol>
+    <li>Define <code>&lt;&lt;</code> and <code>&gt;&gt;</code> for user-defined types with values that have meaningful textual representations; §38.1, §38.4.1, §38.4.2.</li>
+    <li>Use <code>cout</code> for normal output and <code>cerr</code> for errors; §38.1.</li>
+    <li>There are iostreams for ordinary and wide characters, and you can define an iostream for any kind of character; §38.1.</li>
+    <li>There are standard iostreams for standard I/O streams, files, and strings; §38.2.</li>
+    <li>Don’t try to copy a file stream; §38.2.1.</li>
+    <li>Binary I/O is system specific; §38.2.1.</li>
+    <li>Remember to check that a file stream is attached to a file before using it; §38.2.1.</li>
+    <li>Prefer <code>ifstreams</code> and <code>ofstreams</code> over the generic <code>fstream</code>; §38.2.1.</li>
+    <li>Use <code>stringstreams</code> for in-memory formatting; §38.2.2.</li>
+    <li>Use exceptions to catch rare bad() I/O errors; §38.3.</li>
+    <li>Use the stream state <code>fail</code> to handle potentially recoverable I/O errors; §38.3.</li>
+    <li>You don’t need to modify <code>istream</code> or <code>ostream</code> to add new <code>&lt;&lt;</code> and <code>&gt;&gt;</code> operators; §38.4.1.</li>
+    <li>When implementing a <code>istream</code> primitive operation, use <code>sentry</code>; §38.4.1.</li>
+    <li>Prefer formatted input over unformatted, low-level input; §38.4.1.</li>
+    <li>Input into strings does not overflow; §38.4.1.</li>
+    <li>Be careful with the termination criteria when using <code>get()</code>, <code>getline()</code>, and <code>read()</code>; §38.4.1.</li>
+    <li>By default <code>&gt;&gt;</code> skips whitespace; §38.4.1.</li>
+    <li>You can define a <code>&lt;&lt;</code> (or a <code>&gt;&gt;</code>) so that it behaves as a virtual function based on its second operand; §38.4.2.1.</li>
+    <li>Prefer manipulators to state flags for controlling I/O; §38.4.3.</li>
+    <li>Use <code>sync_with_stdio(true)</code> if you want to mix C-style and iostream I/O; §38.4.4.</li>
+    <li>Use <code>sync_with_stdio(false)</code> to optimize iostreams; §38.4.4.</li>
+    <li>Tie streams used for interactive I/O; §38.4.4.</li>
+    <li>Use <code>imbue()</code> to make an iostream reflect “cultural differences” of a locale; §38.4.4.</li>
+    <li><code>width()</code> specifications apply to the immediately following I/O operation only; §38.4.5.1.</li>
+    <li><code>precision()</code> specifications apply to all following floating-point output operations; §38.4.5.1.</li>
+    <li>Floating-point format specifications (e.g., <code>scientific</code>) apply to all following floating-point output operations; §38.4.5.2.</li>
+    <li><code>#include &lt;iomanip&gt;</code> when using standard manipulators taking arguments; §38.4.5.2.</li>
+    <li>You hardly ever need to <code>flush()</code>; §38.4.5.2.</li>
+    <li>Don’t use <code>endl</code> except possibly for aesthetic reasons; §38.4.5.2.</li>
+    <li>If iostream formatting gets too tedious, write your own manipulators; §38.4.5.3.</li>
+    <li>You can achieve the effect (and efficiency) of a ternary operator by defining a simple function object; §38.4.5.3.</li>
+  </ol>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all thirty-seven chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all thirty-eight chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -57658,6 +59791,8 @@ public:
     <li>A <code>std::string</code> is a range in C++20’s <code>&lt;ranges&gt;</code>, so the chapter’s <code>find</code>/<code>replace</code>/<code>substr</code> operations compose with range-style pipelines.</li>
     <li>Regular expressions in <code>&lt;regex&gt;</code> (C++11) made state-machine matching a library call; C++20 <code>starts_with()</code>/<code>ends_with()</code> and C++23 <code>contains()</code> cover many one-off patterns with no <code>&lt;regex&gt;</code> at all.</li>
     <li>Regular expressions are a C++11 library feature with no C++20/23 addition of significance; the <code>&lt;regex&gt;</code> patterns (ECMAScript, POSIX, awk, grep, egrep) are still the standard way to match in a stream of characters.</li>
+    <li>C++17 added <code>&lt;filesystem&gt;</code> with <code>std::filesystem::path</code> and <code>directory_iterator</code>, a higher-level, portable alternative to the manual <code>fstream</code> patterns of §38.2.1 — the book’s streams remain the standard way for binary and unformatted I/O.</li>
+    <li>The iostream API is essentially frozen at C++11: there is no C++20 or C++23 stream-programming addition of significance. Formatted output without <code>&lt;iostream&gt;</code> is now <code>std::format</code> (C++20) / <code>std::print</code> (C++23), while binary, unformatted and low-level I/O still uses streams.</li>
     <li>C++11/14/17 <strong>error codes</strong> are subsumed by <code>std::system_error</code> plus the <code>error_category</code>/<code>error_code</code> framework;</li>
     <li>error conditions in user code should usually be <code>std::expected</code> (C++23) or C++20 <code>std::optional</code> rather than return codes.</li>
     <li><code>&lt;expected&gt;</code> (C++23) carries a value-or-error — a typed alternative to the exception-vs-error-code trade-off.</li>
@@ -57670,7 +59805,7 @@ public:
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–37 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–38 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
