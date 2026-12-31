@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–42 Summary · The C++ Programming Language</title>
+<title>Chapters 1–43 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -1275,6 +1275,19 @@
     <li><a href="#s42-5">42.5 Advice</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
+  <h2>Chapter 43</h2>
+  <ul>
+    <li><a href="#ch43">Chapter 43 overview</a></li>
+    <li><a href="#s43-1">43.1 Introduction</a></li>
+    <li><a href="#s43-2">43.2 Files</a></li>
+    <li><a href="#s43-3">43.3 The printf() Family</a></li>
+    <li><a href="#s43-4">43.4 C-Style Strings</a></li>
+    <li><a href="#s43-5">43.5 Memory</a></li>
+    <li><a href="#s43-6">43.6 Date and Time</a></li>
+    <li><a href="#s43-7">43.7 Etc.</a></li>
+    <li><a href="#s43-8">43.8 Advice</a></li>
+    <li><a href="#since">Since this edition</a></li>
+  </ul>
 </nav>
 
 <main>
@@ -1290,7 +1303,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch42">42</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch43">43</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -66060,11 +66073,774 @@ async(20 + 22) = 42</pre>
     <li>Sometimes, a sequential solution is simpler and faster than a concurrent solution; §42.4.7.</li>
   </ol>
 </section>
+<header class="hero" id="ch43">
+  <p class="eyebrow">Chapter 43 · Study summary · Part IV: The Standard Library</p>
+  <h1>The C Standard Library</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 1253–1265</p>
+  <blockquote class="epigraph">C is a strongly typed, weakly checked language.<cite>D. M. Ritchie, Chapter 43 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  Code listings are reproduced verbatim (marked <span class="tag book">From the book</span> with the page) — including the book’s own
+  errors, which are kept verbatim and flagged. The tables of §§43.2–43.7 are quoted as tables, and the folded
+  <span class="tag">Original code</span> programs are checked with g++ in C++17 mode. Any “Watch out” notes flag the book’s own
+  errors, leftovers, and typos, which are kept verbatim.
+</div>
+<section id="ch43-overview">
+  <h2>Chapter 43 in one minute</h2>
+  <ul>
+    <li><strong>Files</strong> — <code>FILE*</code>, <code>fopen()</code> and <code>fclose()</code> for low-level I/O; a file that is <code>fopen()</code>ed must be <code>fclose()</code>ed.</li>
+    <li><strong>The printf() family</strong> — <code>printf()</code>/<code>fprintf()</code>/<code>sprintf()</code> print a format string with arguments; the correspondence between format and arguments is not checked.</li>
+    <li><strong>scanf()</strong> — an input operation in printf() style, but error-prone; <code>gets()</code> is forbidden outright.</li>
+    <li><strong>C-style strings</strong> — <code>&lt;cstring&gt;</code> (and <code>&lt;cstdlib&gt;</code>) functions on zero-terminated char arrays; in C++, <code>strchr()</code> and <code>strstr()</code> are duplicated for type safety.</li>
+    <li><strong>Memory</strong> — <code>memset()</code>/<code>memcpy()</code>/<code>calloc()</code>/<code>malloc()</code>/<code>realloc()</code>/<code>free()</code> — raw memory only; use <code>vector</code> instead of <code>malloc()</code>+<code>realloc()</code>.</li>
+    <li><strong>Date and time</strong> — <code>&lt;ctime&gt;</code>: <code>tm</code>, <code>clock()</code>, <code>time()</code>, <code>asctime()</code>, <code>strftime()</code>; prefer <code>&lt;chrono&gt;</code>.</li>
+    <li><strong>Etc.</strong> — <code>abort()</code>/<code>exit()</code>/<code>system()</code>/<code>qsort()</code>/<code>bsearch()</code>/<code>rand()</code>/<code>srand()</code>, plus <code>&lt;cstdint&gt;</code> integer aliases.</li>
+    <li><strong>Advice</strong> — fstreams and iostreams, not C I/O; <code>&lt;string&gt;</code> over <code>&lt;cstring&gt;</code>; raw memory only for the C memory routines; <code>vector</code> over <code>malloc()</code>/<code>realloc()</code>; <code>&lt;chrono&gt;</code> over <code>&lt;ctime&gt;</code>; <code>sort()</code> over <code>qsort()</code>; throw instead of <code>exit()</code> or <code>longjmp()</code>.</li>
+  </ul>
+</section>
+<section id="s43-1">
+  <h2><span class="num">43.1</span>Introduction</h2>
+  <p class="pages">Book page 1253</p>
+  <p>The standard library for the C language is with very minor modifications incorporated into the C++ standard library. The C standard library provides quite a few functions that have proven useful over the years in a wide variety of contexts — especially for relatively low-level programming.</p>
+  <p>There are more C standard-library functions than are presented here; see a good C textbook, such as ‘‘Kernighan and Ritchie’’ [Kernighan,1988] or the ISO C standard [C,2011], if you need to know more.</p>
+</section>
+<section id="s43-2">
+  <h2><span class="num">43.2</span>Files</h2>
+  <p class="pages">Book page 1254</p>
+  <p>The &lt;stdio&gt; I/O system is based on files. A file (a <code>FILE*</code>) can refer to a file or to one of the standard input and output streams: <code>stdin</code>, <code>stdout</code>, and <code>stderr</code>. The standard streams are available by default; other files need to be opened:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1254</span><span class="name">File Open and Close</span></div>
+<pre><code data-quote="c43_file_io">f=fopen(s,m)
+
+x=fclose(f)</code></pre>
+  </div>
+<p>A file opened with <code>fopen()</code> must be closed by <code>fclose()</code> or the file will remain open until the operating system closes it. If that is a problem (is considered a leak), use an <code>fstream</code> (§38.2.1).</p>
+<p>A mode is a C-style string containing one or more characters specifying how a file is to be opened (and used after opening):</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_file_modes">
+        <thead><tr><th>Mode</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>"r"</td><td>Reading</td></tr>
+<tr><td>"w"</td><td>Writing (discard previous contents)</td></tr>
+<tr><td>"a"</td><td>Append (add at end)</td></tr>
+<tr><td>"r+"</td><td>Reading and writing</td></tr>
+<tr><td>"w+"</td><td>Reading and writing (discard previous contents)</td></tr>
+<tr><td>"b"</td><td>Binary; use together with one or more other modes</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>There may be (and usually are) more options on a specific system. For example, <code>x</code> is sometimes used to mean ‘‘the file must not exist before this open operation.’’ Some options can be combined, for example, <code>fopen("foo","rb")</code> tries to open a file called <code>foo</code> for binary reading. The I/O modes should be the same for stdio and iostreams (§38.2.1).</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — a C-style file open/write/read/close from §43.2: <code>files43.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">files43.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c43files" data-std="c++17" data-file="files43.cpp">#include &lt;cstdio&gt;
+#include &lt;cstdlib&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+// fopen/fwrite/fread/fclose — the C-style file API of §43.2.
+int main() {
+    const char* path = "files43_tmp.bin";
+    const char* payload = "hello, world!";
+    const size_t payload_len = strlen(payload);
+
+    FILE* f = fopen(path, "wb");
+    if (!f) {
+        std::cerr &lt;&lt; "could not open for writing\n";
+        return 1;
+    }
+    fwrite(payload, 1, payload_len, f);
+    fclose(f);
+
+    FILE* g = fopen(path, "rb");
+    if (!g) {
+        std::cerr &lt;&lt; "could not open for reading\n";
+        return 1;
+    }
+    char buf[64];
+    size_t n = fread(buf, 1, sizeof(buf) - 1, g);
+    buf[n] = '\0';
+    fclose(g);
+
+    std::cout &lt;&lt; "wrote " &lt;&lt; payload_len &lt;&lt; " bytes; read back " &lt;&lt; n &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; "content: " &lt;&lt; buf &lt;&lt; "\n";
+    std::cout &lt;&lt; "content matches: " &lt;&lt; (strcmp(buf, payload) == 0 ? "yes" : "no") &lt;&lt; "\n";
+    std::remove(path);
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c43files">wrote 13 bytes; read back 13 bytes
+content: hello, world!
+content matches: yes</pre>
+  </div>
+  </details>
+</section><section id="s43-3">
+  <h2><span class="num">43.3</span>The printf() Family</h2>
+  <p class="pages">Book pages 1254–1258</p>
+  <div class="watch"><b>Watch out:</b> The chapter divider page lists this section as <em>The prinf() Family</em> — missing the <code>t</code> in <code>printf()</code>. The divider is the book’s own; the heading here spells it correctly.</div>
+<p>The most popular C standard library functions are the output functions. However, I prefer <strong>iostreams</strong> because that library is type-safe and extensible. The formatted output function, <code>printf()</code>, is widely used (also in C++ programs) and widely imitated in other programming languages:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_stdio_family">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>n=printf(fmt,args)</td><td>Print the format string fmt to stdout, inserting the arguments args as appropriate</td></tr>
+<tr><td>n=fprintf(f,fmt,args)</td><td>Print the format string fmt to file f, inserting the arguments args as appropriate</td></tr>
+<tr><td>n=sprintf(s,fmt,args)</td><td>Print the format string fmt to the C-style string s, inserting the arguments args as appropriate</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>For each version, <code>n</code> is the number of characters written or a negative number if the output failed. The return value from <code>printf()</code> is essentially always ignored.</p>
+<p>The declaration of <code>printf()</code> is:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1254</span><span class="name">int printf(const char* format ...);</span></div>
+<pre><code data-quote="c43_printf_decl">int printf(const char* format ...);</code></pre>
+  </div>
+<p>In other words, it takes a C-style string (typically a string literal) followed by an arbitrary number of arguments of arbitrary type. The meaning of those ‘‘extra arguments’’ is controlled by conversion specifications, such as <code>%c</code> (print as character) and <code>%d</code> (print as decimal integer), in the format string. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1255</span><span class="name">printf() example — and its printed output</span></div>
+<pre><code data-quote="c43_printf_example">int x = 5;
+const char* p = "Pedersen";
+printf("the value of x is '%d' and the value of s is '%s'\n",x,s);
+
+the value of x is '5' and the value of s is 'Pedersen'</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>int x = 5;</code> and <code>const char* p = "Pedersen";</code> but then passes <code>s</code> to <code>printf()</code> — <code>s</code> is never declared. The book must have meant <code>p</code> (the printed output confirms it). The listing is kept verbatim.</div>
+<p>A character following a <code>%</code> controls the handling of an argument. The first <code>%</code> applies to the first ‘‘extra argument’’ (here, <code>%d</code> applies to <code>x</code>), the second <code>%</code> to the second ‘‘extra argument’’ (here, <code>%s</code> applies to <code>s</code>), and so on. In particular, the output of that call to <code>printf()</code> is <code>the value of x is '5' and the value of s is 'Pedersen'</code> followed by a newline (the listing above prints exactly that).</p>
+<p>In general, the correspondence between a <code>%</code> conversion directive and the type to which it is applied cannot be checked, and when it can, it usually is not. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1255</span><span class="name">printf() with unmatched conversions — // oops</span></div>
+<pre><code data-quote="c43_printf_oops">printf("the value of x is '%s' and the value of s is '%x'\n",x,s);  // oops</code></pre>
+  </div>
+<p>The output is not what the programmer intended — hence the <code>// oops</code> — and the call is the kind of untyped, error-prone use of <code>printf()</code> the book does not recommend. Note that this ‘‘oops’’ example also passes the undeclared-by-name <code>s</code> (the book’s un-declared variable from the previous example).</p>
+<p>The set of conversion specifications is quite large (and growing over the years) and provides a great degree of flexibility. Various systems support options beyond the ones offered by the C standard. See also the set of options used for <code>strftime()</code> formatting (§43.6). Following the <code>%</code>, there may be:</p>
+<ul>
+  <li>an optional minus sign (<code>−</code>) that specifies left-adjustment of the converted value in the field;</li>
+  <li>an optional plus sign (<code>+</code>) that specifies that a value of a signed type will always begin with a <code>+</code> or <code>−</code> sign;</li>
+  <li>an optional zero (<code>0</code>) that specifies that leading zeros are used for padding of a numeric value. If <code>−</code> or a precision is specified this <code>0</code> is ignored;</li>
+  <li>an optional <code>#</code> that specifies that floating-point values will be printed with a decimal point even if no nonzero digits follow, that trailing zeros will be printed, that octal values will be printed with an initial <code>0</code>, and that hexadecimal values will be printed with an initial <code>0x</code> or <code>0X</code>;</li>
+  <li>a digit string specifying a field width; if the converted value has fewer characters than the field width, it will be blank-padded on the left (or right, if the left-adjustment indicator has been given) to make up the field width; if the field width begins with a zero, zero-padding will be done instead of blank-padding;</li>
+  <li>a period (<code>.</code>) that serves to separate the field width from the next digit string;</li>
+  <li>a digit string specifying a precision that specifies the number of digits to appear after the decimal point for e- and f-conversion, or the maximum number of characters to be printed from a string;</li>
+  <li>an <code>*</code> instead of a digit string for a field width or precision; in this case an integer argument supplies the field width or precision;</li>
+  <li>an optional <code>h</code> specifying that a following <code>d</code>, <code>i</code>, <code>o</code>, <code>u</code>, <code>x</code>, or <code>X</code> corresponds to a (signed or unsigned) <code>short</code> integer argument;</li>
+  <li>an optional <code>hh</code> specifying that a following <code>d</code>, <code>i</code>, <code>o</code>, <code>u</code>, <code>x</code>, or <code>X</code> argument is treated as a (signed or unsigned) <code>char</code> argument;</li>
+  <li>an optional <code>l</code> (ell) specifying that a following <code>d</code>, <code>i</code>, <code>o</code>, <code>u</code>, <code>x</code>, or <code>X</code> corresponds to a (signed or unsigned) <code>long</code> integer argument;</li>
+  <li>an optional <code>ll</code> (ell ell) specifying that a following <code>d</code>, <code>i</code>, <code>o</code>, <code>u</code>, <code>x</code>, or <code>X</code> corresponds to a (signed or unsigned) <code>long long</code> integer argument;</li>
+  <li>an optional <code>L</code> specifying that a following <code>a</code>, <code>A</code>, <code>e</code>, <code>E</code>, <code>f</code>, <code>F</code>, <code>g</code>, or <code>G</code> corresponds to a <code>long double</code> argument;</li>
+  <li>a <code>j</code> specifying that a following <code>d</code>, <code>i</code>, <code>o</code>, <code>u</code>, <code>x</code>, or <code>X</code> corresponds to a <code>intmax_t</code> or <code>uintmax_t</code> argument;</li>
+  <li>a <code>z</code> specifying that a following <code>d</code>, <code>i</code>, <code>o</code>, <code>u</code>, <code>x</code>, or <code>X</code> corresponds to a <code>size_t</code> argument;</li>
+  <li>a <code>t</code> specifying that a following <code>d</code>, <code>i</code>, <code>o</code>, <code>u</code>, <code>x</code>, or <code>X</code> corresponds to a <code>ptrdiff_t</code> argument;</li>
+  <li>a <code>%</code> indicating that the character <code>%</code> is to be printed; no argument is used.</li>
+</ul>
+<p><code>c</code> is a character that indicates the type of conversion to be applied. The conversion characters and their meanings are:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_conv_chars">
+        <thead><tr><th>Char</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>d</td><td>The integer argument is converted to decimal notation</td></tr>
+<tr><td>i</td><td>The integer argument is converted to decimal notation</td></tr>
+<tr><td>o</td><td>The integer argument is converted to octal notation</td></tr>
+<tr><td>x</td><td>The integer argument is converted to hexadecimal notation</td></tr>
+<tr><td>X</td><td>The integer argument is converted to hexadecimal notation</td></tr>
+<tr><td>f</td><td>The float or double argument is converted to decimal notation in the style [−]ddd.ddd. The number of d’s after the decimal point is equal to the precision for the argument. If necessary, the number is rounded. If the precision is missing, six digits are given; if the precision is explicitly 0 and # isn’t specified, no decimal point is printed</td></tr>
+<tr><td>F</td><td>Like %f but uses capital letters for INF, INFINITY, and NAN</td></tr>
+<tr><td>e</td><td>The float or double argument is converted to decimal notation in the scientific style [−]d.ddde+dd or [−]d.ddde−dd, where there is one digit before the decimal point and the number of digits after the decimal point is equal to the precision specification for the argument. If necessary, the number is rounded. If the precision is missing, six digits are given; if the precision is explicitly 0 and # isn’t specified, no digits and no decimal point are printed</td></tr>
+<tr><td>E</td><td>As e, but with an uppercase E used to identify the exponent</td></tr>
+<tr><td>g</td><td>The float or double argument is printed in style d, in style f, or in style e, whichever gives the greatest precision in minimum space</td></tr>
+<tr><td>G</td><td>As g, but with an uppercase E used to identify the exponent</td></tr>
+<tr><td>a</td><td>The double argument is printed in the hexadecimal format [−]0xh.hhhhp+d or [−]0xh.hhhhp+d</td></tr>
+<tr><td>A</td><td>Like %a but using X and P instead or x and p</td></tr>
+<tr><td>c</td><td>The character argument is printed. Null characters are ignored</td></tr>
+<tr><td>s</td><td>The argument is taken to be a string (character pointer), and characters from the string are printed until a null character or until the number of characters indicated by the precision specification is reached; however, if the precision is 0 or missing, all characters up to a null are printed</td></tr>
+<tr><td>p</td><td>The argument is taken to be a pointer. The representation printed is implementation-dependent</td></tr>
+<tr><td>u</td><td>The unsigned integer argument is converted to decimal notation</td></tr>
+<tr><td>n</td><td>The number of characters written so far by the call of printf(), fprintf(), or sprintf() is written to the int pointed to by the pointer to int argument</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>In no case does a nonexistent or small field width cause truncation of a field; padding takes place only if the specified field width exceeds the actual width. Here is a more elaborate example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1257</span><span class="name">Using #line with printf()</span></div>
+<pre><code data-quote="c43_line_example">char* line_format = "#line %d \"%s\"\n";
+int line = 13;
+char* file_name = "C++/main.c";
+
+printf("int a;\n");
+printf(line_format,line ,file_name);
+
+int a;
+#line 13 "C++/main.c"</code></pre>
+  </div>
+<p>Using <code>printf()</code> is unsafe in the sense that type checking is not done. For example, here is a well-known way of getting unpredictable output, a segmentation fault, or worse:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1257</span><span class="name">printf("bad input char: %s",x);</span></div>
+<pre><code data-quote="c43_printf_unsafe">char x = 'q';
+printf("bad input char: %s",x);  // %s should have been %c</code></pre>
+  </div>
+<p>The <code>printf()</code> function does, however, provide great flexibility in a form that is familiar to C programmers.</p>
+<p>Because C does not have user-defined types in the sense that C++ has, there are no provisions for defining output formats for user-defined types, such as <code>complex</code>, <code>vector</code>, or <code>string</code>. The format for <code>strftime()</code> (§43.6) is an example of the contortions you can get into by trying to design yet another set of format specifiers.</p>
+<p>The C standard output, <code>stdout</code>, corresponds to <code>cout</code>. The C standard input, <code>stdin</code>, corresponds to <code>cin</code>. The C standard error output, <code>stderr</code>, corresponds to <code>cerr</code>. This correspondence between C standard I/O and C++ I/O streams is so close that C-style I/O and I/O streams can share a buffer. For example, a mix of <code>cout</code> and <code>stdout</code> operations can be used to produce a single output stream (that’s not uncommon in mixed C and C++ code). This flexibility carries a cost. For better performance, don’t mix stdio and iostream operations for a single stream. To ensure that, call <code>ios_base::sync_with_stdio(false)</code> before the first I/O operation (§38.4.4).</p>
+<p>The stdio library provides a function, <code>scanf()</code>, that is an input operation with a style that mimics <code>printf()</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1257</span><span class="name">scanf() example — and the input it reads</span></div>
+<pre><code data-quote="c43_scanf_example">int x;
+char s[buf_size];
+int i = scanf("the value of x is '%d' and the value of s is '%s'\n",&amp;x,s);
+
+the value of x is '123' and the value of s is 'string '\n"</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The listing uses <code>buf_size</code> and the input string contains the phrase <code>the value of x is</code> and <code>the value of s is</code> — the book never declares <code>buf_size</code>. The listing is kept verbatim (the book uses it as a placeholder for a buffer size).</div>
+<p>Here, <code>scanf()</code> tries to read an integer into <code>x</code> and a sequence of non-whitespace characters into <code>s</code>. A non-format character specifies that the input should contain that character. For example:</p>
+<p><code>the value of x is '123' and the value of s is 'string '</code></p>
+<p>will read 123 into <code>x</code> and <code>string</code> followed by a 0 into <code>s</code>. If the call of <code>scanf()</code> succeeds, the resulting value (<code>i</code> in the call above) will be the number of argument pointers assigned to (hopefully 2 in the example); otherwise, <code>EOF</code>. This way of specifying input is error-prone (e.g., what would happen if you forgot the space after <code>string</code> on that input line?). All arguments to <code>scanf()</code> must be pointers. I strongly recommend against the use of <code>scanf()</code>.</p>
+<p>So what can we do for input if we are obliged to use stdio? One popular answer is ‘‘use the standard-library function <code>gets()</code>’’:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1258</span><span class="name">// very dangerous code: gets()</span></div>
+<pre><code data-quote="c43_gets_example">// very dangerous code:
+char s[buf_size];
+char* p = gets(s);  // read a line into s</code></pre>
+  </div>
+<p>The call <code>p=gets(s)</code> reads characters into <code>s</code> until a newline or an end-of-file is encountered and a ‘\0’ is placed after the last character written to <code>s</code>. If an end-of-file is encountered or if an error occurred, <code>p</code> is set to the <code>nullptr</code>; otherwise, it is set to <code>s</code>.</p>
+<p><strong>Never use <code>gets(s)</code> or its rough equivalent (<code>scanf("%s",s)</code>)!</strong> For years, they were the favorites of virus writers: By providing an input that overflows the input buffer (<code>s</code> in the example), a program can be corrupted and a computer potentially taken over by an attacker. The <code>sprintf()</code> function can suffer similar buffer-overflow problems. The C11 version of the C standard library offers a whole alternate set of stdio input functions that take an extra argument to defend against overflow, such as <code>gets_s(p,n)</code>. As for iostream’s unformatted input, that leaves the user with the problem of deciding exactly which termination condition was encountered (§38.4.1.2; e.g., too many characters, a terminator character, or an end-of-file).</p>
+<p>The stdio library also provides simple and useful character read and write functions:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_stdio_char">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>x=getc(st)</td><td>Read a character from input stream st; x is the character’s integer value or EOF if end-of-file or an error occurred</td></tr>
+<tr><td>x=putc(c,st)</td><td>Write the character c to the output stream st; x is the integer value of the character written or EOF if an error occurred</td></tr>
+<tr><td>x=getchar()</td><td>x=getc(stdin)</td></tr>
+<tr><td>x=putchar(c)</td><td>x=putc(c,stdout)</td></tr>
+<tr><td>x=ungetc(c,st)</td><td>Put c back onto the input stream st; x is the integer value of c or EOF if an error occurred</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The result of these operations is an <code>int</code> (not a <code>char</code>, or <code>EOF</code> could not be returned). For example, this is a typical C-style input loop:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1258</span><span class="name">Typical C-style input loop</span></div>
+<pre><code data-quote="c43_char_loop">int ch;  // note: not "char ch;"
+while ((ch=getchar())!=EOF) { /* do something */ }</code></pre>
+  </div>
+<p>Don’t do two consecutive <code>ungetc()</code>s on a stream. The result of that is undefined and non-portable.</p>
+<p>There are many more stdio functions; see a good C textbook (e.g., ‘‘K&amp;R’’) if you need to know more.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — printf/fprintf/sprintf from §43.3: <code>stdio43.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">stdio43.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c43printf" data-std="c++17" data-file="stdio43.cpp">#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+// printf/fprintf/sprintf — the C-style formatted output family (§43.3).
+int main() {
+    int x = 5;
+    const char* p = "Pedersen";
+    printf("the value of x is '%d' and the value of s is '%s'\n", x, p);
+
+    // fprintf into a buffer we own:
+    FILE* out = fopen("stdio43_tmp.txt", "w");
+    fprintf(out, "line 13: %s\n", p);
+    fclose(out);
+
+    // sprintf:
+    char buf[64];
+    int written = sprintf(buf, "%4d %5.2f %#x\n", 42, 3.14159, 255);
+    std::cout &lt;&lt; "sprintf wrote " &lt;&lt; written &lt;&lt; " chars\n";
+    std::cout &lt;&lt; std::string(buf) &lt;&lt; std::flush;
+
+    FILE* in = fopen("stdio43_tmp.txt", "r");
+    char line[128];
+    fgets(line, sizeof(line), in);
+    fclose(in);
+    std::cout &lt;&lt; "fprintf content: " &lt;&lt; line;
+    std::remove("stdio43_tmp.txt");
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c43printf">the value of x is '5' and the value of s is 'Pedersen'
+sprintf wrote 16 chars
+  42  3.14 0xff
+fprintf content: line 13: Pedersen</pre>
+  </div>
+  </details>
+</section><section id="s43-4">
+  <h2><span class="num">43.4</span>C-Style Strings</h2>
+  <p class="pages">Book pages 1258–1259</p>
+  <p>A C-style string is a zero-terminated array of <code>char</code>. This notion of a string is supported by a set of functions defined in &lt;cstring&gt; (or &lt;string.h&gt;; note: not &lt;string&gt;) and &lt;cstdlib&gt;. These functions operate on C-style strings through <code>char*</code> pointers (<code>const char*</code> pointers for memory that is only read, but not <code>unsigned char*</code> pointers):</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_string_ops">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>x=strlen(s)</td><td>Count the characters (excluding the terminating 0)</td></tr>
+<tr><td>p=strcpy(s,s2)</td><td>Copy s2 into s; [s:s+n) and [s2:s2+n) may not overlap; p=s; the terminating 0 is copied</td></tr>
+<tr><td>p=strcat(s,s2)</td><td>Copy s2 onto the end of s; p=s; the terminating 0 is copied</td></tr>
+<tr><td>x=strcmp(s,s2)</td><td>Compare lexicographically: if s&lt;s2, then x is negative; if s==s2, then x==0; if s&gt;s2, then x is positive</td></tr>
+<tr><td>p=strncpy(s,s2,n)</td><td>strcpy of max n characters; may fail to copy terminating 0</td></tr>
+<tr><td>p=strncat(s,s2,n)</td><td>strcat of max n characters; may fail to copy terminating 0</td></tr>
+<tr><td>x=strncmp(s,s2,n)</td><td>strcmp of max n characters</td></tr>
+<tr><td>p=strchr(s,c)</td><td>p points to the first c in s</td></tr>
+<tr><td>p=strrchr(s,c)</td><td>p points to the last c in s</td></tr>
+<tr><td>p=strstr(s,s2)</td><td>p points to the first character of s that starts a substring equal to s2</td></tr>
+<tr><td>p=strpbrk(s,s2)</td><td>p points to the first character of s also found in s2</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>Note that in C++, <code>strchr()</code> and <code>strstr()</code> are duplicated to make them type-safe (they can’t turn a <code>const char*</code> into a <code>char*</code> the way the C equivalents can). See also §36.3.2, §36.3.3, and §36.3.7.</p>
+<p>The numeric conversion functions are defined in &lt;cstdlib&gt; (p points to the first character of <code>s</code> not used for the conversion; b is the base of the number [2:36] or 0, meaning use C-source-code-style numbers):</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_numeric_conv">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>x=atof(s)</td><td>x is a double represented by s</td></tr>
+<tr><td>x=atoi(s)</td><td>x is an int represented by s</td></tr>
+<tr><td>x=atol(s)</td><td>x is a long represented by s</td></tr>
+<tr><td>x=atoll(s)</td><td>x is a long long represented by s</td></tr>
+<tr><td>x=strtod(s,p)</td><td>x is a double represented by s</td></tr>
+<tr><td>x=strtof(s,p)</td><td>x is a float represented by s</td></tr>
+<tr><td>x=strtold(s,p)</td><td>x is a long double represented by s</td></tr>
+<tr><td>x=strtol(s,p,b)</td><td>x is a long represented by s</td></tr>
+<tr><td>x=strtoll(s,p,b)</td><td>x is a long long represented by s</td></tr>
+<tr><td>x=strtoul(s,p,b)</td><td>x is an unsigned long represented by s</td></tr>
+<tr><td>x=strtoull(s,p,b)</td><td>x is an unsigned long long represented by s</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The conversions to floating-point values set <code>errno</code> to <code>ERANGE</code> (§40.3) if their result doesn’t fit into the target type. See also §36.3.5.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — C-style string operations from §43.4: <code>strings43.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">strings43.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c43strings" data-std="c++17" data-file="strings43.cpp">#include &lt;cstdlib&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+// C-style strings: strlen, strcpy, strcat, strcmp, strncmp, strncpy, strchr, atoi/strtol.
+int main() {
+    const char* a = "hello";
+    const char* b = "world";
+    char buf[64];
+
+    strcpy(buf, a);
+    strcat(buf, ", ");
+    strcat(buf, b);
+
+    std::cout &lt;&lt; "strlen(\"hello\") = " &lt;&lt; strlen(a) &lt;&lt; "\n";
+    std::cout &lt;&lt; "strcat result: " &lt;&lt; buf &lt;&lt; "\n";
+    std::cout &lt;&lt; "strcmp(\"a\",\"b\") &lt; 0: " &lt;&lt; (strcmp("a", "b") &lt; 0 ? "yes" : "no") &lt;&lt; "\n";
+    std::cout &lt;&lt; "strncmp(\"hello\",\"help\",5) != 0: " &lt;&lt; (strncmp("hello", "help", 5) != 0 ? "yes" : "no") &lt;&lt; "\n";
+
+    char nb[8];
+    strncpy(nb, "toolonger", sizeof(nb) - 1);
+    nb[sizeof(nb) - 1] = '\0';
+    std::cout &lt;&lt; "strncpy(nb, \"toolonger\", 7) = " &lt;&lt; nb &lt;&lt; "\n";
+
+    const char* found = strchr("hello world", 'w');
+    std::cout &lt;&lt; "strchr found at offset " &lt;&lt; (found ? (found - "hello world") : -1) &lt;&lt; "\n";
+
+    std::cout &lt;&lt; "atoi(\"42\") = " &lt;&lt; atoi("42") &lt;&lt; "\n";
+    std::cout &lt;&lt; "strtol(\"0x2A\", nullptr, 16) = " &lt;&lt; strtol("0x2A", nullptr, 16) &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c43strings">strlen("hello") = 5
+strcat result: hello, world
+strcmp("a","b") &lt; 0: yes
+strncmp("hello","help",5) != 0: yes
+strncpy(nb, "toolonger", 7) = toolong
+strchr found at offset 6
+atoi("42") = 42
+strtol("0x2A", nullptr, 16) = 42</pre>
+  </div>
+  </details>
+</section><section id="s43-5">
+  <h2><span class="num">43.5</span>Memory</h2>
+  <p class="pages">Book pages 1259–1261</p>
+  <p>The memory manipulation functions operate on ‘‘raw memory’’ (no type known) through <code>void*</code> pointers (<code>const void*</code> pointers for memory that is only read):</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_mem_ops">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>q=memcpy(p,p2,n)</td><td>Copy n bytes from p2 to p (like strcpy); [p:p+n) and [p2:p2+n) may not overlap; q=p</td></tr>
+<tr><td>q=memmove(p,p2,n)</td><td>Copy n bytes from p2 to p; q=p</td></tr>
+<tr><td>x=memcmp(p,p2,n)</td><td>Compare n bytes from p2 to the equivalent n bytes from p; x&lt;0 means &lt;, x==0 means ==, 0&lt;x means &gt;</td></tr>
+<tr><td>q=memchr(p,c,n)</td><td>Find c (converted to an unsigned char) in [p:p+n); q points to that element; q=0 if c is not found</td></tr>
+<tr><td>q=memset(p,c,n)</td><td>Copy c (converted to an unsigned char) into each of [p:p+n); q=p</td></tr>
+<tr><td>p=calloc(n,s)</td><td>p points to n*s bytes initialized to 0 on free store; p=nullptr if the bytes could not be allocated</td></tr>
+<tr><td>p=malloc(n)</td><td>p points to n uninitialized bytes on free store; p=nullptr if the s bytes could not be allocated</td></tr>
+<tr><td>q=realloc(p,n)</td><td>q points to n bytes on free store; p must be a pointer returned by malloc() or calloc(), or nullptr; if possible, reuse the space pointed to by p; if not, copy all bytes in the area pointed to by p to a new area; q=nullptr if s bytes could not be allocated</td></tr>
+<tr><td>free(p)</td><td>Deallocate the memory pointed to by p; p must be nullptr or a pointer returned by malloc(), calloc(), or realloc()</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>Note that <code>malloc()</code>, etc., does not invoke constructors and <code>free()</code> doesn’t invoke destructors. Do not use these functions for types with constructors or destructors. Also, <code>memset()</code> should never be used for any type with a constructor.</p>
+<p>Note that <code>realloc(p,n)</code> will reallocate (that is, copy) the data stored, from <code>p</code> onward, when it needs more memory than is available starting from <code>p</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1260</span><span class="name">Reallocating a buffer — and the nasty bug it hides</span></div>
+<pre><code data-quote="c43_realloc_example">int max = 1024;
+char* p = static_cast&lt;char*&gt;(malloc(max));
+char* current_word = nullptr;
+bool in_word = false;
+int i=0;
+while (cin.get(&amp;p[i]) {
+    if (isletter(p[i])) {
+        if (!in_word)
+            current_word = p;
+        in_word = true;
+    }
+    else
+        in_word = false;
+    if (++i==max)
+        p = static_cast&lt;char*&gt;(realloc(p,max*=2));  // double allocation
+    // ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>while (cin.get(&amp;p[i]) {</code> — the <code>while</code> statement is missing its closing parenthesis (it should be <code>while (cin.get(&amp;p[i])) {</code>). The listing is kept verbatim. Also, the book itself warns that if <code>realloc()</code> was called, <code>current_word</code> may (may not) point to a location outside the current allocation pointed to by <code>p</code>.</div>
+<p>Most uses of <code>realloc()</code> are better done using a <code>vector</code> (§31.4.1).</p>
+<p>The <code>mem*</code> functions are found in &lt;cstring&gt; and the allocation functions in &lt;cstdlib&gt;.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — raw memory: malloc/calloc/memcpy/memset/free from §43.5: <code>memory43.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">memory43.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c43memory" data-std="c++17" data-file="memory43.cpp">#include &lt;cstdlib&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+// Raw memory: malloc/calloc/memcpy/memset/free.
+int main() {
+    int* arr = (int*)malloc(4 * sizeof(int));
+    memset(arr, 0, 4 * sizeof(int));
+    arr[0] = 1; arr[1] = 2; arr[2] = 3; arr[3] = 4;
+
+    int* copy = (int*)malloc(4 * sizeof(int));
+    memcpy(copy, arr, 4 * sizeof(int));
+    std::cout &lt;&lt; "memcpy copy = " &lt;&lt; copy[0] &lt;&lt; "," &lt;&lt; copy[1] &lt;&lt; "," &lt;&lt; copy[2] &lt;&lt; "," &lt;&lt; copy[3] &lt;&lt; "\n";
+
+    int* z = (int*)calloc(3, sizeof(int));
+    std::cout &lt;&lt; "calloc zeroes = " &lt;&lt; z[0] &lt;&lt; "," &lt;&lt; z[1] &lt;&lt; "," &lt;&lt; z[2] &lt;&lt; "\n";
+
+    free(arr); free(copy); free(z);
+    std::cout &lt;&lt; "freed all allocations\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c43memory">memcpy copy = 1,2,3,4
+calloc zeroes = 0,0,0
+freed all allocations</pre>
+  </div>
+  </details>
+</section><section id="s43-6">
+  <h2><span class="num">43.6</span>Date and Time</h2>
+  <p class="pages">Book pages 1260–1263</p>
+  <p>In &lt;ctime&gt;, you can find several types and functions related to date and time:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_date_time_types">
+        <thead><tr><th>Type</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>clock_t</td><td>An arithmetic type for holding short time intervals (maybe just a few minutes)</td></tr>
+<tr><td>time_t</td><td>An arithmetic type for holding long time intervals (maybe centuries)</td></tr>
+<tr><td>tm</td><td>A struct for holding the time of a date (since year 1900)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The <code>struct tm</code> is defined like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1261</span><span class="name">struct tm</span></div>
+<pre><code data-quote="c43_struct_tm">struct tm {
+    int tm_sec;    // second of minute [0:61]; 60 and 61 represent leap seconds
+    int tm_min;    // minute of hour [0:59]
+    int tm_hour;   // hour of day [0:23]
+    int tm_mday;   // day of month [1:31]
+    int tm_mon;    // month of year [0:11]; 0 means January (note: not [1:12])
+    int tm_year;   // year since 1900; 0 means year 1900, and 115 means 2015
+    int tm_wday;   // days since Sunday [0:6]; 0 means Sunday
+    int tm_yday;   // days since January 1 [0:365]; 0 means January 1
+    int tm_isdst;  // hours of daylight savings time
+};</code></pre>
+  </div>
+<p>A system clock is supported by the function <code>clock()</code>, supported by a few functions giving meaning to its return type <code>clock_t</code>:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_date_time_funcs">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>t=clock()</td><td>t is the number of clock ticks since the start of the program; t is a clock_t</td></tr>
+<tr><td>t=time(pt)</td><td>t is the current calendar time; pt is a time_t or nullptr; t is a clock_t; if pt!=nullptr *pt=t</td></tr>
+<tr><td>d=difftime(t2,t1)</td><td>d is a double representing t2−t1 in seconds</td></tr>
+<tr><td>ptm=localtime(pt)</td><td>If pt==nullptr, ptm=nullptr; otherwise ptm points to the time_t local time for *pt</td></tr>
+<tr><td>ptm=gmtime(pt)</td><td>If pt==nullptr, ptm=nullptr; otherwise ptm points to the time_t for Greenwich Mean Time (GMT) tm for *pt</td></tr>
+<tr><td>t=mktime(ptm)</td><td>time_t for *ptm, or time_t(−1)</td></tr>
+<tr><td>p=asctime(ptm)</td><td>p is a C-style string representation for *ptm</td></tr>
+<tr><td>p=ctime(t)</td><td>p=asctime(localtime(t))</td></tr>
+<tr><td>n=strftime(p,max,fmt,ptm)</td><td>Copy *ptm into [p:p+n+1) controlled by the format string fmt; characters beyond [p:p+m) are discarded; n==0 in case of errors; p[n]=0</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>An example of the result of a call of <code>asctime()</code> is:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1262</span><span class="name">asctime() output</span></div>
+<pre><code data-quote="c43_asctime_example">"Sun Sep 16 01:03:52 1973\n"</code></pre>
+  </div>
+<p>Here is an example of how <code>clock()</code> can be used to time a function:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1262</span><span class="name">Timing a function with clock()</span></div>
+<pre><code data-quote="c43_clock_example">int main(int argc, char* argv[])
+{
+    int n = atoi(argv[1]);
+
+    clock_t t1 = clock();
+    if (t1 == clock_t(-1)) {  // clock_t(-1) means "clock() didn't work"
+        cerr &lt;&lt; "sorry, no clock\n";
+        exit(1);
+    }
+
+    for (int i = 0; i&lt;n; i++)
+        do_something();       // timing loop
+    clock_t t2 = clock();
+    if (t2 == clock_t(-1)) {
+        cerr &lt;&lt; "sorry, clock overflow\n";
+        exit(2);
+    }
+    cout &lt;&lt; "do_something() " &lt;&lt; n &lt;&lt; " times took "
+        &lt;&lt; double(t2-t1)/CLOCKS_PER_SEC &lt;&lt; " seconds"
+        &lt;&lt; " (measurement granularity: " &lt;&lt; CLOCKS_PER_SEC
+        &lt;&lt; " of a second)\n";
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The listing uses <code>do_something()</code>, which is never defined in the listing — the book uses it as a placeholder for a function under test. It also uses <code>atoi(argv[1])</code> without checking that <code>argv[1]</code> exists — the book’s example is kept verbatim.</div>
+<p>The explicit conversion <code>double(t2-t1)</code> before dividing is necessary because <code>clock_t</code> might be an integer. For values <code>t1</code> and <code>t2</code> returned by <code>clock()</code>, <code>double(t2-t1)/CLOCKS_PER_SEC</code> is the system’s best approximation of the time in seconds between the two calls.</p>
+<p>Compare &lt;ctime&gt; with the facilities provided in &lt;chrono&gt;; see §35.2.</p>
+<p>If <code>clock()</code> isn’t provided for a processor or if a time interval is too long to measure, <code>clock()</code> returns <code>clock_t(-1)</code>.</p>
+<p>The <code>strftime()</code> function uses a <code>printf()</code> format string to control the output of a <code>tm</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1262</span><span class="name">almost_C() — and its output</span></div>
+<pre><code data-quote="c43_strftime_example">void almost_C()
+{
+    const int max = 80;
+    char str[max];
+    time_t t = time(nullptr);
+    tm* pt = localtime(&amp;t);
+    strftime(str,max,"%D, %H:%M (%I:%M%p)\n",pt);
+    printf(str);
+}
+
+06/28/12, 15:38 (03:38PM)</code></pre>
+  </div>
+<p>The <code>strftime()</code> formatting characters almost constitute a small programming language:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_strftime_fmt">
+        <thead><tr><th>Char</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>%a</td><td>Abbreviated weekday name</td></tr>
+<tr><td>%A</td><td>Full weekday name</td></tr>
+<tr><td>%b</td><td>Abbreviated month name</td></tr>
+<tr><td>%B</td><td>Full month name</td></tr>
+<tr><td>%c</td><td>Date and time representation</td></tr>
+<tr><td>%C</td><td>The year divided by 100 and truncated to a decimal integer [00:99]</td></tr>
+<tr><td>%d</td><td>The day of the month as a decimal number [01:31]</td></tr>
+<tr><td>%D</td><td>Equivalent to %m/%d/%y</td></tr>
+<tr><td>%e</td><td>The day of the month as a decimal number [1:31]; a single digit is preceded by a space</td></tr>
+<tr><td>%F</td><td>Equivalent to %Y−%m−%d; the ISO 8601 date format</td></tr>
+<tr><td>%g</td><td>The last two digits of the week-based year as a decimal number [00:99]</td></tr>
+<tr><td>%G</td><td>The week-based year as a decimal number (e.g., 2012)</td></tr>
+<tr><td>%h</td><td>Equivalent to %b</td></tr>
+<tr><td>%H</td><td>The hour (24-hour clock) as a decimal number [00:23]</td></tr>
+<tr><td>%I</td><td>The hour (12-hour clock) as a decimal number [01:12]</td></tr>
+<tr><td>%j</td><td>The day of the year as a decimal number [001:366]</td></tr>
+<tr><td>%m</td><td>The month as a decimal number [01:12]</td></tr>
+<tr><td>%M</td><td>The minute as a decimal number [00:59]</td></tr>
+<tr><td>%n</td><td>A newline character</td></tr>
+<tr><td>%p</td><td>The locale’s equivalent of AM/PM for a 12-hour clock</td></tr>
+<tr><td>%r</td><td>12-hour clock time</td></tr>
+<tr><td>%R</td><td>Equivalent to %H:%M</td></tr>
+<tr><td>%S</td><td>The second as a decimal number [00:60]</td></tr>
+<tr><td>%t</td><td>A horizontal-tab character</td></tr>
+<tr><td>%T</td><td>Equivalent to %H:%M:%S; the ISO 8601 time format</td></tr>
+<tr><td>%u</td><td>The ISO 8601 weekday as a decimal number [1:7]; Monday is 1</td></tr>
+<tr><td>%U</td><td>The week number of the year (the first Sunday is the first day of week 1) as a decimal number [00:53]</td></tr>
+<tr><td>%V</td><td>The ISO 8601 week number as a decimal number [01:53]</td></tr>
+<tr><td>%w</td><td>The weekday as a decimal number [0:6]; Sunday is 0</td></tr>
+<tr><td>%W</td><td>The week number of the year (the first Monday is the first day of week 1) as a decimal number [00:53]</td></tr>
+<tr><td>%x</td><td>The locale’s appropriate date representation</td></tr>
+<tr><td>%X</td><td>The locale’s appropriate time representation</td></tr>
+<tr><td>%y</td><td>The last 2 digits of the year as a decimal number [00:99]</td></tr>
+<tr><td>%Y</td><td>The year as a decimal number (e.g., 2012)</td></tr>
+<tr><td>%z</td><td>The offset from UTC in the ISO 8601 format −0430 (4.5 hours behind UTC, Greenwich); no characters if no time zone is determinable</td></tr>
+<tr><td>%Z</td><td>The locale’s time zone name or abbreviation; nothing if no time zone is known</td></tr>
+<tr><td>%%</td><td>The character %</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The locale referred to is the program’s global locale.</p>
+<p>Some conversion specifiers can be modified by an E or O modifier, indicating alternative implementation-specific and locale-specific formatting. For example:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_strftime_mod">
+        <thead><tr><th>Char</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>%Ec</td><td>The locale’s alternative date and time representation</td></tr>
+<tr><td>%EC</td><td>The name of the base year (period) in the locale’s alternative representation</td></tr>
+<tr><td>%OH</td><td>The hour (24-hour clock), using the locale’s alternative numeric symbols</td></tr>
+<tr><td>%Oy</td><td>The last two digits of the year, using the locale’s alternative numeric symbols</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The <code>strftime()</code> is used by the <code>put_time</code> facet (§39.4.4.1).</p>
+<p>For C++-style time facilities, see §35.2.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — strftime from §43.6 (a fixed tm, so the output is deterministic): <code>time43.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">time43.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c43time" data-std="c++17" data-file="time43.cpp">#include &lt;ctime&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+// strftime with a fixed tm — deterministic across runs and locales.
+int main() {
+    tm when{};
+    when.tm_year = 2012 - 1900;   // 2012
+    when.tm_mon = 5;              // June
+    when.tm_mday = 28;
+    when.tm_hour = 15;
+    when.tm_min = 38;
+    when.tm_sec = 0;
+
+    char buf[128];
+    strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", &amp;when);
+    std::cout &lt;&lt; "%Y-%m-%d %H:%M:%S -&gt; " &lt;&lt; buf &lt;&lt; "\n";
+
+    strftime(buf, sizeof(buf), "%H:%M (%I:%M%p)", &amp;when);
+    std::cout &lt;&lt; "%H:%M (%I:%M%p) -&gt; " &lt;&lt; buf &lt;&lt; "\n";
+
+    strftime(buf, sizeof(buf), "%A, %B %d, %Y", &amp;when);
+    std::cout &lt;&lt; "%A, %B %d, %Y -&gt; " &lt;&lt; buf &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c43time">%Y-%m-%d %H:%M:%S -&gt; 2012-06-28 15:38:00
+%H:%M (%I:%M%p) -&gt; 15:38 (03:38PM)
+%A, %B %d, %Y -&gt; Sunday, June 28, 2012</pre>
+  </div>
+  </details>
+</section><section id="s43-7">
+  <h2><span class="num">43.7</span>Etc.</h2>
+  <p class="pages">Book pages 1263–1265</p>
+  <p>In &lt;cstdlib&gt; we find:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_stdlib_etc">
+        <thead><tr><th>Function</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>abort()</td><td>Terminate the program “abnormally”</td></tr>
+<tr><td>exit(n)</td><td>Terminate the program with value n; n==0 means successful termination</td></tr>
+<tr><td>system(s)</td><td>Execute the string as a command (system-dependent)</td></tr>
+<tr><td>qsort(b,n,s,cmp)</td><td>Sort the array starting at b with n elements of size s using the comparison function cmp</td></tr>
+<tr><td>bsearch(k,b,n,s,cmp)</td><td>Search for k in the sorted array starting at b with n elements of size s using the comparison function cmp</td></tr>
+<tr><td>d=rand()</td><td>d is a pseudo-random number in the range [0:RAND_MAX]</td></tr>
+<tr><td>srand(d)</td><td>Start a sequence of pseudo-random numbers using d as the seed</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>The comparison function (<code>cmp</code>) used by <code>qsort()</code> and <code>bsort()</code> must have the type:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1264</span><span class="name">int (*cmp)(const void* p, const void* q);</span></div>
+<pre><code data-quote="c43_cmp_sig">int (*cmp)(const void* p, const void* q);</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>bsort()</code> in the prose above — the actual function is <code>bsearch()</code>. The book keeps the typo; the table above uses the correct spelling.</div>
+<p>That is, no type information is known to the sort functions that simply ‘‘see’’ their array arguments as sequences of bytes. The integer returned is:</p>
+<ul>
+  <li><code>negative</code> if ∗<code>p</code> is considered less than ∗<code>q</code>,</li>
+  <li><code>zero</code> if ∗<code>p</code> is considered equal to ∗<code>q</code>, or</li>
+  <li><code>positive</code> if ∗<code>p</code> is considered greater than ∗<code>q</code>.</li>
+</ul>
+<p>This differs from <code>sort()</code>, which uses a conventional <code>&lt;</code>.</p>
+<p>Note that <code>exit()</code> and <code>abort()</code> do not invoke destructors. If you want destructors called for constructed objects, throw an exception (§13.5.1).</p>
+<p>Similarly, <code>longjmp()</code> from &lt;csetjmp&gt; is a nonlocal goto that unravels the stack until it finds the result of a matching <code>setjmp()</code>. It does not invoke destructors. Its behavior is undefined if a destructor would be invoked by a throw from the same point of a program. Never use <code>setjmp()</code> in a C++ program.</p>
+<p>For more C standard library functions see [Kernighan,1988] or some other reputable C language reference.</p>
+<p>In &lt;cstdint&gt;, we find <code>int_fast16_t</code> and other standard integer aliases:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c43_int_aliases_table">
+        <thead><tr><th>Alias</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>int_N_t</td><td>Integer type of N bytes, e.g. int_8_t</td></tr>
+<tr><td>uint_N_t</td><td>Unsigned integer type of N bytes, e.g., uint_16_t</td></tr>
+<tr><td>int_leastN_t</td><td>Integer type of at least N bytes, e.g., int_least16_t</td></tr>
+<tr><td>uint_leastN_t</td><td>Unsigned integer type of at least N bytes, e.g., uint_least32_t</td></tr>
+<tr><td>int_fastN_t</td><td>Integer type of at least N bytes, e.g., int_fast32_t</td></tr>
+<tr><td>uint_leastN_t</td><td>Unsigned integer type of at least N bytes, e.g., uint_fast64_t</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The last row of the book’s table lists the alias as <code>uint_leastN_t</code> but the example as <code>uint_fast64_t</code> — the label and the example disagree (the book’s own inconsistency). The row is kept verbatim.</div>
+<p>Also in &lt;cstdint&gt;, we find type aliases for the largest signed and unsigned integer types for an implementation. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1265</span><span class="name">intmax_t / uintmax_t typedefs</span></div>
+<pre><code data-quote="c43_int_aliases_code">typedef long long intmax_t;            // largest signed integer type
+typedef unsigned long long uintmax_t;  // largest unsigned integer type</code></pre>
+  </div>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — qsort and bsearch from §43.7: <code>sorts43.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">sorts43.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c43sorts" data-std="c++17" data-file="sorts43.cpp">#include &lt;cstdlib&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+// qsort + bsearch — the C-style sorting/searching pair (§43.7).
+struct Rec { int id; const char* name; };
+
+int cmp(const void* a, const void* b) {
+    const Rec* x = (const Rec*)a;
+    const Rec* y = (const Rec*)b;
+    return (x-&gt;id &gt; y-&gt;id) - (x-&gt;id &lt; y-&gt;id);
+}
+
+int main() {
+    Rec arr[3] = {{3, "carol"}, {1, "alice"}, {2, "bob"}};
+
+    qsort(arr, 3, sizeof(Rec), cmp);
+    for (int i = 0; i &lt; 3; ++i)
+        std::cout &lt;&lt; "[" &lt;&lt; i &lt;&lt; "] id=" &lt;&lt; arr[i].id &lt;&lt; " " &lt;&lt; arr[i].name &lt;&lt; "\n";
+
+    Rec key{1, ""};
+    Rec* found = (Rec*)bsearch(&amp;key, arr, 3, sizeof(Rec), cmp);
+    std::cout &lt;&lt; "bsearch for id=1: " &lt;&lt; (found ? "found" : "not found") &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c43sorts">[0] id=1 alice
+[1] id=2 bob
+[2] id=3 carol
+bsearch for id=1: found</pre>
+  </div>
+  </details>
+</section><section id="s43-8">
+  <h2><span class="num">43.8</span>Advice</h2>
+  <p class="pages">Book page 1265</p>
+  <ol class="numbered" id="ch43-adv-rules">
+    <li>Use fstreams rather than <code>fopen()</code>/<code>fclose()</code> if you worry about resource leaks; §43.2.</li>
+    <li>Prefer <code>&lt;iostream&gt;</code> to <code>&lt;stdlib&gt;</code> for reasons of type safety and extensibility; §43.3.</li>
+    <li>Never use <code>gets()</code> or <code>scanf("%s",s)</code>; §43.3.</li>
+    <li>Prefer <code>&lt;string&gt;</code> to <code>&lt;cstring&gt;</code> for reasons of ease of use and simplicity of resource management; §43.4.</li>
+    <li>Use the C memory management routines, such as <code>memcpy()</code>, only for raw memory; §43.5.</li>
+    <li>Prefer <code>vector</code> to uses of <code>malloc()</code> and <code>realloc()</code>; §43.5.</li>
+    <li>Beware that the C standard library does not know about constructors and destructors; §43.5.</li>
+    <li>Prefer <code>&lt;chrono&gt;</code> to <code>&lt;ctime&gt;</code> for timing; §43.6.</li>
+    <li>For flexibility, ease of use, and performance, prefer <code>sort()</code> over <code>qsort()</code>; §43.7.</li>
+    <li>Don’t use <code>exit()</code>; instead, throw an exception; §43.7.</li>
+    <li>Don’t use <code>longjmp()</code>; instead, throw an exception; §43.7.</li>
+  </ol>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all forty-two chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all forty-three chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -66074,6 +66850,8 @@ async(20 + 22) = 42</pre>
     <li>C++20’s <code>std::jthread</code> (and <code>std::jthread::request_stop()</code>) wraps a thread in an RAII handle that joins itself on destruction — the RAII idea from §42.2.4’s <code>guarded_thread</code> made standard.</li>
     <li>C++20 added <code>std::latch</code> and <code>std::barrier</code>, which replace the busy-wait loops and condition_variables in §42.3.4 for “wait for N threads” — wait on a specific count of threads, not on an event.</li>
     <li>The <code>std::async</code> launch policies <code>launch::async</code> and <code>launch::deferred</code> from §42.4.6 are now joined by <code>std::launch::async_reset</code> in some proposals; the standard default remains <code>async|deferred</code>, so experimenting with the launch policy (§42.4.6) is still the recommended approach.</li>
+    <li>C++17 added <code>std::pmr::memory_resource</code>, the typed, resource-aware alternative to the global <code>malloc()</code>/<code>free()</code> pair of §43.5 — the allocation stays inside one visible object, easier to leak-check.</li>
+    <li>The modern alternatives to the C facilities of this chapter all exist: <code>&lt;fstream&gt;</code>/<code>&lt;filesystem&gt;</code> for files (§43.2), <code>&lt;iostream&gt;</code>/<code>&lt;format&gt;</code>/<code>&lt;print&gt;</code> for formatted output (§43.3), <code>&lt;string&gt;</code>/<code>&lt;string_view&gt;</code>/<code>&lt;charconv&gt;</code> for strings and numeric conversions (§43.4), <code>vector</code>/<code>std::byte</code>/<code>std::pmr</code> for memory (§43.5), <code>&lt;chrono&gt;</code> for time (§43.6), and <code>ranges::sort</code> for sorting (§43.7).</li>
     <li>C++14 added <code>std::quoted</code>, which handles the quotation marks in I/O like <code>Entry</code>’s for you.</li>
     <li>C++17 added <code>std::string_view</code>, for reading text without copying it, and structured bindings:
         <code>for (const auto&amp; [name, number] : phone_book)</code>.</li>
@@ -66309,7 +67087,7 @@ async(20 + 22) = 42</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–42 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–43 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
