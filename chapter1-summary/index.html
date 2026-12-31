@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–34 Summary · The C++ Programming Language</title>
+<title>Chapters 1–35 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -1066,6 +1066,28 @@
     <li><a class="sub" href="#s34-7-a">Three programs — the chapter in code</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
+  <h2>Chapter 35</h2>
+  <ul>
+    <li><a href="#ch35">Chapter 35 overview</a></li>
+    <li><a href="#s35-1">35.1 Introduction</a></li>
+    <li><a href="#s35-2">35.2 Time</a></li>
+    <li><a class="sub" href="#s35-2-1">35.2.1 duration</a></li>
+    <li><a class="sub" href="#s35-2-2">35.2.2 time_point</a></li>
+    <li><a class="sub" href="#s35-2-3">35.2.3 Clocks</a></li>
+    <li><a class="sub" href="#s35-2-4">35.2.4 Time Traits</a></li>
+    <li><a href="#s35-3">35.3 Compile-Time Rational Arithmetic</a></li>
+    <li><a href="#s35-4">35.4 Type Functions</a></li>
+    <li><a class="sub" href="#s35-4-1">35.4.1 Type Traits</a></li>
+    <li><a class="sub" href="#s35-4-2">35.4.2 Type Generators</a></li>
+    <li><a href="#s35-5">35.5 Minor Utilities</a></li>
+    <li><a class="sub" href="#s35-5-1">35.5.1 move() and forward()</a></li>
+    <li><a class="sub" href="#s35-5-2">35.5.2 swap()</a></li>
+    <li><a class="sub" href="#s35-5-3">35.5.3 Relational Operators</a></li>
+    <li><a class="sub" href="#s35-5-4">35.5.4 Comparing and Hashing type_info</a></li>
+    <li><a href="#s35-6">35.6 Advice</a></li>
+    <li><a class="sub" href="#s35-6-a">Three programs — the chapter in code</a></li>
+    <li><a href="#since">Since this edition</a></li>
+  </ul>
 </nav>
 
 <main>
@@ -1081,7 +1103,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch34">34</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch35">35</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -53236,11 +53258,1634 @@ one two three</pre>
     “Simple_alloc”/“My_alloc” idea in small modern form.</p>
 </section>
 
+<header class="hero" id="ch35">
+  <p class="eyebrow">Chapter 35 · Study summary · Part IV: The Standard Library</p>
+  <h1>Utilities</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 1009–1031</p>
+  <blockquote class="epigraph">The time you enjoy wasting is not wasted time.<cite>Bertrand Russell · Chapter 35 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  Code listings are reproduced verbatim (marked <span class="tag book">From the book</span> with the page) — including the book’s own
+  errors, which are kept verbatim and flagged. The printed tables in §35.2, §35.2.2, §35.2.3, §35.2.4, §35.3, §35.4.1 and §35.4.2,
+  §35.5.2 and §35.5.4 are quoted as tables, and the folded <span class="tag">Original code</span> programs are checked with g++ 12 in
+  C++17 mode. Any “Watch out” notes flag the book’s own errors and leftovers, which are kept verbatim.
+</div>
+
+<section id="ch35-overview">
+  <h2>Chapter 35 in one minute</h2>
+  <ul>
+    <li><strong>Time</strong> — <code>&lt;chrono&gt;</code>’s <code>duration</code> and <code>time_point</code> — represent an amount of time or a point on a clock; <code>steady_clock</code>/<code>system_clock</code> and the time traits drive how conversions between different units work.</li>
+    <li><strong>Compile-time rational arithmetic</strong> — <code>&lt;ratio&gt;</code>’s <code>ratio</code> — encodes numerator and denominator as template arguments so unit arithmetic can happen entirely at compile time.</li>
+    <li><strong>Type functions</strong> — in <code>&lt;type_traits&gt;</code>: <em>type traits</em> (predicates and queries) tell you things about a type at compile time, and <em>type generators</em> (transformers) produce a new type from an existing one.</li>
+    <li><strong>Minor utilities</strong> — <code>move()</code>/<code>forward()</code>, <code>swap()</code>, <code>&lt;utility&gt;</code>’s <code>std::rel_ops</code>, and <code>&lt;typeindex&gt;</code>’s <code>type_index</code> — small tools that support the rest of the language.</li>
+    <li><strong>Advice</strong> — seven rules of thumb: <code>&lt;chrono&gt;</code> for timing, <code>duration_cast</code> for known units, <code>system_clock::now()</code> for current time, compile-time type-property queries, <code>move()</code> only when destruction is intended, and <code>forward()</code> for forwarding.</li>
+  </ul>
+</section>
+
+<section id="s35-1">
+  <h2><span class="num">35.1</span>Introduction</h2>
+  <p class="pages">Book page 1009</p>
+  <p>The standard library provides many “utility components” that are so widely useful that they are not easily classified as
+    part of some major standard-library component (Chapter 31–34). This chapter collects them in two families: a set of components
+    that support reasoning about programs and their types at compile time (time, compile-time rational arithmetic, type functions),
+    and a set of small in-between facilities (<code>move()</code>, <code>forward()</code>, <code>swap()</code>,
+    <code>std::rel_ops</code>, <code>type_index</code>) that fill gaps between the major components.</p>
+</section>
+
+<section id="s35-2">
+  <h2><span class="num">35.2</span>Time</h2>
+  <p class="pages">Book pages 1009–1017</p>
+  <p>In <code>&lt;chrono&gt;</code>, the standard library provides facilities for dealing with time durations and time points.
+    All chrono facilities are in the <code>std::chrono</code> (sub)namespace, so you either explicitly qualify with
+    <code>chrono::</code> or add a using-directive:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1009</span><span class="name">using the namespace std::chrono</span></div>
+<pre><code data-quote="c35_chrono_ns">using namespace std::chrono;</code></pre>
+  </div>
+  <p>We often want to time things or to do things that depend on timing. For example, the standard-library mutexes and locks
+    provide the option for a thread to wait for a period of time (a duration) or to wait until a given point in time (a time_point).
+    If you want to know the current time_point, you can call <code>now()</code> for one of three clocks:
+    <code>system_clock</code>, <code>steady_clock</code>, <code>high_resolution_clock</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1010</span><span class="name">a point in time, and a duration</span></div>
+<pre><code data-quote="c35_steady_clock">steady_clock::time_point t = steady_clock::now();
+// ... do something ...
+steady_clock::duration d = steady_clock::now()-t;  // something took d time units</code></pre>
+  </div>
+  <p>A clock returns a time_point, and a duration is the difference between two time_points from the same clock. As usual, if
+    you are not interested in the details, <code>auto</code> is your friend:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1010</span><span class="name">the auto version</span></div>
+<pre><code data-quote="c35_auto_clock">auto t = steady_clock::now();
+// ... do something ...
+auto d = steady_clock::now()-t;                                               // something
+                                                                              // took d time
+                                                                              // units
+cout &lt;&lt; "something took " &lt;&lt; duration_cast&lt;milliseconds&gt;(d).count() &lt;&lt; "ms";  // print as
+                                                                              // milliseconds</code></pre>
+  </div>
+  <p>The time facilities here are intended to efficiently support uses deep in the system; they do not provide convenience facilities
+    to help you maintain your social calendar. In fact, the time facilities originated with the stringent needs of high-energy physics.
+    It turns out that “time” is far more complicated to deal with than we usually think — leap seconds, clocks that are not accurate and
+    must be adjusted (possibly causing time as reported by a clock to go backward), clocks of differing precision, etc. — and language
+    facilities for dealing with short time spans (e.g. nanoseconds) must not themselves take significant time. Consequently, the
+    chrono facilities are not simple, but many uses of those facilities can be very simple. The C-style time utilities can be found
+    in §43.6.</p>
+
+  <h3 id="s35-2-1">35.2.1 duration</h3>
+  <p>In <code>&lt;chrono&gt;</code>, type <code>duration</code> represents the time between two points in time (time_points, §35.2.2):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1010</span><span class="name">duration — the class</span></div>
+<pre><code data-quote="c35_duration_class">template&lt;typename Rep, typename Period = ratio&lt;1&gt;&gt;
+class duration {
+public:
+    using rep = Rep;
+    using period = Period;
+    // ...
+};</code></pre>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">duration&amp;lt;Rep,Period&amp;gt; — pp. 1010–1011 (§iso.20.11.5)</span></div>
+    <div class="scroll">
+      <table data-table="c35_duration_init_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>duration d {};</td><td>Default constructor: d becomes {Rep{},Period{}}; constexpr</td></tr>
+<tr><td>duration d {r};</td><td>Constructor from r; r must be convertible to Rep without narrowing; constexpr; explicit</td></tr>
+<tr><td>duration d {d2};</td><td>Copy constructor: d gets the same value as d2; d2 must be convertible to Rep without narrowing; constexpr</td></tr>
+<tr><td>d=d2</td><td>d gets the same value as d2; d2 must be representable as a Rep</td></tr>
+<tr><td>r=d.count()</td><td>r is the number of clock ticks in d; constexpr</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>We can define a duration with a specified period. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1011</span><span class="name">duration initialization</span></div>
+<pre><code data-quote="c35_duration_init">duration&lt;long long,milli&gt; d1 {7};  // 7 milliseconds
+duration&lt;double ,pico&gt; d2 {3.33};  // 3.33 picoseconds
+duration&lt;int,ratio&lt;1,1&gt;&gt; d3 {};    // 0 seconds</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1011</span><span class="name">count() depends on the period</span></div>
+<pre><code data-quote="c35_duration_print">cout &lt;&lt; d1.count() &lt;&lt; '\n';  // 7
+cout &lt;&lt; d2.count() &lt;&lt; '\n';  // 3.33
+cout &lt;&lt; d3.count() &lt;&lt; '\n';  // 0</code></pre>
+  </div>
+  <p>Naturally, the value of <code>count()</code> depends on the period:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1011</span><span class="name">equal durations, different counts</span></div>
+<pre><code data-quote="c35_count_weird">d2=d1;
+cout &lt;&lt; d1.count() &lt;&lt; '\n';  // 7
+cout &lt;&lt; d2.count() &lt;&lt; '\n';  // 7e+009
+if (d1!=d2) cerr&lt;&lt;"insane!";</code></pre>
+  </div>
+  <p>Here, d1 and d2 are equal but report very different <code>count()</code> values. Care is taken to avoid truncation or
+    loss of precision during initialization (even if the <code>{}</code> notation is not used). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1011</span><span class="name">the errors that are refused</span></div>
+<pre><code data-quote="c35_narrowing">duration&lt;int, milli&gt; d {3};     // OK
+duration&lt;int, milli&gt; d {3.5};   // error: 3.5 to int is narrowing
+
+duration&lt;int, milli&gt; ms {3};
+duration&lt;int, micro&gt; us {ms};   // OK
+duration&lt;int, milli&gt; ms2 {us};  // error: we could lose many microseconds</code></pre>
+  </div>
+  <p>The standard library provides meaningful arithmetic operations on durations:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">duration&amp;lt;Rep,Period&amp;gt; — pp. 1011–1012 (§iso.20.11.5)</span></div>
+    <div class="scroll">
+      <table data-table="c35_duration_ops_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>++d</td><td>++d.r</td></tr>
+<tr><td>d++</td><td>duration{d.r++}</td></tr>
+<tr><td>--d</td><td>--d.r</td></tr>
+<tr><td>d--</td><td>duration{d.r--}</td></tr>
+<tr><td>+d</td><td>d</td></tr>
+<tr><td>-d</td><td>duration{-d.r}</td></tr>
+<tr><td>d+=d2</td><td>d.r+=d2.r</td></tr>
+<tr><td>d-=d2</td><td>d.r-=d2.r</td></tr>
+<tr><td>d%=d2</td><td>d.r%=d2.r.count()</td></tr>
+<tr><td>d%=r</td><td>d.r+=r</td></tr>
+<tr><td>d*=r</td><td>d.r+=r</td></tr>
+<tr><td>d/=r</td><td>d.r+=r</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The three rows that end with <code>%=r</code>, <code>*=r</code> and <code>/=r</code> all print <code>d.r+=r</code> — the book
+    repeats the same (wrong) second line in each row. For a duration, <code>d%=r</code> should do <code>d.r%=r</code>,
+    <code>d*=r</code> should do <code>d.r*=r</code>, and <code>d/=r</code> should do <code>d.r/=r</code>. Kept verbatim.</div>
+  <p>The period is a unit system, so there is no <code>+=</code> or <code>=</code> taking a plain value. Allowing that would be
+    like allowing the addition of 5 of an unknown SI unit to a length in meters. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1012</span><span class="name">units vs plain numbers</span></div>
+<pre><code data-quote="c35_duration_plain">duration&lt;long long,milli&gt; d1 {7};  // 7 milliseconds
+d1 += 5;                           // error
+
+duration&lt;int,ratio&lt;1,1&gt;&gt; d2 {7};   // 7 seconds
+d2 = 5;                            // error
+d2 += 5;                           // error</code></pre>
+  </div>
+  <p>What would 5 mean here? 5 seconds? 5 milliseconds? Something else? If you know what you mean, be explicit about it:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1012</span><span class="name">explicit durations</span></div>
+<pre><code data-quote="c35_duration_explicit">d1 += duration&lt;long long,milli&gt;{5};  // OK: milliseconds
+d3 += decltype(d2){5};               // OK: seconds</code></pre>
+  </div>
+  <p>Arithmetic involving durations with different representations is allowed as long as the combination makes sense (§35.2.4).
+    The representation is the unit system: R is a Rep, and arithmetic is done in the common_type of the representations:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">duration&amp;lt;Rep,Period&amp;gt; — p. 1012 (§iso.20.11.5)</span></div>
+    <div class="scroll">
+      <table data-table="c35_duration_arith_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>d3=d+d2</td><td>constexpr</td></tr>
+<tr><td>d3=d-d2</td><td>constexpr</td></tr>
+<tr><td>d3=d%d2</td><td>constexpr</td></tr>
+<tr><td>d2=d%r</td><td>d2=d%r.count(); constexpr</td></tr>
+<tr><td>d2=d*x</td><td>x is a duration or a Rep; constexpr</td></tr>
+<tr><td>d2=r*d</td><td>constexpr</td></tr>
+<tr><td>d2=d/x</td><td>x is a duration or a Rep; constexpr</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Comparisons between and explicit conversion between durations with compatible representations are supported:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">duration&amp;lt;Rep,Period&amp;gt; — pp. 1012–1013 (§iso.20.11.5)</span></div>
+    <div class="scroll">
+      <table data-table="c35_duration_minmax_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>d=zero()</td><td>The 0 for Rep: d=duration{duration_values&amp;lt;rep&amp;gt;::zero()}; constexpr</td></tr>
+<tr><td>d=min()</td><td>The smallest Rep value (less than or equal to zero()): d=duration{duration_values&amp;lt;rep&amp;gt;::min()}; constexpr</td></tr>
+<tr><td>d=max()</td><td>The largest Rep value (larger than or equal to zero()): d=duration{duration_values&amp;lt;rep&amp;gt;::max()}; constexpr</td></tr>
+<tr><td>d==d2</td><td>Comparison is done in the common_type of d and d2; constexpr</td></tr>
+<tr><td>d!=d2</td><td>!(d==d2)</td></tr>
+<tr><td>d&amp;lt;d2</td><td>Comparison is done in the common_type of d and d2; constexpr</td></tr>
+<tr><td>d&amp;lt;=d2</td><td>!(d&amp;gt;d2)</td></tr>
+<tr><td>d&amp;gt;d2</td><td>Comparison is done in the common_type of d and d2; constexpr</td></tr>
+<tr><td>d&amp;gt;=d2</td><td>!(d&amp;lt;d2)</td></tr>
+<tr><td>d2=duration_cast&amp;lt;D&amp;gt;(d)</td><td>Convert duration d to duration type D; no implicit conversions are used for the representation or period; constexpr</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The standard library provides some convenience aliases using the SI units from <code>&lt;ratio&gt;</code> (§35.3):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1013</span><span class="name">SI aliases</span></div>
+<pre><code data-quote="c35_duration_aliases">using nanoseconds = duration&lt;si64,nano&gt;;
+using microseconds = duration&lt;si55,micro&gt;;
+using milliseconds = duration&lt;si45,milli&gt;;
+using seconds = duration&lt;si35&gt;;
+using minutes = duration&lt;si29,ratio&lt;60&gt;&gt;;
+using hours = duration&lt;si23,ratio&lt;3600&gt;&gt;;</code></pre>
+  </div>
+  <p>Here, siN means “an implementation-defined signed integer type of at least N bits.” The duration_cast is used to get a
+    duration with a known unit of measurement. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1013</span><span class="name">duration_cast()</span></div>
+<pre><code data-quote="c35_duration_cast">auto t1 = system_clock::now();
+f(x);  // do something
+auto t2 = system_clock::now();
+
+auto dms = duration_cast&lt;milliseconds&gt;(t2-t1);
+cout &lt;&lt; "f(x) took " &lt;&lt; dms.count() &lt;&lt; " milliseconds\n";
+
+auto ds = duration_cast&lt;seconds&gt;(t2-t1);
+cout &lt;&lt; "f(x) took " &lt;&lt; ds.count() &lt;&lt; " seconds\n";</code></pre>
+  </div>
+  <p>The reason we need a cast in this example is that we are throwing away information: on the system the author used, system_clock
+    counts in nanoseconds. Alternatively, we can simply (try to) construct a suitable duration — and the error is reported:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1013</span><span class="name">direct construction (and a truncation error)</span></div>
+<pre><code data-quote="c35_duration_direct">auto t1 = system_clock::now();
+f(x);                                                                      // do something
+auto t2 = system_clock::now();
+
+cout &lt;&lt; "f(x) took " &lt;&lt; milliseconds(t2-t1).count() &lt;&lt; " milliseconds\n";  // error:
+                                                                           // truncation
+cout &lt;&lt; "f(x) took " &lt;&lt; microseconds(t2-t1).count() &lt;&lt; " microseconds\n";</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>error : tr uncation</code> — a genuine misspelling of “truncation” in the error comment. The cast in the
+    first example is intentional (no implicit conversion is allowed between durations of different units); the error in the second
+    one is the direct construction of a duration from an incompatible duration — the exact case the truncation error is meant to
+    flag. Kept verbatim.</div>
+  <p>The precision of a clock is implementation-dependent.</p>
+
+  <h3 id="s35-2-2">35.2.2 time_point</h3>
+  <p>In <code>&lt;chrono&gt;</code>, type <code>time_point</code> represents a point in time of a given epoch as measured by a given
+    clock:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1013</span><span class="name">time_point — the class</span></div>
+<pre><code data-quote="c35_time_point_class">template&lt;typename Clock, typename Duration = typename Clock::duration&gt;
+class time_point {
+public:
+    using clock = Clock;
+    using duration = Duration;
+    using rep = typename duration::rep;
+    using period = typename duration::period;
+    // ...
+};</code></pre>
+  </div>
+  <p>An epoch is a range of time determined by a clock, measured in terms of a duration, starting at the duration::zero():</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">time_point&amp;lt;Clock,Duration&amp;gt; — p. 1014 (§iso.20.11.6)</span></div>
+    <div class="scroll">
+      <table data-table="c35_time_point_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>time_point tp {};</td><td>Default constructor: start of epoch: duration::zero()</td></tr>
+<tr><td>time_point tp {d};</td><td>Constructor: time point d of epoch: time_point{}+d; explicit</td></tr>
+<tr><td>time_point tp {tp2};</td><td>Constructor: tp refers to the same point in time as tp2; tp2’s duration type must be implicitly convertible to tp’s</td></tr>
+<tr><td>d=tp.time_since_epoch()</td><td>d is tp’s stored duration</td></tr>
+<tr><td>tp=tp2</td><td>tp refers to the same point in time as tp2; tp2’s duration type must be implicitly convertible to tp’s</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1014</span><span class="name">the truncating test</span></div>
+<pre><code data-quote="c35_test_trunc">void test()
+{
+    time_point&lt;steady_clock,milliseconds&gt; tp1(milliseconds(100));
+    time_point&lt;steady_clock,microseconds&gt; tp2(microseconds(100*1000));
+
+    tp1=tp2;  // error: would truncate
+    tp2=tp1;  // OK
+
+    if (tp1!=tp2) cerr &lt;&lt; "Insane!";
+}</code></pre>
+  </div>
+  <p>As for durations, meaningful arithmetic and comparisons are supported for time_points:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">time_point&amp;lt;Clock,Duration&amp;gt; — p. 1014 (continued) (§iso.20.11.6)</span></div>
+    <div class="scroll">
+      <table data-table="c35_time_point_ops_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>tp+=d</td><td>Move tp forward: tp.d+=d</td></tr>
+<tr><td>tp-=d</td><td>Move tp backward: tp.d-=d</td></tr>
+<tr><td>tp2=tp+d</td><td>tp2=time_point&amp;lt;Clock&amp;gt;{tp.time_since_epoc()+d}</td></tr>
+<tr><td>tp2=d+tp</td><td>tp2=time_point&amp;lt;Clock&amp;gt;{d+tp.time_since_epoc()}</td></tr>
+<tr><td>tp2=tp−d</td><td>tp2=time_point&amp;lt;Clock&amp;gt;{tp.time_since_epoc()−d}</td></tr>
+<tr><td>d=tp−tp2</td><td>d=duration{tp.time_since_epoc()−tp2.time_since_epoc()}</td></tr>
+<tr><td>tp2=tp.min()</td><td>tp2=time_point(duration::min()); static; constexpr</td></tr>
+<tr><td>tp2=tp.max()</td><td>tp2=time_point(duration::max()); static; constexpr</td></tr>
+<tr><td>tp==tp2</td><td>tp.time_since_epoch()==tp2.time_since_epoch()</td></tr>
+<tr><td>tp!=tp2</td><td>!(tp==tp2)</td></tr>
+<tr><td>tp&amp;lt;tp2</td><td>tp.time_since_epoch()&amp;lt;tp2.time_since_epoch()</td></tr>
+<tr><td>tp&amp;lt;=tp2</td><td>!(tp2&amp;lt;tp)</td></tr>
+<tr><td>tp&amp;gt;tp2</td><td>tp2&amp;lt;tp</td></tr>
+<tr><td>tp&amp;gt;=tp2</td><td>!(tp&amp;lt;tp2)</td></tr>
+<tr><td>tp2=time_point_cast&amp;lt;D&amp;gt;(tp)</td><td>Convert the time_point tp to time_point&amp;lt;C,D&amp;gt;: time_point&amp;lt;C,D&amp;gt;(duration_cast&amp;lt;D&amp;gt;(t.time_since_epoch()))</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The arithmetic rows of this table call the member <code>time_since_epoc()</code> — a misspelling of the standard’s
+    <code>time_since_epoch()</code>, which the comparison rows of the same table (and the book’s own examples) spell correctly.
+    Kept verbatim.</div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1015</span><span class="name">test2() — days since the epoch</span></div>
+<pre><code data-quote="c35_test2_days">void test2()
+{
+    auto tp = steady_clock::now();
+    auto d1 = time_point_cast&lt;hours&gt;(tp).time_since_epoch().count()/24;  // days since start
+                                                                         // of epoch
+
+    using days = duration&lt;long,ratio&lt;24*60*60,1&gt;&gt;;                       // a day's duration
+    auto d2 = time_point_cast&lt;days&gt;(tp).time_since_epoch().count();      // days since start
+                                                                         // of epoch
+
+    if (d1!=d2) cout &lt;&lt; "Impossible!\n";
+}</code></pre>
+  </div>
+  <p>The time_point operations that do not access a clock can be constexpr, but are not currently guaranteed to be so.</p>
+
+  <h3 id="s35-2-3">35.2.3 Clocks</h3>
+  <p>The time_point and duration values are ultimately obtained from hardware clocks. In <code>&lt;chrono&gt;</code>, the standard
+    library provides basic interfaces for clocks. Class <code>system_clock</code> represents “wall clock time” as obtained from a
+    system’s real-time clock:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1015</span><span class="name">system_clock — the class</span></div>
+<pre><code data-quote="c35_system_clock">class system_clock {
+public:
+    using rep = /* implementation-defined signed type */;
+    using period = /* implementation-defined ratio&lt;&gt; */;
+    using duration = chrono::duration&lt;rep,period&gt;;
+    using time_point = chrono::time_point&lt;system_clock&gt;;
+    // ...
+};</code></pre>
+  </div>
+  <p>All data and function members are static. We don’t explicitly deal with clock objects. Instead, we use clock types:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Clock Members — pp. 1015–1016 (§iso.20.11.7)</span></div>
+    <div class="scroll">
+      <table data-table="c35_clock_members_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>is_steady</td><td>Is this clock type steady? That is, is c.now()&amp;lt;=c.now() for all consecutive calls of now() and is the time between clock ticks constant? static</td></tr>
+<tr><td>tp=now()</td><td>tp is system_clock’s time_point for the time of call; noexcept</td></tr>
+<tr><td>t=to_time_t(tp)</td><td>t is the time_t (§43.6) for the time_point tp; noexcept</td></tr>
+<tr><td>tp=from_time_t(t)</td><td>tp is the time_point for the time_t t; noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1015</span><span class="name">test3() — duration_cast on clocks</span></div>
+<pre><code data-quote="c35_test3">void test3()
+{
+    auto t1 = system_clock::now();
+    f(x);  // do something
+    auto t2 = system_clock::now();
+    cout &lt;&lt; "f(x) took " &lt;&lt; duration_cast&lt;milliseconds&gt;(t2-t1).count() &lt;&lt; " ms";
+}</code></pre>
+  </div>
+  <p>A system provides three named clocks:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Clock Types — p. 1016 (§iso.20.11.7)</span></div>
+    <div class="scroll">
+      <table data-table="c35_clock_types_table">
+        <thead><tr><th>Clock</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>system_clock</td><td>The system’s real-time clock; the system’s clock may be reset (jump forward or backward) to match external clocks</td></tr>
+<tr><td>steady_clock</td><td>A clock where time moves steadily forward; that is, time does not go backward and the time between clock ticks is constant</td></tr>
+<tr><td>high_resolution_clock</td><td>A clock with the shortest time increment on a system</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>These three clocks need not be different; a standard-library clock name may be an alias. We can determine the basic properties
+    of the clocks like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1016</span><span class="name">querying the clocks</span></div>
+<pre><code data-quote="c35_clock_props">cout &lt;&lt; "min " &lt;&lt; system_clock::duration::min().count()
+    &lt;&lt; ", max " &lt;&lt; system_clock::duration::max().count()
+    &lt;&lt; ", " &lt;&lt; (treat_as_floating_point&lt;system_clock::duration&gt;::value ? "FP" : "integral") &lt;&lt; '\n';
+
+cout &lt;&lt; (system_clock::is_steady?"steady\n": "not steady\n");</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1016</span><span class="name">output when it ran</span></div>
+<pre><code data-quote="c35_clock_out">min -9223372036854775808, max 9223372036854775807, integral
+not steady</code></pre>
+  </div>
+  <p>When I ran it on one of my systems, this produced. Different systems and different clocks can give different results.</p>
+
+  <h3 id="s35-2-4">35.2.4 Time Traits</h3>
+  <p>Implementations of the chrono facilities depend on a few standard facilities, collectively known as time traits.</p>
+  <p>The conversion rules for duration and time_point depend on whether their representation is floating-point (so that rounding is
+    acceptable) or integral:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1016</span><span class="name">treat_as_floating_point</span></div>
+<pre><code data-quote="c35_treat_as">template&lt;typename Rep&gt;
+struct treat_as_floating_point : is_floating&lt;Rep&gt; { };</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book inherits from <code>is_floating</code>, but the standard trait is <code>std::is_floating_point</code> — the
+    book’s own C++11 example later in the chapter uses <code>std::is_floating_point</code>. Kept verbatim.</div>
+  <p>A few standard values are provided:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">duration_values&amp;lt;Rep&amp;gt; — p. 1016 (§iso.20.11.4.2)</span></div>
+    <div class="scroll">
+      <table data-table="c35_duration_values_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>r=zero()</td><td>r=Rep(0); static; constexpr</td></tr>
+<tr><td>r=min()</td><td>r=numeric_limits&amp;lt;Rep&amp;gt;::lowest(); static; constexpr</td></tr>
+<tr><td>r=max()</td><td>r=numeric_limits&amp;lt;Rep&amp;gt;::max(); static; constexpr</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The common type of two durations is determined by computing their greatest common denominator (GCD):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1016</span><span class="name">common_type for durations</span></div>
+<pre><code data-quote="c35_common_duration">template&lt;typename Rep1, typename P1, typename Rep2, typename P2&gt;
+struct common_type&lt;duration&lt;Rep1,P1&gt;, duration&lt;Rep2, P2&gt;&gt; {
+    using type = duration&lt;typename common_type&lt;Rep1,Rep2&gt;::type, GCD&lt;P1,P2&gt;&gt; ;
+};</code></pre>
+  </div>
+  <p>This makes type an alias for the duration with the largest possible tick period so that both duration arguments will convert
+    to it without requiring a division operation. This implies that common_type&lt;R1,P1,R2,P2&gt;::type can hold any value from
+    duration&lt;R1,P1&gt; and duration&lt;R2,P2&gt; without truncation error. However, floating-point durations may have round-off errors.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1017</span><span class="name">common_type for time_points</span></div>
+<pre><code data-quote="c35_common_time_point">template&lt;typename Clock, typename Duration1, typename Duration2&gt;
+struct common_type&lt;time_point&lt;Clock, Duration1&gt;, time_point&lt;Clock, Duration2&gt;&gt; {
+    using type = time_point&lt;Clock, typename common_type&lt;Duration1, Duration2&gt;::type&gt;;
+};</code></pre>
+  </div>
+  <p>In words, to have a common_type, two time_points must have a common clock type. Their common_type is a time_point with the
+    common_type of their durations.</p>
+</section>
+
+<section id="s35-3">
+  <h2><span class="num">35.3</span>Compile-Time Rational Arithmetic</h2>
+  <p class="pages">Book pages 1017–1018</p>
+  <p>In <code>&lt;ratio&gt;</code>, we find class <code>ratio</code>, which provides compile-time rational arithmetic. The standard
+    library uses ratio to provide a compile-time representation of time duration and time points (§35.2):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1017</span><span class="name">ratio — the class</span></div>
+<pre><code data-quote="c35_ratio_class">template&lt;intmax_t N, intmax_t D = 1&gt;
+struct ratio {
+    static constexpr intmax_t num;
+    static constexpr intmax_t den;
+
+    using type = ratio&lt;num,den&gt;;
+};</code></pre>
+  </div>
+  <p>The basic idea is to encode the numerator and denominator of a rational number as (value) template arguments. The denominator
+    must always be nonzero. Before we look at what this can do, let’s remember the mechanics of rational arithmetic; the standard
+    library’s <code>ratio</code> machinery is a set of compile-time type functions that build up that arithmetic:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">ratio Arithmetic Operations — p. 1017 (§iso.20.10.4)</span></div>
+    <div class="scroll">
+      <table data-table="c35_ratio_ops_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>z=ratio_add&amp;lt;x,y&amp;gt;</td><td>z.num=x::num*y::den+y::num*x::den; z.den=x::den*y::den</td></tr>
+<tr><td>z=ratio_subtract&amp;lt;x,y&amp;gt;</td><td>z.num=x::num*y::den−y::num*x::den; z.den=x::den*y::den</td></tr>
+<tr><td>z=ratio_multiply&amp;lt;x,y&amp;gt;</td><td>z.num=x::num*y::num; z.den=x::den*y::den</td></tr>
+<tr><td>z=ratio_divide&amp;lt;x,y&amp;gt;</td><td>z.num=x::num*y::den; z.den=x::den*y::num</td></tr>
+<tr><td>ratio_equal&amp;lt;x,y&amp;gt;</td><td>x::num==y::num &amp;amp;&amp;amp; x::den==y::den</td></tr>
+<tr><td>ratio_not_equal&amp;lt;x,y&amp;gt;</td><td>!ratio_equal&amp;lt;x,y&amp;gt;::value</td></tr>
+<tr><td>ratio_less&amp;lt;x,y&amp;gt;</td><td>x::num*y::den &amp;lt; y::num*x::den</td></tr>
+<tr><td>ratio_less_equal&amp;lt;x,y&amp;gt;</td><td>!ratio_less_equal&amp;lt;y,x&amp;gt;::value</td></tr>
+<tr><td>ratio_not_equal&amp;lt;x,y&amp;gt;</td><td>!ratio_less&amp;lt;y,x&amp;gt;::value</td></tr>
+<tr><td>ratio_greater&amp;lt;x,y&amp;gt;</td><td>ratio_less&amp;lt;y,x&amp;gt;::value</td></tr>
+<tr><td>ratio_greater_equal&amp;lt;x,y&amp;gt;</td><td>!ratio_less&amp;lt;x,y&amp;gt;::value</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s ratio table has two wrong rows. The <code>ratio_less_equal&lt;x,y&gt;</code> row defines itself in terms of
+    itself (<code>!ratio_less_equal&lt;y,x&gt;::value</code> — a recursive, circular definition; you should expect
+    <code>!ratio_greater&lt;y,x&gt;::value</code> or <code>!ratio_less&lt;y,x&gt;::value</code> instead). The duplicated
+    <code>ratio_not_equal&lt;x,y&gt;</code> row (with <code>!ratio_less&lt;y,x&gt;::value</code>) is the correct definition of
+    <code>ratio_greater</code>, not <code>ratio_not_equal</code> — which is already defined correctly two rows above it. The
+    <code>ratio_less</code>/<code>ratio_greater</code>/<code>ratio_greater_equal</code> rows are correct as printed. Kept verbatim.</div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1017</span><span class="name">ratio arithmetic at compile time</span></div>
+<pre><code data-quote="c35_ratio_asserts">static_assert(ratio_add&lt;ratio&lt;1,3&gt;, ratio&lt;1,6&gt;&gt;::num == 1, "problem: 1/3+1/6 != 1/2");
+static_assert(ratio_add&lt;ratio&lt;1,3&gt;, ratio&lt;1,6&gt;&gt;::den == 2, "problem: 1/3+1/6 != 1/2");
+static_assert(ratio_multiply&lt;ratio&lt;1,3&gt;, ratio&lt;3,2&gt;&gt;::num == 1, "problem: 1/3*3/2 != 1/2");
+static_assert(ratio_multiply&lt;ratio&lt;1,3&gt;, ratio&lt;3,2&gt;&gt;::den == 2, "problem: 1/3*3/2 != 1/2");</code></pre>
+  </div>
+  <p>Obviously, this is not a convenient way of expressing numbers and arithmetic. In <code>&lt;chrono&gt;</code>, we find the
+    conventional notation (e.g., + and ∗) for rational arithmetic for time (§35.2). Similarly, to help express unit values, the
+    standard library provides common SI magnitude names:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1018</span><span class="name">SI magnitude names</span></div>
+<pre><code data-quote="c35_si_aliases">using yocto = ratio&lt;1,1000000000000000000000000&gt;;  // conditionally supported
+using zepto = ratio&lt;1,1000000000000000000000&gt;;     // conditionally supported
+using atto = ratio&lt;1,1000000000000000000&gt;;
+using femto = ratio&lt;1,1000000000000000&gt;;
+using pico = ratio&lt;1,1000000000000&gt;;
+using nano = ratio&lt;1,1000000000&gt;;
+using micro = ratio&lt;1,1000000&gt;;
+using milli = ratio&lt;1,1000&gt;;
+using centi = ratio&lt;1,100&gt;;
+using deci = ratio&lt;1,10&gt;;
+using deca = ratio&lt;10,1&gt;;
+using hecto = ratio&lt;100,1&gt;;
+using kilo = ratio&lt;1000,1&gt;;
+using mega = ratio&lt;1000000,1&gt;;
+using giga = ratio&lt;1000000000,1&gt;;
+using tera = ratio&lt;1000000000000,1&gt;;
+using peta = ratio&lt;1000000000000000,1&gt;;
+using exa = ratio&lt;1000000000000000000,1&gt;;
+using zetta = ratio&lt;1000000000000000000000,1&gt;;     // conditionally supported
+using yotta = ratio&lt;1000000000000000000000000,1&gt;;  // conditionally supported</code></pre>
+  </div>
+  <p>For an example of use, see §35.2.1.</p>
+</section>
+
+<section id="s35-4">
+  <h2><span class="num">35.4</span>Type Functions</h2>
+  <p class="pages">Book pages 1018–1027</p>
+  <p>In <code>&lt;type_traits&gt;</code>, the standard library provides type functions (§28.2) to determine properties of types
+    (type traits; §35.4.1) and to generate new types from existing ones (type generators; §35.4.2). These type functions are
+    primarily used at compile time to support simple, and not so simple, metaprogramming.</p>
+
+  <h3 id="s35-4-1">35.4.1 Type Traits</h3>
+  <p>In <code>&lt;type_traits&gt;</code>, the standard library provides a large set of type functions that allow a programmer to
+    determine properties of a type or a pair of types. Their names are mostly self-explanatory. The primary type predicates test
+    fundamental properties of a type:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Primary Type Predicates — pp. 1018–1019 (§iso.20.9.4.1)</span></div>
+    <div class="scroll">
+      <table data-table="c35_primary_traits_table">
+        <thead><tr><th>Type predicate</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>is_void&amp;lt;X&amp;gt;</td><td>Is X void?</td></tr>
+<tr><td>is_integral&amp;lt;X&amp;gt;</td><td>Is X an integral type?</td></tr>
+<tr><td>is_floating_point&amp;lt;X&amp;gt;</td><td>Is X a floating-point type?</td></tr>
+<tr><td>is_array&amp;lt;X&amp;gt;</td><td>Is X a built-in array?</td></tr>
+<tr><td>is_pointer&amp;lt;X&amp;gt;</td><td>Is X a pointer (not including pointers to members)?</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Primary Type Predicates (continued) — p. 1019 (§iso.20.9.4.1)</span></div>
+    <div class="scroll">
+      <table data-table="c35_primary_traits2_table">
+        <thead><tr><th>Type predicate</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>is_lvalue_reference&amp;lt;X&amp;gt;</td><td>Is X an lvalue reference?</td></tr>
+<tr><td>is_rvalue_reference&amp;lt;X&amp;gt;</td><td>Is X an rvalue reference?</td></tr>
+<tr><td>is_member_object_pointer&amp;lt;X&amp;gt;</td><td>Is X a pointer to a non-static data member?</td></tr>
+<tr><td>is_member_function_pointer&amp;lt;X&amp;gt;</td><td>Is X a pointer to a non-static member function?</td></tr>
+<tr><td>is_enum&amp;lt;X&amp;gt;</td><td>Is X an enum (either plain of class enum)?</td></tr>
+<tr><td>is_union&amp;lt;X&amp;gt;</td><td>Is X a union?</td></tr>
+<tr><td>is_class&amp;lt;X&amp;gt;</td><td>Is X a class (including structs, but not enums)?</td></tr>
+<tr><td>is_function&amp;lt;X&amp;gt;</td><td>Is X a function?</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>is_enum&lt;X&gt;</code> as “either plain of class enum” — it clearly means “either a plain or a class
+    enum” (the standard’s phrasing is “a plain or a scoped enumeration”). Kept verbatim.</div>
+  <p>A type trait returns a value that is used as a Boolean. To access that value, use the suffix <code>::value</code>. For
+    example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1019</span><span class="name">a static_assert on a type trait</span></div>
+<pre><code data-quote="c35_f_fp">template&lt;typename T&gt;
+void f(T&amp; a)
+{
+    static_assert(std::is_floating_point&lt;T&gt;::value ,"FP type expected");
+    // ...
+}</code></pre>
+  </div>
+  <p>If you tire of the <code>::value</code> notation, define a constexpr function (§28.2.2):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1019</span><span class="name">the constexpr-function style</span></div>
+<pre><code data-quote="c35_is_fp_fn">template&lt;typename T&gt;
+constexpr bool Is_floating_point&lt;T&gt;()
+{
+    return std::is_floating_point&lt;T&gt;::value;
+}
+
+template&lt;typename T&gt;
+void f(T&amp; a)
+{
+    static_assert(Is_floating_point&lt;T&gt;(),"FP type expected");
+    // ...
+}</code></pre>
+  </div>
+  <p>Ideally, use a library that provides such functions for all standard library type traits.</p>
+  <p>Some type functions inquire about a combination of fundamental properties:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Composite Type Predicates — p. 1019 (§iso.20.9.4.2)</span></div>
+    <div class="scroll">
+      <table data-table="c35_composite_traits_table">
+        <thead><tr><th>Type predicate</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>is_reference&amp;lt;X&amp;gt;</td><td>Is x a reference (lvalue or rvalue reference)?</td></tr>
+<tr><td>is_arithmetic&amp;lt;X&amp;gt;</td><td>Is x an arithmetic type (integral or floating-point; §6.2.1)?</td></tr>
+<tr><td>is_fundamental&amp;lt;X&amp;gt;</td><td>Is x a fundamental type (§6.2.1)?</td></tr>
+<tr><td>is_object&amp;lt;X&amp;gt;</td><td>Is x an object type (not a function)?</td></tr>
+<tr><td>is_scalar&amp;lt;X&amp;gt;</td><td>Is x a scalar type (not a class or a function)?</td></tr>
+<tr><td>is_compound&amp;lt;X&amp;gt;</td><td>Is x a compound type (!is_fundamental&amp;lt;X&amp;gt;)?</td></tr>
+<tr><td>is_member_pointer&amp;lt;X&amp;gt;</td><td>Is x a pointer to a non-static data or function member?</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>These composite type predicates simply offer notational convenience. For example, is_reference&lt;X&gt; is true if X is
+    either an lvalue reference or an rvalue reference.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Type property predicates — pp. 1020–1021 (§iso.20.9.4.3)</span></div>
+    <div class="scroll">
+      <table data-table="c35_property_traits_table">
+        <thead><tr><th>Type predicate</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>is_const&amp;lt;X&amp;gt;</td><td>Is X a const?</td></tr>
+<tr><td>is_volatile&amp;lt;X&amp;gt;</td><td>Is X a volatile (§41.4)?</td></tr>
+<tr><td>is_trivial&amp;lt;X&amp;gt;</td><td>Is X a trivial type (§8.2.6)?</td></tr>
+<tr><td>is_trivially_copyable&amp;lt;X&amp;gt;</td><td>Can X be copied, moved, and destroyed as a simple collection of bits (§8.2.6)?</td></tr>
+<tr><td>is_standard_layout&amp;lt;X&amp;gt;</td><td>Is X a standard-layout type (§8.2.6)?</td></tr>
+<tr><td>is_pod&amp;lt;X&amp;gt;</td><td>Is X a POD (§8.2.6)?</td></tr>
+<tr><td>is_literal_type&amp;lt;X&amp;gt;</td><td>Does X have a constexpr constructor (§10.4.3)?</td></tr>
+<tr><td>is_empty&amp;lt;X&amp;gt;</td><td>Does X have a member that requires space in an object?</td></tr>
+<tr><td>is_polymorphic&amp;lt;X&amp;gt;</td><td>Does X have a virtual function?</td></tr>
+<tr><td>is_abstract&amp;lt;X&amp;gt;</td><td>Does X have a pure virtual function?</td></tr>
+<tr><td>is_signed&amp;lt;X&amp;gt;</td><td>Is X an arithmetic type and signed?</td></tr>
+<tr><td>is_unsigned&amp;lt;X&amp;gt;</td><td>Is X an arithmetic type and unsigned?</td></tr>
+<tr><td>is_constructible&amp;lt;X,args&amp;gt;</td><td>Can an X be constructed from args?</td></tr>
+<tr><td>is_default_constructible&amp;lt;X&amp;gt;</td><td>Can an X be constructed from {}?</td></tr>
+<tr><td>is_copy_constructible&amp;lt;X&amp;gt;</td><td>Can an X be constructed from an X&amp;amp;?</td></tr>
+<tr><td>is_move_constructible&amp;lt;X&amp;gt;</td><td>Can an X be constructed from an X&amp;amp;&amp;amp;?</td></tr>
+<tr><td>is_assignable&amp;lt;X,Y&amp;gt;</td><td>Can a Y be assigned to an X?</td></tr>
+<tr><td>is_copy_assignable&amp;lt;X&amp;gt;</td><td>Can a X&amp;amp; be assigned to an X?</td></tr>
+<tr><td>is_move_assignable&amp;lt;X&amp;gt;</td><td>Can a X&amp;amp;&amp;amp; be assigned to an X?</td></tr>
+<tr><td>is_destructible&amp;lt;X&amp;gt;</td><td>Can an X be destroyed (i.e., ~X() has not been deleted)?</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The <code>is_empty&lt;X&gt;</code> row reads “Does X have a member that requires space in an object?” — the book’s description is
+    inverted; <code>is_empty&lt;X&gt;</code> is true when X has no such member (no non-static data members, no virtual functions, no virtual
+    bases, no base classes for which !is_empty&lt;Base&gt;::value). Kept verbatim.</div>
+  <p>Like the primary type predicates, type property predicates provide tests for fundamental aspects of a type. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1020</span><span class="name">Cont — the copy constructor (and the book’s error)</span></div>
+<pre><code data-quote="c35_cont_example">template&lt;typename T&gt;
+class Cont {
+    T* elem;                                             // store elements in an array
+                                                         // pointed to by elem
+    int sz;                                              // sz elements
+    // ...
+    Cont(const Cont&amp; a)                                  // copy constructor
+        :sz(a.sz), elem(new T[a.elem])
+    {
+        static_assert(Is_copy_constructable&lt;T&gt;(),"Cont::Cont(): no copy");
+        if (Is_trivially_copyable&lt;T&gt;())
+            memcpy(elem,a.elem,sz*sizeof(T));            // memcopy optimization
+        else
+            uninitialized_copy(a.begin(),a.end(),elem);  // use copy constructors
+    }
+    // ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The Cont copy constructor is declared as <code>elem(new T[a.elem])</code> — but <code>a.elem</code> is a pointer, not a size. The book’s own comment above the constructor suggests the correct form is <code>new T[a.sz]</code>. The static_assert uses
+    <code>Is_copy_constructable</code> — a misspelling of the standard trait’s name (<code>is_copy_constructible</code>). Kept verbatim.</div>
+  <p>This optimization may be unnecessary, though, because uninitialized_copy() is likely to already have been optimized in this
+    way.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Type property predicates (continued) — p. 1021 (§iso.20.9.4.3)</span></div>
+    <div class="scroll">
+      <table data-table="c35_property_traits2_table">
+        <thead><tr><th>Type predicate</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>is_trivially_constructible&amp;lt;X,args&amp;gt;</td><td>Can X be constructed from args using only trivial operations?</td></tr>
+<tr><td>is_trivially_default_constructible&amp;lt;X&amp;gt;</td><td></td></tr>
+<tr><td>is_trivially_copy_constructible&amp;lt;X&amp;gt;</td><td>§8.2.6</td></tr>
+<tr><td>is_trivially_move_constructible&amp;lt;X&amp;gt;</td><td></td></tr>
+<tr><td>is_trivially_assignable&amp;lt;X,Y&amp;gt;</td><td></td></tr>
+<tr><td>is_trivially_copy_assignable&amp;lt;X&amp;gt;</td><td></td></tr>
+<tr><td>is_trivially_move_assignable&amp;lt;X&amp;gt;</td><td></td></tr>
+<tr><td>is_trivially_destructible&amp;lt;X&amp;gt;</td><td></td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example, consider how we might optimize the destructor for a container type:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1021</span><span class="name">Cont — the destructor</span></div>
+<pre><code data-quote="c35_cont_dtor">template&lt;class T&gt;
+Cont::~Cont()  // destructor for a container Cont
+{
+    if (!Is_trivially_destructible&lt;T&gt;())
+        for (T* p = elem; p!=p+sz; ++p)
+            p-&gt;~T();
+}</code></pre>
+  </div>
+  <p>For a class to be empty, it can have no virtual functions, no virtual bases, and no base classes for which
+    !is_empty&lt;Base&gt;::value.</p>
+  <p>The type property predicates don’t do access checking depending on where they are used. Instead, they consistently give the
+    result you would expect for a use outside members and friends. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1021</span><span class="name">X — access is not a type-trait question</span></div>
+<pre><code data-quote="c35_X_ex">class X {
+public:
+    void inside();
+private:
+    X&amp; operator=(const X&amp;);
+    ~X();
+};
+
+void X::inside()
+{
+    cout &lt;&lt; "inside =: " &lt;&lt; is_copy_assignable&lt;X&gt;::value &lt;&lt; '\n';
+    cout &lt;&lt; "inside ~: " &lt;&lt; is_destructible&lt;X&gt;::value &lt;&lt; '\n';
+}
+
+void outside()
+{
+    cout &lt;&lt; "outside =: " &lt;&lt; is_copy_assignable&lt;X&gt;::value &lt;&lt; '\n';
+    cout &lt;&lt; "outside ~: " &lt;&lt; is_destructible&lt;X&gt;::value &lt;&lt; '\n';
+}</code></pre>
+  </div>
+  <p>Both inside() and outside() will write 00 to report that an X is neither destructible nor copy assignable. Also, if you want
+    to eliminate an operation, use =delete (§17.6.4) rather than relying as private.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Type property predicates (continued) — p. 1022 (§iso.20.9.4.3)</span></div>
+    <div class="scroll">
+      <table data-table="c35_property_traits3_table">
+        <thead><tr><th>Type predicate</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>is_nothrow_constructible&amp;lt;X,args&amp;gt;</td><td>Can X be constructed from args using only noexcept operations?</td></tr>
+<tr><td>is_nothrow_default_constructible&amp;lt;X&amp;gt;</td><td></td></tr>
+<tr><td>is_nothrow_copy_constructible&amp;lt;X&amp;gt;</td><td></td></tr>
+<tr><td>is_nothrow_move_constructible&amp;lt;X&amp;gt;</td><td></td></tr>
+<tr><td>is_nothrow_assignable&amp;lt;X,Y&amp;gt;</td><td></td></tr>
+<tr><td>is_nothrow_copy_assignable&amp;lt;X&amp;gt;</td><td></td></tr>
+<tr><td>is_nothrow_move_assignable&amp;lt;X&amp;gt;</td><td></td></tr>
+<tr><td>is_nothrow_destructible&amp;lt;X&amp;gt;</td><td></td></tr>
+<tr><td>has_virtual_destructor&amp;lt;X&amp;gt;</td><td>Does X have a virtual destructor?</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>Like <code>sizeof(T)</code>, a property query returns a numeric value related to a type argument:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Type Property Queries — p. 1022 (§iso.20.9.5)</span></div>
+    <div class="scroll">
+      <table data-table="c35_queries_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>n=alignment_of&amp;lt;X&amp;gt;</td><td>n=alignof(X)</td></tr>
+<tr><td>n=rank&amp;lt;X&amp;gt;</td><td>If X is an array, n is the number of dimensions; otherwise n==0</td></tr>
+<tr><td>n=extent&amp;lt;X,N&amp;gt;</td><td>If X is an array, n is the number of elements in the Nth dimension; otherwise n==0</td></tr>
+<tr><td>n=extent&amp;lt;X&amp;gt;</td><td>n=extent&amp;lt;X,0&amp;gt;</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1022</span><span class="name">extent — the number of array dimensions</span></div>
+<pre><code data-quote="c35_extent_ex">template&lt;typename T&gt;
+void f(T a)
+{
+    static_assert(Is_array&lt;T&gt;(), "f(): not an array");
+    constexpr int dn {Extent&lt;a,2&gt;()};  // the number of elements in the 2nd dimension (zero
+                                       // based)
+    // ..
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s example writes <code>Extent&lt;a,2&gt;()</code> — the standard’s <code>extent</code> takes a <em>type</em> and a dimension, not a value — and the book writes <code>Is_array</code> rather than <code>std::is_array</code>. Both are consistent with the chapter’s constexpr-helper style, but unlike the surrounding <code>Extent</code> the <code>a</code> should be <code>decltype(a)</code>. Kept verbatim.</div>
+  <p>Here, I again used constexpr versions of the type functions returning numeric values (§28.2.2).</p>
+  <p>The type relations are predicated on two types:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Type Relations — p. 1022 (§iso.20.9.6)</span></div>
+    <div class="scroll">
+      <table data-table="c35_relations_table">
+        <thead><tr><th>Type predicate</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>is_same&amp;lt;X,Y&amp;gt;</td><td>Is X the same type as Y?</td></tr>
+<tr><td>is_base_of&amp;lt;X,Y&amp;gt;</td><td>Is X a base of Y?</td></tr>
+<tr><td>is_convertible&amp;lt;X,Y&amp;gt;</td><td>Can an X be implicitly converted to a Y?</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1022</span><span class="name">draw() — the equivalence-of-pointers check</span></div>
+<pre><code data-quote="c35_draw">template&lt;typename T&gt;
+void draw(T t)
+{
+    static_assert(Is_same&lt;Shape*,T&gt;() || Is_base_of&lt;Shape,Remove_pointer&lt;T&gt;&gt;(), "");
+    t-&gt;draw();
+}</code></pre>
+  </div>
+  <h3 id="s35-4-2">35.4.2 Type Generators</h3>
+  <p>In <code>&lt;type_traits&gt;</code>, the standard library provides type functions for producing a type given other types as arguments.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">const and volatile Modification — p. 1023 (§iso.20.9.7.1)</span></div>
+    <div class="scroll">
+      <table data-table="c35_const_volatile_table">
+        <thead><tr><th>Type generator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>remove_const&amp;lt;X&amp;gt;</td><td>Like X, but with any top-level const removed</td></tr>
+<tr><td>remove_volatile&amp;lt;X&amp;gt;</td><td>Like X, but with any top-level volatile removed</td></tr>
+<tr><td>remove_cv&amp;lt;X&amp;gt;</td><td>Like X, but with any top-level const or volatile removed</td></tr>
+<tr><td>add_const&amp;lt;X&amp;gt;</td><td>If X is a reference, function, or const, then X; otherwise const X</td></tr>
+<tr><td>add_volatile&amp;lt;X&amp;gt;</td><td>If X is a reference, function, or volatile, then X; otherwise volatile X</td></tr>
+<tr><td>struct add_cv&amp;lt;X&amp;gt;</td><td>Add const and volatile: add_const&amp;lt;typename add_volatile&amp;lt;T&amp;gt;::type&amp;gt;::type</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>A type transformer returns a type. To access that type, use the suffix <code>::type</code>. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1023</span><span class="name">My_map — with the ::type access</span></div>
+<pre><code data-quote="c35_my_map">template&lt;typename K, typename V&gt;
+class My_map {
+{
+    pair&lt;typename add_const&lt;K&gt;::type ,V&gt; default_node;
+    // ...
+};</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>class My_map {</code> followed by a bare <code>{</code> on its own line before the member — as if
+    the class definition were wrapped in an extra pair of braces. The pair line is printed as <code>pair&lt;typename add_const&lt;K&gt;::type ,V&gt; default_node;</code>, also with a missing closing brace of the class. Both are kept verbatim.</div>
+  <p>If you tire of the <code>::type</code>, define a type alias (§28.2.1):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1023</span><span class="name">My_map — with the alias</span></div>
+<pre><code data-quote="c35_my_map_alias">template&lt;typename T&gt;
+using Add_const = typename add_const&lt;T&gt;::type;
+
+template&lt;typename K, typename V&gt;
+class My_map {
+{
+    pair&lt;Add_const&lt;K&gt;,V&gt; default_node;
+    // ...
+};</code></pre>
+  </div>
+  <p>Ideally, use a support library that provides such aliases systematically for the standard-library type transformers.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Reference Modification — p. 1023 (§iso.20.9.7.2, §iso.20.9.7.6)</span></div>
+    <div class="scroll">
+      <table data-table="c35_reference_mod_table">
+        <thead><tr><th>Type generator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>remove_reference&amp;lt;X&amp;gt;</td><td>If X is a reference type, the referred-to type; otherwise, X</td></tr>
+<tr><td>add_lvalue_reference&amp;lt;X&amp;gt;</td><td>If X is an rvalue reference Y&amp;amp;&amp;amp;, Y&amp;amp;; otherwise, X&amp;amp;</td></tr>
+<tr><td>add_rvalue_reference&amp;lt;X&amp;gt;</td><td>If X is a reference, X; otherwise, X&amp;amp;&amp;amp; (§7.7.3)</td></tr>
+<tr><td>decay&amp;lt;X&amp;gt;</td><td>The type passed by value for a function argument of type X</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The decay function handles array decay as well as reference dereferencing. The type functions for adding and removing
+    references are important for when writing templates that should work with an argument that may be reference or not. For
+    example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1024</span><span class="name">f(T v) — the reference-or-not question</span></div>
+<pre><code data-quote="c35_f_v">template&lt;typename T&gt;
+void f(T v)
+{
+    Remove_reference&lt;T&gt; x = v;  // copy of v
+    T y = v;                    // maybe copy of v; maybe a reference to x
+    ++x;                        // increment local variable
+    ++y;
+    // ...
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>Remove_reference&lt;T&gt; x</code> — without the trailing <code>::type</code> that every other type
+    generator in the chapter requires. The same for <code>T y = v;</code>, which the book’s comment describes as “maybe copy of v; maybe a
+    reference to x” — that is only true when <code>T</code> is a reference type; the example is (deliberately) illustrating this. Kept verbatim.</div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1024</span><span class="name">user() — the two calls</span></div>
+<pre><code data-quote="c35_user">void user()
+{
+    int val = 7;
+    f(val);  // call f&lt;int&amp;&gt;(): the ++y in f() will increment val
+    f(7);    // call f&lt;int&gt;(): the ++y in f will increment a local copy
+}</code></pre>
+  </div>
+  <p>In both calls, <code>++x</code> will increment a local copy.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Sign Modification — p. 1024 (§iso.20.9.7.3)</span></div>
+    <div class="scroll">
+      <table data-table="c35_sign_mods_table">
+        <thead><tr><th>Type generator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>make_signed&amp;lt;X&amp;gt;</td><td>Remove any (explicit or implied) unsigned modifier and add signed; X must be an integral type (except bool or an enumeration)</td></tr>
+<tr><td>make_unsigned&amp;lt;X&amp;gt;</td><td>Remove any (explicit or implied) signed modifier and add unsigned; X must be an integral type (except bool or an enumeration)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For built-in arrays, we sometimes want to get the element type or to remove a dimension:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Array Modification — p. 1024 (§iso.20.9.7.4)</span></div>
+    <div class="scroll">
+      <table data-table="c35_array_mods_table">
+        <thead><tr><th>Type generator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>remove_extent&amp;lt;X&amp;gt;</td><td>If X is an array type, the element type; otherwise X</td></tr>
+<tr><td>remove_all_extents&amp;lt;X&amp;gt;</td><td>If X is an array type, the base type (after removing all array modifiers); otherwise X</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1024</span><span class="name">int a[10][20]</span></div>
+<pre><code data-quote="c35_array_ex">int a[10][20];
+Remove_extent&lt;decltype(a)&gt; a10;     // an array[10]
+Remove_all_extents&lt;decltype(a)&gt; i;  // an int</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>Remove_extent&lt;decltype(a)&gt; a10; // an array[10]</code> — the standard’s
+    <code>remove_extent&lt;int[10][20]&gt;::type</code> is <code>int[20]</code>, not <code>array[10]</code>. The annotation describing
+    the variable is wrong. Kept verbatim.</div>
+  <p>We can make a pointer type pointing to an arbitrary type, or find the pointed-to type:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Pointer Modification — p. 1024 (§iso.20.9.7.5)</span></div>
+    <div class="scroll">
+      <table data-table="c35_pointer_mods_table">
+        <thead><tr><th>Type generator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>remove_pointer&amp;lt;X&amp;gt;</td><td>If X is a pointer type, the pointed-to type; otherwise X</td></tr>
+<tr><td>add_pointer&amp;lt;X&amp;gt;</td><td>remove_reference&amp;lt;X&amp;gt;::type*</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1025</span><span class="name">f(T x) — pointer argument</span></div>
+<pre><code data-quote="c35_pointer_ex">template&lt;typename T&gt;
+void f(T x)
+{
+    Add_pointer&lt;T&gt; p = new Remove_reference&lt;T&gt;{};
+    T* p = new T{};  // would not work if T is a reference
+    // ...
+}</code></pre>
+  </div>
+  <p>When dealing with memory at the lowest levels of a system, we must sometimes consider alignment (§6.2.9):</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Alignments — p. 1025 (§iso.20.9.7.6)</span></div>
+    <div class="scroll">
+      <table data-table="c35_alignment_table">
+        <thead><tr><th>Type generator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>aligned_storage&amp;lt;n,a&amp;gt;</td><td>A POD type with size of at least n and whose alignment is a divisor of a</td></tr>
+<tr><td>aligned_storage&amp;lt;n&amp;gt;</td><td>aligned_storage&amp;lt;n,def&amp;gt; where def is the largest alignment required for any object type, T, with sizeof(T)&amp;lt;=n</td></tr>
+<tr><td>aligned_union&amp;lt;n,X...&amp;gt;</td><td>A POD type with size of at least n that can hold a union with members of type X</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The standard mentions this as a possible implementation of aligned_storage:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1025</span><span class="name">aligned_storage — the class</span></div>
+<pre><code data-quote="c35_aligned_storage">template&lt;std::size_t N, std::size_t A&gt;
+struct aligned_storage {
+    using type = struct { alignas(A) unsigned char data[N]; };  // N chars aligned to A
+                                                                // (§6.2.9)
+};</code></pre>
+  </div>
+  <p>The final type functions for type selection, computing common types, etc. are arguably the most useful:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Other Transformations — p. 1025 (§iso.20.9.7.6)</span></div>
+    <div class="scroll">
+      <table data-table="c35_transformations_table">
+        <thead><tr><th>Type generator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>enable_if&amp;lt;b,X&amp;gt;</td><td>X if b==true; otherwise there is no member ::type, leading to substitution failure (§23.5.3.2) for most uses</td></tr>
+<tr><td>enable_if&amp;lt;b&amp;gt;</td><td>enable_if&amp;lt;b,void&amp;gt;</td></tr>
+<tr><td>conditional&amp;lt;b,T,F&amp;gt;</td><td>T if b==true; otherwise F</td></tr>
+<tr><td>common_type&amp;lt;X&amp;gt;</td><td>The common type of all types of a parameter pack X; two types are common if they can be used as true and false types of a ?:-expression</td></tr>
+<tr><td>underlying_type&amp;lt;X&amp;gt;</td><td>X’s underlying type (§8.4); X must be an enumeration</td></tr>
+<tr><td>result_of&amp;lt;FX&amp;gt;</td><td>The type of the result of F(X); FX must be a type F(X) where F is invoked with an argument list X</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>For examples of enable_if and conditional, see §28.3.1.1 and §28.4.</p>
+  <p>It is often useful to find a type that can be used for operations on more than one type, such as the result of an addition of
+    two values of related but different types. The type function common_type finds such common types. A type is the common type of
+    itself (obviously):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1026</span><span class="name">common_type — the declaration</span></div>
+<pre><code data-quote="c35_common_type_decl">template&lt;typename ...T&gt;
+struct common_type;
+
+template&lt;typename T&gt;
+struct common_type&lt;T&gt; {
+    using type = T;
+};</code></pre>
+  </div>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1026</span><span class="name">common_type — two types</span></div>
+<pre><code data-quote="c35_common_type_2">template&lt;typename T, typename U&gt;
+struct common_type&lt;T, U&gt; {
+    using type = decltype(true ? declval&lt;T&gt;() : declval&lt;U&gt;());
+};</code></pre>
+  </div>
+  <p>The declval&lt;T&gt;() type function returns the type of an unevaluated variable of type T.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1026</span><span class="name">common_type — N types</span></div>
+<pre><code data-quote="c35_common_type_3">template&lt;typename T, typename U, typename ... V&gt;
+struct common_type&lt;T, U, V...&gt; {
+    using type = typename common_type&lt;typename common_type&lt;T, U&gt;::type , V...&gt;::type;
+};</code></pre>
+  </div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1026</span><span class="name">Common_type examples</span></div>
+<pre><code data-quote="c35_common_type_ex">template&lt;typename T, typename U&gt;
+using Common_type = typename common_type&lt;T,U&gt;::type;
+
+Common_type&lt;int,double&gt; x1;                // x1 is a double
+Common_type&lt;int,string&gt; x2;                // error: no common type
+Common_type&lt;int,short,long,long long&gt; x3;  // x3 is a long long
+Common_type&lt;Shape*,Circle*&gt; x4;            // x4 is a Shape*
+Common_type&lt;void*,double*,Shape*&gt; x5;      // x5 is a void*</code></pre>
+  </div>
+  <p>Result_of is used to extract the type of the result of a callable type:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1026</span><span class="name">Result_of examples</span></div>
+<pre><code data-quote="c35_result_of_ex">int ff(int) { return 2; }                       // function
+
+typedef bool (*PF)(int);                        // pointer to function
+
+struct Fct {                                    // function object
+    double operator()(string);
+    string operator()(int,int);
+};
+
+auto fx = [](char ch) { return tolower(ch); };  // lambda
+
+Result_of&lt;decltype(&amp;ff)()&gt; r1 = 7;              // r1 is a int
+Result_of&lt;PF(int)&gt; r2 = true;                   // r2 is a bool
+Result_of&lt;Fct(string)&gt; r3 = 9.9;                // r3 is a double
+Result_of&lt;Fct(int,int)&gt; r4 = "Hero";            // r4 is a string
+Result_of&lt;decltype(fx)(char)&gt; r5 = 'a';         // r5 is a char</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>r1 is a int</code> — it should read <code>r1 is an int</code>. The comment otherwise matches the
+    result type (an int). Kept verbatim.</div>
+  <p>Note that Result_of can distinguish between the two versions of Fct::operator()(). Curiously enough, the same does not apply
+    to nonmember functions. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1027</span><span class="name">Result_of and overloaded functions</span></div>
+<pre><code data-quote="c35_result_of_overload">int f();                           // function
+string f(int);
+Result_of&lt;decltype(&amp;f)()&gt; r1 = 7;  // error: no overload resolution for pointer to function</code></pre>
+  </div>
+  <p>Unfortunately, we don’t do overload resolution for pointers to functions, but why did I use Result_of in such a roundabout
+    way, instead of:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1027</span><span class="name">the Result_of error cases</span></div>
+<pre><code data-quote="c35_result_of_errors">Result_of&lt;ff&gt; r1 = 7;              // error: no argument specification,
+                                // and ff is a function rather than a type
+Result_of&lt;ff()&gt; r1 = 7;            // error: the argument to Result_of must be a type
+Result_of&lt;decltype(f)()&gt; r2 = 7;   // error: decltype(f) is a function type
+                                // rather than a pointer to function type
+Result_of&lt;decltype(f)*()&gt; r3 = 7;  // OK: r3 is an int</code></pre>
+  </div>
+  <p>Naturally, Result_of is usually found in templates where we can’t easily look up the answer in the program text. For
+    example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1027</span><span class="name">temp() — the result-type helper</span></div>
+<pre><code data-quote="c35_temp">template&lt;typename F, typename A&gt;
+auto temp(F f, A a) -&gt; Result_of&lt;F(A)&gt;
+{
+    // ...
+}
+
+void f4()
+{
+    temp(ff,1);
+    temp(fx,'a');
+    temp(Fct(),"Ulysses");
+}</code></pre>
+  </div>
+  <p>Note that the function ff is converted to a pointer function in the call, so the reliance on pointers to functions in Result_of
+    isn’t as odd as it may seem at first.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">declval() — p. 1027 (§iso.20.2.4)</span></div>
+    <div class="scroll">
+      <table data-table="c35_declval_table">
+        <thead><tr><th>Type generator</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>declval&amp;lt;T&amp;gt;()</td><td>Returns an rvalue for T: typename add_rvalue_reference&amp;lt;T&amp;gt;::type; never use a return value of declval</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>The declval() type function is unusual in the standard library because it is actually a function (without users needing to
+    wrap it). It returns a value that must never be used. The intent is to use declval&lt;X&gt; as a type where the type of a variable
+    of type X is needed. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1027</span><span class="name">array&lt;T,N&gt;::swap — declval in the noexcept spec</span></div>
+<pre><code data-quote="c35_array_swap">template&lt;typename T, size_t N&gt;
+void array&lt;T,N&gt; swap(array&amp; y) noexcept(noexcept(swap(declval&lt;T&amp;&gt;(), declval&lt;T&amp;&gt;())))
+{
+    for (int i=0; i&lt;a.size(); ++i)
+        swap((*this)[i],a[i]);
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>array&lt;T,N&gt; swap(array&amp; y)</code> — a member-function name prefixed with the class-template
+    name, which is not valid as a declaration — and the loop body uses <code>a.size()</code> and <code>a[i]</code>, where <code>a</code>
+    is not defined: the argument is <code>y</code> and <code>i&lt;this-&gt;size()</code> would be the right bound. Kept verbatim.</div>
+  <p>See also the definition of common_type.</p>
+</section>
+
+<section id="s35-5">
+  <h2><span class="num">35.5</span>Minor Utilities</h2>
+  <p class="pages">Book pages 1028–1030</p>
+  <p>These utilities are minor in size, but not in importance. They don’t fit into a larger grouping.</p>
+
+  <h3 id="s35-5-1">35.5.1 move() and forward()</h3>
+  <p>In <code>&lt;utility&gt;</code>, we find some of the most useful small functions:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Other Transformations — p. 1028 (§iso.20.9.7.6)</span></div>
+    <div class="scroll">
+      <table data-table="c35_forward_move_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>x2=forward(x)</td><td>x2 is an rvalue; x may not be an lvalue; noexcept</td></tr>
+<tr><td>x2=move(x)</td><td>x2 is an rvalue; noexcept</td></tr>
+<tr><td>x2=move_if_noexcept(x)</td><td>If x can be moved, x2=move(x); otherwise x2=x; noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>A move() is simply a cast to an rvalue:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1028</span><span class="name">move() — the rvalue cast</span></div>
+<pre><code data-quote="c35_move">template&lt;typename T&gt;
+Remove_reference&lt;T&gt;&amp;&amp; move(T&amp;&amp; t) noexcept
+{
+    return static_cast&lt;Remove_reference&lt;T&gt;&amp;&amp;&gt;(t);
+}</code></pre>
+  </div>
+  <p>In my opinion, move() should have been called rvalue(), because it doesn’t actually move anything. Instead, it produces an
+    rvalue for its argument, so that the object referred to can be moved from. A move() is used to tell the compiler that an object
+    will not be used anymore in a context, so that its value can be moved and an empty object left behind. The simplest example is
+    the implementation of swap() (§35.5.2).</p>
+  <p>A forward() produces an rvalue from an rvalue only:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1028</span><span class="name">forward() — the pair of overloads</span></div>
+<pre><code data-quote="c35_forward">template&lt;typename T&gt;
+T&amp;&amp; forward(Remove_reference&lt;T&gt;&amp; t) noexcept
+{
+    return static_cast&lt;T&amp;&amp;&gt;(t);
+}
+
+template&lt;typename T&gt;
+T&amp;&amp; forward(Remove_reference&lt;T&gt;&amp;&amp; t) noexcept;
+{
+    static_assert(!Is_lvalue_reference&lt;T&gt;,"forward of lvalue");
+    return static_cast&lt;T&amp;&amp;&gt;(t);
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The second <code>forward()</code> overload is printed as a declaration — <code>forward(Remove_reference&lt;T&gt;&amp;&amp; t) noexcept;</code> —
+    followed immediately by a bare body with no signature. The real definition is a second overload whose declaration and definition
+    appear on separate lines. Kept verbatim.</div>
+  <p>This pair of forward() functions are meant always to be available together, and selection between them should be done by
+    overload resolution. In that case, any lvalue goes to the first version and every rvalue to the second. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1028</span><span class="name">forward(i) and forward(7)</span></div>
+<pre><code data-quote="c35_forward_ex">int i = 7;
+forward(i);  // call first version
+forward(7);  // call second version</code></pre>
+  </div>
+  <p>The assert is there for programmers who are too clever for their own good and call the second version with an explicit template
+    argument and an lvalue.</p>
+  <p>The archetypical use of forward() is for “perfect forwarding” of an argument from one function to another (§23.5.2.1, §28.6.3).
+    The standard-library make_shared&lt;T&gt;(x) (§34.3.2) is a good example. Use move() when the intent is to “steal the representation”
+    of an object with a move operation, and use forward() for forwarding. Thus, forward(x) is safe, whereas move(x) marks x for
+    destruction so that move(x) should be used with care. The only safe use of an x after a move(x) is destruction or as a target for
+    an assignment. Obviously a particular type could provide further guarantees, and ideally the class’s invariant is left intact.
+    However, don’t rely on that unless you really know.</p>
+
+  <h3 id="s35-5-2">35.5.2 swap()</h3>
+  <p>In <code>&lt;utility&gt;</code>, the standard library provides a general swap() and a specialization for built-in arrays:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Other Transformations — p. 1029 (§iso.20.2.2)</span></div>
+    <div class="scroll">
+      <table data-table="c35_swap_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>swap(x,y)</td><td>Exchange the values of x and y; x and y are passed as non-const references; noexcept if x’s and y’s copy operations are noexcept</td></tr>
+<tr><td>swap(a1n,a2n)</td><td>a1n and a2n are passed as references to arrays: T(&amp;amp;)[N]; noexcept if *a1n and *a2n’s copy operations are noexcept</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The swap table is headed “<strong>Other Transformations (§iso.20.2.2)</strong>” — the wrong caption for a table about swap(); it
+    should say something about swap. The book does not say so. Kept verbatim.</div>
+  <p>The relatively obvious implementation swap() is:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1029</span><span class="name">swap — the standard implementation</span></div>
+<pre><code data-quote="c35_swap_impl">template&lt;typename T&gt;
+void swap(T&amp; a, T&amp; b) noexcept(Is_nothrow_move_constructible&lt;T&gt;()
+                    &amp;&amp; Is_nothrow_move_assignable&lt;T&gt;())
+{
+    T tmp {move(a)};
+    a = move(b);
+    b = move(tmp);
+}</code></pre>
+  </div>
+  <p>This implies that swap() cannot be used to exchange rvalues:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1029</span><span class="name">swap and rvalues (and the book’s error)</span></div>
+<pre><code data-quote="c35_swap_error">vector&lt;int&gt; v1 {1,2,3,4};
+swap(v,vecor&lt;int&gt;{});  // error: second argument is an rvalue
+v.clear();             // clearer (less obscure)</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book writes <code>swap(v,vecor&lt;int&gt;{})</code> — <code>v</code> is not defined (the declared variable is <code>v1</code>)
+    and <code>vecor&lt;int&gt;</code> is a typo for <code>vector&lt;int&gt;</code>. The example is meant to make the point that swap() cannot
+    take rvalues, but it does not run as printed. Kept verbatim.</div>
+  <h3 id="s35-5-3">35.5.3 Relational Operators</h3>
+  <p>In <code>&lt;utility&gt;</code>, we find relational operators for arbitrary types in a sub-namespace <code>rel_ops</code>:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Relational Operators in std::rel_ops — p. 1029 (§iso.20.2.1)</span></div>
+    <div class="scroll">
+      <table data-table="c35_rel_ops_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>x!=y</td><td>!(x==y)</td></tr>
+<tr><td>x&amp;gt;y</td><td>y&amp;lt;x</td></tr>
+<tr><td>x&amp;lt;=y</td><td>!(y&amp;lt;x)</td></tr>
+<tr><td>x&amp;gt;=y</td><td>!(x&amp;lt;y)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <p>This requires that the programmer has made sure that x==y and x&lt;y work.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1030</span><span class="name">my_algo — rel_ops in the example</span></div>
+<pre><code data-quote="c35_my_algo">struct Val {
+    double d;
+    bool operator==(Val v) const { return v.d==d; }
+};
+
+void my_algo(vector&lt;Val&gt;&amp; vv)
+{
+    using namespace std::rel_ops;
+
+    for (int i=0; i&lt;ww.size(); ++i)
+        if (0&gt;ww[i]) ww[i]=abs(ww[i]);  // OK: &gt; from rel_ops
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book prints <code>void my_algo(vector&lt;Val&gt;&amp; vv)</code> but then refers to <code>ww</code> inside the body (<code>ww.size()</code>, <code>ww[i]</code>) — <code>ww</code> is not defined. The comparison <code>0&gt;ww[i]</code> also compares an int to a <code>Val</code>, which is not legal. Kept verbatim.</div>
+  <p>It can be hard to use rel_ops without polluting a namespace. In particular:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1030</span><span class="name">namespace Mine — the safer alternative</span></div>
+<pre><code data-quote="c35_namespace_mine">namespace Mine {
+    struct Val {
+        double d;
+        bool operator==(Val v) const { return v.d==d; }
+    };
+
+    using namespace std::rel_ops;
+}</code></pre>
+  </div>
+  <p>This could expose the perfectly general templates from rel_ops to be found by argument-dependent lookup (§14.2.4) and applied
+    to types for which they may be inappropriate. A safer approach is to place using-directives in local scopes.</p>
+
+  <h3 id="s35-5-4">35.5.4 Comparing and Hashing type_info</h3>
+  <p>In <code>&lt;typeindex&gt;</code>, the standard library provides support for comparing and hashing type_indexs. A type_index is
+    created from a type_info (§22.5), specifically to allow such comparison and hashing.</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">type_index Operations — pp. 1030–1031 (§iso.20.13)</span></div>
+    <div class="scroll">
+      <table data-table="c35_type_index_ops_table">
+        <thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>tip</td><td>is a pointer to the type_info represented by a type_index</td></tr>
+<tr><td>type_index ti {tinf};</td><td>ti represents the type_info tinf; noexcept</td></tr>
+<tr><td>ti==ti2</td><td>ti and ti2 represent the same type_info: *ti.tip==*ti2.tip; noexcept</td></tr>
+<tr><td>ti!=ti2</td><td>!(ti==ti2); noexcept</td></tr>
+<tr><td>ti&amp;lt;ti2</td><td>ti.tip−&amp;gt;before(ti2.tip); noexcept</td></tr>
+<tr><td>ti&amp;lt;=ti2</td><td>!ti2.tip−&amp;gt;before(ti.tip); noexcept</td></tr>
+<tr><td>ti&amp;gt;ti2</td><td>ti2.tip−&amp;gt;before(ti.tip); noexcept</td></tr>
+<tr><td>ti&amp;gt;=ti2</td><td>!ti.tip−&amp;gt;before(ti2.tip); noexcept</td></tr>
+<tr><td>n=ti.hash_code()</td><td>n=ti.tip−&amp;gt;hash_code()</td></tr>
+<tr><td>p=name()</td><td>p = ti.tip−&amp;gt;name()</td></tr>
+<tr><td>hash&amp;lt;type_index&amp;gt;</td><td>A specialization of hash (§31.4.3.4)</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s <code>type_index Operations</code> table treats <code>tip</code> as a public member (“tip is a pointer to the type_info”)
+    and uses the operations <code>ti.hash_code()</code> and <code>p = ti.tip−&gt;name()</code> — the real <code>std::type_index</code> has
+    <strong>no</strong> such public members; hashing goes through <code>std::hash&lt;type_index&gt;</code> and comparison through the
+    <code>type_index</code> operators. Kept verbatim.</div>
+  <p>For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1031</span><span class="name">unordered_map&lt;type_index, type_info*&gt;</span></div>
+<pre><code data-quote="c35_type_index_ex">unordered_map&lt;type_index,type_info*&gt; types;
+// ...
+types[type_index{something}] = &amp;typeid(something);</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book stores <code>&amp;typeid(something)</code> in an <code>unordered_map&lt;type_index, type_info*&gt;</code> — <code>typeid</code> yields a <code>const type_info&amp;</code>, so taking its address gives <code>const type_info*</code>, which does not convert to the map’s <code>type_info*</code> value type. The example is otherwise correct in intent. Kept verbatim.</div>
+</section>
+
+<section id="s35-6">
+  <h2><span class="num">35.6</span>Advice</h2>
+  <p class="pages">Book pages 1031</p>
+  <ol class="advice">
+    <li>Use <code>&lt;chrono&gt;</code> facilities, such as steady_clock, duration, and time_point for timing; §35.2.</li>
+    <li>Prefer &lt;clock&gt; facilities over &lt;ctime&gt; facilities; §35.2.</li>
+    <li>Use duration_cast to get durations in known units of time; §35.2.1.</li>
+    <li>Use system_clock::now() to get the current time; §35.2.3.</li>
+    <li>You can inquire about properties of types at compile time; §35.4.1.</li>
+    <li>Use move(obj) only when the value of obj cannot be used again; §35.5.1.</li>
+    <li>Use forward() for forwarding; §35.5.1.</li>
+  </ol>
+
+  <h3 id="s35-6-a">Three programs — the chapter in code</h3>
+  <p>Three complete programs, written for this summary, exercise the chapter’s main ideas. Each is folded away until you open
+    it; each compiles with g++ 12 in C++17 mode and prints the shown output.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c35time.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c35time.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c35time" data-std="c++17" data-file="c35time.cpp">// Chapter 35 (Utilities), program 1: durations, time_points and clocks.
+// Written for the summary (not taken verbatim from the book).
+#include &lt;chrono&gt;
+#include &lt;iostream&gt;
+
+using namespace std::chrono;
+
+int main()
+{
+    // ---- durations ---------------------------------------------------
+    duration&lt;long long, std::milli&gt; d1 {7};                       // 7 milliseconds
+    std::cout &lt;&lt; "d1: " &lt;&lt; d1.count() &lt;&lt; " ms" &lt;&lt; '\n';
+
+    duration&lt;int, std::ratio&lt;1&gt;&gt; d2 {90};                         // 90 seconds
+    std::cout &lt;&lt; "d2: " &lt;&lt; d2.count() &lt;&lt; " s" &lt;&lt; '\n';
+
+    duration&lt;long long, std::milli&gt; d3 = d1;                      // no conversion: same units
+    std::cout &lt;&lt; "d3 (same units): " &lt;&lt; d3.count() &lt;&lt; '\n';
+
+    duration&lt;long long, std::micro&gt; d4 = d1;                      // converted: 7000 us
+    std::cout &lt;&lt; "d4 (converted): " &lt;&lt; d4.count() &lt;&lt; '\n';
+
+    auto ms = duration_cast&lt;milliseconds&gt;(d1 + microseconds{5000});
+    std::cout &lt;&lt; "d1 + 5ms -&gt; " &lt;&lt; ms.count() &lt;&lt; " ms" &lt;&lt; '\n';
+
+    // ---- SI aliases (§35.2.1) ----------------------------------------
+    auto t = hours{1} + minutes{30} + seconds{20} + milliseconds{250};
+    std::cout &lt;&lt; "1h 30m 20.250s = " &lt;&lt; duration_cast&lt;minutes&gt;(t).count()
+              &lt;&lt; " min " &lt;&lt; duration_cast&lt;seconds&gt;(t).count() % 60
+              &lt;&lt; " s" &lt;&lt; '\n';
+
+    // ---- time_point arithmetic ---------------------------------------
+    time_point&lt;steady_clock, duration&lt;long long, std::milli&gt;&gt; tp1 {duration&lt;long long, std::milli&gt;{100}};
+    time_point&lt;steady_clock, duration&lt;long long, std::milli&gt;&gt; tp2 {duration&lt;long long, std::milli&gt;{250}};
+    std::cout &lt;&lt; "tp2 - tp1: " &lt;&lt; (tp2 - tp1).count() &lt;&lt; " ms" &lt;&lt; '\n';
+    std::cout &lt;&lt; "tp1 &lt; tp2: " &lt;&lt; (tp1 &lt; tp2) &lt;&lt; '\n';
+    std::cout &lt;&lt; "tp1 == tp2: " &lt;&lt; (tp1 == tp2) &lt;&lt; '\n';
+    std::cout &lt;&lt; "start of epoch: " &lt;&lt; time_point&lt;steady_clock&gt;{}.time_since_epoch().count() &lt;&lt; " ticks" &lt;&lt; '\n';
+
+    // ---- clocks --------------------------------------------------------
+    std::cout &lt;&lt; "steady_clock::is_steady: " &lt;&lt; steady_clock::is_steady &lt;&lt; '\n';
+    std::cout &lt;&lt; "system_clock min: " &lt;&lt; system_clock::duration::min().count() &lt;&lt; '\n';
+    std::cout &lt;&lt; "system_clock max: " &lt;&lt; system_clock::duration::max().count() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c35time">d1: 7 ms
+d2: 90 s
+d3 (same units): 7
+d4 (converted): 7000
+d1 + 5ms -&gt; 12 ms
+1h 30m 20.250s = 90 min 20 s
+tp2 - tp1: 150 ms
+tp1 &lt; tp2: 1
+tp1 == tp2: 0
+start of epoch: 0 ticks
+steady_clock::is_steady: 1
+system_clock min: -9223372036854775808
+system_clock max: 9223372036854775807</pre>
+  </div>
+  </details>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c35types.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c35types.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c35types" data-std="c++17" data-file="c35types.cpp">// Chapter 35 (Utilities), program 2: type traits and type generators.
+// Written for the summary (not taken verbatim from the book).
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+#include &lt;string&gt;
+
+// constexpr helpers in the chapter's style (§35.4.1, §35.4.2)
+template &lt;typename T&gt;
+constexpr bool Is_floating_point()
+{
+    return std::is_floating_point&lt;T&gt;::value;
+}
+
+template &lt;typename T&gt;
+using Add_const = typename std::add_const&lt;T&gt;::type;
+
+template &lt;typename T&gt;
+using Remove_pointer_t = typename std::remove_pointer&lt;T&gt;::type;
+
+template &lt;typename T&gt;
+constexpr bool is_copy_constructible()
+{
+    return std::is_copy_constructible&lt;T&gt;::value;
+}
+
+int main()
+{
+    std::cout &lt;&lt; "true type predicates:" &lt;&lt; '\n';
+    std::cout &lt;&lt; "  is_floating_point&lt;double&gt;: " &lt;&lt; std::is_floating_point&lt;double&gt;::value &lt;&lt; '\n';
+    std::cout &lt;&lt; "  Is_floating_point&lt;double&gt; (constexpr helper): " &lt;&lt; Is_floating_point&lt;double&gt;() &lt;&lt; '\n';
+    std::cout &lt;&lt; "  is_integral&lt;int&gt;: " &lt;&lt; std::is_integral&lt;int&gt;::value &lt;&lt; '\n';
+    std::cout &lt;&lt; "  is_pointer&lt;int*&gt;: " &lt;&lt; std::is_pointer&lt;int*&gt;::value &lt;&lt; '\n';
+    std::cout &lt;&lt; "  is_array&lt;int[3]&gt;: " &lt;&lt; std::is_array&lt;int[3]&gt;::value &lt;&lt; '\n';
+    std::cout &lt;&lt; "  is_copy_constructible&lt;std::string&gt;: " &lt;&lt; is_copy_constructible&lt;std::string&gt;() &lt;&lt; '\n';
+
+    std::cout &lt;&lt; "type relations:" &lt;&lt; '\n';
+    static_assert(std::is_same&lt;int, int&gt;::value, "self");
+    static_assert(std::is_base_of&lt;std::string, std::string&gt;::value, "same type is base of itself");
+    std::cout &lt;&lt; "  is_same&lt;int, int&gt;: " &lt;&lt; std::is_same&lt;int, int&gt;::value &lt;&lt; '\n';
+    std::cout &lt;&lt; "  is_base_of&lt;std::string, std::string&gt;: " &lt;&lt; std::is_base_of&lt;std::string, std::string&gt;::value &lt;&lt; '\n';
+    std::cout &lt;&lt; "  is_convertible&lt;int, double&gt;: " &lt;&lt; std::is_convertible&lt;int, double&gt;::value &lt;&lt; '\n';
+
+    std::cout &lt;&lt; "type property queries:" &lt;&lt; '\n';
+    std::cout &lt;&lt; "  alignment_of&lt;double&gt;: " &lt;&lt; std::alignment_of&lt;double&gt;::value &lt;&lt; '\n';
+    std::cout &lt;&lt; "  rank&lt;int[3][4]&gt;: " &lt;&lt; std::rank&lt;int[3][4]&gt;::value &lt;&lt; '\n';
+    std::cout &lt;&lt; "  extent&lt;int[3][4], 1&gt;: " &lt;&lt; std::extent&lt;int[3][4], 1&gt;::value &lt;&lt; '\n';
+    std::cout &lt;&lt; "  extent&lt;int[3][4], 2&gt;: " &lt;&lt; std::extent&lt;int[3][4], 2&gt;::value &lt;&lt; '\n';
+
+    std::cout &lt;&lt; "type generators:" &lt;&lt; '\n';
+    static_assert(std::is_same&lt;Add_const&lt;int&gt;, const int&gt;::value, "alias");
+    std::cout &lt;&lt; "  add_const&lt;int&gt; is const int: " &lt;&lt; std::is_same&lt;Add_const&lt;int&gt;, const int&gt;::value &lt;&lt; '\n';
+    static_assert(std::is_same&lt;std::make_signed&lt;unsigned int&gt;::type, int&gt;::value, "make_signed");
+    std::cout &lt;&lt; "  make_signed&lt;unsigned int&gt; is int: " &lt;&lt; std::is_same&lt;std::make_signed&lt;unsigned int&gt;::type, int&gt;::value &lt;&lt; '\n';
+    static_assert(std::is_same&lt;Remove_pointer_t&lt;int*&gt;, int&gt;::value, "remove_pointer");
+    std::cout &lt;&lt; "  remove_pointer&lt;int*&gt; is int: " &lt;&lt; std::is_same&lt;Remove_pointer_t&lt;int*&gt;, int&gt;::value &lt;&lt; '\n';
+    static_assert(std::is_same&lt;typename std::remove_extent&lt;int[3]&gt;::type, int&gt;::value, "remove_extent");
+    std::cout &lt;&lt; "  remove_extent&lt;int[3]&gt; is int: " &lt;&lt; std::is_same&lt;typename std::remove_extent&lt;int[3]&gt;::type, int&gt;::value &lt;&lt; '\n';
+    static_assert(std::is_same&lt;typename std::remove_all_extents&lt;int[3][4]&gt;::type, int&gt;::value, "remove_all_extents");
+    std::cout &lt;&lt; "  remove_all_extents&lt;int[3][4]&gt; is int: " &lt;&lt; std::is_same&lt;typename std::remove_all_extents&lt;int[3][4]&gt;::type, int&gt;::value &lt;&lt; '\n';
+    static_assert(std::is_same&lt;std::decay_t&lt;int(&amp;)[3]&gt;, int*&gt;::value, "decay");
+    std::cout &lt;&lt; "  decay_t&lt;int(&amp;)[3]&gt; is int*: " &lt;&lt; std::is_same&lt;std::decay_t&lt;int(&amp;)[3]&gt;, int*&gt;::value &lt;&lt; '\n';
+    static_assert(std::is_same&lt;typename std::common_type&lt;int, double&gt;::type, double&gt;::value, "common_type");
+    std::cout &lt;&lt; "  common_type&lt;int, double&gt; is double: " &lt;&lt; std::is_same&lt;typename std::common_type&lt;int, double&gt;::type, double&gt;::value &lt;&lt; '\n';
+    static_assert(std::is_same&lt;typename std::common_type&lt;int, short&gt;::type, int&gt;::value, "common_type");
+    std::cout &lt;&lt; "  common_type&lt;int, short&gt; is int: " &lt;&lt; std::is_same&lt;typename std::common_type&lt;int, short&gt;::type, int&gt;::value &lt;&lt; '\n';
+
+    std::cout &lt;&lt; "callable result (std::invoke_result, the C++17 replacement for result_of):" &lt;&lt; '\n';
+    using R = std::invoke_result_t&lt;std::plus&lt;&gt;, int, double&gt;;
+    std::cout &lt;&lt; "  invoke_result&lt;plus&lt;&gt;(int, double)&gt; is double: "
+              &lt;&lt; std::is_same&lt;R, double&gt;::value &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c35types">true type predicates:
+  is_floating_point&lt;double&gt;: 1
+  Is_floating_point&lt;double&gt; (constexpr helper): 1
+  is_integral&lt;int&gt;: 1
+  is_pointer&lt;int*&gt;: 1
+  is_array&lt;int[3]&gt;: 1
+  is_copy_constructible&lt;std::string&gt;: 1
+type relations:
+  is_same&lt;int, int&gt;: 1
+  is_base_of&lt;std::string, std::string&gt;: 1
+  is_convertible&lt;int, double&gt;: 1
+type property queries:
+  alignment_of&lt;double&gt;: 8
+  rank&lt;int[3][4]&gt;: 2
+  extent&lt;int[3][4], 1&gt;: 4
+  extent&lt;int[3][4], 2&gt;: 0
+type generators:
+  add_const&lt;int&gt; is const int: 1
+  make_signed&lt;unsigned int&gt; is int: 1
+  remove_pointer&lt;int*&gt; is int: 1
+  remove_extent&lt;int[3]&gt; is int: 1
+  remove_all_extents&lt;int[3][4]&gt; is int: 1
+  decay_t&lt;int(&amp;)[3]&gt; is int*: 1
+  common_type&lt;int, double&gt; is double: 1
+  common_type&lt;int, short&gt; is int: 1
+callable result (std::invoke_result, the C++17 replacement for result_of):
+  invoke_result&lt;plus&lt;&gt;(int, double)&gt; is double: 1</pre>
+  </div>
+  </details>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run: <code>c35util.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">c35util.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c35util" data-std="c++17" data-file="c35util.cpp">// Chapter 35 (Utilities), program 3: move/forward, swap, rel_ops, type_index.
+// Written for the summary (not taken verbatim from the book).
+#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;typeindex&gt;
+#include &lt;typeinfo&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+// ---- forward: choose on value category -------------------------------
+template &lt;typename T&gt;
+void f(T&amp;&amp; v)
+{
+    std::cout &lt;&lt; "  forward: lvalue=" &lt;&lt; std::is_lvalue_reference&lt;decltype(v)&gt;::value
+              &lt;&lt; " rvalue=" &lt;&lt; std::is_rvalue_reference&lt;decltype(v)&gt;::value
+              &lt;&lt; ", value=" &lt;&lt; v &lt;&lt; '\n';
+}
+
+// ---- swap -------------------------------------------------------------
+void test_swap()
+{
+    int a = 1, b = 2;
+    std::cout &lt;&lt; "before swap: " &lt;&lt; a &lt;&lt; " " &lt;&lt; b &lt;&lt; '\n';
+    std::swap(a, b);
+    std::cout &lt;&lt; "after swap:  " &lt;&lt; a &lt;&lt; " " &lt;&lt; b &lt;&lt; '\n';
+
+    std::vector&lt;int&gt; v1 {1, 2, 3, 4};
+    std::vector&lt;int&gt; v2 {10, 20, 30, 40};
+    std::swap(v1, v2);
+    std::cout &lt;&lt; "v1 after swap: " &lt;&lt; v1[0] &lt;&lt; " " &lt;&lt; v1[3] &lt;&lt; '\n';
+}
+
+// ---- rel_ops (§35.5.3) --------------------------------------------------
+struct Val
+{
+    double d;
+    bool operator==(Val v) const { return v.d == d; }
+    bool operator&lt;(Val v) const { return d &lt; v.d; }
+};
+
+void test_rel_ops()
+{
+    Val a {1.5}, b {2.5};
+    {
+        using namespace std::rel_ops;          // bring in !=, &gt;, &lt;=, &gt;=
+        std::cout &lt;&lt; "a == b: " &lt;&lt; (a == b) &lt;&lt; '\n';
+        std::cout &lt;&lt; "a != b (from rel_ops): " &lt;&lt; (a != b) &lt;&lt; '\n';
+        std::cout &lt;&lt; "a &lt; b: " &lt;&lt; (a &lt; b) &lt;&lt; '\n';
+        std::cout &lt;&lt; "a &gt; b (from rel_ops): " &lt;&lt; (a &gt; b) &lt;&lt; '\n';
+        std::cout &lt;&lt; "a &lt;= b (from rel_ops): " &lt;&lt; (a &lt;= b) &lt;&lt; '\n';
+        std::cout &lt;&lt; "a &gt;= b (from rel_ops): " &lt;&lt; (a &gt;= b) &lt;&lt; '\n';
+    }
+}
+
+// ---- type_index (§35.5.4) -----------------------------------------------
+void test_type_index()
+{
+    auto ti_int = std::type_index{typeid(int)};
+    auto ti_double = std::type_index{typeid(double)};
+    auto ti_int2 = std::type_index{typeid(int)};
+
+    std::cout &lt;&lt; "type_index int == int (different expressions): "
+              &lt;&lt; (ti_int == ti_int2) &lt;&lt; '\n';
+    std::cout &lt;&lt; "type_index int == double: " &lt;&lt; (ti_int == ti_double) &lt;&lt; '\n';
+    std::cout &lt;&lt; "type_index int != double: " &lt;&lt; (ti_int != ti_double) &lt;&lt; '\n';
+
+    auto h = std::hash&lt;std::type_index&gt;{};
+    std::cout &lt;&lt; "hash&lt;type_index&gt;(int): " &lt;&lt; h(ti_int) &lt;&lt; '\n';
+    std::cout &lt;&lt; "hash&lt;type_index&gt;(double): " &lt;&lt; h(ti_double) &lt;&lt; '\n';
+    std::cout &lt;&lt; "same hash for equal indices: " &lt;&lt; (h(ti_int) == h(ti_int2)) &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::cout &lt;&lt; "forward:" &lt;&lt; '\n';
+    int x = 7;
+    f(x);     // lvalue
+    f(7);     // rvalue
+
+    std::cout &lt;&lt; "swap:" &lt;&lt; '\n';
+    test_swap();
+
+    std::cout &lt;&lt; "rel_ops:" &lt;&lt; '\n';
+    test_rel_ops();
+
+    std::cout &lt;&lt; "type_index:" &lt;&lt; '\n';
+    test_type_index();
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c35util">forward:
+  forward: lvalue=1 rvalue=0, value=7
+  forward: lvalue=0 rvalue=1, value=7
+swap:
+before swap: 1 2
+after swap:  2 1
+v1 after swap: 10 40
+rel_ops:
+a == b: 0
+a != b (from rel_ops): 1
+a &lt; b: 1
+a &gt; b (from rel_ops): 0
+a &lt;= b (from rel_ops): 1
+a &gt;= b (from rel_ops): 0
+type_index:
+type_index int == int (different expressions): 1
+type_index int == double: 0
+type_index int != double: 1
+hash&lt;type_index&gt;(int): 6253375586064260614
+hash&lt;type_index&gt;(double): 14494284460613645429
+same hash for equal indices: 1</pre>
+  </div>
+  </details>
+  <p><strong>Time</strong> (§35.2): <code>duration</code> arithmetic with <code>duration_cast</code>, SI aliases, time_point arithmetic,
+    and <code>steady_clock</code>/<code>system_clock</code> limits.</p>
+    <p><strong>Type traits and generators</strong> (§35.4): <code>is_floating_point</code>/constexpr helpers, <code>is_same</code>/<code>is_base_of</code>/<code>is_convertible</code>,
+    <code>alignment_of</code>/<code>rank</code>/<code>extent</code>, <code>add_const</code>/<code>make_signed</code>/<code>remove_pointer</code>/<code>remove_extent</code>/<code>remove_all_extents</code>/<code>decay</code>/<code>common_type</code>, and
+    <code>invoke_result</code> as the modern replacement for <code>result_of</code>.</p>
+    <p><strong>move/forward/swap/rel_ops/type_index</strong> (§35.5): <code>forward</code> choosing on value category, <code>swap</code> of values and of vectors,
+    <code>std::rel_ops</code> deriving <code>!=</code> and <code>&gt;</code> from <code>==</code> and <code>&lt;</code>, and <code>type_index</code> comparisons and hashing.</p>
+</section>
+
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all thirty-four chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all thirty-five chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -53452,6 +55097,10 @@ one two three</pre>
     <li>C++14 added <code>std::make_unique</code>, which creates a <code>unique_ptr</code> without writing <code>new</code>: <code>auto p = std::make_unique&lt;S&gt;(1, "Ankh Morpork", 4.65);</code>.</li>
     <li>C++17 deprecated <code>get_temporary_buffer</code>, <code>return_temporary_buffer</code> and <code>raw_storage_iterator</code> (§34.6) and C++20 removed them; the modern form of the idiom is an ordinary allocator (§34.4) plus C++23’s <code>std::start_lifetime_as</code>.</li>
     <li>C++20 added <code>std::span</code>, a non-owning typed view of an array-like sequence — the modern “Almost Container” alternative to <code>array</code>/built-in arrays (§34.2.1).</li>
+    <li>C++20 removed <code>std::result_of</code> (deprecated in C++17) — use <code>std::invoke_result&lt;F(Args...)&gt;</code> or <code>std::invoke_result_t</code> instead, which preserves overload resolution.</li>
+    <li>C++17 added <code>std::is_floating_point_v&lt;T&gt;</code> and other <code>_v</code> aliases, so the book’s <code>constexpr bool Is_floating_point&lt;T&gt;()</code> helper is no longer needed — <code>Is_floating_point&lt;T&gt;()</code> in the chapter is the same idea.</li>
+    <li>C++23 deprecated <code>std::aligned_storage</code> and <code>std::aligned_union</code> (§35.4.2); the modern form is aligned allocation (<code>operator new</code> with <code>align_val_t</code>, C++17) or <code>std::aligned_alloc</code>.</li>
+    <li>C++20’s three-way comparison (<code>operator&lt;=&gt;</code>) makes the <code>rel_ops</code> idiom of §35.5.3 obsolete — you define the one operator and <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code> follow.</li>
     <li>C++11/14/17 <strong>error codes</strong> are subsumed by <code>std::system_error</code> plus the <code>error_category</code>/<code>error_code</code> framework;</li>
     <li>error conditions in user code should usually be <code>std::expected</code> (C++23) or C++20 <code>std::optional</code> rather than return codes.</li>
     <li><code>&lt;expected&gt;</code> (C++23) carries a value-or-error — a typed alternative to the exception-vs-error-code trade-off.</li>
@@ -53464,7 +55113,7 @@ one two three</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–34 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–35 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
