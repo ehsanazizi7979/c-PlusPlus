@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–40 Summary · The C++ Programming Language</title>
+<title>Chapters 1–41 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -1223,6 +1223,24 @@
     <li><a href="#s40-8">40.8 Advice</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
+  <h2>Chapter 41</h2>
+  <ul>
+    <li><a href="#ch41">Chapter 41 overview</a></li>
+    <li><a href="#s41-1">41.1 Introduction</a></li>
+    <li><a href="#s41-2">41.2 Memory Model</a></li>
+    <li><a class="sub" href="#s41-2-1">41.2.1 Memory Location</a></li>
+    <li><a class="sub" href="#s41-2-2">41.2.2 Instruction Reordering</a></li>
+    <li><a class="sub" href="#s41-2-3">41.2.3 Memory Order</a></li>
+    <li><a class="sub" href="#s41-2-4">41.2.4 Data Races</a></li>
+    <li><a href="#s41-3">41.3 Atomics</a></li>
+    <li><a class="sub" href="#s41-3-1">41.3.1 atomic Types</a></li>
+    <li><a class="sub" href="#s41-3-2">41.3.2 Flags and Fences</a></li>
+    <li><a class="sub" href="#s41-3-2-1">41.3.2.1 atomic Flags</a></li>
+    <li><a class="sub" href="#s41-3-2-2">41.3.2.2 Fences</a></li>
+    <li><a href="#s41-4">41.4 volatile</a></li>
+    <li><a href="#s41-5">41.5 Advice</a></li>
+    <li><a href="#since">Since this edition</a></li>
+  </ul>
 </nav>
 
 <main>
@@ -1238,7 +1256,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch40">40</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch41">41</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -63510,11 +63528,681 @@ uniform [0:5], seed 42, 20 values: 2 1 2 3 2 0 3 0 2 1 1 0 5 3 0 5 2 4 1 3</pre>
     <li>Prefer a random number class for a particular distribution over direct use of <code>rand()</code>; §40.7.4.</li>
   </ol>
 </section>
+<header class="hero" id="ch41">
+  <p class="eyebrow">Chapter 41 · Study summary · Part IV: The Standard Library</p>
+  <h1>Concurrency</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 1192–1207</p>
+  <blockquote class="epigraph">Keep it simple: as simple as possible, but no simpler.<cite>A. Einstein, Chapter 41 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  Code listings are reproduced verbatim (marked <span class="tag book">From the book</span> with the page) — including the book’s own
+  errors, which are kept verbatim and flagged. The tables of §41.3.1, §41.3.2.1, §41.3.2.2 are quoted as tables, and the folded
+  <span class="tag">Original code</span> programs are checked with g++ 12 in C++17 mode. Any “Watch out” notes flag the book’s own
+  errors, leftovers, and typos, which are kept verbatim.
+</div>
+<section id="ch41-overview">
+  <h2>Chapter 41 in one minute</h2>
+  <ul>
+    <li><strong>The memory model</strong> — a set of language guarantees that ensure simple and ordinary access to memory works as one would naively expect. It does this by guaranteeing that two threads can update and access separate memory locations without interfering.</li>
+    <li><strong>Memory locations</strong> — an object of arithmetic type, a pointer, or a maximal sequence of adjacent bit-fields all having nonzero width. Two threads accessing separate bit-fields of the same word may interfere; separate full words cannot.</li>
+    <li><strong>Instruction reordering</strong> — compilers, optimizers, and hardware may reorder instructions for performance. A plain <code>bool</code> flag does <em>not</em> order work between threads; use <code>atomic</code> operations or fences.</li>
+    <li><strong>Sequentially consistent memory order</strong> — the default. Every thread sees the same order of operations; it is the strongest and simplest memory order.</li>
+    <li><strong>Data races</strong> — two threads with overlapping access and at least one write = undefined behavior. Avoid by keeping data separate, by using the lock-free atomic operations of §41.3, or by using the higher-level thread Library (Chapter 42).</li>
+    <li><strong>The atomics</strong> — atomic types, atomic flags, and fences, for low-level lock-free programming. Heavy work is left to the standard-library implementation; programmers should only use these for simple counters of that kind.</li>
+    <li><strong><code>volatile</code></strong> — tells the compiler an object can change outside the thread; it is <em>not</em> a synchronization mechanism.</li>
+  </ul>
+</section>
+<section id="s41-1">
+  <h2><span class="num">41.1</span>Introduction</h2>
+  <p class="pages">Book pages 1192–1193</p>
+  <p>This chapter describes the parts of the standard library that support concurrency. The topics are ordered from the most fundamental and low-level to the highest-level:</p>
+  <ul>
+    <li>a <strong>memory model</strong>: a set of guarantees for concurrent access to memory (§41.2) that basically ensures that simple and ordinary access works as one would naively expect;</li>
+    <li>support for <strong>programming without locks</strong>: fine-grained low-level mechanisms for avoiding data races (§41.3);</li>
+    <li>a <strong>thread library</strong>: a set of components supporting traditional threads-and-locks-style system-level concurrent programming, such as <code>thread</code>, <code>condition_variable</code>, and <code>mutex</code> (§42.2);</li>
+    <li>a <strong>task support library</strong>: a few facilities supporting task-level concurrent programming: <code>future</code>, <code>promise</code>, <code>packaged_task</code>, and <code>async()</code> (§42.4).</li>
+  </ul>
+  <p>The memory model is common to all programming. For programmer productivity and error minimization, work at the highest feasible level. For example, prefer a future over a mutex for exchanging information, and a mutex over an atomic for anything but simple counters and the like. Leave the complexities to standard-library implementers whenever feasible.</p>
+  <p>In the context of the C++ standard library, a <em>lock</em> is a <code>mutex</code> (a mutual exclusion variable) and any abstraction built upon a mutex to provide mutually exclusive access to a resource or to synchronize the progress of several concurrent tasks.</p>
+  <p>The topic of processes — that is, threads of execution in their own address spaces communicating through inter-process communication mechanisms — is not addressed in this book. If you don’t pass pointers to your local data to other threads, your local data is free of the problems mentioned here. This is yet another reason to avoid global data.</p>
+  <p>This chapter is not a comprehensive guide to concurrent programming or even a complete explanation of the C++ standard-library facilities for concurrent programming. It provides a basic description of the problems facing a programmer who has to deal with concurrency at the system level, a fairly detailed overview of the concurrency facilities provided by the standard, and an introduction to the basic uses of the standard-library concurrency features at the threads-and-locks level and above. It does not go into details of the relaxed memory models or lock-free programming, and does not teach advanced concurrent programming and design techniques.</p>
+  <p>Concurrent and parallel programming has been a popular topic of research and widely used for more than 40 years, so there is an extensive specialized literature. In contrast to the C-style POSIX facilities and to many older C++ thread-support libraries, the standard-library thread support is <strong>type-safe</strong>. There is no longer any reason to mess around with macros or <code>void**</code>s to pass information among threads. Similarly, we can define tasks as function objects (e.g., lambdas) and pass them to threads without using casts or worrying about type violations. Furthermore, there is no reason to invent elaborate conventions for reporting errors from one thread to another; <code>future</code>s (§5.3.5.1, §42.4.4) can transmit exceptions. Given that concurrent software is often complex and that code running in different threads is often separately developed, I consider type safety and a standard (preferably exception-based) error-handling strategy even more important than for single-threaded software. The standard-library thread support also greatly simplifies notation.</p>
+</section>
+<section id="s41-2">
+  <h2><span class="num">41.2</span>Memory Model</h2>
+  <p class="pages">Book pages 1193–1197</p>
+  <p>The C++ concurrency mechanisms are mostly supplied as standard-library components. These components rely on a set of language guarantees known as the <strong>memory model</strong>. A memory model is the result of discussions between machine architects and compiler writers about how best to represent computer hardware. The memory model, as specified in the ISO C++ standard, represents a contract between the implementers and the programmers to ensure that most programmers do not have to think about the details of modern computer hardware.</p>
+  <p>To understand the problems involved, keep one simple fact in mind: operations on an object in memory are never directly performed on the object in memory. Instead, the object is loaded into a processor register, modified there, and then written back. Worse still, an object is typically first loaded from the main memory into a cache memory and from there to a register. For example, consider incrementing a simple integer <code>x</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1193</span><span class="name">// add one to x — the memory-model baseline</span></div>
+<pre><code data-quote="c41_add_one">// add one to x:
+    load x into cache element Cx
+    load Cx into register Rx
+    Rx=Rx+1;
+    store Rx back into Cx
+    store Cx back into x</code></pre>
+  </div>
+<p>Memory can be shared by several threads, and cache memory may (depending on the machine architecture) be shared among threads running on the same or different ‘processing units’ (usually called something like processors, cores, or hyper-threads; this is an area of rapid evolution of both system facilities and terminology). This opens a host of opportunities for a simple operation (such as ‘add one to x’) to get corrupted.</p>
+  <h3 id="s41-2-1">41.2.1 Memory Location</h3>
+  <p class="pages">Book pages 1193–1194</p>
+  <p>Consider two global variables <code>b</code> and <code>c</code>:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1193</span><span class="name">two threads, char b and char c in one word</span></div>
+<pre><code data-quote="c41_thread_race">// thread 1:// thread 2:
+    char c = 0; char b = 0;
+    void f() void g()
+    { {
+        c = 1; b = 1;
+        int x = c; int y = b;
+    } }</code></pre>
+  </div>
+<p>Now, <code>x==1</code> and <code>y==1</code> as anyone would expect. Why is this even worth saying? Consider what might happen if a linker allocated <code>c</code> and <code>b</code> in the same word in memory and (like most modern hardware) the machine could not load or store anything smaller than a word:</p>
+<p><b>word:</b> | c | b |</p>
+<p>Without a well-defined and reasonable memory model, thread 1 might read the word containing <code>b</code> and <code>c</code>, change <code>c</code>, and write the word back into memory. At the same time, thread 2 could do the same with <code>b</code>. Then, whichever thread managed to read the word first and whichever thread managed to write its result back into memory last would determine the result. We might get <b>10</b>, <b>01</b>, or <b>11</b> (but not <b>00</b>). The memory model saves us from such chaos; we get <b>11</b>. The reason that <b>00</b> cannot happen is that the initializations of <code>b</code> and <code>c</code> are done (by the compiler or the linker) before either thread starts.</p>
+<p>The C++ memory model guarantees that two threads of execution can update and access separate memory locations without interfering with each other. This is exactly what we would naively expect. It is the compiler’s job to protect us from the sometimes very strange and subtle behaviors of modern hardware. How a compiler and hardware combination achieves that is up to the compiler. We program a ‘machine’ that is provided by a combination of hardware and very low-level (compiler-generated) software.</p>
+<p>Bit-fields (§8.2.7) give access to parts of a word. If two threads simultaneously access two fields of the same word, all bets are off. If <code>b</code> and <code>c</code> are two fields of the same word, most hardware has no way of avoiding the problem (the race condition) from the <code>b</code>-and-<code>c</code> example without using some form of (potentially very expensive) locking. Lock and unlock operations are not a cost we could implicitly impose on bit-fields, which are commonly used in critical device drivers. Consequently, the language defines <strong>memory location</strong> as the unit of memory for which sensible behavior is guaranteed to exclude individual bit-fields.</p>
+<p>A memory location is either an object of arithmetic type (§6.2.1), a pointer, or a maximal sequence of adjacent bit-fields all having nonzero width. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1194</span><span class="name">struct S — four separate memory locations</span></div>
+<pre><code data-quote="c41_struct_S">struct S {
+    char a;                  // location #1
+    int b:5;                 // location #2
+    unsigned c:11;
+    unsigned :0;             // note: :0 is "special" (§8.2.7)
+    unsigned d:8;            // location #3
+    struct { int ee:8; } e;  // location #4
+};</code></pre>
+  </div>
+<p>Here, <code>S</code> has exactly four separate memory locations. Don’t try to update bit-fields <code>b</code> and <code>c</code> from separate threads without explicit synchronization. From the explanation above, you might conclude that if <code>x</code> and <code>y</code> are of the same type, <code>x=y</code> is guaranteed to result in <code>x</code> being a copy of <code>y</code>. This is true if and only if you don’t have a data race (§41.2.4) and if <code>x</code> and <code>y</code> are memory locations. However, if <code>x</code> and <code>y</code> are of a multiword struct, they are not a single memory location, and if you have a data race, all behavior is undefined. So make sure you have proper synchronization in place if you share data (§41.3, §42.3.1).</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — the four memory locations of struct S: <code>memory41.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">memory41.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c41memory" data-std="c++17" data-file="memory41.cpp">#include &lt;iostream&gt;
+
+// §41.2.1 Memory Location: the struct from book p. 1194.
+// Four separate memory locations: a, b:5, d:8, and struct { int ee:8 } e.
+struct S {
+    char a;                             // location #1
+    int b:5;                            // location #2
+    unsigned c:11;
+    unsigned :0;                        // note: :0 is "special" (§8.2.7)
+    unsigned d:8;                       // location #3
+    struct { int ee:8; } e;             // location #4
+};
+
+int main() {
+    std::cout &lt;&lt; "sizeof(S) = " &lt;&lt; sizeof(S) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; "memory locations: 4 (a, b:5, d:8, struct { int ee:8 })\n";
+    std::cout &lt;&lt; "note: bit-fields share a word; only a &amp; d are full-word locations\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c41memory">sizeof(S) = 12 bytes
+memory locations: 4 (a, b:5, d:8, struct { int ee:8 })
+note: bit-fields share a word; only a &amp; d are full-word locations</pre>
+  </div>
+  </details>
+<h3 id="s41-2-2">41.2.2 Instruction Reordering</h3>
+  <p class="pages">Book page 1195</p>
+  <p>To gain performance, compilers, optimizers, and hardware reorder instructions. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1195</span><span class="name">// thread 1: int x / bool x_init / void init()</span></div>
+<pre><code data-quote="c41_reorder_init">// thread 1:
+    int x;
+    bool x_init;
+
+    void init()
+    {
+        x = initialize();  // no use of x_init in initialize()
+        x_init = true;
+        // ...
+    }</code></pre>
+  </div>
+<p>For this piece of code there is no stated reason to assign to <code>x</code> before assigning to <code>x_init</code>. The optimizer (or the hardware instruction scheduler) may decide to speed up the program by executing <code>x_init=true</code> first. We probably meant for <code>x_init</code> to indicate whether <code>x</code> had been initialized by <code>initialize()</code> or not. However, we did not say that, so the hardware, the compiler, and the optimizer do not know that. Add another thread to the program:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1195</span><span class="name">// thread 2: void f2() — spin-wait for initialization</span></div>
+<pre><code data-quote="c41_reorder_wait">// thread 2:
+    extern int x;
+    extern bool x_init;
+
+    void f2()
+    {
+        int y;
+        while (!x_init)  // if necessary, wait for initialization to complete
+            this_thread::sleep_for(milliseconds{10});
+        y = x;
+        // ...
+    }</code></pre>
+  </div>
+<p>Now we have a problem: thread 2 may never wait and thus will assign an uninitialized <code>x</code> to <code>y</code>. Even if thread 1 did not set <code>x_init</code> and <code>x</code> in ‘the wrong order,’ we still may have a problem. In thread 2, there are no assignments to <code>x_init</code>, so an optimizer may decide to lift the evaluation of <code>!x_init</code> out of the loop, so that thread 2 either never sleeps or sleeps forever.</p>
+  <div class="watch"><b>Watch out:</b> The book’s example uses a plain <code>bool x_init</code> as a flag between two threads — a textbook data race, and precisely the hazard the memory model is meant to protect you from. Given a sequential-consistency default, that is only safe if the flag is atomic (§41.3). The listing is kept verbatim.</div>
+<h3 id="s41-2-3">41.2.3 Memory Order</h3>
+  <p class="pages">Book pages 1196–1197</p>
+  <p>The time needed to get the value of a word from memory into a cache, then into a register, can be (on a processor’s time scale) very long. At best, maybe 500 instructions are executed before the value reaches the register, and another 500 instructions are executed before a new value reaches its intended location. The figure 500 is a guess that depends on machine architecture and varies over time, but for the last decades it has steadily increased. When there is no rush to load and store a particular value because the computation is optimized for throughput, the time taken can be much higher. A value can be ‘away from its location’ for tens of thousands of instruction cycles. This is one of the facts that give modern hardware its amazing performance, but it also opens huge opportunities for confusion as different threads look at a value at different times and in different places in the memory hierarchy. For example, the memory hierarchy here mentions only a single cache; many popular architectures use a three-level cache, and many cores can be in three- or four-level memory hierarchies.</p>
+  <p class="pe">memory — cache 1.1 — cache 1.2 — cache 2.1 — cache 2.2 — cache 2.3 — cache 2.4</p>
+  <p class="pe">core 1 (cache 1.1, cache 1.2) — core 2 (cache 2.1) — core 3 (cache 2.2, cache 2.3) — core 4 (cache 2.4)</p>
+  <p>Memory ordering is the term used to describe what a programmer can assume about what a thread sees when it looks at a value from memory. The simplest memory order is called <strong>sequentially consistent</strong>. In a sequentially consistent memory model, every thread sees the effects of every operation done in the same order. The order is as if the instructions were done sequentially in a single thread. A thread can still reorder operations, but at every point where another thread might observe a variable, the set of operations performed before and (therefore) the value of the memory location observed must be well defined and the same for all threads. An operation that ‘observes’ a value and thereby forces a consistent view of a memory location is called an <strong>atomic operation</strong> (see §41.3). A simple read or write does not impose an order.</p>
+  <p>There are many possible sequentially consistent orders for a given set of threads. Consider:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1196</span><span class="name">// thread 1 / thread 2 — sequentially consistent</span></div>
+<pre><code data-quote="c41_memorder_pair">// thread 1:// thread 2:
+    char c = 0; char b = 0;
+    extern char b; extern char c;
+    void f1() void f2()
+    { {
+        c = 1; b = 1;
+        int x = b; int y = c;
+    } }</code></pre>
+  </div>
+<p>Assuming that the initialization of <code>c</code> and <code>b</code> is done statically (before any thread starts), there are three possible executions:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1196</span><span class="name">// the three possible executions</span></div>
+<pre><code data-quote="c41_executions">c = 1; b = 1; c = 1;
+x = b; y = c; b = 1;
+b = 1; c = 1; x = b;
+y = c; x = b; y = c;</code></pre>
+  </div>
+<p>The results are <b>01</b>, <b>10</b>, and <b>11</b>, respectively. The only result we cannot get is <b>00</b>. Obviously, to get a predictable result, you need some form of synchronization of the access to the shared variables.</p>
+<p>The sequential consistent order is just about all a programmer can effectively reason about, but on some machine architectures it imposes significant synchronization costs that can be eliminated by relaxing the rules. For example, two threads running on separate cores might decide to initiate the reads of <code>x</code> and <code>y</code> before the writes of <code>a</code> and <code>b</code> or at least before the writes had completed. That could give the nonsequentially consistent result <b>00</b>. More relaxed memory models allow that.</p>
+  <h3 id="s41-2-4">41.2.4 Data Races</h3>
+  <p class="pages">Book page 1197</p>
+  <p>From these examples, every sensible person will conclude that we have to be very careful when programming threads. But how? First, we must avoid data races. Two threads have a data race if both can access a memory location (as defined in §41.2.1) simultaneously and at least one of their accesses is a write. Note that defining ‘simultaneously’ precisely is not trivial. If two threads have a data race, no language guarantees hold: the behavior is undefined. This may sound drastic, but the effects of a data race can (as shown in §41.2.2) be drastic. An optimizer (or a hardware instruction scheduler) may reorder code based on assumptions about values and may execute sections of code (affecting apparently unrelated data) or not based on such assumptions.</p>
+  <p>There are many ways of avoiding data races:</p>
+  <ul>
+    <li>Use only a single thread. That eliminates the benefits of concurrency (unless you use processes or co-routines).</li>
+    <li>Put a lock on every data item that might conceivably be subject to a data race. That can eliminate the benefits of concurrency almost as effectively as single threading because we easily get into a situation where all but one thread waits. Worse still, heavy use of locks increases the chances of deadlock, where a thread waits for another forever, and other locking problems.</li>
+    <li>Try to look carefully at the code and avoid data races by selectively adding locks. This may be the currently most popular approach, but it is error-prone.</li>
+    <li>Have a program detect all data races and either report them for the programmer to fix or automatically insert locks. Programs that can do that for programs of commercial size and complexity are not common. Programs that can do that and also guarantee the absence of deadlocks are still research projects.</li>
+    <li>Design the code so that threads communicate only through simple put-and-get-style interfaces that do not require two threads to directly manipulate a single memory location (§5.3.5.1, §42.4).</li>
+    <li>Use a higher-level library or tool that makes data sharing and/or concurrency implicit or sufficiently stylized to make sharing manageable. Examples include parallel implementations of algorithms in a library, directive-based tools (e.g., OpenMP), and transactional memory (often abbreviated to TM).</li>
+  </ul>
+  <p>One way of looking at the rest of this chapter is as a bottom-up approach to arrive at support for one variant of that last style of programming. In the process, we encounter the tools needed to support just about every way of avoiding data races.</p>
+  <p>Why must programmers suffer all this complexity? An alternative would be to provide only a simple, sequentially consistent model with minimal (or no) opportunities for data races. Two reasons:</p>
+  <ol>
+    <li>That is not the way the world is. The complexities of machine architectures are real, and a systems programming language, such as C++, must provide the tools for programmers to live with them. Maybe someday machine architects will deliver simpler alternatives, but for now someone must deal with a bewildering variety of low-level facilities provided by machine architects to deliver the performance that their customers demand.</li>
+    <li>We (the C++ standards committee) seriously considered that. We would have liked to provide a memory model that was an improved version of what Java and C# provide. That would have saved a lot of work for the committee and for some programmers. However, this idea was effectively vetoed by the providers of operating systems and virtual machines: they insisted that they needed roughly what was then provided by the various C++ implementations — what is now provided by the C++ standard. The alternative would be for your operating systems and your virtual machines to slow down ‘by a factor of two or more.’ I guess that programming language fanatics might have welcomed an opportunity to simplify C++ at the expense of other languages, but doing so would have been neither practical nor professional.</li>
+  </ol>
+  <p>Fortunately, most programmers never have to work directly at the lowest level of the hardware. Most programmers do not need to understand a memory model at all and can think of reordering problems as amusing curiosities: <em>write data-race-free code and don’t mess with memory order (§41.3); then the memory model guarantees that code executes as naively expected. It’s even better than sequential consistency.</em> I find machine architecture a fascinating topic, but as sensible and productive programmers, we stay away from the lowest levels of software whenever we can. Leave those for the experts and enjoy the higher levels that those experts provide for you.</p>
+</section>
+<section id="s41-3">
+  <h2><span class="num">41.3</span>Atomics</h2>
+  <p class="pages">Book pages 1198–1205</p>
+  <p>Lock-free programming is a set of techniques for writing concurrent programs without using explicit locks. Instead, the programmer relies on primitive operations (directly supported by hardware) to avoid data races (§41.2.4) for small objects (typically a single word or a double word). Primitive operations that do not suffer data races, often called <strong>atomic operations</strong>, can then be used in the implementation of higher-level concurrency mechanisms, such as locks, threads, and lock-free data structures.</p>
+  <p>With the notable exception of simple atomic counters, lock-free programming is for specialists. In addition to an understanding of language mechanisms, a detailed understanding of specific machine architectures and a knowledge of somewhat specialized implementation techniques are needed. Do not try lock-free programming with only the information provided here. The primary logical advantage of lock-free techniques over lock-based techniques is that classical locking problems, such as deadlock and starvation, cannot happen. For each atomic operation, it is guaranteed that every thread will eventually (and typically soon) make progress even if other threads compete for access to an atomic object. In addition, lock-free techniques can be significantly faster than lock-based alternatives.</p>
+  <p>The standard atomic types and operations provide a portable alternative to traditional ways of expressing lock-free code. Those typically either rely on assembly code or system-specific primitives. In this sense, the standard support for atomics is another step in C and C++’s long tradition of increasing portable and relatively comprehensible support for systems programming.</p>
+  <p>A <strong>synchronization operation</strong> is something that determines when a thread sees the effects of another thread; it determines what is considered to have happened before something else. Between synchronization operations a compiler and a processor are free to reorder code as long as the semantic rules of the language are maintained. In principle, nobody is looking and all that is affected is performance. A synchronization operation on one or more memory locations is a <em>consume operation</em>, an <em>acquire operation</em>, a <em>release operation</em>, or both an acquire and release operation (§iso.1.10):</p>
+  <ul>
+    <li>For an <strong>acquire operation</strong>, other processors will see its effect before any subsequent operation’s effect.</li>
+    <li>For a <strong>release operation</strong>, other processors will see every preceding operation’s effect before the effect of the operation itself.</li>
+    <li>A <strong>consume operation</strong> is a weaker form of an acquire operation. For a consume operation, other processors will see its effect before any subsequent operation’s effect, except that effects that do not depend on the consume operation’s value may happen before the consume operation.</li>
+  </ul>
+  <p>An atomic operation ensures that the state of the memory is as required by the specified memory order (§41.2.2). By default, the memory order is <code>memory_order_seq_cst</code> (sequentially consistent; §41.2.2). The standard memory orders are (§iso.29.3):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1199</span><span class="name">enum memory_order</span></div>
+<pre><code data-quote="c41_memory_order_enum">enum memory_order {
+    memory_order_relaxed,
+    memory_order_consume ,
+    memory_order_acquire ,
+    memory_order_release ,
+    memory_order_acq_rel,
+    memory_order_seq_cst
+};</code></pre>
+  </div>
+<p>The enumerations represent:</p>
+  <ul>
+    <li><code>memory_order_relaxed</code>: No operation orders memory.</li>
+    <li><code>memory_order_release</code>, <code>memory_order_acq_rel</code>, and <code>memory_order_seq_cst</code>: A store operation performs a release operation on the affected memory location.</li>
+    <li><code>memory_order_consume</code>: A load operation performs a consume operation on the affected memory location.</li>
+    <li><code>memory_order_acquire</code>, <code>memory_order_acq_rel</code>, and <code>memory_order_seq_cst</code>: a load operation performs an acquire operation on the affected memory location.</li>
+  </ul>
+  <p>As an example, consider (§iso.29.3) using atomic loads and stores (§41.3.1) to express a relaxed memory order:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1199</span><span class="name">// thread 1 / thread 2 — relaxed order</span></div>
+<pre><code data-quote="c41_relaxed_pair">// thread 1:
+    r1 = y.load(memory_order_relaxed);
+    x.store(r1,memory_order_relaxed);
+
+// thread 2:
+    r2 = x.load(memory_order_relaxed);
+    y.store(42,memory_order_relaxed);</code></pre>
+  </div>
+<p>This is allowed to produce <code>r2==42</code>, making it appear that time went backward in thread 2. That is, <code>memory_order_relaxed</code> allows this execution order:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1199</span><span class="name">the execution order memory_order_relaxed allows</span></div>
+<pre><code data-quote="c41_relaxed_order">y.store(42,memory_order_relaxed);
+r1 = y.load(memory_order_relaxed);
+x.store(r1,memory_order_relaxed);
+r2 = x.load(memory_order_relaxed);</code></pre>
+  </div>
+<p>For explanations, see the specialist literature, for example, [Boehm,2008] and [Williams,2012]. It is entirely architecture-specific whether a given memory order makes sense. Clearly, a relaxed memory model is not something to be directly used in application programming. Utilizing a relaxed memory model is an even more specialized task than general lock-free programming. I see it as something done by a small subset of operating system kernel, device driver, and virtual machine implementers. It can also be useful in machine-generated code (as gotos can be). If two threads really do not directly share data, some machine architectures deliver significant performance improvements through the use of a relaxed memory model at the cost of complexity in the implementation of message-passing primitives (e.g., <code>future</code> and <code>promise</code>).</p>
+  <p>To allow significant optimizations for architectures with relaxed memory models, the standard provides an attribute <code>[[carries_dependency]]</code> for transmitting memory order dependencies across function calls (§iso.7.6.4). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1200</span><span class="name">[[carries_dependency]] struct foo* f(int i)</span></div>
+<pre><code data-quote="c41_carries">[[carries_dependency]] struct foo* f(int i)
+{
+    // let the caller use memory_order_consume for the result:
+    return foo_head[i].load(memory_order_consume);
+}</code></pre>
+  </div>
+<p>You can also put <code>[[carries_dependency]]</code> on function arguments, and there is a function <code>kill_dependency()</code> for stopping the propagation of such dependencies. One of the designers of the C++ memory model, Lawrence Crowl, summarizes:</p>
+<blockquote class="epigraph">“Dependency ordering is probably the most complex concurrency feature. It’s really worth using when<br>
+<ul><li>you have a machine for which it matters,</li><li>you have a very high bandwidth read-mostly atomic data structure, and</li><li>you’re willing to spend a couple of weeks in testing and external reviews.</li></ul>
+This is real expert territory.”<cite>Lawrence Crowl, quoted in the book</cite></blockquote>
+<p>Consider yourself warned.</p>
+  <h3 id="s41-3-1">41.3.1 atomic Types</h3>
+  <p class="pages">Book pages 1200–1203</p>
+  <p>An atomic type is a specialization of the <code>atomic</code> template. An operation on an object of an atomic type is atomic. That is, it is performed by a single thread without interference from other threads. The operations on atomics are very simple: loads and stores, swapping, incrementing, etc., on a simple object (usually a single memory location; §41.2.1). They have to be simple or the hardware can’t handle them directly.</p>
+  <p>The following tables aim to give a first impression and an overview (only). Unless explicitly stated, the memory order is <code>memory_order_seq_cst</code> (sequentially consistent). Here are the constructions:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1200</span><span class="name">atomic x / atomic x {} / atomic x {t}</span></div>
+<pre><code data-quote="c41_atomic_construct">atomic x;
+atomic x {};
+atomic x {t};</code></pre>
+  </div>
+<p>Here are the general operations on <code>atomic&lt;T&gt;</code> (§iso.29.5):</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1201</span><span class="name">atomic&lt;T&gt; — the construction &amp; access operations</span></div>
+<pre><code data-quote="c41_atomic_ops">x=t
+t=x
+x.is_lock_free()
+x.store(t) x.val=t
+x.store(t,order)
+t=x.load() t=x.val
+t=x.load(order)
+t2=x.exchange(t)
+
+t2=x.exchange(t,order)
+
+b=x.compare_exchange_weak(rt,t)
+b=x.compare_exchange_weak(rt,t,o1,o2)
+
+b=x.compare_exchange_weak(rt,t,order)
+
+b=x.compare_exchange_strong(rt,t,o1,o2)
+b=x.compare_exchange_strong(rt,t,order)
+b=x.compare_exchange_strong(rt,t)</code></pre>
+  </div>
+<p>There are no copy or move operations for atomics. The assignment operator and constructor take values of the contained type <code>T</code> and access the contained value. A default atomic (without an explicit <code>{}</code>) is uninitialized to allow the C standard library to be compatible.</p>
+<p>The <code>is_lock_free()</code> operation is there so that you can test if these operations are lock free or if they have been implemented using a lock. On all major implementations, <code>is_lock_free()</code> returns <code>true</code> for integral and pointer types.</p>
+<p>The atomic facilities are designed for types that map to a simple built-in type. Expect <code>atomic&lt;T&gt;</code> to be implemented using locks if <code>T</code> objects are large. The template argument type <code>T</code> must be trivially copyable (must not have user-defined copy operations).</p>
+<p>The initialization of an atomic variable is not an atomic operation, so an initialization may have a data race with an access from another thread (§iso.29.6.5). However, a data race with an initialization is quite hard to achieve. As ever, keep initialization of nonlocal objects simple and prefer to initialize with constant expressions (you can’t have a data race before the program starts).</p>
+<p>A simple atomic variable is close to ideal for a shared counter, such as a use count for a shared data structure. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1201–1202</span><span class="name">template&lt;typename T&gt; class shared_ptr</span></div>
+<pre><code data-quote="c41_shared_ptr">template&lt;typename T&gt;
+class shared_ptr {
+public:
+    // ...
+
+    ~shared_ptr()
+    {
+        if (--*puc) delete p;
+    }
+private:
+    T* p;              // pointer to shared object
+    atomic&lt;int&gt;* puc;  // pointer to use count
+};</code></pre>
+  </div>
+<p>Here, <code>*puc</code> is an atomic (allocated somewhere by a <code>shared_ptr</code> constructor), so that the decrement operation (<code>--</code>) is atomic and the new value is correctly reported in the thread destroying a <code>shared_ptr</code>.</p>
+<p>The first argument of a compare-and-exchange operation (<code>rt</code> in the table) is a reference so that the object referred to can be updated if the operation fails to update its target (<code>x</code> in the table). The difference between <code>compare_exchange_strong()</code> and <code>compare_exchange_weak()</code> is that the weak version can fail for ‘spurious reasons.’ That is, some peculiarity of the hardware or the implementation of <code>x.compare_exchange_weak(rt,t)</code> may cause a failure even if <code>x.val==rt</code>. Allowing such failures makes <code>compare_exchange_weak()</code> implementable on architectures where <code>compare_exchange_strong()</code> would be difficult or relatively expensive.</p>
+<p>The classic compare-and-swap loop can be written like this:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1202</span><span class="name">atomic&lt;int&gt; val — the compare_exchange_weak loop</span></div>
+<pre><code data-quote="c41_cas_loop">atomic&lt;int&gt; val = 0;
+// ...
+int expected = val.load();                             // read current value
+do {
+    int next = fct(expected);                          // calculate new value
+} while (!val.compare_exchange_weak(expected,next));  // write next to val or to expected</code></pre>
+  </div>
+<p>The value of <code>expected</code> is ‘the current value of <code>val</code> as seen by this thread.’ So, since <code>expected</code> is updated to the current value each time the <code>compare_exchange_weak()</code> is executed, we should never get an infinite loop.</p>
+<p>Operations like <code>compare_exchange_strong()</code> are widely known as compare-and-swap operations (CAS operations). There is a potentially serious problem with all CAS operations (in any language and on any machine) known as the <strong>ABA problem</strong>. Consider adding a node at the head of a very simple lock-free singly-linked list if the data value is less than the head’s data:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1202</span><span class="name">ABA example — atomic&lt;Link*&gt; head + linked-list insert</span></div>
+<pre><code data-quote="c41_aba_insert">extern atomic&lt;Link*&gt; head;                     // the shared head of a linked list
+
+Link* nh = new Link(data,nullptr);             // make a link ready for insertion
+Link* h = head.load();                         // read the shared head of the list
+do {
+    if (h-&gt;data&lt;data) break;                   // if so, insert elsewhere
+    nh-&gt;next = h;                              // next element is the previous head
+} while (!head.compare_exchange_weak(h,nh));  // write nh to head or to h</code></pre>
+  </div>
+<p>This is a simplified version of code that would insert data at the right position in an ordered linked list. I read the head, use it as the next of my new <code>Link</code>, and then write the pointer to my new <code>Link</code> to <code>head</code>. I do that repeatedly until no other thread has managed to change the head while I was getting <code>nh</code> ready.</p>
+<p>Let us examine this code in some detail. Call the value of <code>head</code> that I read <strong>A</strong>. If no other thread changed the value of <code>head</code> before I executed my <code>compare_exchange_weak()</code>, it finds <strong>A</strong> in <code>head</code> and succeeds in replacing it with my <code>nh</code>. If some other thread changed the value of <code>head</code> to <strong>B</strong> after I read <strong>A</strong>, my <code>compare_exchange_weak()</code> will fail, and I’ll go around my loop to read <code>head</code> again. This looks right. What could possibly go wrong? Well, after I read the value <strong>A</strong>, some other thread changed the value of <code>head</code> to <strong>B</strong> and recycled the <code>Link</code>. Then, some thread reused the node <strong>A</strong> and reinserted it at the head of the list. Now my <code>compare_exchange_weak()</code> finds <strong>A</strong> and does the update. However, the list had changed; the value of <code>head</code> went from <strong>A</strong> to <strong>B</strong> and then back to <strong>A</strong>. That change may be significant in many different ways, but in this simplified example, <code>A->data</code> may have changed so that the critical data comparison may be wrong. ABA problems can be very subtle and hard to detect. There are a variety of ways of dealing with the ABA problem [Dechev,2010]. I mention it here primarily to warn about the subtleties of lock-free programming.</p>
+<p>Integral atomic types offer atomic arithmetic and bit operations:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Integral atomic types (§iso.29.6.3) — quoted as a table</span></div>
+    <div class="scroll">
+      <table data-table="c41_integral_ops_table">
+        <thead><tr><th>Signature</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>z=x.fetch_add(y)</td><td>x.val+=y; z is the previous x.val</td></tr>
+<tr><td>z=x.fetch_add(y,order)</td><td>z=x.fetch_add(y); use order</td></tr>
+<tr><td>z=x.fetch_sub(y)</td><td>x.val−=y; z is the previous x.val</td></tr>
+<tr><td>z=x.fetch_sub(y,order)</td><td>z=x.fetch_sub(y); use order</td></tr>
+<tr><td>z=x.fetch_and(y)</td><td>x.val&amp;=y; z is the previous x.val</td></tr>
+<tr><td>z=x.fetch_and(y,order)</td><td>z=x.fetch_and(y); use order</td></tr>
+<tr><td>z=x.fetch_or(y)</td><td>x.val|=y; z is the previous x.val</td></tr>
+<tr><td>z=x.fetch_or(y,order)</td><td>z=x.fetch_or(y); use order</td></tr>
+<tr><td>z=x.fetch_xor(y)</td><td>x.valˆ=y; z is the previous x.val</td></tr>
+<tr><td>z=x.fetch_xor(y,order)</td><td>z=x.fetch_xor(y); use order</td></tr>
+<tr><td>++x</td><td>++x.val; return x.val</td></tr>
+<tr><td>x++</td><td>x.val++; return previous x.val</td></tr>
+<tr><td>−−x</td><td>−−x.val; return x.val</td></tr>
+<tr><td>x−−</td><td>x.val−−; return previous x.val</td></tr>
+<tr><td>x+=y</td><td>x.val+=y; return x.val</td></tr>
+<tr><td>x−=y</td><td>x.val−=y; return x.val</td></tr>
+<tr><td>x&amp;=y</td><td>x.val&amp;=y; return x.val</td></tr>
+<tr><td>x|=y</td><td>x.val|=y; return x.val</td></tr>
+<tr><td>xˆ=y</td><td>x.valˆ=y; return x.val</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>Consider the popular double-checked locking idiom. The basic idea is that if initializing some <code>x</code> must be done under a lock, you may not want to incur the cost of acquiring that lock every time you access <code>x</code> to see if the initialization has been done. Instead, you lock and initialize only if a variable <code>x_init</code> is false:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1204</span><span class="name">double-checked locking — X x / mutex lx / atomic&lt;bool&gt; x_init</span></div>
+<pre><code data-quote="c41_dcl_double">X x;                          // we need a lock to initialize an X
+mutex lx;                     // the mutex to be used to lock x during initialization
+atomic&lt;bool&gt; x_init {false};  // an atomic used to minimize locking
+
+void some_code()
+{
+    if (!x_init) {            // proceed if x is uninitialized
+        lx.lock();
+        if (!x_init) {        // proceed if x is still uninitialized
+            // ... initialize x ...
+            x_init = true;
+        }
+        lx.unlock();
+    }
+    // ... use x ...
+}</code></pre>
+  </div>
+<p>Had <code>init_x</code> not been atomic, instruction reordering could have moved the initialization of <code>x</code> ahead of the apparently unrelated test of <code>init_x</code> (see §41.2.2). Making <code>init_x</code> atomic prevents that. The <code>!x_init</code> relies on the implicit conversion from an <code>atomic&lt;T&gt;</code> to a <code>T</code>. This code can be simplified further by using RAII (§42.3.1.4). The double-checked locking idiom is represented in the standard library by <code>once_flag</code> and <code>call_once()</code> (§42.3.3), so you don’t have to write such code directly.</p>
+  <div class="watch"><b>Watch out:</b> The book’s prose says <code>init_x</code>, but the listing uses <code>x_init</code> — both in the declaration <code>atomic&lt;bool&gt; x_init {false};</code> and in the uses <code>!x_init</code>, <code>x_init = true;</code>. The listing is kept verbatim.</div>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — the double-checked locking idiom: <code>dlock41.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">dlock41.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c41dlock" data-std="c++17" data-file="dlock41.cpp">#include &lt;atomic&gt;
+#include &lt;mutex&gt;
+#include &lt;sstream&gt;
+#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+// §41.3.1 Double-checked locking (§41.3.1, book p. 1203)
+static int x = 0;
+static std::mutex lx;
+static std::atomic&lt;bool&gt; x_init{false};
+
+void some_code() {
+    if (!x_init) {
+        lx.lock();
+        if (!x_init) {
+            x = 42;                    // ... initialize x ...
+            x_init = true;
+        }
+        lx.unlock();
+    }
+    // ... use x ...
+}
+
+int main() {
+    std::thread t1(some_code);
+    std::thread t2(some_code);
+    t1.join();
+    t2.join();
+    std::cout &lt;&lt; "shared x = " &lt;&lt; x &lt;&lt; "\n";
+    std::cout &lt;&lt; "x_init = " &lt;&lt; x_init.load() &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c41dlock">shared x = 42
+x_init = 1</pre>
+  </div>
+  </details>
+<p>The standard library also supports atomic pointers:</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">atomic&amp;lt;T*&amp;gt; for pointers (§iso.29.6.4) — quoted as a table</span></div>
+    <div class="scroll">
+      <table data-table="c41_pointer_ops_table">
+        <thead><tr><th>Signature</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>z=x.fetch_add(y)</td><td>x.val+=y; z is the previous x.val</td></tr>
+<tr><td>z=x.fetch_add(y,order)</td><td>z=x.fetch_add(y); use order</td></tr>
+<tr><td>z=x.fetch_sub(y)</td><td>x.val−=y; z is the previous x.val</td></tr>
+<tr><td>z=x.fetch_sub(y,order)</td><td>z=x.fetch_sub(y); use order</td></tr>
+<tr><td>++x</td><td>++x.val; return x.val</td></tr>
+<tr><td>x++</td><td>x.val++; return previous x.val</td></tr>
+<tr><td>−−x</td><td>−−x.val; return x.val</td></tr>
+<tr><td>x−−</td><td>x.val−−; return previous x.val</td></tr>
+<tr><td>x+=y</td><td>x.val+=y; return x.val</td></tr>
+<tr><td>x−=y</td><td>x.val−=y; return x.val</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+<p>To allow the C standard library to be compatible, the atomic member function types have freestanding equivalents:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · pp. 1204–1205</span><span class="name">atomic_* free functions — freestanding equivalents</span></div>
+<pre><code data-quote="c41_freestanding_ops">atomic_is_lock_free(p)
+atomic_init(p,v)
+
+atomic_store(p,v)
+x=atomic_load(p)
+x=atomic_load(p)
+b=atomic_compare_exchange_weak(p,q,v)</code></pre>
+  </div>
+<p>There are about 70 more functions, of which these are the only ones highlighted in the book.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — compare_exchange_weak + fetch_add: <code>cas41.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">cas41.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c41cas" data-std="c++17" data-file="cas41.cpp">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+
+static std::atomic&lt;int&gt; val{0};
+
+static int fct(int expected) { return expected + 1; }
+
+int main() {
+    int expected = val.load(std::memory_order_relaxed);
+    for (int attempt = 0; ; ++attempt) {
+        int next = fct(expected);
+        std::cout &lt;&lt; "expected = " &lt;&lt; expected
+                  &lt;&lt; ", next = " &lt;&lt; next &lt;&lt; "\n";
+        if (val.compare_exchange_weak(expected, next,
+                                      std::memory_order_relaxed))
+            break;
+    }
+    std::cout &lt;&lt; "CAS loop result: val = " &lt;&lt; val.load() &lt;&lt; "\n";
+
+    std::atomic&lt;int&gt; counter{0};
+    for (int i = 0; i &lt; 5; ++i) counter.fetch_add(1);
+    std::cout &lt;&lt; "fetch_add x5: counter = " &lt;&lt; counter.load() &lt;&lt; "\n";
+
+    std::atomic&lt;int&gt; incVal{10};
+    int old = incVal.fetch_add(3);
+    std::cout &lt;&lt; "fetch_add(3) from 10: old = " &lt;&lt; old
+              &lt;&lt; ", new = " &lt;&lt; incVal.load() &lt;&lt; "\n";
+
+    int old2 = incVal.fetch_add(-2);
+    std::cout &lt;&lt; "fetch_add(-2): old = " &lt;&lt; old2
+              &lt;&lt; ", final = " &lt;&lt; incVal.load() &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c41cas">expected = 0, next = 1
+CAS loop result: val = 1
+fetch_add x5: counter = 5
+fetch_add(3) from 10: old = 10, new = 13
+fetch_add(-2): old = 13, final = 11</pre>
+  </div>
+  </details>
+  <div class="watch"><b>Watch out:</b> The book’s table prints <code>x=atomic_load(p)</code> twice in a row with different meanings — “Assign ∗p to x” and “Load ∗p into x” — with only the comment to tell them apart. The table is kept verbatim; it looks like a mistake in the book.</div>
+<h3 id="s41-3-2">41.3.2 Flags and Fences</h3>
+  <p class="pages">Book pages 1205–1206</p>
+  <p>In addition to the support for atomic types, the standard library offers two lower-level synchronization facilities: atomic flags and fences. The primary use of these is to implement the lowest-level atomic facilities, such as spinlocks and the atomic types. They are the only lock-free mechanisms that are guaranteed to be supported on every implementation (though all major platforms support atomic types). Essentially no programmers need to use flags or fences. Those who do usually work closely with machine architects.</p>
+  <h4 id="s41-3-2-1">41.3.2.1 atomic Flags</h4>
+  <p class="pages">Book page 1205</p>
+  <p>An atomic flag is the simplest atomic type and the only one with operations guaranteed to be atomic for every implementation. An atomic flag represents a single bit of information. If necessary, the other atomic types can be implemented using atomic flag. The two possible values of an atomic flag are called <strong>set</strong> and <strong>clear</strong>.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1205</span><span class="name">atomic_flag — test_and_set / clear / explicit / free functions</span></div>
+<pre><code data-quote="c41_flag_ops">atomic_flag fl;
+atomic_flag fl{};
+atomic_flag fl{ATOMIC_FLAG_INIT};
+b=fl.test_and_set()
+b=fl.test_and_set(order)
+
+fl.clear()
+fl.clear(order)
+b=atomic_flag_test_and_set(flp)
+b=atomic_flag_test_and_set_explicit(flp,order)
+
+atomic_flag_clear(flp)
+atomic_flag_clear_explicit(flp,order)</code></pre>
+  </div>
+<p>The <code>bool</code> return values are true for <strong>set</strong> and false for <strong>clear</strong>.</p>
+  <div class="watch"><b>Watch out:</b> The book notes that <code>{}</code> initialization of an atomic flag seems to make sense — a machine where clear is 1 is rumored to exist. Clearing using <code>ATOMIC_FLAG_INIT</code> is the only portable and reliable way of initializing an atomic flag, and <code>ATOMIC_FLAG_INIT</code> is an implementation-supplied macro.</div>
+<p>You can think of an atomic flag as a very simple spin lock:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1206</span><span class="name">class spin_mutex — an atomic_flag spin lock</span></div>
+<pre><code data-quote="c41_spin_mutex">class spin_mutex {
+    atomic_flag flag = ATOMIC_FLAG_INIT;
+public:
+    void lock() { while(flag.test_and_set()); }
+    void unlock() { flag.clear(); }
+};</code></pre>
+  </div>
+<p>Note that spin locks can easily become very expensive. As usual, I leave the memory orders and their proper use to the specialist literature.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — the spin-lock pattern of §41.3.2.1: <code>spin41.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">spin41.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c41spin" data-std="c++17" data-file="spin41.cpp">#include &lt;atomic&gt;
+#include &lt;thread&gt;
+#include &lt;iostream&gt;
+#include &lt;chrono&gt;
+
+class spin_mutex {
+    std::atomic_flag flag = ATOMIC_FLAG_INIT;
+public:
+    void lock()   { while (flag.test_and_set()) {} }
+    void unlock() { flag.clear(); }
+};
+
+static spin_mutex m;
+static int shared = 0;
+
+void worker(int, int n) {
+    for (int i = 0; i &lt; n; ++i) {
+        m.lock();
+        ++shared;
+        m.unlock();
+    }
+}
+
+int main() {
+    std::thread t1(worker, 1, 1000);
+    std::thread t2(worker, 2, 1000);
+    t1.join();
+    t2.join();
+    std::cout &lt;&lt; "shared after 2 threads x 1000 increments: " &lt;&lt; shared &lt;&lt; '\n';
+    std::cout &lt;&lt; "expected 2000 \n";
+}</code></pre>
+<pre class="output" data-for="c41spin">shared after 2 threads x 1000 increments: 2000
+expected 2000</pre>
+  </div>
+  </details>
+<h4 id="s41-3-2-2">41.3.2.2 Fences</h4>
+  <p class="pages">Book page 1206</p>
+  <p>A fence, also known as a memory barrier, is an operation that restricts operation reordering according to some specified memory ordering (§41.2.3). The fence operations do not do anything else. Think of them as simply slowing down a program to a safe speed, allowing the memory hierarchy to reach a reasonably well-defined state.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1206</span><span class="name">fences — atomic_thread_fence / atomic_signal_fence</span></div>
+<pre><code data-quote="c41_fences">atomic_thread_fence(order)
+atomic_signal_fence(order)</code></pre>
+  </div>
+<p>Fences are used in combination with atomics (needed to observe the effects of the fences).</p>
+  <div class="tablebox">
+    <div class="codebar"><span class="tag book">From the book</span><span class="name">Fences (§iso.29.8) — quoted as a table</span></div>
+    <div class="scroll">
+      <table data-table="c41_fences_table">
+        <thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>atomic_thread_fence(order)</td><td>Enforce memory order order</td></tr>
+<tr><td>atomic_signal_fence(order)</td><td>Enforce memory order order for a thread and a signal handler executed on that thread</td></tr>
+</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<section id="s41-4">
+  <h2><span class="num">41.4</span>volatile</h2>
+  <p class="pages">Book pages 1206–1207</p>
+  <p>The <code>volatile</code> specifier is used to indicate that an object can be modified by something external to the thread of control. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1206</span><span class="name">volatile const long clock_register</span></div>
+<pre><code data-quote="c41_volatile_decl">volatile const long clock_register;  // updated by the hardware clock</code></pre>
+  </div>
+<p>A <code>volatile</code> specifier basically tells the compiler not to optimize away apparently redundant reads and writes. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1206</span><span class="name">auto t1 { clock_register } / auto t2 { clock_register }</span></div>
+<pre><code data-quote="c41_volatile_reads">auto t1 {clock_register};
+// ... no use of clock_register here ...
+auto t2 {clock_register};</code></pre>
+  </div>
+<p>Had <code>clock_register</code> not been <code>volatile</code>, the compiler would have been perfectly entitled to eliminate one of the reads and assume <code>t1==t2</code>. Do not use <code>volatile</code> except in low-level code that deals directly with hardware.</p>
+<p>Do not assume that <code>volatile</code> has special meaning in the memory model. It does not. It is not — as in some later languages — a synchronization mechanism. To get synchronization, use an atomic (§41.3), a mutex (§42.3.1), or a <code>condition_variable</code> (§42.3.4).</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — volatile reads: <code>volatile41.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">volatile41.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c41volatile" data-std="c++17" data-file="volatile41.cpp">#include &lt;iostream&gt;
+
+volatile const long clock_register = 42;   // updated by the hardware clock
+
+volatile const long* p = &amp;clock_register;
+
+int main() {
+    auto t1 { clock_register };
+    auto t2 { *p };
+    std::cout &lt;&lt; "t1 = " &lt;&lt; t1 &lt;&lt; "\n";
+    std::cout &lt;&lt; "t2 = " &lt;&lt; t2 &lt;&lt; "\n";
+    std::cout &lt;&lt; "two reads, both volatile: the compiler is not allowed to assume t1 == t2\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c41volatile">t1 = 42
+t2 = 42
+two reads, both volatile: the compiler is not allowed to assume t1 == t2</pre>
+  </div>
+  </details>
+</section>
+<section id="s41-5">
+  <h2><span class="num">41.5</span>Advice</h2>
+  <p class="pages">Book page 1207</p>
+  <ol class="numbered" id="ch41-adv-rules">
+    <li>Use concurrency to improve responsiveness or to improve throughput; §41.1.</li>
+    <li>Work at the highest level of abstraction that you can afford; §41.1.</li>
+    <li>Prefer <code>packaged_task</code> and futures over direct use of threads and mutexes; §41.1.</li>
+    <li>Prefer mutexes and <code>condition_variables</code> over direct use of atomics except for simple counters; §41.1.</li>
+    <li>Avoid explicitly shared data whenever you can; §41.1.</li>
+    <li>Consider processes as an alternative to threads; §41.1.</li>
+    <li>The standard-library concurrency facilities are type safe; §41.1.</li>
+    <li>The memory model exists to save most programmers from having to think about the machine architecture level of computers; §41.2.</li>
+    <li>The memory model makes memory appear roughly as naively expected; §41.2.</li>
+    <li>Separate threads accessing separate bit-fields of a struct may interfere with each other; §41.2.</li>
+    <li>Avoid data races; §41.2.4.</li>
+    <li>Atomics allow for lock-free programming; §41.3.</li>
+    <li>Lock-free programming can be essential for avoiding deadlock and to ensure that every thread makes progress; §41.3.</li>
+    <li>Leave lock-free programming to experts; §41.3.</li>
+    <li>Leave relaxed memory models to experts; §41.3.</li>
+    <li>A <code>volatile</code> tells the compiler that the value of an object can be changed by something that is not part of the program; §41.4.</li>
+    <li>A C++ <code>volatile</code> is not a synchronization mechanism; §41.4.</li>
+  </ol>
+</section>
 <section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all forty chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all forty-one chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -63742,6 +64430,8 @@ uniform [0:5], seed 42, 20 values: 2 1 2 3 2 0 3 0 2 1 1 0 5 3 0 5 2 4 1 3</pre>
     <li>For convenience interfaces (§39.5), C++17 <code>std::isspace</code> (<code>&lt;locale&gt;</code>) takes a locale explicitly and is the recommended modern spelling for character classification.</li>
     <li>Since C++11, <code>std::numeric_limits</code> has been the preferred way to discover limits of built-in numeric types; C++20 added <code>std::numbers</code> for mathematical constants such as <code>numbers::pi</code>, and C++23 added <code>std::constexpr</code> input/output of numeric types.</li>
     <li>The <code>valarray</code> and <code>&lt;numeric&gt;</code> facilities are not designed to be the fastest way to write numeric code — for hot loops, a hand-tuned loop or a <code>std::span</code>-based implementation is usually better; <code>valarray</code> leans on compiler optimization rather than library-level double-buffering.</li>
+    <li>C++11 shipped the atomics API by which §41.3 writes lock-free code — <code>std::atomic</code>, <code>atomic_flag</code>, fences and the memory-order enumerations — and since then <code>std::jthread</code> (C++20), <code>std::latch</code>, <code>std::barrier</code> and <code>std::semaphore</code> (also C++20) have made the highest level of concurrency even easier to use from <em>this</em> chapter.</li>
+    <li>The C++11 atomics are lock-free where the platform supports it; <code>is_lock_free()</code> is the portable way to check. Since C++20, the atomic operations are <code>constexpr</code>, so properties such as <code>is_lock_free()</code> can also be checked at compile time.</li>
     <li>C++11/14/17 <strong>error codes</strong> are subsumed by <code>std::system_error</code> plus the <code>error_category</code>/<code>error_code</code> framework;</li>
     <li>error conditions in user code should usually be <code>std::expected</code> (C++23) or C++20 <code>std::optional</code> rather than return codes.</li>
     <li><code>&lt;expected&gt;</code> (C++23) carries a value-or-error — a typed alternative to the exception-vs-error-code trade-off.</li>
@@ -63754,7 +64444,7 @@ uniform [0:5], seed 42, 20 values: 2 1 2 3 2 0 3 0 2 1 1 0 5 3 0 5 2 4 1 3</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–40 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–41 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
