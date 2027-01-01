@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapters 1–43 Summary · The C++ Programming Language</title>
+<title>Chapters 1–44 Summary · The C++ Programming Language</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-size='14' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3EC+%3C/text%3E%3C/svg%3E">
 <style>
   :root{
@@ -159,6 +159,11 @@
   .grammar{border:1px solid var(--code-border); border-radius:12px; overflow:hidden; margin:14px 0}
   .grammar pre{background:var(--code-bg); font-size:12.4px}
   .grammar .codebar .name{font-family:inherit}
+  .fig{border:1px solid var(--code-border); border-radius:12px; padding:12px 16px; margin:14px 0; background:var(--code-bg)}
+  .figcap{color:var(--muted); font-size:.82rem; margin:0 0 8px; letter-spacing:.05em; text-transform:uppercase}
+  .tablecap{color:var(--muted); font-size:.85rem; margin:6px 0 0; text-align:center}
+  .keywordlist{border-left:3px solid var(--code-border); padding-left:12px; margin:10px 0}
+  .keywordlist code{background:var(--card)}
   .grammar pre b{color:var(--tok-k); font-weight:600}
   .grammar pre sub{font-size:.74em; color:var(--muted); vertical-align:baseline; position:relative; top:.22em}
   @media print{ nav.toc, .codebar button{display:none} .layout{display:block} }
@@ -1288,6 +1293,25 @@
     <li><a href="#s43-8">43.8 Advice</a></li>
     <li><a href="#since">Since this edition</a></li>
   </ul>
+  <h2>Chapter 44</h2>
+  <ul>
+    <li><a href="#ch44">Chapter 44 overview</a></li>
+    <li><a href="#s44-1">44.1 Introduction</a></li>
+    <li><a href="#s44-2">44.2 C++11 Extensions</a></li>
+    <li><a class="sub" href="#s44-2-1">44.2.1 Language Features</a></li>
+    <li><a class="sub" href="#s44-2-2">44.2.2 Standard-Library Components</a></li>
+    <li><a class="sub" href="#s44-2-3">44.2.3 Deprecated Features</a></li>
+    <li><a class="sub" href="#s44-2-4">44.2.4 Coping with Older C++ Implementations</a></li>
+    <li><a href="#s44-3">44.3 C/C++ Compatibility</a></li>
+    <li><a class="sub" href="#s44-3-1">44.3.1 C and C++ Are Siblings</a></li>
+    <li><a class="sub" href="#s44-3-2">44.3.2 “Silent” Differences</a></li>
+    <li><a class="sub" href="#s44-3-3">44.3.3 C Code That Is Not C++</a></li>
+    <li><a class="sub" href="#s44-3-3-1">44.3.3.1 “Classic C” Problems</a></li>
+    <li><a class="sub" href="#s44-3-3-2">44.3.3.2 C Features Not Adopted by C++</a></li>
+    <li><a class="sub" href="#s44-3-4">44.3.4 C++ Code That Is Not C</a></li>
+    <li><a href="#s44-4">44.4 Advice</a></li>
+    <li><a href="#since">Since this edition</a></li>
+  </ul>
 </nav>
 
 <main>
@@ -1303,7 +1327,7 @@
   <strong>About the pictures and code:</strong> Chapter 1 of the book has <strong>no figures and no code listings</strong>.
   It is an orientation chapter made of prose and lists. Every diagram and program in the Chapter 1 part is an
   <strong>original illustration made for this summary</strong>. The programs were compiled and run, and the output
-  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch43">43</a>, further down, include the book’s own figures and code listings.
+  boxes show what they printed. Chapters <a href="#ch2">2</a> to <a href="#ch44">44</a>, further down, include the book’s own figures and code listings.
 </div>
 
 <section id="overview">
@@ -66836,11 +66860,829 @@ bsearch for id=1: found</pre>
     <li>Don’t use <code>longjmp()</code>; instead, throw an exception; §43.7.</li>
   </ol>
 </section>
-<section id="since" class="since">
+<header class="hero" id="ch44">
+  <p class="eyebrow">Chapter 44 · Study summary · Part IV: The Standard Library</p>
+  <h1>Compatibility</h1>
+  <p class="book">Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition (2013) · book pages 1267–1279</p>
+  <blockquote class="epigraph">You go ahead and follow your customs,<br>and I´ll follow mine.<cite>C. Napier, Chapter 44 divider page</cite></blockquote>
+</header>
+
+<div class="notice">
+  Code listings are reproduced verbatim (marked <span class="tag book">From the book</span> with the page) — including the book’s own
+  errors, which are kept verbatim and flagged. The tables of §44.3.1 (the Venn diagram) and §44.3.3 (the keyword lists)
+  are quoted as tables, and the folded <span class="tag">Original code</span> programs are checked with g++ in C++17 mode. Any
+  “Watch out” notes flag the book’s own errors, leftovers, and typos, which are kept verbatim.
+</div>
+<section id="ch44-overview">
+  <h2>Chapter 44 in one minute</h2>
+  <ul>
+    <li><strong>What it covers</strong> — the differences between Standard C++ and earlier versions, and between Standard C++ and Standard C (C11): what is new in C++11, and the differences that can cause problems.</li>
+    <li><strong>C++11 extensions</strong> — 40 language features and 27 standard-library components, plus the deprecated features and how to cope with older C++ implementations (notably C++98).</li>
+    <li><strong>C/C++ compatibility</strong> — C and C++ are “siblings” (both descendants of K&amp;R C); the <em>silent differences</em>; C code that is not C++; C++ code that is not C.</li>
+    <li><strong>Advice</strong> — 17 items: start small, learn C++(11) properly, convert C to C++ carefully, prefer standard facilities, and use <code>extern "C"</code> when linking to C.</li>
+  </ul>
+</section>
+<section id="s44-1">
+  <h2><span class="num">44.1</span>Introduction</h2>
+  <p class="pages">Book pages 1267–1268</p>
+  <p>This chapter discusses the differences between Standard C++ (as defined by ISO/IEC 14882-2011) and earlier versions (such as ISO/IEC 14882-1998), Standard C (as defined by ISO/IEC 9899-2011) and earlier versions (such as Classic C). The purposes are:</p>
+  <ul>
+    <li>to concisely list what is new in C++11;</li>
+    <li>to document differences that can cause problems for a programmer;</li>
+    <li>to point to ways of dealing with problems.</li>
+  </ul>
+  <p>Most compatibility problems surface when people try to upgrade a C program to a C++ program, try to port a C++ program from an older version of C++ to a newer one (e.g., C++98 to C++11), or try to compile C++ using modern features with an older compiler. The aim here is not to enumerate every possible compatibility problem but rather to list the most frequently occurring problems and present their standard solutions.</p>
+  <p>When you look at compatibility issues, a key question to consider is the <em>range of implementations</em> under which a program needs to work. For learning C++, it makes sense to use the most complete and helpful implementation; for delivering a product, a more conservative strategy might be in order to maximize the number of systems the product can run on. In the past, this has been a reason (and more often just an excuse) to avoid C++ features deemed novel. However, implementations are converging, so the need for portability across platforms is less cause for extreme caution than it once was.</p>
+  <div class="watch"><b>Watch out:</b> the chapter divider’s epigraph — <em>“You go ahead and follow your customs, and I’ll follow mine.”</em> (C. Napier) — is printed by the book with an acute accent in <code>I´ll</code> rather than an apostrophe. The epigraph is kept verbatim as the book prints it.</div>
+</section>
+<section id="s44-2">
+  <h2><span class="num">44.2</span>C++11 Extensions</h2>
+  <p class="pages">Book pages 1268–1271</p>
+  <p>First, the language features and standard-library components that have been added to C++ for the C++11 standard are listed. Next, ways of coping with older versions (notably C++98) are discussed.</p>
+</section>
+<section id="s44-2-1">
+  <h2><span class="num">44.2.1</span>Language Features</h2>
+  <p class="pages">Book pages 1268–1269</p>
+  <p>Looking at a list of language features can be quite bewildering. Remember that a language feature is not meant to be used in isolation. In particular, most features that are new in C++11 make no sense in isolation from the framework provided by older features. The order is roughly that of first occurrence in this book:</p>
+  <ol class="numbered">
+    <li>Uniform and general initialization using <code>{}</code>-lists (§2.2.2, §6.3.5)</li>
+    <li>Type deduction from initializer: <code>auto</code> (§2.2.2, §6.3.6.1)</li>
+    <li>Prevention of narrowing (§2.2.2, §6.3.5)</li>
+    <li>Generalized and guaranteed constant expressions: <code>constexpr</code> (§2.2.3, §10.4, §12.1.6)</li>
+    <li>Range-for-statement (§2.2.5, §9.5.1)</li>
+    <li>Null pointer keyword: <code>nullptr</code> (§2.2.5, §7.2.2)</li>
+    <li>Scoped and strongly typed enums: <code>enum class</code> (§2.3.3, §8.4.1)</li>
+    <li>Compile-time assertions: <code>static_assert</code> (§2.4.3.3, §24.4)</li>
+    <li>Language mapping of <code>{}</code>-list to <code>std::initializer_list</code> (§3.2.1.3, §17.3.4)</li>
+    <li>Rvalue references (enabling move semantics; §3.3.2, §7.7.2)</li>
+    <li>Nested template arguments ending with <code>&gt;&gt;</code> (no space between the <code>&gt;</code>s; §3.4.1)</li>
+    <li>Lambdas (§3.4.3, §11.4)</li>
+    <li>Variadic templates (§3.4.4, §28.6)</li>
+    <li>Type and template aliases (§3.4.5, §6.5, §23.6)</li>
+    <li>Unicode characters (§6.2.3.2, §7.3.2.2)</li>
+    <li><code>long long</code> integer type (§6.2.4)</li>
+    <li>Alignment controls: <code>alignas</code> and <code>alignof</code> (§6.2.9)</li>
+    <li>The ability to use the type of an expression as a type in a declaration: <code>decltype</code> (§6.3.6.1)</li>
+    <li>Raw string literals (§7.3.2.1)</li>
+    <li>Generalized POD (§8.2.6)</li>
+    <li>Generalized unions (§8.3.1)</li>
+    <li>Local classes as template arguments (§11.4.2, §25.2.1)</li>
+    <li>Suffix return type syntax (§12.1.4)</li>
+    <li>A syntax for attributes and two standard attributes: [[carries_dependency]] (§41.3) and [[noreturn]] (§12.1.7)</li>
+    <li>Preventing exception propagation: the <code>noexcept</code> specifier (§13.5.1.1)</li>
+    <li>Testing for the possibility of a throw in an expression: the <code>noexcept</code> operator (§13.5.1.1)</li>
+    <li>C99 features: extended integral types (i.e., rules for optional longer integer types; §6.2.4); concatenation of narrow/wide strings; <code>__func__</code> and <code>__STDC_HOSTED__</code> (§12.6.2); <code>_Pragma(X)</code> (§12.6.3); vararg macros and empty macro arguments (§12.6)</li>
+    <li><code>inline</code> namespaces (§14.4.6)</li>
+    <li>Delegating constructors (§17.4.3)</li>
+    <li>In-class member initializers (§17.4.4)</li>
+    <li>Control of defaults: <code>default</code> (§17.6) and <code>delete</code> (§17.6.4)</li>
+    <li>Explicit conversion operators (§18.4.2)</li>
+    <li>User-defined literals (§19.2.6)</li>
+    <li>More explicit control of template instantiation: <code>extern template</code> (§26.2.2)</li>
+    <li>Default template arguments for function templates (§25.2.5.1)</li>
+    <li>Inheriting constructors (§20.3.5.1)</li>
+    <li>Override controls: <code>override</code> and <code>final</code> (§20.3.4)</li>
+    <li>Simpler and more general SFINAE rule (§23.5.3.2)</li>
+    <li>Memory model (§41.2)</li>
+    <li>Thread-local storage: <code>thread_local</code> (§42.2.8)</li>
+  </ol>
+  <p>I have not tried to list every minute change to C++98 in C++11. A historical perspective on these features can be found in §1.4.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — a tour of the C++11 language features of §44.2.1: <code>tour44.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">tour44.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c44tour" data-std="c++17" data-file="tour44.cpp">#include &lt;array&gt;
+#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+// A tour of a few C++11 language features (§44.2.1).
+
+constexpr int fib(int n) { return n &lt; 2 ? n : fib(n - 1) + fib(n - 2); }  // constexpr
+
+static_assert(fib(10) == 55, "constexpr computation");  // static_assert
+
+enum class Direction { up, down };  // scoped enum
+
+class Point {
+public:
+    int x = 0;   // in-class member initializer
+    int y = 0;
+    Point() = default;
+    Point(int x_, int y_) : x(x_), y(y_) {}
+};
+
+class Greeter {
+public:
+    // delegating constructor (§44.2.1)
+    Greeter() : Greeter("world") {}
+    explicit Greeter(std::string who) : who_(who) {}
+    std::string hello() const { return "Hello, " + who_ + "!"; }
+private:
+    std::string who_;
+};
+
+// suffix return type, auto, decltype (§44.2.1)
+auto twice(int x) -&gt; int { return x * 2; }
+
+// in-class member initializer + alignas/alignof (§44.2.1)
+struct alignas(8) Padded { char c; int i; };
+
+// raw string (§44.2.1)
+const char* raw = R"(C++ raw strings: \n stay two characters \t and "quotes" are fine)";
+
+// variadic templates (§44.2.1)
+template&lt;typename T&gt;
+void vprint(const T&amp; t) { std::cout &lt;&lt; t; }
+
+template&lt;typename T, typename U, typename... Rest&gt;
+void vprint(const T&amp; t, const U&amp; u, const Rest&amp;... rest) {
+    std::cout &lt;&lt; t &lt;&lt; ' ';
+    vprint(u, rest...);
+}
+
+// noexcept (§44.2.1)
+constexpr int add(int a, int b) noexcept { return a + b; }
+
+int main() {
+    // uniform initialization + narrowing prevention (§44.2.1)
+    int i = {42};
+    unsigned u = {42};
+    auto v = {1, 2, 3};                 // initializer_list&lt;int&gt;
+    static_assert(std::is_same&lt;decltype(v), std::initializer_list&lt;int&gt;&gt;::value, "braced-init-list");
+
+    // nullptr (§44.2.1)
+    std::nullptr_t null = nullptr;
+
+    // long long (§44.2.1)
+    long long big = 1LL &lt;&lt; 40;
+
+    // range-for (§44.2.1)
+    int sum = 0;
+    for (int x : {10, 20, 30}) sum += x;
+
+    // std::move (rvalue references, §44.2.1)
+    std::string s = "reusable string";
+    std::string moved = std::move(s);
+
+    std::cout &lt;&lt; "i = " &lt;&lt; i &lt;&lt; ", u = " &lt;&lt; u &lt;&lt; "\n";
+    std::cout &lt;&lt; "v.size() = " &lt;&lt; v.size() &lt;&lt; ", first = " &lt;&lt; *v.begin() &lt;&lt; "\n";
+    std::cout &lt;&lt; "null = " &lt;&lt; (null == nullptr ? "nullptr" : "not nullptr") &lt;&lt; "\n";
+    std::cout &lt;&lt; "big = " &lt;&lt; big &lt;&lt; "\n";
+    std::cout &lt;&lt; "range-for sum = " &lt;&lt; sum &lt;&lt; "\n";
+    std::cout &lt;&lt; "sum of fib(10) = " &lt;&lt; fib(10) &lt;&lt; " (static_assert passed)\n";
+    std::cout &lt;&lt; "twice(7) = " &lt;&lt; twice(7) &lt;&lt; "\n";
+    std::cout &lt;&lt; "alignas(8) struct has alignment " &lt;&lt; alignof(Padded) &lt;&lt; "\n";
+    std::cout &lt;&lt; "raw string: " &lt;&lt; raw &lt;&lt; "\n";
+    std::cout &lt;&lt; "Point().x = " &lt;&lt; Point().x &lt;&lt; ", Point(3,4).y = " &lt;&lt; Point(3, 4).y &lt;&lt; "\n";
+    std::cout &lt;&lt; "Greeter: " &lt;&lt; Greeter{}.hello() &lt;&lt; "\n";
+    std::cout &lt;&lt; "moved = '" &lt;&lt; moved &lt;&lt; "', s = '" &lt;&lt; s &lt;&lt; "'\n";
+    std::cout &lt;&lt; "Direction::up = " &lt;&lt; static_cast&lt;int&gt;(Direction::up) &lt;&lt; "\n";
+    std::cout &lt;&lt; "add(2, 3) = " &lt;&lt; add(2, 3) &lt;&lt; " (noexcept)\n";
+    std::cout &lt;&lt; "variadic template: ";
+    vprint("a", 1, 2, 3);
+    std::cout &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c44tour">i = 42, u = 42
+v.size() = 3, first = 1
+null = nullptr
+big = 1099511627776
+range-for sum = 60
+sum of fib(10) = 55 (static_assert passed)
+twice(7) = 14
+alignas(8) struct has alignment 8
+raw string: C++ raw strings: \n stay two characters \t and "quotes" are fine
+Point().x = 0, Point(3,4).y = 4
+Greeter: Hello, world!
+moved = 'reusable string', s = ''
+Direction::up = 0
+add(2, 3) = 5 (noexcept)
+variadic template: a 1 2 3</pre>
+  </div>
+  </details>
+</section><section id="s44-2-2">
+  <h2><span class="num">44.2.2</span>Standard-Library Components</h2>
+  <p class="pages">Book pages 1269–1270</p>
+  <div class="watch"><b>Watch out:</b> the book’s own heading prints <em>Standard_Library Components</em> — an underscore, not a hyphen (its TOC spells it “Standard-Library Components”). The heading here uses the correct hyphen.</div>
+  <p>The C++11 additions to the standard library come in two forms: new components (such as the regular expression matching library) and improvements to C++98 components (such as move constructors for containers).</p>
+  <ol class="numbered">
+    <li><code>initializer_list</code> constructors for containers (§3.2.1.3, §17.3.4, §31.3.2)</li>
+    <li>Move semantics for containers (§3.3.1, §17.5.2, §31.3.2)</li>
+    <li>A singly-linked list: <code>forward_list</code> (§4.4.5, §31.4.2)</li>
+    <li>Hash containers: <code>unordered_map</code>, <code>unordered_multimap</code>, <code>unordered_set</code>, and <code>unordered_multiset</code> (§4.4.5, §31.4.3)</li>
+    <li>Resource management pointers: <code>unique_ptr</code>, <code>shared_ptr</code>, and <code>weak_ptr</code> (§5.2.1, §34.3)</li>
+    <li>Concurrency support: <code>thread</code> (§5.3.1, §42.2), mutexes (§5.3.4, §42.3.1), locks (§5.3.4, §42.3.2), and condition variables (§5.3.4.1, §42.3.4)</li>
+    <li>Higher-level concurrency support: <code>packaged_thread</code>, <code>future</code>, <code>promise</code>, and <code>async()</code> (§5.3.5, §42.4)</li>
+    <li>Tuples (§5.4.3, §28.5, §34.2.4.2)</li>
+    <li>Regular expressions: <code>regex</code> (§5.5, Chapter 37)</li>
+    <li>Random numbers: <code>uniform_int_distribution</code>, <code>normal_distribution</code>, <code>random_engine</code>, etc. (§5.6.3, §40.7)</li>
+    <li>Integer type names, such as <code>int16_t</code>, <code>uint32_t</code>, and <code>int_fast64_t</code> (§6.2.8, §43.7)</li>
+    <li>A fixed-sized contiguous sequence container: <code>array</code> (§8.2.4, §34.2.1)</li>
+    <li>Copying and rethrowing exceptions (§30.4.1.2)</li>
+    <li>Error reporting using error codes: <code>system_error</code> (§30.4.3)</li>
+    <li><code>emplace()</code> operations for containers (§31.3.6)</li>
+    <li>Wide use of <code>constexpr</code> functions</li>
+    <li>Systematic use of <code>noexcept</code> functions</li>
+    <li>Improved function adaptors: <code>function</code> and <code>bind()</code> (§33.5)</li>
+    <li>String-to-numeric value conversions (§36.3.5)</li>
+    <li>Scoped allocators (§34.4.4)</li>
+    <li>Type traits, such as <code>is_integral</code> and <code>is_base_of</code> (§35.4)</li>
+    <li>Time utilities: <code>duration</code> and <code>time_point</code> (§35.2)</li>
+    <li>Compile-time rational arithmetic: <code>ratio</code> (§35.3)</li>
+    <li>Abandoning a process: <code>quick_exit</code> (§15.4.3)</li>
+    <li>More algorithms, such as <code>move()</code>, <code>copy_if()</code>, and <code>is_sorted()</code> (Chapter 32)</li>
+    <li>Garbage collection ABI (§34.5)</li>
+    <li>Low-level concurrency support: atomics (§41.3)</li>
+  </ol>
+  <p>More information about the standard library can be found in:</p>
+  <ul>
+    <li>Chapter 4, Chapter 5, and Part IV;</li>
+    <li>Implementation technique examples: <code>vector</code> (§13.6), <code>string</code> (§19.3), and <code>tuple</code> (§28.5);</li>
+    <li>The emerging specialized C++11 standard-library literature, such as [Williams,2012];</li>
+    <li>A brief historical perspective can be found in §1.4.</li>
+  </ul>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — the C++11 standard-library components of §44.2.2: <code>library44.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">library44.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c44lib" data-std="c++17" data-file="library44.cpp">#include &lt;array&gt;
+#include &lt;chrono&gt;
+#include &lt;forward_list&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;tuple&gt;
+#include &lt;unordered_map&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+// A tour of C++11 standard-library components (§44.2.2).
+constexpr int constexpr_fib(int n) { return n &lt; 2 ? n : constexpr_fib(n - 1) + constexpr_fib(n - 2); }
+
+int main() {
+    // array: a fixed-size contiguous sequence container (§44.2.2, item 12)
+    std::array&lt;int, 3&gt; arr{1, 2, 3};
+    std::cout &lt;&lt; "array sum = " &lt;&lt; arr[0] + arr[1] + arr[2] &lt;&lt; "\n";
+
+    // unique_ptr: a resource-management pointer (§44.2.2, item 5)
+    std::unique_ptr&lt;int&gt; ptr(new int(10));
+    std::cout &lt;&lt; "unique_ptr *2 = " &lt;&lt; *ptr * 2 &lt;&lt; "\n";
+
+    // unordered_map: a hash container (§44.2.2, item 4)
+    std::unordered_map&lt;std::string, int&gt; counts{{"alice", 3}, {"bob", 1}};
+    std::cout &lt;&lt; "unordered_map bob = " &lt;&lt; counts.at("bob") &lt;&lt; "\n";
+
+    // forward_list: a singly-linked list (§44.2.2, item 3)
+    std::forward_list&lt;int&gt; fl{1, 2, 3, 4};
+    int fl_sum = 0;
+    for (int x : fl) fl_sum += x;
+    std::cout &lt;&lt; "forward_list sum = " &lt;&lt; fl_sum &lt;&lt; "\n";
+
+    // tuple: a heterogeneous sequence (§44.2.2, item 8)
+    auto t = std::make_tuple(42, std::string("answer"));
+    std::cout &lt;&lt; "tuple = " &lt;&lt; std::get&lt;0&gt;(t) &lt;&lt; " " &lt;&lt; std::get&lt;1&gt;(t) &lt;&lt; "\n";
+
+    // chrono: duration (§44.2.2, item 22)
+    std::chrono::milliseconds d(1500);
+    std::cout &lt;&lt; "duration = " &lt;&lt; d.count() / 1000 &lt;&lt; "s\n";
+
+    // string-to-numeric conversions (§44.2.2, item 19)
+    std::cout &lt;&lt; "stoi(12345) = " &lt;&lt; std::stoi("12345") &lt;&lt; "\n";
+
+    // initializer_list + emplace (§44.2.2, items 1 and 15)
+    std::vector&lt;int&gt; v{10, 20, 30};
+    v.emplace_back(40);
+    std::cout &lt;&lt; "vector: size = " &lt;&lt; v.size() &lt;&lt; ", back = " &lt;&lt; v.back() &lt;&lt; "\n";
+
+    // constexpr (§44.2.2, item 16)
+    static_assert(constexpr_fib(10) == 55, "constexpr");
+    std::cout &lt;&lt; "constexpr fib(10) = 55 (static_assert passed)\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c44lib">array sum = 6
+unique_ptr *2 = 20
+unordered_map bob = 1
+forward_list sum = 10
+tuple = 42 answer
+duration = 1s
+stoi(12345) = 12345
+vector: size = 4, back = 40
+constexpr fib(10) = 55 (static_assert passed)</pre>
+  </div>
+  </details>
+</section><section id="s44-2-3">
+  <h2><span class="num">44.2.3</span>Deprecated Features</h2>
+  <p class="pages">Book pages 1270–1271</p>
+  <p>By deprecating a feature, the standards committee expresses the wish that the feature will go away (§iso.D). However, the committee does not have a mandate to immediately remove a heavily used feature — however redundant or dangerous it may be. Thus, a deprecation is a strong hint to avoid the feature. It may disappear in the future. Compilers are likely to issue warnings for uses of deprecated features.</p>
+  <ul>
+    <li>Generation of the copy constructor and the copy assignment is deprecated for a class with a destructor.</li>
+    <li>It is no longer allowed to assign a string literal to a <code>char*</code> (§7.3.2).</li>
+  </ul>
+  <p>C++98 exception specifications are deprecated:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1270</span><span class="name">Exception-specification example — the deprecated form</span></div>
+<pre><code data-quote="c44_throw_spec">void f() throw(X,Y);  // C++98; now deprecated</code></pre>
+  </div>
+<p>The support facilities for exception specifications, <code>unexcepted_handler</code>, <code>set_unexpected()</code>, <code>get_unexpected()</code>, and <code>unexpected()</code>, are similarly deprecated. Instead, use <code>noexcept</code> (§13.5.1.1).</p>
+  <p>Some C++ standard-library function objects and associated functions are deprecated:</p>
+  <p class="keywordlist"><code>unary_function</code>, <code>binary_function</code>, <code>pointer_to_unary_function</code>, <code>pointer_to_binary_function</code>, <code>ptr_fun()</code>, <code>mem_fun_t</code>, <code>mem_fun1_t</code>, <code>mem_fun_ref_t</code>, <code>mem_fun_ref1_t</code>, <code>mem_fun()</code>, <code>const_mem_fun_t</code>, <code>const_mem_fun1_t</code>, <code>const_mem_fun_ref_t</code>, <code>const_mem_fun_ref1_t</code>, <code>binder1st</code>, <code>bind1st()</code>, <code>binder2nd</code>, <code>bind2nd()</code>. Instead, use <code>function</code> and <code>bind()</code> (§33.5).</p>
+  <p>The <code>auto_ptr</code> is deprecated. Instead, use <code>unique_ptr</code> (§5.2.1, §34.3.1). In addition, the committee did remove the essentially unused <code>export</code> feature, because it was complex and not shipped by the major vendors.</p>
+  <p>C-style casts should have been deprecated when the named casts (§11.5.2) were introduced. Programmers should seriously consider banning C-style casts from their own programs. Where explicit type conversion is necessary, <code>static_cast</code>, <code>reinterpret_cast</code>, <code>const_cast</code>, or a combination of these can do what a C-style cast can. The named casts should be preferred because they are more explicit and more visible.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — named casts instead of C-style casts from §44.2.3: <code>casts44.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">casts44.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c44casts" data-std="c++17" data-file="casts44.cpp">#include &lt;iostream&gt;
+
+// §44.2.3: C-style casts should be banned; use the named casts instead.
+
+int main() {
+    double d = 3.9;
+    int k = (int)d;                   // C-style cast — not what the book recommends
+    int n = static_cast&lt;int&gt;(d);      // named cast — preferred (§11.5.2)
+    std::cout &lt;&lt; "C-style   (int)3.9 = " &lt;&lt; k &lt;&lt; "\n";
+    std::cout &lt;&lt; "static_cast&lt;int&gt;(3.9) = " &lt;&lt; n &lt;&lt; "\n";
+
+    const char* p = "a string literal is not mutable";
+    std::cout &lt;&lt; "p[7] = '" &lt;&lt; p[7] &lt;&lt; "' (const char*, must not be written)\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c44casts">C-style   (int)3.9 = 3
+static_cast&lt;int&gt;(3.9) = 3
+p[7] = 'g' (const char*, must not be written)</pre>
+  </div>
+  </details>
+</section>
+<section id="s44-2-4">
+  <h2><span class="num">44.2.4</span>Coping with Older C++ Implementations</h2>
+  <p class="pages">Book page 1271</p>
+  <p>C++ has been in constant use since 1983 (§1.4). Since then, several versions have been defined, and many separately developed implementations have emerged. The fundamental aim of the standards effort was to ensure that implementers and users would have a single definition of C++ to work from. From 1998, programmers could rely on the ISO C++98 standard, and now we have the ISO C++11 standard.</p>
+  <p>Unfortunately, it is not uncommon for people to take their first serious look at C++ using a five-year-old implementation. The typical reason is that such implementations are widely available and free. Given a choice, no self-respecting professional would touch such an antique. Also, many modern quality implementations are available for free. For a novice, older implementations come with serious hidden costs. The lack of language features and library support means that the novice must struggle with problems that have been eliminated in newer implementations. Using a feature-poor older implementation, especially if guided by an antique tutorial, warps the novice’s programming style and gives a biased view of what C++ is. The best subset of C++ to initially learn is not the set of low-level facilities (and not the common C and C++ subset; see §1.3). In particular, to ease learning and to get a good initial impression of what C++ programming can be, I recommend relying on the standard library, and to heavily use classes, templates, and exceptions.</p>
+  <p>There are still places, where for political reasons or lack of suitable tool chains, C is preferred over C++. If you must use C, write in the common subset of C and C++. That way, you gain some type safety, increase portability, and will be ready when C++ features become available to you. See also §1.3.3.</p>
+  <p>Use an implementation that conforms to the standard wherever possible, and minimize the reliance on implementation-defined and undefined aspects of the language. Design as if the full language were available, and only use workarounds when necessary. This leads to better organized and more maintainable programs than designing for a lowest-common-denominator subset of C++. Also, use implementation-specific language extensions only when necessary. See also §1.3.2.</p>
+</section>
+<section id="s44-3">
+  <h2><span class="num">44.3</span>C/C++ Compatibility</h2>
+  <p class="pages">Book pages 1272–1278</p>
+  <p>With minor exceptions, C++ is a superset of C (meaning C11, defined by ISO/IEC 9899:2011(E)). Most differences stem from C++’s greater emphasis on type checking. Well-written C programs tend to be C++ programs as well. A compiler can diagnose every difference between C++ and C. The C99/C++11 incompatibilities are listed in §iso.C. At the time of writing, C11 is still very new and most C code is Classic C or C99.</p>
+</section>
+<section id="s44-3-1">
+  <h2><span class="num">44.3.1</span>C and C++ Are Siblings</h2>
+  <p class="pages">Book pages 1272–1273</p>
+  <p>Classic C has two main descendants: ISO C and ISO C++. Over the years, these languages have evolved at different paces and in different directions. One result of this is that each language provides support for traditional C-style programming in slightly different ways. The resulting incompatibilities can make life miserable for people who use both C and C++, for people who write in one language using libraries implemented in the other, and for implementers of libraries and tools for C and C++.</p>
+  <p>How can I call C and C++ siblings? Clearly, C++ is a descendant of C. However, look at a simplified family tree:</p>
+  <div class="fig">
+    <p class="figcap">The family tree (simplified; approximate, not to scale)</p>
+    <ol class="numbered">
+      <li>1967 — Simula and BCPL</li>
+      <li>BCPL → B → <strong>K&amp;R C</strong> (1978)</li>
+      <li>Simula <em>(dashed)</em> → C with Classes; K&amp;R C → <strong>Classic C</strong> (1978)</li>
+      <li>Classic C → <strong>C with Classes</strong> and <strong>C89</strong> (Classic C is K&amp;R C plus enumerations and struct assignment)</li>
+      <li>C with Classes → <strong>Early C++</strong> (1980–1985) → <strong>ARM C++</strong> (1989) → <strong>C++98</strong> (1998) → <strong>C++11</strong> (2011)</li>
+      <li>C89 → <strong>C99</strong> (1998) → <strong>C11</strong> (2011)</li>
+      <li>The dotted lines borrow minor features across the two lines (e.g., C with Classes ↔ C89, C89 ↔ ARM C++, ARM C++ ↔ C99, C99 ↔ C++11, C++98 ↔ C11)</li>
+    </ol>
+  </div>
+  <p>A solid line means a massive inheritance of features, a dashed line a borrowing of major features, and a dotted line a borrowing of minor features. From this, ISO C and ISO C++ emerge as the two major descendants of K&amp;R C, and as siblings. Each carries with it the key aspects of Classic C, and neither is 100% compatible with Classic C. I picked the term “Classic C” from a sticker that used to be affixed to Dennis Ritchie’s terminal. It is K&amp;R C plus enumerations and struct assignment.</p>
+  <p>Incompatibilities are nasty for programmers in part because they create a combinatorial explosion of alternatives. Consider a simple Venn diagram:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c44_venn">
+        <thead><tr><th>Area</th><th>Example of a feature belonging to that area</th></tr></thead><tbody>
+<tr><td>C89 only</td><td>Call of undeclared function</td></tr>
+<tr><td>C99 only</td><td>Variable-length arrays (VLAs)</td></tr>
+<tr><td>C++ only</td><td>Templates</td></tr>
+<tr><td>C89 and C99</td><td>Algol-style function definitions</td></tr>
+<tr><td>C89 and C++</td><td>Use of the C99 keyword restrict as an identifier</td></tr>
+<tr><td>C++ and C99</td><td>// comments</td></tr>
+<tr><td>C89, C++, and C99</td><td>structs</td></tr>
+<tr><td>C++11 only</td><td>Move semantics (using rvalue references; &amp;&amp;)</td></tr>
+<tr><td>C11 only</td><td>Type-generic expressions using the _Generic keyword</td></tr>
+<tr><td>C++11 and C11</td><td>Atomics</td></tr>
+</tbody>
+      </table>
+    </div>
+    <p class="tablecap">Incompatibilities spread across the language — the Venn table of §44.3.1</p>
+  </div>
+<p>The areas are not to scale. Both C++11 and C11 have most of K&amp;R C as a subset. C++11 has most of C11 as a subset. There are features belonging to most of the distinct areas.</p>
+  <p>Note that differences between C and C++ are not necessarily the result of changes to C made in C++. In several cases, the incompatibilities arise from features adopted incompatibly into C long after they were common in C++. Examples are the ability to assign a T* to a void* and the linkage of global consts [Stroustrup,2002]. Sometimes, a feature was even incompatibly adopted into C after it was part of the ISO C++ standard, such as details of the meaning of <code>inline</code>.</p>
+</section>
+<section id="s44-3-2">
+  <h2><span class="num">44.3.2</span>‘Silent’ Differences</h2>
+  <p class="pages">Book page 1273</p>
+  <p>With a few exceptions, programs that are both C++ and C have the same meaning in both languages. Fortunately, these exceptions (often referred to as silent differences) are rather obscure:</p>
+  <ul>
+    <li>In C, the size of a character constant and of an enumeration equals <code>sizeof(int)</code>. In C++, <code>sizeof('a')</code> equals <code>sizeof(char)</code>.</li>
+    <li>In C, an enumerator is an <code>int</code>, whereas a C++ implementation is allowed to choose whatever size is most appropriate for an enumeration (§8.4.2).</li>
+    <li>In C++, the name of a struct is entered into the scope in which it is declared; in C, it is not. Thus, the name of a C++ struct declared in an inner scope can hide the name in an outer scope. For example:</li>
+  </ul>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1274</span><span class="name">A struct name shadows an array — the silent difference</span></div>
+<pre><code data-quote="c44_silent_shadow">int x[99];
+void f()
+{
+    struct x { int a; };
+    sizeof(x); /* size of the array in C, size of the struct in C++ */
+    sizeof(struct x); /* size of the struct */
+}</code></pre>
+  </div>
+<p>That is, in C, the <code>sizeof(x)</code> would refer to the array, while in C++ the inner struct <code>x</code> hides the global array <code>x</code> entirely.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — the silent difference of §44.3.2: <code>silent44.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">silent44.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c44silent" data-std="c++17" data-file="silent44.cpp">#include &lt;iostream&gt;
+
+// The "silent differences" of §44.3.2 — the cases where C and C++ agree
+// syntactically but mean different things.
+
+int x[99];  // global array
+
+void f()
+{
+    struct x { int a; };   // struct tag shadows the global array in C++
+    std::cout &lt;&lt; "sizeof(x) inside f() = " &lt;&lt; sizeof(x) &lt;&lt; "  (in C: 396, the array)\n";
+    std::cout &lt;&lt; "sizeof(struct x) inside f() = " &lt;&lt; sizeof(struct x) &lt;&lt; "\n";
+}
+
+enum Direction { up, down };
+
+int main()
+{
+    // In C, the sizeof of a char constant equals sizeof(int). In C++, it equals sizeof(char).
+    std::cout &lt;&lt; "sizeof('a') = " &lt;&lt; sizeof('a') &lt;&lt; " (in C: 4; in C++: 1)\n";
+    // In C, an enumerator is an int. In C++, the size is implementation-chosen.
+    std::cout &lt;&lt; "sizeof(Direction) = " &lt;&lt; sizeof(Direction) &lt;&lt; "\n";
+    // The global array is 99 ints.
+    std::cout &lt;&lt; "sizeof(x) at global scope = " &lt;&lt; sizeof(x) &lt;&lt; "\n";
+    f();
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c44silent">sizeof('a') = 1 (in C: 4; in C++: 1)
+sizeof(Direction) = 4
+sizeof(x) at global scope = 396
+sizeof(x) inside f() = 4  (in C: 396, the array)
+sizeof(struct x) inside f() = 4</pre>
+  </div>
+  </details>
+</section><section id="s44-3-3">
+  <h2><span class="num">44.3.3</span>C Code That Is Not C++</h2>
+  <p class="pages">Book pages 1274–1276</p>
+  <p>The C/C++ incompatibilities that cause most real problems are not subtle. Most are easily caught by compilers. This section gives examples of C code that is not C++. Most are deemed poor style or even obsolete in modern C. A comprehensive list of incompatibilities can be found in §iso.C.</p>
+
+  <h3>Undeclared function calls</h3>
+  <p>In C, most functions can be called without a previous declaration. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1274</span><span class="name">Calling an undeclared function</span></div>
+<pre><code data-quote="c44_undeclared">int main()  // not C++; poor style in C
+{
+    double sq2 = sqrt(2); /* call undeclared function */
+    printf("the square root of 2 is %g\n",sq2); /* call undeclared function */
+}</code></pre>
+  </div>
+<p>Complete and consistent use of function declarations (function prototypes) is generally recommended for C. Where that sensible advice is followed, and especially where C compilers provide options to enforce it, C code conforms to the C++ rule. Where undeclared functions are called, you have to know the functions and the rules for C pretty well to know whether you have made a mistake or introduced a portability problem. For example, the previous <code>main()</code> contains at least two errors as a C program.</p>
+  <h3>Unspecified argument types</h3>
+  <p>In C, a function declared without specifying any argument types can take any number of arguments of any type at all.</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1274</span><span class="name">Function declared without argument types</span></div>
+<pre><code data-quote="c44_unspecified_args">void f(); /* argument types not mentioned */
+
+void g()
+{
+    f(2); /* poor style in C; not C++ */
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s own comment in the example is kept verbatim. Note that <code>void f();</code> really allows no argument types, and in C the function may be called with any arguments; in ISO C this use is deemed obsolete.</div>
+<p>Such use is deemed obsolete in ISO C.</p>
+  <h3>K&amp;R-style definitions</h3>
+  <p>In C, functions can be defined using a syntax that optionally specifies argument types after the list of arguments:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1274</span><span class="name">K&amp;R-style definition — rewritten</span></div>
+<pre><code data-quote="c44_kr_def">void f(a,p,c) char *p; char c; { /* ... */ } /* C; not C++ */
+
+void f(int a, char* p, char c) { /* ... */ }</code></pre>
+  </div>
+<p>Such definitions must be rewritten:</p>
+  <h3>Structs in return and argument types</h3>
+  <p>In C, structs can be defined in return type and argument type declarations. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1275</span><span class="name">A struct in return and argument types</span></div>
+<pre><code data-quote="c44_struct_ret">struct S { int x,y; } f(); /* C; not C++ */
+void g(struct S { int x,y; } y); /* C; not C++ */</code></pre>
+  </div>
+<p>The C++ rules for defining types make such declarations useless, and they are not allowed.</p>
+  <h3>Integers assigned to enum type</h3>
+  <p>In C, integers can be assigned to variables of enumeration type:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1275</span><span class="name">Integer assigned to an enum type</span></div>
+<pre><code data-quote="c44_enum_assign">enum Direction { up, down };
+enum Direction d = 1; /* error: int assigned to Direction; OK in C */</code></pre>
+  </div>
+<h3>C++ keywords that are not C keywords</h3>
+  <p>C++ provides many more keywords than C does. If one of these appears as an identifier in a C program, that program must be modified to make it a C++ program. Note that <code>alignas</code>/<code>alignof</code> are spelled with plain keywords in C++; in C11 the corresponding keywords are <code>_Alignas</code>/<code>_Alignof</code>.</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c44_kw_not_c">
+        <thead><tr><th>alignas</th><th>alignof</th><th>and</th><th>and_eq</th><th>asm</th><th>bitand</th></tr></thead><tbody>
+<tr><td>alignas</td><td>alignof</td><td>and</td><td>and_eq</td><td>asm</td><td>bitand</td></tr>
+<tr><td>bitor</td><td>bool</td><td>catch</td><td>char16_t</td><td>char32_t</td><td>class</td></tr>
+<tr><td>compl</td><td>const_cast</td><td>constexpr</td><td>decltype</td><td>delete</td><td>dynamic_cast</td></tr>
+<tr><td>explicit</td><td>false</td><td>friend</td><td>inline</td><td>mutable</td><td>namespace</td></tr>
+<tr><td>new</td><td>noexcept</td><td>not</td><td>not_eq</td><td>nullptr</td><td>operator</td></tr>
+<tr><td>or_eq</td><td>private</td><td>protected</td><td>public</td><td>reinterpret_cast</td><td>static_assert</td></tr>
+<tr><td>static_cast</td><td>template</td><td>this</td><td>thread_local</td><td>throw</td><td>true</td></tr>
+<tr><td>try</td><td>typeid</td><td>typename</td><td>using</td><td>virtual</td><td>wchar_t</td></tr>
+<tr><td>xor</td><td>xor_eq</td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+      </table>
+    </div>
+    <p class="tablecap">C++ Keywords That Are Not C Keywords — block 8, §44.3.3</p>
+  </div>
+  <div class="watch"><b>Watch out:</b> The raw extraction shows the last keyword as <code>static_asser t</code> — a line-break split inside the word. The book prints <code>static_assert</code> (verified against the printed page); the table above uses the correct spelling.</div>
+<p>In addition, the word <code>export</code> is reserved for future use. C99 adopted <code>inline</code>.</p>
+  <h3>C++ keywords that are C macros</h3>
+  <p>In C, some of the C++ keywords are macros defined in standard headers:</p>
+  <div class="tablebox">
+    <div class="scroll">
+      <table data-table="c44_kw_c_macros">
+        <thead><tr><th>and</th><th>and_eq</th><th>bitand</th><th>bitor</th><th>bool</th><th>compl</th><th>false</th><th>not</th><th>not_eq</th></tr></thead><tbody>
+<tr><td>and</td><td>and_eq</td><td>bitand</td><td>bitor</td><td>bool</td><td>compl</td><td>false</td><td>not</td><td>not_eq</td></tr>
+<tr><td>or</td><td>or_eq</td><td>true</td><td>wchar_t</td><td>xor</td><td>xor_eq</td><td></td><td></td><td></td></tr>
+</tbody>
+      </table>
+    </div>
+    <p class="tablecap">C++ Keywords That Are C Macros — block 9, §44.3.3</p>
+  </div>
+<p>This implies that in C they can be tested using <code>#ifdef</code>, redefined, etc.</p>
+  <h3>Multiple global declarations</h3>
+  <p>In C, a global data object may be declared several times in a single translation unit without using the <code>extern</code> specifier. As long as at most one such declaration provides an initializer, the object is considered defined only once. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1275</span><span class="name">Multiple global declarations, single definition</span></div>
+<pre><code data-quote="c44_multi_decl">int i;
+int i; /* just another declaration of a single integer "i"; not C++ */</code></pre>
+  </div>
+<p>In C++, an entity must be defined exactly once; §15.2.3.</p>
+  <h3>void* in pointer assignments</h3>
+  <p>In C, a <code>void*</code> may be used as the right-hand operand of an assignment to or initialization of a variable of any pointer type; in C++ it may not (§7.2.1). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1275</span><span class="name">malloc() returns void*</span></div>
+<pre><code data-quote="c44_malloc_voidptr">void f(int n)
+{
+    int* p = malloc(n*sizeof(int)); /* not C++; in C++, allocate using "new" */
+}</code></pre>
+  </div>
+<p>This is probably the single most difficult incompatibility to deal with. Note that the implicit conversion of a <code>void*</code> to a different pointer type is not in general harmless:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1276</span><span class="name">An uncontrolled void* to int* cast</span></div>
+<pre><code data-quote="c44_voidptr_cast">char ch;
+void* pv = &amp;ch;
+int* pi = pv;  // not C++
+*pi = 666;     // overwrite ch and other bytes near ch</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s listing writes <code>// overwr ite ch and other bytes near ch</code> — a line-break split of <code>overwrite</code> inside the comment. The book prints <code>overwrite</code>; the listing above is reproduced with the correct word.</div>
+<p>If you use both languages, cast the result of <code>malloc()</code> to the right type. If you use only C++, avoid <code>malloc()</code>.</p>
+  <h3>The type of a string literal</h3>
+  <p>In C, the type of a string literal is “array of char,” but in C++ it is “array of const char,” so:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1276</span><span class="name">String literal assigned to char*</span></div>
+<pre><code data-quote="c44_string_literal">char* p = "a string literal is not mutable";  // error in C++; OK in C
+p[7] = 'd';</code></pre>
+  </div>
+<h3>Transfer of control past initialization</h3>
+  <p>C allows transfer of control to a labeled statement (a switch or a <code>goto</code>; §9.6) to bypass an initialization; C++ does not. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1276</span><span class="name">goto bypasses an initialization</span></div>
+<pre><code data-quote="c44_goto">goto foo;  // OK in C; not C++
+// ...
+{
+    int x = 1;
+foo:
+    if (x!=1) abort();
+    /* ... */
+}</code></pre>
+  </div>
+<h3>Global const</h3>
+  <p>In C, a global <code>const</code> by default has external linkage; in C++ it does not and must be initialized, unless explicitly declared <code>extern</code> (§7.5). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1276</span><span class="name">Global const without an initializer</span></div>
+<pre><code data-quote="c44_global_const">const int ci;  // OK in C; const not initialized error in C++</code></pre>
+  </div>
+<h3>Nested struct names in the same scope</h3>
+  <p>In C, names of nested structures are placed in the same scope as the structure in which they are nested. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1276</span><span class="name">Nested struct names in the same scope</span></div>
+<pre><code data-quote="c44_nested_struct">struct S {
+    struct T { /* ... */ } t;
+    // ...
+};
+
+struct T x;  // OK in C, meaning "S::T x;"; not C++</code></pre>
+  </div>
+<h3>A struct and a typedef with the same name</h3>
+  <p>In C++, the name of a class is entered into the scope in which it is declared; thus it cannot have the same name as another type declared in that scope. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1276</span><span class="name">A struct and a typedef with the same name</span></div>
+<pre><code data-quote="c44_struct_typedef">struct X { /* ... */ };
+typedef int X;  // OK in C; not C++</code></pre>
+  </div>
+<h3>Array initialized with more elements than the array requires</h3>
+  <p>In C, an array can be initialized by an initializer that has more elements than the array requires. For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1276</span><span class="name">An array initialized with too many elements</span></div>
+<pre><code data-quote="c44_array_overfill">char v[5] = "Oscar";  // OK in C, the terminating 0 is not used; not C++
+printf("%s",v);       // likely disaster</code></pre>
+  </div>
+</section>
+<section id="s44-3-3-1">
+  <h2><span class="num">44.3.3.1</span>‘Classic C’ Problems</h2>
+  <p class="pages">Book page 1277</p>
+  <p>Should you need to upgrade Classic C programs (‘‘K&amp;R C’’) or C89 programs, a few more problems will emerge:</p>
+  <ul>
+    <li>C89 does not have the <code>//</code> comments (though most C89 compilers added them):</li>
+  </ul>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1277</span><span class="name">A // comment — not C89</span></div>
+<pre><code data-quote="c44_c89_comment">int x;  // not C89</code></pre>
+  </div>
+<ul>
+    <li>In C89, the type specifier defaults to <code>int</code> (known as ‘‘implicit int’’). For example:</li>
+  </ul>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1277</span><span class="name">Implicit int in C89</span></div>
+<pre><code data-quote="c44_c89_implicit_int">const a = 7; /* in C89, type int assumed; not C++ or C99 */
+
+f() /* f()'s return type is int by default; not C++ or C99 */
+{
+    /* .. */
+}</code></pre>
+  </div>
+  <div class="watch"><b>Watch out:</b> The book’s listing writes <code>f()</code> with a missing return type — the “implicit int” of C89 — and its comment reads <code>f()’s retur n type is int by default</code>: <code>retur n</code> is a line-break split; the book prints <code>return</code>. Both the missing return type and the comment are kept verbatim, with the line-break split repaired.</div>
+</section>
+<section id="s44-3-3-2">
+  <h2><span class="num">44.3.3.2</span>C Features Not Adopted by C++</h2>
+  <p class="pages">Book page 1277</p>
+  <p>A few additions to C99 (compared with C89) were deliberately not adopted in C++:</p>
+  <ul>
+    <li><strong>[1] Variable-length arrays (VLAs)</strong> — use <code>vector</code> or some form of dynamic array</li>
+    <li><strong>[2] Designated initializers</strong> — use constructors</li>
+  </ul>
+  <p>The C11 features are too new to have been considered for C++, except for features such as the memory model and atomics (§41.3) that came from C++.</p>
+</section>
+<section id="s44-3-4">
+  <h2><span class="num">44.3.4</span>C++ Code That Is Not C</h2>
+  <p class="pages">Book pages 1277–1279</p>
+  <p>This section lists facilities offered by C++ but not by C (or adopted by C years after their introduction in C++, as marked, so that they may be missing in old C compilers). The features are sorted by purpose. However, many classifications are possible, and most features serve multiple purposes, so this classification should not be taken too seriously.</p>
+
+  <h3>Features primarily for notational convenience</h3>
+  <ul>
+    <li><strong>[1]</strong> <code>//</code> comments (§2.2.1, §9.7); added to C99</li>
+    <li><strong>[2]</strong> Support for restricted character sets (§iso.2.4); partially added to C99</li>
+    <li><strong>[3]</strong> Support for extended character sets (§6.2.3); added to C99</li>
+    <li><strong>[4]</strong> Non-constant initializers for objects in static storage (§15.4.1)</li>
+    <li><strong>[5]</strong> <code>const</code> in constant expressions (§2.2.3, §10.4.2)</li>
+    <li><strong>[6]</strong> Declarations as statements (§9.3); added to C99</li>
+    <li><strong>[7]</strong> Declarations in for-statement initializers (§9.5); added to C99</li>
+    <li><strong>[8]</strong> Declarations in conditions (§9.4.3)</li>
+    <li><strong>[9]</strong> Structure names need not be prefixed by <code>struct</code> (§8.2.2)</li>
+    <li><strong>[10]</strong> Anonymous unions (§8.3.2); added to C11</li>
+  </ul>
+
+  <h3>Features primarily for strengthening the type system</h3>
+  <ul>
+    <li><strong>[1]</strong> Function argument type checking (§12.1); partially added to C (§44.3.3)</li>
+    <li><strong>[2]</strong> Type-safe linkage (§15.2, §15.2.3)</li>
+    <li><strong>[3]</strong> Free-store management using <code>new</code> and <code>delete</code> (§11.2)</li>
+    <li><strong>[4]</strong> <code>const</code> (§7.5); partially added to C</li>
+    <li><strong>[5]</strong> The Boolean type <code>bool</code> (§6.2.2); partially added to C99</li>
+    <li><strong>[6]</strong> Named casts (§11.5.2)</li>
+  </ul>
+
+  <h3>Facilities for user-defined types</h3>
+  <ul>
+    <li><strong>[1]</strong> Classes (Chapter 16)</li>
+    <li><strong>[2]</strong> Member functions (§16.2.1) and member classes (§16.2.13)</li>
+    <li><strong>[3]</strong> Constructors and destructors (§16.2.5, Chapter 17)</li>
+    <li><strong>[4]</strong> Derived classes (Chapter 20, Chapter 21)</li>
+    <li><strong>[5]</strong> Virtual functions and abstract classes (§20.3.2, §20.4)</li>
+    <li><strong>[6]</strong> Public/protected/private access control (§16.2.3, §20.5)</li>
+    <li><strong>[7]</strong> Friends (§19.4)</li>
+    <li><strong>[8]</strong> Pointers to members (§20.6)</li>
+    <li><strong>[9]</strong> Static members (§16.2.12)</li>
+    <li><strong>[10]</strong> Mutable members (§16.2.9.3)</li>
+    <li><strong>[11]</strong> Operator overloading (Chapter 18)</li>
+    <li><strong>[12]</strong> References (§7.7)</li>
+  </ul>
+
+  <h3>Features primarily for program organization (in addition to classes)</h3>
+  <ul>
+    <li><strong>[1]</strong> Templates (Chapter 23)</li>
+    <li><strong>[2]</strong> Inline functions (§12.1.3); added to C99</li>
+    <li><strong>[3]</strong> Default arguments (§12.2.5)</li>
+    <li><strong>[4]</strong> Function overloading (§12.3)</li>
+    <li><strong>[5]</strong> Namespaces (§14.3.1)</li>
+    <li><strong>[6]</strong> Explicit scope qualification (operator <code>::</code>; §6.3.4)</li>
+    <li><strong>[7]</strong> Exceptions (§2.4.3.1, Chapter 13)</li>
+    <li><strong>[8]</strong> Run-time type identification (Chapter 22)</li>
+    <li><strong>[9]</strong> Generalized constant expressions (<code>constexpr</code>; §2.2.3, §10.4, §12.1.6)</li>
+  </ul>
+  <p>The C++11 features listed in §44.2 are not in C. The keywords added by C++ (§44.3.3) can be used to spot most C++-specific facilities. However, some facilities, such as function overloading and consts in constant expressions, are not identified by a keyword.</p>
+  <p>C++’s linking for functions is type-safe, whereas C’s rules do not require type safety when linking functions. This implies that on some (most?) implementations, a C++ function must be declared <code>extern "C"</code> to be compiled as C++ and also conform to C calling conventions (§15.2.5). For example:</p>
+  <div class="codebox quoted">
+    <div class="codebar"><span class="tag book">From the book · p. 1278</span><span class="name">extern "C" for linking to C code</span></div>
+<pre><code data-quote="c44_extern_c">double sin(double);             // may not link to C code
+extern "C" double cos(double);  // will link to C code</code></pre>
+  </div>
+<p>The <code>__cplusplus</code> macro can be used to determine whether a program is being processed by a C or a C++ compiler (§15.2.5).</p>
+  <p>In addition to the features listed, the C++ library (§30.1.1, §30.2) is mostly C++-specific. The C standard library offers type-generic macros in <code>&lt;tgmath.h&gt;</code> and <code>_Complex</code> number support in <code>&lt;complex.h&gt;</code>, approximating <code>&lt;complex&gt;</code>. C also offers <code>&lt;stdbool.h&gt;</code>, offering <code>_Bool</code> and the alias <code>bool</code> to approximate C++’s <code>bool</code>.</p>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — extern "C" and __cplusplus from §44.3.4: <code>extern_c44.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">extern_c44.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c44extern" data-std="c++17" data-file="extern_c44.cpp">#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// How a C++ program links to C code (§44.3.4) — and the silent "string literal" rule
+// of §44.3.3, in one place.
+
+// A C function, declared to follow C calling conventions so C++ can link to it.
+extern "C" int add(int a, int b) { return a + b; }
+
+int main()
+{
+#ifdef __cplusplus
+    std::cout &lt;&lt; "compiled by a C++ compiler (__cplusplus = " &lt;&lt; __cplusplus &lt;&lt; ")\n";
+#endif
+    std::cout &lt;&lt; "extern \"C\" add(2, 3) = " &lt;&lt; add(2, 3) &lt;&lt; "\n";
+
+    // §44.3.3: the type of a string literal is const char[] in C++ (char[] in C).
+    const char* p = "a string literal is not mutable";
+    // p[7] = 'd';   // error in C++; OK in C
+    std::cout &lt;&lt; "p[7] = '" &lt;&lt; p[7] &lt;&lt; "' (const char*, so it cannot be assigned)\n";
+    std::cout &lt;&lt; "strlen(p) = " &lt;&lt; std::strlen(p) &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c44extern">compiled by a C++ compiler (__cplusplus = 201703)
+extern "C" add(2, 3) = 5
+p[7] = 'g' (const char*, so it cannot be assigned)
+strlen(p) = 31</pre>
+  </div>
+  </details>
+</section><section id="s44-4">
+  <h2><span class="num">44.4</span>Advice</h2>
+  <p class="pages">Book page 1279</p>
+  <ol class="numbered" id="ch44-adv-rules">
+    <li>Before using a new feature in production code, try it out by writing small programs to test the standards conformance and performance of the implementations you plan to use; §44.1.</li>
+    <li>For learning C++, use the most up-to-date and complete implementation of Standard C++ that you can get access to; §44.2.4.</li>
+    <li>The common subset of C and C++ is not the best initial subset of C++ to learn; §1.2.3, §44.2.4.</li>
+    <li>Prefer standard facilities to nonstandard ones; §36.1, §44.2.4.</li>
+    <li>Avoid deprecated features such as throw-specifications; §44.2.3, §13.5.1.3.</li>
+    <li>Avoid C-style casts; §44.2.3, §11.5.</li>
+    <li>“Implicit int” has been banned, so explicitly specify the type of every function, variable, const, etc.; §44.3.3.</li>
+    <li>When converting a C program to C++, first make sure that function declarations (prototypes) and standard headers are used consistently; §44.3.3.</li>
+    <li>When converting a C program to C++, rename variables that are C++ keywords; §44.3.3.</li>
+    <li>For portability and type safety, if you must use C, write in the common subset of C and C++; §44.2.4.</li>
+    <li>When converting a C program to C++, cast the result of <code>malloc()</code> to the proper type or change all uses of <code>malloc()</code> to uses of <code>new</code>; §44.3.3.</li>
+    <li>When converting from <code>malloc()</code> and <code>free()</code> to <code>new</code> and <code>delete</code>, consider using <code>vector</code>, <code>push_back()</code>, and <code>reserve()</code> instead of <code>realloc()</code>; §3.4.2, §43.5.</li>
+    <li>When converting a C program to C++, remember that there are no implicit conversions from ints to enumerations; use explicit type conversion where necessary; §44.3.3, §8.4.</li>
+    <li>A facility defined in namespace <code>std</code> is defined in a header without a suffix (e.g., <code>std::cout</code> is declared in <code>&lt;iostream&gt;</code>); §30.2.</li>
+    <li>Use <code>&lt;string&gt;</code> to get <code>std::string</code> (<code>&lt;string.h&gt;</code> holds the C-style string functions); §15.2.4.</li>
+    <li>For each standard C header <code>&lt;X.h&gt;</code> that places names in the global namespace, the header <code>&lt;cX&gt;</code> places the names in namespace <code>std</code>; §15.2.2.</li>
+    <li>Use <code>extern "C"</code> when declaring C functions; §15.2.5.</li>
+  </ol>
+  <details class="try">
+    <summary><span class="tag">Original code</span>Complete program to run — the §44.4 advice [12]: <code>vector44.cpp</code></summary>
+  <div class="codebox">
+    <div class="codebar"><span class="tag">Original code</span><span class="name">vector44.cpp</span><span class="std">C++17</span></div>
+<pre><code data-test="c44advice" data-std="c++17" data-file="vector44.cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+// §44.4 advice [12]: when converting malloc()/free() to new/delete,
+// consider vector + push_back() + reserve() instead of realloc().
+
+int main()
+{
+    std::vector&lt;int&gt; v;
+    v.reserve(8);                       // reserve() asks for space up front
+    for (int i = 1; i &lt;= 10; ++i)
+        v.push_back(i);                 // push_back() appends
+
+    std::cout &lt;&lt; "size = " &lt;&lt; v.size() &lt;&lt; "\n";
+    for (int x : v) std::cout &lt;&lt; x &lt;&lt; ' ';
+    std::cout &lt;&lt; "\n";
+    return 0;
+}</code></pre>
+<pre class="output" data-for="c44advice">size = 10
+1 2 3 4 5 6 7 8 9 10</pre>
+  </div>
+  </details>
+</section><section id="since" class="since">
   <h2>Since this edition</h2>
   <p class="pages">Added context, not from the book (checked December 2026)</p>
   <ul>
-    <li>C++11 is “current” in all forty-three chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
+    <li>C++11 is “current” in all forty-four chapters. C++14, C++17, C++20 and C++23 have since been published; C++23 is ISO/IEC 14882:2024.</li>
     <li>Concepts, “the one that got away”, arrived in C++20, as did a restricted form of designated initializers.</li>
     <li>A <code>constexpr</code> function may use loops and local variables since C++14.</li>
     <li>C++20 added modules as an alternative to header files, and C++23 added <code>std::print</code> for formatted output.</li>
@@ -66850,6 +67692,9 @@ bsearch for id=1: found</pre>
     <li>C++20’s <code>std::jthread</code> (and <code>std::jthread::request_stop()</code>) wraps a thread in an RAII handle that joins itself on destruction — the RAII idea from §42.2.4’s <code>guarded_thread</code> made standard.</li>
     <li>C++20 added <code>std::latch</code> and <code>std::barrier</code>, which replace the busy-wait loops and condition_variables in §42.3.4 for “wait for N threads” — wait on a specific count of threads, not on an event.</li>
     <li>The <code>std::async</code> launch policies <code>launch::async</code> and <code>launch::deferred</code> from §42.4.6 are now joined by <code>std::launch::async_reset</code> in some proposals; the standard default remains <code>async|deferred</code>, so experimenting with the launch policy (§42.4.6) is still the recommended approach.</li>
+    <li>C++20 added <code>export</code> as a keyword for modules — the feature the committee removed from C++11 in §44.2.3 — so the reserved word became a real keyword (an exception to an otherwise shrinking list of reserved words).</li>
+    <li>The common subset the advice warns against (§44.2.4) is a fine target for libraries, but for learning it is still not the best one; std::string, vectors, smart pointers and <code>noexcept</code> are the modern, standard idioms (§44.2.4’s “best subset”: the standard library plus classes, templates, and exceptions).</li>
+    <li>For C interop, C++17’s <code>&lt;numbers&gt;</code>, <code>&lt;ranges&gt;</code> and <code>std::span</code> reduce the need to hand-manage C-style arrays, and the C++20 modules concept plus <code>export</code> is now the modern way to package code.</li>
     <li>C++17 added <code>std::pmr::memory_resource</code>, the typed, resource-aware alternative to the global <code>malloc()</code>/<code>free()</code> pair of §43.5 — the allocation stays inside one visible object, easier to leak-check.</li>
     <li>The modern alternatives to the C facilities of this chapter all exist: <code>&lt;fstream&gt;</code>/<code>&lt;filesystem&gt;</code> for files (§43.2), <code>&lt;iostream&gt;</code>/<code>&lt;format&gt;</code>/<code>&lt;print&gt;</code> for formatted output (§43.3), <code>&lt;string&gt;</code>/<code>&lt;string_view&gt;</code>/<code>&lt;charconv&gt;</code> for strings and numeric conversions (§43.4), <code>vector</code>/<code>std::byte</code>/<code>std::pmr</code> for memory (§43.5), <code>&lt;chrono&gt;</code> for time (§43.6), and <code>ranges::sort</code> for sorting (§43.7).</li>
     <li>C++14 added <code>std::quoted</code>, which handles the quotation marks in I/O like <code>Entry</code>’s for you.</li>
@@ -67087,7 +67932,7 @@ bsearch for id=1: found</pre>
 </section>
 
 <footer>
-  Personal study summary of Chapters 1–43 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
+  Personal study summary of Chapters 1–44 of Bjarne Stroustrup, <em>The C++ Programming Language</em>, 4th edition,
   Addison-Wesley, 2013. The text is paraphrased. Figures, tables and code listings labelled “From the book” are quoted from it and
   remain the copyright of their owners; all other diagrams and code are original. Not affiliated with the author or
   publisher. Read the book for the full text.
